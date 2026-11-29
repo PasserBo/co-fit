@@ -142,20 +142,21 @@ Feedback we are looking for: whether the demo room explains how the app works, h
 
 **What to Test**(每个 build 可改;只写一个账号就能测完的步骤,Beta 审核员只有演示账号):
 ```
-v1.0.0 (6)
-本次新增:今日进度(每天的目标与进度)、做完一张卡后记一句感受(运动 memo)、卡片标明「做多少」;伙伴开始运动时的推送通知。
+v1.0.0 (7)
+本次是上线前的修复版:账号删除、离开 / 被移出房间、离线与弱网、App 在后台时完成运动等情况下的问题。AI 教练暂时关闭。
 1. 首次打开:在演示房间里打出一张卡,看小人做动作;倒计时结束后点「登录,把好友叫进来」(也可以右上「跳过」)
 2. 用邮箱或 Apple 登录;新账号会先起名
-3. 「我的 → 发现公开房间」:列表里已有几个公开房间,用搜索框按房间名或简介搜索;点开一个房间,点「加入并进入」。进房后会弹出「伙伴开始运动时通知你?」,点「打开通知」后再出现系统的通知权限请求
-4. 「我的 → 新建房间」:填房间名,可见性选「公开」,点「创建并进入」;弹出的分享卡可以复制邀请链接;关掉分享卡后(如果第 3 步没回答)也会询问通知
-5. 进入房间后,下半部分是「今日面板」:最上方「今日进度」显示今天完成几张 / 目标几张,右侧按钮可以改目标;「今日推荐」点一下,面板收起并停在推荐的卡上
-6. 上滑中间那张卡开始运动(有的卡片上写着建议做多少:次数 / 重量 / 距离等);小人做动作、倒计时走完后回到待机
-7. 做完后面板最上方出现「刚才这张」:点一个感受,也可以写一句话(都可以跳过);今日进度跟着加一
-8. 运动中把 App 切到后台或杀掉再打开,倒计时是否接着走
-9. 「我的 → 运动 → 累计时长」进入运动历史,能看到刚才的记录和写的感受,点一行可以修改或删除
-10. 「我的 → 通知」:可以关掉「伙伴开始运动时通知我」;房间右上「⋯」里可以「静音通知」这个房间
-11. 「我的」页底部「删除账号」能走通(会清空该账号全部数据)
-有第二台设备的话可以额外试:把邀请链接发过去加入同一房间,两边都允许通知;一方把 App 切到后台或锁屏,另一方开始一张卡,应收到「你的「房间名」运动伙伴 昵称 开始运动了!」,点开会进到那个房间。同一个人 3 小时内最多收到一条。
+3. 「我的 → 发现公开房间」:搜索并加入一个公开房间;进房后会先询问是否打开通知
+4. 「我的 → 新建房间」:分别建一个「公开」和一个「仅邀请」的房间;「仅邀请」的房间不应出现在「发现公开房间」里。在房间「⋯ → 编辑房间信息」里改名,名字最多 30 个字
+5. 房间下半部分「今日面板」:今日进度、今日推荐;点自己的小人收起 / 展开
+6. 上滑一张卡开始运动,倒计时走完后今日进度加一,面板最上方出现「刚才这张」可以记一句感受
+7. 开始一张短卡后锁屏,等倒计时时间过去再打开 App:应立刻记为完成,运动历史里的完成时间是倒计时结束的时间(不是打开 App 的时间)
+8. 开始一张卡后切到「牌库」或「我的」,等它结束再回到房间:完成的庆祝在回来时才播放
+9. 开着飞行模式打开 App:已加入的房间仍然显示;运动结束后今日进度也照常增加,联网后记录同步
+10. 加入多个房间后,在「我的 → 我的房间」退出排在前面的一个:回到房间页,顶部房间名和显示的房间一致
+11. 退出登录再登录另一个账号:不应再收到前一个账号的推送
+12. 「我的」页底部「删除账号」:Apple 账号直接走通;邮箱账号请在刚登录后立即删除(登录超过几分钟会提示先重新登录)。删除后数据清空、回到登录页,不应停在转圈
+有第二台设备的话可以额外试:A 是房主,把 B 移出房间;B 之后再出牌或把 App 切回前台,A 的房间里都不应再出现 B。
 已知问题:没装 App 的人点邀请链接不会跳 App Store(本期无 Universal Links);形象自定义尚未开放。
 ```
 
@@ -179,7 +180,7 @@ How to test:
 5. When you enter a room, the lower half of the screen is a panel ("今日面板", Today panel) and your own avatar stands on its top edge. Tap your avatar, or tap or drag down the handle at the top of the panel, to collapse it; the hand of cards then appears at the bottom. Tapping "今日推荐" (Today's pick) in the panel also collapses it and opens the hand on the suggested card. Tap your avatar again to reopen the panel. With the panel collapsed, tap the fanned cards and swipe up a card to start a workout; a countdown runs and the workout is logged in Workout History: tab "我的" (Me) → row "累计时长" (Total time) under "运动" (Workout).
 6. Room owner tools (⋯ at top right): invite via link, manage/remove members, mute notifications for this room, report, disband. Members can report a room or member and mute the room.
 7. Push notifications: after joining or creating a room, an in-app sheet ("伙伴开始运动时通知你?", Notify you when a friend starts a workout?) explains the purpose first; the system permission dialog appears only after tapping "打开通知" (Turn on notifications). When a friend in the same room starts a workout, the other members receive one notification (at most one per person every 3 hours). Users can turn this off in tab "我的" (Me) → "通知" (Notifications), or mute a single room from its ⋯ menu. Receiving a notification needs a second account in the same room.
-8. Account deletion: tab "我的" (Me) → "删除账号" (Delete Account) at the bottom removes all user data and revokes the Apple credential. Please test deletion with a Sign in with Apple account if possible, so the demo account stays available for other reviewers.
+8. Account deletion: tab "我的" (Me) → "删除账号" (Delete Account) at the bottom removes all user data and revokes the Apple credential. Please test deletion with a Sign in with Apple account if possible, so the demo account stays available for other reviewers. For an email account, deletion works right after signing in; if the last sign-in was more than a few minutes ago, the app asks you to sign out and sign in again first (a Firebase security requirement).
 
 Notes:
 - No HealthKit, location, camera, photos, or ads are used. Push notifications are used only for the feature in step 7 (no marketing notifications).

@@ -18,13 +18,8 @@ class PendingInviteNotifier extends Notifier<InviteLinkEntity?> {
   @override
   InviteLinkEntity? build() {
     final source = ref.watch(deepLinkSourceProvider);
-    unawaited(
-      source.getInitialInvite().then((invite) {
-        if (invite != null && state == null) {
-          state = invite;
-        }
-      }),
-    );
+    // 只订阅链接流:app_links 6 的 uriLinkStream 会把冷启动链接也发一次。
+    // 再叠加 getInitialLink() 会让同一个邀请到达两次,关掉邀请 sheet 后又弹一次。
     _subscription?.cancel();
     _subscription = source.watchInvites().listen((invite) {
       state = invite;
@@ -43,5 +38,5 @@ class PendingInviteNotifier extends Notifier<InviteLinkEntity?> {
 
 final pendingInviteProvider =
     NotifierProvider<PendingInviteNotifier, InviteLinkEntity?>(
-  PendingInviteNotifier.new,
-);
+      PendingInviteNotifier.new,
+    );

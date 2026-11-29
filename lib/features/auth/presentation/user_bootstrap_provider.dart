@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../room/data/room_repository_provider.dart';
 import '../../room/presentation/room_browser_provider.dart';
 import '../../room/provider/own_activity_status_provider.dart';
+import '../../../core/flags/feature_flags_provider.dart';
 import '../../../firestore/ably_state_machine.dart';
 import '../../action/domain/entity/action_template_card.dart';
 import '../../action/presentation/action_template_usecase_provider.dart';
@@ -89,6 +90,9 @@ class UserBootstrapNotifier extends Notifier<UserBootstrapState> {
   /// 首屏放行的兜底时限:超过就不再让用户盯着 splash,后台继续加载。
   static const gateTimeout = Duration(seconds: 8);
 
+  /// 放开 UI 前最多为远程配置等这么久(离线时 fetch 自己要等 10 秒)。
+  static const flagsWarmUpTimeout = Duration(seconds: 3);
+
   String? _lastBootstrappedUserId;
   Future<void>? _runningBootstrapFuture;
   String? _runningBootstrapUserId;
@@ -145,26 +149,44 @@ class UserBootstrapNotifier extends Notifier<UserBootstrapState> {
     );
     _armGateTimer(userId);
 
+    // 0. 远程配置:和后面几步并行拉,放开 UI 前等它(最多 [flagsWarmUpTimeout])。
+    //    房间页在 initState 里就按今日面板的布局决定冷启动是否展开,
+    //    不等的话已登录用户冷启动永远读到内置默认值,稍后面板又突然变样。
+    final flagsWarmUp = ref
+        .read(featureFlagsProvider.future)
+        .timeout(flagsWarmUpTimeout)
+        .then<void>(
+          (_) {},
+          onError: (Object error) {
+            debugPrint('bootstrap flags warm-up skipped: $error');
+          },
+        );
+
     try {
       // 1. 实时连接
       final ablyRuntime = ref.read(ablyRuntimeProvider.notifier);
       await ablyRuntime.initializeForUser(userId);
 
-      // 2. 已加入房间:拉取 → 逐个订阅 → 同步到房间浏览器状态
+      // 2. 已加入房间:拉取 → 同步到房间浏览器状态(逐个进入 presence 由它负责)
       //    (首屏「没有加入任何房间」空态只能在这一步之后才算数)
+      //    不等 Ably 的 presence enter:离线 / 连接慢时 enter 会挂到连接 suspended
+      //    (约 2 分钟),那样房间列表要等很久才出现,出错时还会一直是空态。
+      //    房间列表本身只依赖 Firestore;enter 失败按房间各自兜底。
       _setPhase(UserBootstrapPhase.loadingRooms);
       final roomRepository = ref.read(firebaseRoomRepositoryProvider);
       final joinedRoomIds = await roomRepository.fetchJoinedRoomIds(
         userId: userId,
       );
-      for (final roomId in joinedRoomIds) {
-        await ablyRuntime.subscribeRoom(roomId: roomId, userId: userId);
-      }
 
       _lastBootstrappedUserId = userId;
-      await ref
-          .read(roomBrowserProvider.notifier)
-          .syncJoinedRooms(joinedRoomIds, userId: userId);
+      unawaited(
+        ref
+            .read(roomBrowserProvider.notifier)
+            .syncJoinedRooms(joinedRoomIds, userId: userId)
+            .catchError((Object error) {
+              debugPrint('bootstrap room sync failed: $error');
+            }),
+      );
       state = state.copyWith(joinedRoomIds: joinedRoomIds);
 
       // 3. 卡牌与牌组预热:首帧扇形手牌就是完整的,不再从空扇形闪成有牌。
@@ -191,6 +213,7 @@ class UserBootstrapNotifier extends Notifier<UserBootstrapState> {
         debugPrint('recoverPending failed: $error');
       }
 
+      await flagsWarmUp;
       _gateTimer?.cancel();
       state = state.copyWith(
         userId: userId,

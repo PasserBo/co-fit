@@ -64,15 +64,21 @@ abstract class HomeSheetLayout with _$HomeSheetLayout {
     final auto = autoExpand is Map ? autoExpand : const <Object?, Object?>{};
 
     final modules = decoded['modules'];
+    final moduleIds = modules is List
+        ? [
+            for (final id in modules)
+              if (id is String && id.isNotEmpty) id,
+          ]
+        : null;
     final away = auto['afterAwayMinutes'];
     final maxAge = decoded['celebrationMaxAgeHours'];
     return HomeSheetLayout(
-      modules: modules is List
-          ? [
-              for (final id in modules)
-                if (id is String && id.isNotEmpty) id,
-            ]
-          : defaults.modules,
+      // 显式 [] = 关闭面板;列表里有东西但一个都不合法 = 配错了,用默认值
+      modules:
+          moduleIds == null ||
+              (moduleIds.isEmpty && (modules as List).isNotEmpty)
+          ? defaults.modules
+          : moduleIds,
       expandOnColdStart: _bool(auto['coldStart'], defaults.expandOnColdStart),
       // 显式写 null = 关闭「按离开时长展开」;缺失或类型不对 = 默认值
       expandAfterAwayMinutes:

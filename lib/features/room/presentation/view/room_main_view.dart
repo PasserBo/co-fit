@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../../core/navigation/app_shell_index_provider.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../../../core/widget/cofit_confirm_sheet.dart';
@@ -27,7 +28,6 @@ import '../../../home_sheet/presentation/module/home_sheet_module.dart';
 import '../../../home_sheet/provider/home_sheet_providers.dart';
 import '../../../home_sheet/usecase/auto_expand_policy.dart';
 import '../../../home_sheet/presentation/stage/home_stage_controller.dart';
-import '../../../home_sheet/presentation/widget/home_sheet_debug_module.dart';
 import '../../../home_sheet/presentation/widget/home_sheet_panel.dart';
 import '../../../home_sheet/presentation/widget/stage_avatar_layer.dart';
 import '../../domain/entity/room_presence_member.dart';
@@ -36,6 +36,7 @@ import '../../provider/room_connection_status_provider.dart';
 import '../../provider/own_activity_status_provider.dart';
 import '../../provider/member_nickname_provider.dart';
 import '../../provider/own_nickname_provider.dart';
+import '../../data/room_repository_provider.dart';
 import '../../provider/room_info_provider.dart';
 import '../../../invite/provider/invite_usecase_providers.dart';
 import '../join_room_provider.dart';
@@ -111,7 +112,37 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
     onResume: _onAppResumed,
   );
 
-  bool get _overlayOpen => _fanFocused || _popoverOpen;
+  bool get _overlayOpen => _fanFocused || _popoverOpen || !_visible;
+
+  /// 房间页此刻是否真的在屏幕上:在「房间」tab,且上面没有压着别的页面 / sheet。
+  /// IndexedStack 里隐藏的 tab 动画与计时器照常跑,不看这个的话庆祝会在
+  /// 看不见的地方播完(只剩触感),回来时已经没了。
+  bool get _visible =>
+      ref.read(appShellIndexProvider) == _roomTabIndex &&
+      (ModalRoute.of(context)?.isCurrent ?? true);
+
+  static const _roomTabIndex = 0;
+
+  /// 从别的 tab / 页面回到房间页时,补播期间没被看到的完成。
+  void _onBecameVisible() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _pendingCelebrations > 0 && !_overlayOpen) {
+        _replayPendingCelebration();
+      }
+    });
+  }
+
+  bool _wasRouteCurrent = true;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final current = ModalRoute.of(context)?.isCurrent ?? true;
+    if (current && !_wasRouteCurrent) {
+      _onBecameVisible();
+    }
+    _wasRouteCurrent = current;
+  }
 
   void _onStageLand() {
     unawaited(HapticFeedback.lightImpact());
@@ -226,8 +257,7 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
   /// 面板实测高度(含底部安全区);首帧测量前为 0。
   double _sheetHeight = 0;
 
-  /// 面板里要显示的模块:按布局配置取,去掉此刻没有内容的;
-  /// debug 构建末尾加一个占位模块(带动画慢放开关)。没有模块时面板不出现。
+  /// 面板里要显示的模块:按布局配置取,去掉此刻没有内容的。没有模块时面板不出现。
   List<Widget> _sheetModules(List<ActionTemplateCard> fanCards) {
     final host = _SheetHost(this, fanCards);
     final specs = resolveHomeSheetModules(ref.watch(homeSheetLayoutProvider));
@@ -242,7 +272,6 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
     return [
       for (final spec in visible)
         KeyedSubtree(key: ValueKey(spec.id), child: spec.build(host)),
-      if (kDebugMode) const HomeSheetDebugModule(),
     ];
   }
 
@@ -253,7 +282,9 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        _stage.setAvailable(available);
+        // 用 setState:自己的小人是否显示取决于台子状态,只通知台子的
+        // listener 不会让本页重建,面板没模块时小人会一直不出现。
+        setState(() => _stage.setAvailable(available));
       }
     });
   }
@@ -640,12 +671,33 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
     }
   }
 
-  /// 被房主移出 / 房间被解散 的实时清理(每房间只跑一次)。
-  /// roomInfoProvider 是 Firestore 快照流,变更秒级到达,不必等重启。
+  /// 被房主移出 / 房间被解散 的实时清理。进行中的房间记在这里,避免每帧重复触发;
+  /// 清理成功后移除(重新加入后再被移出还能再检测到),失败则留到下次启动再试。
   final Set<String> _goneCleanupStarted = {};
 
-  void _handleGoneRoom(String roomId, {required bool dissolved}) {
+  Future<void> _handleGoneRoom(String roomId, {required bool dissolved}) async {
     if (!_goneCleanupStarted.add(roomId)) {
+      return;
+    }
+    // 快照流里可能是旧的服务端帧(例如刚重新加入、新帧还没到),
+    // 动手前向服务端再确认一次;确认不了(离线)就先不动。
+    try {
+      final fresh = await ref
+          .read(firebaseRoomRepositoryProvider)
+          .fetchRoomInfo(roomId: roomId, serverOnly: true);
+      final stillGone = dissolved
+          ? fresh == null
+          : fresh != null && !fresh.isMember(widget.userId);
+      if (!stillGone) {
+        _goneCleanupStarted.remove(roomId);
+        return;
+      }
+    } catch (_) {
+      _goneCleanupStarted.remove(roomId);
+      return;
+    }
+    if (!mounted) {
+      _goneCleanupStarted.remove(roomId);
       return;
     }
     final name = ref.read(roomInfoProvider(roomId)).value?.name;
@@ -655,7 +707,14 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
       ..showSnackBar(
         SnackBar(content: Text(dissolved ? '$label已解散' : '你已被移出$label')),
       );
-    unawaited(cleanupRemovedRoom(ref, roomId: roomId, userId: widget.userId));
+    final ok = await cleanupRemovedRoom(
+      ref,
+      roomId: roomId,
+      userId: widget.userId,
+    );
+    if (ok) {
+      _goneCleanupStarted.remove(roomId);
+    }
   }
 
   /// 对**所有**已加入房间做检测(不只当前聚焦的那间)。
@@ -667,7 +726,7 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
       if (dissolved || removed) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) {
-            _handleGoneRoom(roomId, dissolved: dissolved);
+            unawaited(_handleGoneRoom(roomId, dissolved: dissolved));
           }
         });
       }
@@ -738,6 +797,34 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
         curve: Curves.easeOut,
       );
     });
+
+    ref.listen<int>(appShellIndexProvider, (previous, next) {
+      if (next == _roomTabIndex && previous != _roomTabIndex) {
+        _onBecameVisible();
+      }
+    });
+
+    // 已加入列表变化(前面的房间被解散 / 移出 / 退出)时页序会错位:聚焦的房间没变,
+    // PageView 却停在同一页码上,显示的是另一间。按聚焦房间的新下标对齐。
+    ref.listen<List<String>>(
+      roomBrowserProvider.select((s) => s.joinedRoomIds),
+      (_, next) {
+        final controller = _pageController;
+        if (controller == null || !controller.hasClients || next.isEmpty) {
+          return;
+        }
+        final focused = ref.read(roomBrowserProvider).focusedRoomId;
+        final index = focused == null ? 0 : next.indexOf(focused);
+        if (index < 0 || controller.page?.round() == index) {
+          return;
+        }
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && controller.hasClients) {
+            controller.jumpToPage(index);
+          }
+        });
+      },
+    );
 
     final now = DateTime.now();
     final members = _mergedMembers(browser, focusedRoomId, now);

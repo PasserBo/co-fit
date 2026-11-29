@@ -140,6 +140,8 @@ class _DailyProgressModuleViewState
   }
 
   Future<void> _pickTarget(DailyProgress progress) async {
+    // 先拿好:选目标的 sheet 开着时本模块可能被移走,await 之后不能再用 ref。
+    final targets = ref.read(savedDailyTargetProvider.notifier);
     final picked = await showDailyTargetSheet(
       context,
       choices: ref.read(dailyTargetChoicesProvider),
@@ -147,7 +149,7 @@ class _DailyProgressModuleViewState
       unit: progress.unit,
     );
     if (picked != null && picked != progress.target) {
-      await ref.read(savedDailyTargetProvider.notifier).setTarget(picked);
+      await targets.setTarget(picked);
     }
   }
 

@@ -98,14 +98,11 @@ class _CustomCardFormSheetViewState
       label: '${kind.label}(${kind.unit})',
       confirmLabel: '确定',
       maxLength: 7,
-      validator: (value) {
-        final parsed = num.tryParse(value);
-        return parsed == null || parsed <= 0 || parsed > CardAmount.maxValue
-            ? '请输入大于 0 的数字'
-            : null;
-      },
+      validator: (value) => CardAmount.tryParseValue(value) == null
+          ? '请输入大于 0 的数字'
+          : null,
     );
-    final parsed = typed == null ? null : num.tryParse(typed);
+    final parsed = typed == null ? null : CardAmount.tryParseValue(typed);
     if (parsed != null && mounted) {
       setState(() => _amounts[kind.key] = CardAmount.of(kind, parsed));
     }

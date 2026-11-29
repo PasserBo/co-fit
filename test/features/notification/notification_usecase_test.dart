@@ -69,6 +69,9 @@ class FakeDevices implements PushDeviceRepository {
   final log = <String>[];
   Object? unregisterError;
 
+  /// 不为 null 时撤登记一直等它(模拟离线:Firestore delete 不报错只是不回)。
+  Completer<void>? unregisterHang;
+
   @override
   Future<void> register({
     required String userId,
@@ -86,6 +89,9 @@ class FakeDevices implements PushDeviceRepository {
     required String token,
   }) async {
     log.add('unregister $userId $token');
+    if (unregisterHang != null) {
+      await unregisterHang!.future;
+    }
     if (unregisterError != null) {
       throw unregisterError!;
     }
@@ -319,6 +325,20 @@ void main() {
       await expectLater(
         UnregisterPushDeviceUsecase(gateway, devices).execute(userId: 'u'),
         throwsStateError,
+      );
+      expect(gateway.deletes, 1);
+    });
+
+    test('撤登记一直不回(离线)也会作废 token', () async {
+      final gateway = FakeGateway(status: PushPermissionStatus.authorized);
+      final devices = FakeDevices()..unregisterHang = Completer<void>();
+      await expectLater(
+        UnregisterPushDeviceUsecase(
+          gateway,
+          devices,
+          unregisterTimeout: const Duration(milliseconds: 10),
+        ).execute(userId: 'u'),
+        throwsA(isA<TimeoutException>()),
       );
       expect(gateway.deletes, 1);
     });

@@ -357,23 +357,30 @@ bool wasRemovedFromRoom(RoomInfoEntity? roomInfo, String userId) {
   return roomInfo != null && !roomInfo.fromCache && !roomInfo.isMember(userId);
 }
 
-/// 被移出后的本地清理:删残留 membership → Ably 离场 → 刷新已加入列表。
-Future<void> cleanupRemovedRoom(
+/// 被移出 / 房间解散后的本地清理:删残留 membership → Ably 离场 → 刷新已加入列表。
+/// 全部成功返回 true;失败不打扰用户,下次检测到时再试。
+Future<bool> cleanupRemovedRoom(
   WidgetRef ref, {
   required String roomId,
   required String userId,
 }) async {
+  var ok = true;
   try {
     await ref
         .read(leaveRoomUsecaseProvider)
         .execute(roomId: roomId, userId: userId);
   } catch (_) {
-    // 清理失败不打扰用户,下次进入再试。
+    ok = false;
   }
   try {
     await ref.read(ablyRuntimeProvider.notifier).leaveRoom(roomId: roomId);
+  } catch (_) {
+    // presence 离场失败靠 Ably 超时兜底;之后不会再对它重申。
+  }
+  try {
     await ref.read(userBootstrapProvider.notifier).refreshJoinedRooms();
   } catch (_) {
-    // 同上。
+    ok = false;
   }
+  return ok;
 }

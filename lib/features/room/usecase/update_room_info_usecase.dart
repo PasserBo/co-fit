@@ -1,3 +1,5 @@
+import 'package:characters/characters.dart';
+
 import '../data/firebase_room_repository.dart';
 import '../domain/entity/room_info_entity.dart';
 
@@ -15,9 +17,21 @@ class UpdateRoomInfoUsecase {
     required String visibility,
   }) {
     final trimmedName = name.trim();
+    final trimmedDescription = description.trim();
     final normalizedVisibility = visibility.trim().toLowerCase();
     if (trimmedName.isEmpty) {
       throw ArgumentError.value(name, 'name', 'Room name must not be empty.');
+    }
+    if (trimmedName.characters.length > RoomInfoLimits.nameMaxLength) {
+      throw ArgumentError.value(name, 'name', 'Room name is too long.');
+    }
+    if (trimmedDescription.characters.length >
+        RoomInfoLimits.descriptionMaxLength) {
+      throw ArgumentError.value(
+        description,
+        'description',
+        'Room description is too long.',
+      );
     }
     if (!RoomVisibility.allowed.contains(normalizedVisibility)) {
       throw ArgumentError.value(
@@ -29,7 +43,7 @@ class UpdateRoomInfoUsecase {
     return _repository.updateRoomInfo(
       roomId: roomId,
       name: trimmedName,
-      description: description.trim(),
+      description: trimmedDescription,
       visibility: normalizedVisibility,
     );
   }

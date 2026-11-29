@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/analytics/analytics_events.dart';
@@ -28,15 +28,24 @@ import 'pending_session_providers.dart';
 /// 本地持久化:play 时写 PendingSessionSnapshot,complete 时清;
 /// 冷启动经 [recoverPending] 补记过期会话或恢复进行中的倒计时
 /// (修复「会话中 app 被杀 → 打卡记录丢失」)。
+///
+/// 倒计时在后台不可靠(iOS 挂起时 Timer 不走),回到前台时经
+/// [completeIfOverdue] 核对一次:已到点就立即完成。
 class OwnActionSessionNotifier extends Notifier<TemplateCardSession?> {
   Timer? _completionTimer;
   ActionTemplateCard? _activeCard;
 
   @override
   TemplateCardSession? build() {
-    ref.onDispose(() => _completionTimer?.cancel());
+    final lifecycle = AppLifecycleListener(onResume: completeIfOverdue);
+    ref.onDispose(() {
+      _completionTimer?.cancel();
+      lifecycle.dispose();
+    });
     return null;
   }
+
+  DateTime _now() => ref.read(ownActionSessionClockProvider)();
 
   Future<void> play({
     required ActionTemplateCard card,
@@ -112,7 +121,8 @@ class OwnActionSessionNotifier extends Notifier<TemplateCardSession?> {
 
   /// 冷启动恢复(bootstrap 在房间订阅完成后调用):
   /// 过期 → usecase 已补记,刷新历史;进行中 → 重建 state + 剩余倒计时 + presence。
-  /// 卡片已被删除(自建卡)时无法恢复,直接放弃快照。
+  /// 卡片列表里找不到这张卡(自建卡读取失败 / 已被删除)时用快照还原的卡继续,
+  /// 不丢这次运动。
   Future<void> recoverPending({
     required String userId,
     required List<ActionTemplateCard> cards,
@@ -130,18 +140,15 @@ class OwnActionSessionNotifier extends Notifier<TemplateCardSession?> {
         if (state != null) {
           return; // 本进程已有会话,不覆盖
         }
-        ActionTemplateCard? card;
+        ActionTemplateCard? found;
         for (final c in cards) {
           if (c.id == snapshot.templateId) {
-            card = c;
+            found = c;
             break;
           }
         }
-        if (card == null) {
-          await ref.read(pendingSessionRepositoryProvider).clear();
-          return;
-        }
-        final now = DateTime.now();
+        final card = found ?? snapshot.toCard();
+        final now = _now();
         final remaining = snapshot.remainingSecAt(now);
         _activeCard = card;
         state = TemplateCardSession(
@@ -171,7 +178,25 @@ class OwnActionSessionNotifier extends Notifier<TemplateCardSession?> {
     }
   }
 
+  /// 回到前台时调用:倒计时已经过点(后台里 Timer 没走)就立即完成。
+  void completeIfOverdue() {
+    final session = state;
+    final card = _activeCard;
+    if (session == null || card == null) {
+      return;
+    }
+    final endsAt = session.startedAt.add(
+      Duration(seconds: card.defaultDurationSec),
+    );
+    if (!_now().isBefore(endsAt)) {
+      unawaited(complete());
+    }
+  }
+
   /// 会话结束(计时到点;也可由未来的「提前结束」入口调用)。
+  ///
+  /// 顺序:先发出打卡记录的写入,再清本机快照,最后才发房间事件 / 改 presence。
+  /// 房间事件发不出去(Ably 断线 / 挂起)不能让记录丢掉,也不能挡住 presence 回 idle。
   Future<void> complete() async {
     final session = state;
     final card = _activeCard;
@@ -181,37 +206,48 @@ class OwnActionSessionNotifier extends Notifier<TemplateCardSession?> {
     }
     state = null;
     _activeCard = null;
+
+    // 1. 打卡记录落库:写入一旦发出就进 Firestore 本地缓存(离线由 SDK 补发),
+    //    之后才清快照。服务端确认要等联网,所以不等它。
+    final recording = ref
+        .read(recordCompletedSessionUsecaseProvider)
+        .execute(session: session, card: card);
+    // 读最近记录时本地缓存带着未确认的写入:立即刷新,离线也能马上算进今日进度 / memo;
+    // 服务端确认后再刷一次。
+    ref.invalidate(recentSessionsProvider);
+    unawaited(
+      recording.then((_) => ref.invalidate(recentSessionsProvider)).catchError((
+        Object error,
+      ) {
+        debugPrint('recordCompletedSession failed: $error');
+      }),
+    );
     unawaited(
       ref.read(pendingSessionRepositoryProvider).clear().catchError((Object e) {
         debugPrint('pendingSession clear failed: $e');
       }),
     );
-
-    await ref
-        .read(completeTemplateCardActionUsecaseProvider)
-        .execute(session: session, card: card);
     unawaited(
       ref.read(analyticsTrackerProvider).log(AnalyticsEvents.cardCompleted, {
         AnalyticsEvents.pDurationSec: card.defaultDurationSec,
       }),
     );
-    // 打卡记录落库:fire-and-forget,失败不阻塞事件/presence 流。
-    // app 在会话中被杀的情况由 recoverPending 在下次启动补记。
-    unawaited(
-      ref
-          .read(recordCompletedSessionUsecaseProvider)
-          .execute(session: session, card: card)
-          .then((_) => ref.invalidate(recentSessionsProvider))
-          .catchError((Object error) {
-            debugPrint('recordCompletedSession failed: $error');
-          }),
-    );
+
+    // 2. 房间事件:失败只记日志(presence 回 idle 仍会让伙伴看到结束)。
+    try {
+      await ref
+          .read(completeTemplateCardActionUsecaseProvider)
+          .execute(session: session, card: card);
+    } catch (error) {
+      debugPrint('action_completed publish failed: $error');
+    }
+
     await _updatePresence(
       roomId: session.roomId,
       userId: session.userId,
       status: UserActivityStatusEntity(
         activityState: UserActivityState.idle,
-        updatedAtEpochMs: DateTime.now().millisecondsSinceEpoch,
+        updatedAtEpochMs: _now().millisecondsSinceEpoch,
       ),
     );
   }
@@ -245,6 +281,11 @@ class OwnActionSessionNotifier extends Notifier<TemplateCardSession?> {
     return ref.read(ablyRuntimeProvider.notifier).reassertPresence();
   }
 }
+
+/// 现在几点(测试里覆盖)。
+final ownActionSessionClockProvider = Provider<DateTime Function()>((ref) {
+  return DateTime.now;
+});
 
 final ownActionSessionProvider =
     NotifierProvider<OwnActionSessionNotifier, TemplateCardSession?>(

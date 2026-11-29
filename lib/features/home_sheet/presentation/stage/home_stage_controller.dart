@@ -100,11 +100,14 @@ class HomeStageController extends ChangeNotifier {
     }
     _available = value;
     if (!value) {
-      _hop.value = 1;
-      _extent.value = 0;
+      // 先改状态再结束动画:_hop 结束时同步回调 onLand,此时若仍算「在台上」
+      // 会为一块正在消失的面板放落地触感与庆祝节拍。
       _onStage = false;
+      _dragging = false;
       _react = false;
       _from = null;
+      _hop.value = 1;
+      _extent.value = 0;
     }
     notifyListeners();
   }

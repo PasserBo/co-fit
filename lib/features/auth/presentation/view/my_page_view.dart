@@ -162,34 +162,42 @@ class MyPageView extends ConsumerWidget {
       return;
     }
 
-    showDialog<void>(
+    // 删除过程中 users/{uid} 会先被清掉,AuthGate 随之把本页换成 onboarding /
+    // 登录页,context 会失效。所以进度框与提示都用事先取好的 navigator / messenger,
+    // 按路由本身关闭,成功或失败都关。
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final messenger = ScaffoldMessenger.of(context);
+    final progress = DialogRoute<void>(
       context: context,
       barrierDismissible: false,
       builder: (_) => const Center(child: CircularProgressIndicator()),
     );
+    unawaited(navigator.push(progress));
+    void closeProgress() {
+      if (progress.isActive) {
+        navigator.removeRoute(progress);
+      }
+    }
+
+    void showMessage(String text) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(text)));
+    }
+
     try {
       await ref.read(deleteAccountUsecaseProvider).execute(userId: user.uid);
       // 成功后 authStateChanges 会把 AuthGate 切回登录页,无需手动导航。
+      closeProgress();
     } on AuthCancelledException {
-      if (context.mounted) {
-        Navigator.of(context).pop();
-      }
+      closeProgress();
     } on ReauthenticationRequiredException {
-      if (context.mounted) {
-        Navigator.of(context).pop();
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            const SnackBar(content: Text('为安全起见,请先退出登录并重新登录后再删除账号')),
-          );
-      }
+      closeProgress();
+      showMessage('为安全起见,请先退出登录并重新登录后再删除账号');
     } catch (error) {
-      if (context.mounted) {
-        Navigator.of(context).pop();
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text('删除失败:$error')));
-      }
+      closeProgress();
+      showMessage('删除失败,请检查网络后重试');
+      debugPrint('delete account failed: $error');
     }
   }
 

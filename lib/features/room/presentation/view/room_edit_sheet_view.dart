@@ -109,6 +109,7 @@ class _RoomEditSheetViewState extends ConsumerState<RoomEditSheetView> {
               TextField(
                 controller: _nameController,
                 enabled: !_isSubmitting,
+                maxLength: RoomInfoLimits.nameMaxLength,
                 onChanged: (_) => setState(() {}),
                 decoration: const InputDecoration(
                   labelText: '房间名(必填)',
@@ -120,6 +121,7 @@ class _RoomEditSheetViewState extends ConsumerState<RoomEditSheetView> {
                 enabled: !_isSubmitting,
                 minLines: 2,
                 maxLines: 4,
+                maxLength: RoomInfoLimits.descriptionMaxLength,
                 decoration: const InputDecoration(
                   labelText: '描述(可空)',
                 ),

@@ -68,6 +68,11 @@ void main() {
       expect(layout.modules, ['a', 'b']);
     });
 
+    test('modules 有内容但一个都不合法 → 配错了,用默认值(不会把面板关掉)', () {
+      final layout = HomeSheetLayout.parse('{"modules": [1, 2, ""]}');
+      expect(layout.modules, HomeSheetLayout.defaults.modules);
+    });
+
     test('afterAwayMinutes 显式为 null = 不按离开时长展开', () {
       final layout = HomeSheetLayout.parse(
         '{"autoExpand": {"afterAwayMinutes": null}}',

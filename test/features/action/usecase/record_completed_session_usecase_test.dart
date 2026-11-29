@@ -74,6 +74,29 @@ void main() {
     expect(record.status, ActionSessionRecordStatus.completed);
   });
 
+  test('completedAt 不晚于 startedAt + 时长(App 在后台挂起,回到前台才完成)', () async {
+    final repository = _FakeHistoryRepository();
+    // 9:30 开始的 60 秒卡,第二天早上才回到前台
+    final usecase = RecordCompletedSessionUsecase(
+      repository,
+      now: () => DateTime(2026, 8, 11, 8),
+    );
+
+    final record = await usecase.execute(session: session, card: card);
+
+    expect(record.completedAt, startedAt.add(const Duration(seconds: 60)));
+  });
+
+  test('提前结束:completedAt 用当前时间', () async {
+    final repository = _FakeHistoryRepository();
+    final early = startedAt.add(const Duration(seconds: 20));
+    final usecase = RecordCompletedSessionUsecase(repository, now: () => early);
+
+    final record = await usecase.execute(session: session, card: card);
+
+    expect(record.completedAt, early);
+  });
+
   test('propagates repository failure (caller decides fire-and-forget)',
       () async {
     final repository = _FakeHistoryRepository()

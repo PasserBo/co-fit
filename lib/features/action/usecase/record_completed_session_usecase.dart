@@ -6,11 +6,12 @@ import '../domain/entity/template_card_session.dart';
 /// 会话完成后落库打卡记录(users/{uid}/sessions)。
 /// 由 OwnActionSessionNotifier.complete() fire-and-forget 调用,
 /// 失败不阻塞 UI 与 presence 流。
+///
+/// completedAt 不晚于 startedAt + 时长:iOS 挂起 App 时倒计时要等回到前台才触发,
+/// 23:55 开始的 5 分钟卡到第二天 8 点才完成,也要记在 0:00(与被杀补记同一口径)。
 class RecordCompletedSessionUsecase {
-  RecordCompletedSessionUsecase(
-    this._repository, {
-    DateTime Function()? now,
-  }) : _now = now ?? DateTime.now;
+  RecordCompletedSessionUsecase(this._repository, {DateTime Function()? now})
+    : _now = now ?? DateTime.now;
 
   final ActionSessionHistoryRepository _repository;
   final DateTime Function() _now;
@@ -19,6 +20,10 @@ class RecordCompletedSessionUsecase {
     required TemplateCardSession session,
     required ActionTemplateCard card,
   }) async {
+    final now = _now();
+    final endsAt = session.startedAt.add(
+      Duration(seconds: card.defaultDurationSec),
+    );
     final record = ActionSessionRecord(
       sessionId: session.sessionId,
       roomId: session.roomId,
@@ -31,7 +36,7 @@ class RecordCompletedSessionUsecase {
       amounts: card.amounts,
       durationSec: card.defaultDurationSec,
       startedAt: session.startedAt,
-      completedAt: _now(),
+      completedAt: now.isAfter(endsAt) ? endsAt : now,
     );
     await _repository.recordSession(record);
     return record;

@@ -58,6 +58,18 @@ abstract class CardAmount with _$CardAmount {
   static const maxPerCard = 8;
   static const maxValue = 100000;
 
+  /// 数值是否能用:有限、大于 0、不超过上限。
+  /// (`num.tryParse('NaN')` 是 NaN,比较全是 false,必须单独排除,
+  /// 否则存进本机快照时 jsonEncode 会抛错。)
+  static bool isValidValue(num value) =>
+      value.isFinite && value > 0 && value <= maxValue;
+
+  /// 解析用户输入的数值;不合法返回 null。
+  static num? tryParseValue(String text) {
+    final parsed = num.tryParse(text.trim());
+    return parsed != null && isValidValue(parsed) ? parsed : null;
+  }
+
   /// 「15 个」「2.5 kg」:整数不带小数点。
   String get text {
     final number = value == value.roundToDouble()
@@ -85,8 +97,7 @@ abstract class CardAmount with _$CardAmount {
       if (kind is! String ||
           kind.isEmpty ||
           value is! num ||
-          value <= 0 ||
-          value > maxValue ||
+          !isValidValue(value) ||
           !seen.add(kind)) {
         continue;
       }

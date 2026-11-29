@@ -75,6 +75,9 @@ class AblyRuntimeNotifier extends Notifier<AblyRuntimeState> {
   final Map<String, StreamSubscription<ably.ChannelStateChange>>
       _channelSubscriptions = {};
 
+  /// 自己在场(entered)的房间;重申 presence 只对它们做。
+  final Set<String> _presenceRooms = {};
+
   @override
   AblyRuntimeState build() {
     ref.onDispose(_disposeInternals);
@@ -139,6 +142,7 @@ class AblyRuntimeNotifier extends Notifier<AblyRuntimeState> {
     }
 
     await _ensureRoomChannelWatched(roomId);
+    _presenceRooms.add(roomId);
     // 运动中途进入新房间时带上 activity(enter 整包写 data,不带会显示 idle)。
     await _repository!.subscribeRoom(
       roomId: roomId,
@@ -161,9 +165,17 @@ class AblyRuntimeNotifier extends Notifier<AblyRuntimeState> {
     return userActivityStatusEntityToMap(refreshed);
   }
 
+  /// 退出 / 被移出 / 房间解散后调用。之后不再对该房间重申 presence——
+  /// Ably 的 presence.update 对不在场的客户端等同 enter,不移除的话
+  /// 每次出牌 / 回前台都会让人重新「出现」在已离开的房间里。
   Future<void> leaveRoom({
     required String roomId,
   }) async {
+    _presenceRooms.remove(roomId);
+    await _channelSubscriptions.remove(roomId)?.cancel();
+    state = state.copyWith(
+      channelStates: {...state.channelStates}..remove(roomId),
+    );
     if (_repository == null) {
       return;
     }
@@ -247,7 +259,7 @@ class AblyRuntimeNotifier extends Notifier<AblyRuntimeState> {
       'nickname': ?nickname,
       'activity': userActivityStatusEntityToMap(refreshed),
     };
-    for (final roomId in _channelSubscriptions.keys.toList()) {
+    for (final roomId in _presenceRooms.toList()) {
       try {
         await repository.updatePresenceData(roomId: roomId, data: data);
       } catch (_) {
@@ -260,7 +272,7 @@ class AblyRuntimeNotifier extends Notifier<AblyRuntimeState> {
   Future<void> shutdown() async {
     final repository = _repository;
     if (repository != null) {
-      for (final roomId in _channelSubscriptions.keys.toList()) {
+      for (final roomId in _presenceRooms.toList()) {
         try {
           await repository.leaveRoom(roomId: roomId);
         } catch (_) {
@@ -301,6 +313,7 @@ class AblyRuntimeNotifier extends Notifier<AblyRuntimeState> {
       await sub.cancel();
     }
     _channelSubscriptions.clear();
+    _presenceRooms.clear();
     await _connectionSubscription?.cancel();
     _connectionSubscription = null;
     await _ablyService?.dispose();

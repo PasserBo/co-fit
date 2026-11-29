@@ -95,6 +95,32 @@ void main() {
       expect(_card(const {'label': '轻松'}).amounts, isEmpty);
       expect(_card(const {}).amounts, isEmpty);
     });
+
+    test('输入的数值:NaN / Infinity / 0 / 超上限都不收', () {
+      expect(CardAmount.tryParseValue('12'), 12);
+      expect(CardAmount.tryParseValue(' 2.5 '), 2.5);
+      for (final bad in [
+        'NaN',
+        'Infinity',
+        '-Infinity',
+        '0',
+        '-1',
+        '100001',
+        'abc',
+        '',
+      ]) {
+        expect(CardAmount.tryParseValue(bad), isNull, reason: bad);
+      }
+    });
+
+    test('读取:非有限数值被丢掉(否则本机快照 jsonEncode 会抛错)', () {
+      final amounts = CardAmount.listFrom([
+        {'kind': 'reps', 'value': double.nan, 'unit': '个'},
+        {'kind': 'weight', 'value': double.infinity, 'unit': 'kg'},
+        {'kind': 'distance', 'value': 400, 'unit': 'm'},
+      ]);
+      expect(amounts.map((a) => a.text), ['400 m']);
+    });
   });
 
   group('运动记录保存当时的强度与量', () {
@@ -171,6 +197,32 @@ void main() {
         now: () => at.add(const Duration(minutes: 5)),
       ).execute(userId: 'me');
       expect(history.recorded.single.prescriptionText, '中等 · 12 个 · 2.5 kg');
+    });
+
+    test('快照还原的卡:恢复时找不到原卡也能照样记下强度与量', () async {
+      final card = _card(baseline);
+      final snapshot = PendingSessionSnapshot(
+        sessionId: 's1',
+        roomId: 'room',
+        userId: 'me',
+        templateId: card.id,
+        templateName: card.name,
+        actionKey: card.rawType,
+        durationSec: 90,
+        startedAt: at,
+        motionId: 'squat_basic',
+        intensityLabel: card.intensityLabel,
+        amounts: card.amounts,
+      );
+      final restored = snapshot.toCard();
+      expect(restored.id, 'curl');
+      expect(restored.name, '哑铃弯举');
+      expect(restored.rawType, 'strength');
+      expect(restored.type, ActionType.strength);
+      expect(restored.defaultDurationSec, 90);
+      expect(restored.motionId, 'squat_basic');
+      expect(restored.intensityLabel, '中等');
+      expect(restored.amounts, card.amounts);
     });
   });
 

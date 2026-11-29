@@ -72,12 +72,20 @@ class FirebaseRoomRepository {
   }
 
   /// 按 id 读取房间信息;不存在的房间返回 null(成员可能持有已删除房间的 membership)。
-  Future<RoomInfoEntity?> fetchRoomInfo({required String roomId}) async {
+  /// [serverOnly] 为 true 时只认服务端(离线直接抛错),用于「是否被移出 /
+  /// 已解散」这类不能靠缓存判断的场合。
+  Future<RoomInfoEntity?> fetchRoomInfo({
+    required String roomId,
+    bool serverOnly = false,
+  }) async {
     final trimmed = roomId.trim();
     if (trimmed.isEmpty) {
       return null;
     }
-    final snapshot = await _firestore.collection('rooms').doc(trimmed).get();
+    final snapshot = await _firestore
+        .collection('rooms')
+        .doc(trimmed)
+        .get(serverOnly ? const GetOptions(source: Source.server) : null);
     final data = snapshot.data();
     if (!snapshot.exists || data == null) {
       return null;

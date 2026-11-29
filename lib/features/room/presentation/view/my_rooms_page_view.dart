@@ -78,15 +78,8 @@ class MyRoomsPageView extends ConsumerWidget {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(const SnackBar(content: Text('该房间已解散')));
-    // 懒清理:移除残留 membership(leaveRoom 容忍房间不存在)。
-    try {
-      await ref
-          .read(leaveRoomUsecaseProvider)
-          .execute(roomId: roomId, userId: userId);
-      await ref.read(userBootstrapProvider.notifier).refreshJoinedRooms();
-    } catch (_) {
-      // 清理失败不打扰用户,下次进入再试。
-    }
+    // 懒清理:移除残留 membership(leaveRoom 容忍房间不存在)+ Ably 离场。
+    await cleanupRemovedRoom(ref, roomId: roomId, userId: userId);
   }
 
   @override

@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
@@ -129,9 +130,22 @@ class FirebaseAuthRepository implements AuthRepository {
       await user.reauthenticateWithCredential(await _obtainGoogleCredential());
       return null;
     }
-    // 邮箱账号需要密码,静默重认证做不到 → 交给 UI 引导重新登录。
+    // 邮箱账号需要密码,静默重认证做不到。刚登录过就不需要重认证
+    // (Firebase 认「近期登录」的窗口是 5 分钟);否则交给 UI 引导重新登录。
+    // 用强制刷新的 ID token 里的两个服务端时间比较,不受本机时钟影响。
+    final token = await user.getIdTokenResult(true);
+    final authTime = token.authTime;
+    final issuedAt = token.issuedAtTime;
+    if (authTime != null &&
+        issuedAt != null &&
+        issuedAt.difference(authTime) < _recentSignInWindow) {
+      return null;
+    }
     throw const ReauthenticationRequiredException();
   }
+
+  /// 比 Firebase 的 5 分钟略短,留出清理数据所需的时间。
+  static const _recentSignInWindow = Duration(minutes: 3);
 
   @override
   Future<void> deleteAccount({String? appleAuthorizationCode}) async {
@@ -145,11 +159,20 @@ class FirebaseAuthRepository implements AuthRepository {
         await _firebaseAuth.revokeTokenWithAuthorizationCode(
           appleAuthorizationCode,
         );
-      } catch (_) {
-        // 忽略:token 会随 Apple 侧过期失效,账号本身必须删掉。
+      } catch (error) {
+        // 不阻断:账号本身必须删掉。但要留痕——同一个授权码已在重认证时用过,
+        // Apple 授权码是一次性的,撤销可能因此失败(待真机确认)。
+        debugPrint('apple token revoke failed: $error');
       }
     }
-    await user.delete();
+    try {
+      await user.delete();
+    } on FirebaseAuthException catch (error) {
+      if (error.code == 'requires-recent-login') {
+        throw const ReauthenticationRequiredException();
+      }
+      rethrow;
+    }
     try {
       await _googleSignIn.signOut();
     } catch (_) {

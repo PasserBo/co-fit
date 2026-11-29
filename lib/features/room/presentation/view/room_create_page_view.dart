@@ -43,7 +43,14 @@ class _RoomCreatePageViewState extends ConsumerState<RoomCreatePageView> {
     });
   }
 
+  /// 建好房间后到离开本页前(进入房间要等实时连接,可能要几秒)仍算忙,
+  /// 否则按钮恢复可点,再点一次会建出第二个房间。
+  bool _entering = false;
+
   Future<void> _submit() async {
+    if (_entering) {
+      return;
+    }
     FocusScope.of(context).unfocus();
     final notifier = ref.read(createRoomProvider.notifier);
     await notifier.submit(ownerId: widget.userId);
@@ -56,6 +63,7 @@ class _RoomCreatePageViewState extends ConsumerState<RoomCreatePageView> {
     if (roomId == null || hash == null) {
       return; // 失败:错误文案在页面上,输入保留
     }
+    setState(() => _entering = true);
     final navigator = Navigator.of(context);
     final roomName = state.name.trim();
     // enterJoinedRoom 会关掉本页,之后不能再用 ref:先拿到 notifier
@@ -79,7 +87,7 @@ class _RoomCreatePageViewState extends ConsumerState<RoomCreatePageView> {
     final textTheme = Theme.of(context).textTheme;
     final state = ref.watch(createRoomProvider);
     final notifier = ref.read(createRoomProvider.notifier);
-    final busy = state.isSubmitting;
+    final busy = state.isSubmitting || _entering;
     final canSubmit = !busy && state.name.trim().isNotEmpty;
 
     return Scaffold(

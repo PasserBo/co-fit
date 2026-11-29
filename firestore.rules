@@ -54,10 +54,14 @@ service cloud.firestore {
         members[ownerId].joinedAt is timestamp;
     }
 
+    // 长度上限:客户端按「字」(字素)限制 30 / 120;rules 的 size() 按码点数,
+    // 一个 emoji 可能占好几个码点,所以这里放宽到 4 倍,只挡异常数据。
     function hasValidRoomValues(data, roomId) {
       return data.roomId == roomId &&
         isNonEmptyString(data.name) &&
+        data.name.size() <= 120 &&
         data.description is string &&
+        data.description.size() <= 480 &&
         isVisibilityAllowed(data.visibility) &&
         isNonEmptyString(data.ownerId) &&
         isNonEmptyString(data.shareLinkHash) &&
@@ -129,7 +133,11 @@ service cloud.firestore {
         hasValidRoomValues(request.resource.data, roomId) &&
         hasValidOwnerMemberIfPresent(request.resource.data);
 
-      allow read: if isSignedIn();
+      // 单个房间:知道 roomId 即可读(邀请链接 / 已加入)。
+      // 列表查询只能查公开房间——仅邀请的房间不能被列出来(否则名字、成员、
+      // shareLinkHash 都能被拿到)。客户端唯一的列表查询已带 visibility == public。
+      allow get: if isSignedIn();
+      allow list: if isSignedIn() && resource.data.visibility == 'public';
 
       allow update: if (
           isOwner(resource.data) &&
@@ -472,9 +480,11 @@ service cloud.firestore {
     // 推送由 Cloud Functions(Admin SDK,绕过 rules)发出;客户端只登记设备、
     // 改自己的设置、留「开始运动」信号。四个子集合都在账号删除清理列表里。
 
-    // 推送设备:文档 id = FCM token,带设备当地时差(夜间不推送用)。本人可写可删,不可读(服务端读)。
+    // 推送设备:文档 id = FCM token,带设备当地时差(夜间不推送用)。本人可写可删,不可单条读(服务端读)。
+    // 本人可 list:账号删除的清理要先列出再删,list 被拒会让删除中途失败。
     match /users/{userId}/devices/{token} {
-      allow read: if false;
+      allow get: if false;
+      allow list: if isSignedIn() && request.auth.uid == userId;
       allow create, update: if isSignedIn() &&
         request.auth.uid == userId &&
         request.resource.data.keys().hasAll(['token', 'platform', 'updatedAt']) &&
@@ -512,8 +522,10 @@ service cloud.firestore {
     }
 
     // 「开始运动」信号:本人在自己是成员的房间里创建;服务端处理后删除。
+    // 本人可 list(同上:账号删除的清理要先列出再删)。
     match /users/{userId}/workout_starts/{sessionId} {
-      allow read, update: if false;
+      allow get, update: if false;
+      allow list: if isSignedIn() && request.auth.uid == userId;
       allow create: if isSignedIn() &&
         request.auth.uid == userId &&
         request.resource.data.keys().hasAll(['roomId', 'startedAt', 'createdAt']) &&
@@ -560,7 +572,7 @@ service cloud.firestore {
         (request.resource.data.targetUserId == null ||
           isNonEmptyString(request.resource.data.targetUserId)) &&
         isNonEmptyString(request.resource.data.reason) &&
-        request.resource.data.reason.size() <= 500 &&
+        request.resource.data.reason.size() <= 2000 &&
         request.resource.data.createdAt is timestamp;
     }
 

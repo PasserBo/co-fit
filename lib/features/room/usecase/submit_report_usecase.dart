@@ -1,3 +1,4 @@
+import 'package:characters/characters.dart';
 import '../data/firebase_report_repository.dart';
 
 /// 提交举报(UGC 合规:App Store 指南 1.2 要求有举报机制)。
@@ -19,7 +20,7 @@ class SubmitReportUsecase {
     if (trimmedReason.isEmpty) {
       throw ArgumentError.value(reason, 'reason', 'Reason must not be empty.');
     }
-    if (trimmedReason.length > reasonMaxLength) {
+    if (trimmedReason.characters.length > reasonMaxLength) {
       throw ArgumentError.value(
         reason,
         'reason',

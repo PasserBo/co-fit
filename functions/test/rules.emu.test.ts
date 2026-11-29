@@ -10,9 +10,14 @@ import {
 } from '@firebase/rules-unit-testing';
 import {
   Timestamp,
+  collection,
   deleteDoc,
   doc,
   getDoc,
+  getDocs,
+  limit,
+  query,
+  where,
   serverTimestamp,
   setDoc,
 } from 'firebase/firestore';
@@ -128,5 +133,58 @@ describe('notification_state', () => {
     await assertSucceeds(getDoc(ref));
     await assertSucceeds(deleteDoc(ref));
     await assertFails(getDoc(doc(zhou(), 'users/lin/notification_state/partner_start')));
+  });
+});
+
+describe('账号删除的清理(FirebaseUserDataEraser:逐个子集合 list → delete)', () => {
+  const subcollections = [
+    'memberships',
+    'decks',
+    'cards',
+    'sessions',
+    'session_memos',
+    'devices',
+    'settings',
+    'workout_starts',
+    'notification_state',
+  ];
+
+  it('本人可以 list 每个子集合并删掉列出的文档', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      for (const name of subcollections) {
+        await setDoc(doc(ctx.firestore(), `users/lin/${name}/x`), { v: 1 });
+      }
+    });
+    for (const name of subcollections) {
+      const snapshot = await assertSucceeds(
+        getDocs(query(collection(lin(), `users/lin/${name}`), limit(300))),
+      );
+      for (const d of snapshot.docs) {
+        await assertSucceeds(deleteDoc(d.ref));
+      }
+    }
+  });
+  it('别人不能 list 推送设备与开始信号', async () => {
+    await assertFails(getDocs(collection(zhou(), 'users/lin/devices')));
+    await assertFails(getDocs(collection(zhou(), 'users/lin/workout_starts')));
+  });
+});
+
+describe('rooms 列表', () => {
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'rooms/pub'), { visibility: 'public', name: 'a' });
+      await setDoc(doc(ctx.firestore(), 'rooms/hidden'), { visibility: 'unlisted', name: 'b' });
+    });
+  });
+
+  it('只能列出公开房间', async () => {
+    await assertSucceeds(
+      getDocs(query(collection(lin(), 'rooms'), where('visibility', '==', 'public'))),
+    );
+    await assertFails(getDocs(collection(lin(), 'rooms')));
+  });
+  it('知道 id 的仅邀请房间仍可单独读取', async () => {
+    await assertSucceeds(getDoc(doc(lin(), 'rooms/hidden')));
   });
 });

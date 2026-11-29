@@ -1,3 +1,4 @@
+import 'package:characters/characters.dart';
 import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
@@ -31,10 +32,11 @@ class CreateRoomUsecase {
     if (trimmedName.isEmpty) {
       throw ArgumentError.value(name, 'name', 'Room name must not be empty.');
     }
-    if (trimmedName.length > RoomInfoLimits.nameMaxLength) {
+    if (trimmedName.characters.length > RoomInfoLimits.nameMaxLength) {
       throw ArgumentError.value(name, 'name', 'Room name is too long.');
     }
-    if (trimmedDescription.length > RoomInfoLimits.descriptionMaxLength) {
+    if (trimmedDescription.characters.length >
+        RoomInfoLimits.descriptionMaxLength) {
       throw ArgumentError.value(
         description,
         'description',

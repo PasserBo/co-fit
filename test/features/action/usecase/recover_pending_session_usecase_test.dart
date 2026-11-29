@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cofit/features/action/data/in_memory_pending_session_repository.dart';
 import 'package:cofit/features/action/domain/action_session_history_repository.dart';
 import 'package:cofit/features/action/domain/entity/action_session_record.dart';
@@ -9,10 +11,16 @@ class _FakeHistory implements ActionSessionHistoryRepository {
   final recorded = <ActionSessionRecord>[];
   Object? throwOnRecord;
 
+  /// 模拟离线:写入已排队,但服务端确认一直不回。
+  bool neverAck = false;
+
   @override
   Future<void> recordSession(ActionSessionRecord record) async {
     if (throwOnRecord != null) throw throwOnRecord!;
     recorded.add(record);
+    if (neverAck) {
+      await Completer<void>().future;
+    }
   }
 
   @override
@@ -102,6 +110,23 @@ void main() {
     );
     expect(await pending.load(), isNotNull);
   });
+
+  test(
+    'offline: write queued but never acked → does not block, snapshot cleared',
+    () async {
+      await pending.save(snapshot);
+      history.neverAck = true;
+      final result = await RecoverPendingSessionUsecase(
+        pending,
+        history,
+        now: () => startedAt.add(const Duration(hours: 1)),
+        ackWait: const Duration(milliseconds: 10),
+      ).execute(userId: 'u1');
+      expect(result, isA<ExpiredSessionRecorded>());
+      expect(history.recorded, hasLength(1));
+      expect(await pending.load(), isNull);
+    },
+  );
 
   test('snapshot round-trips through toMap/fromMap', () {
     final parsed = PendingSessionSnapshot.fromMap(snapshot.toMap());

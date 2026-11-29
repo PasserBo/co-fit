@@ -52,7 +52,10 @@ class _FakeRoomRepository implements FirebaseRoomRepository {
   }
 
   @override
-  Future<RoomInfoEntity?> fetchRoomInfo({required String roomId}) async {
+  Future<RoomInfoEntity?> fetchRoomInfo({
+    required String roomId,
+    bool serverOnly = false,
+  }) async {
     final ownerId = rooms[roomId];
     if (ownerId == null) {
       return null;
@@ -124,7 +127,10 @@ void main() {
     ).execute(userId: 'me');
 
     expect(_calls.first, 'reauthenticate');
-    expect(_calls.indexOf('eraseUserData'), lessThan(_calls.indexOf('deleteAccount')));
+    expect(
+      _calls.indexOf('eraseUserData'),
+      lessThan(_calls.indexOf('deleteAccount')),
+    );
     expect(_calls.last, 'deleteAccount');
   });
 

@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'action_template_card.dart';
+import 'action_type.dart';
 import 'card_amount.dart';
 
 part 'pending_session_snapshot.freezed.dart';
@@ -32,6 +34,23 @@ abstract class PendingSessionSnapshot with _$PendingSessionSnapshot {
     final seconds = endsAt.difference(now).inSeconds;
     return seconds < 0 ? 0 : seconds;
   }
+
+  /// 从快照还原一张够用的卡:恢复时在卡片列表里找不到这张卡
+  /// (自建卡读取失败 / 已被删除)也能把这次运动做完、记下来。
+  /// 没存的字段按自建卡的约定兜底(ablyActionId 沿用类型原文)。
+  ActionTemplateCard toCard() => ActionTemplateCard(
+    id: templateId,
+    name: templateName,
+    type: ActionType.fromRaw(actionKey),
+    rawType: actionKey,
+    ablyActionId: actionKey,
+    defaultDurationSec: durationSec,
+    intensityBaseline: CardAmount.baseline(
+      label: intensityLabel,
+      amounts: amounts,
+    ),
+    motionId: motionId,
+  );
 
   Map<String, dynamic> toMap() => {
     'sessionId': sessionId,

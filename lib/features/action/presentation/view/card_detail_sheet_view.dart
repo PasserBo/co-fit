@@ -72,11 +72,13 @@ class CardDetailSheetView extends ConsumerWidget {
     if (deck == null || !context.mounted) {
       return;
     }
+    // 写入期间 sheet 可能被关掉:await 之后经 container 刷新,不再用 ref。
+    final container = ProviderScope.containerOf(context, listen: false);
     try {
-      await ref
+      await container
           .read(updateDeckUsecaseProvider)
           .execute(deck.copyWith(cardIds: [...deck.cardIds, card.id]));
-      ref.invalidate(actionDecksProvider);
+      container.invalidate(actionDecksProvider);
       if (context.mounted) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
@@ -121,11 +123,14 @@ class CardDetailSheetView extends ConsumerWidget {
     if (confirmed != true || !context.mounted) {
       return;
     }
+    // 删除期间 sheet 可能被关掉:await 之后经 container 刷新,不再用 ref
+    // (否则卡已删掉,牌库却还显示它)。
+    final container = ProviderScope.containerOf(context, listen: false);
     try {
-      await ref
+      await container
           .read(deleteCustomCardUsecaseProvider)
           .execute(cardId: card.id);
-      ref
+      container
         ..invalidate(templateCardsProvider)
         ..invalidate(actionDecksProvider);
       if (context.mounted) {

@@ -251,6 +251,29 @@ void main() {
       await _settle(tester);
       expect(find.byKey(_module), findsNothing);
     });
+
+    testWidgets('写一句时模块到期消失:写好的这句话照样保存', (tester) async {
+      await _pump(
+        tester,
+        const LastSessionMemoModuleView(),
+        records: [justNow],
+      );
+      await tester.tap(find.byKey(const ValueKey('memo_note')));
+      await tester.pumpAndSettle();
+
+      // 输入框开着时到期:模块(连同编辑器)被移走
+      _now = _noon.add(const Duration(minutes: 29));
+      await tester.pump(const Duration(minutes: 29));
+      await _settle(tester);
+      expect(find.byKey(const ValueKey('memo_note')), findsNothing);
+
+      await tester.enterText(find.byType(TextField), '腿还酸');
+      await tester.pump();
+      await tester.tap(find.text('保存'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(_saved('s1')!.note, '腿还酸');
+    });
   });
 
   group('运动历史', () {

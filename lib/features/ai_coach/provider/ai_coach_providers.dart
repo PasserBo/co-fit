@@ -22,8 +22,14 @@ const _modelName = String.fromEnvironment(
 );
 const _format = String.fromEnvironment('AI_COACH_FORMAT');
 
-/// debug 构建无视远程开关始终展示入口(测试里覆盖为 false 以验证开关)。
-final aiCoachDebugOverrideProvider = Provider<bool>((ref) => kDebugMode);
+/// 本地强制打开入口:`--dart-define=AI_COACH_FORCE=true`(只认 debug 构建)。
+/// 2026-11-27 起 debug 构建也跟随远程开关,默认不再显示(上线前暂时关掉)。
+const _forceOnLocally = bool.fromEnvironment('AI_COACH_FORCE');
+
+/// 测试里覆盖为 false 以验证开关。
+final aiCoachDebugOverrideProvider = Provider<bool>(
+  (ref) => kDebugMode && _forceOnLocally,
+);
 
 /// 运动历史页是否展示「AI 教练 Beta」入口。
 final aiCoachEntryVisibleProvider = Provider<bool>((ref) {

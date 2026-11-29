@@ -1,7 +1,7 @@
 # Tasks: add-partner-start-push
 
 ## Now
-2026-11-26:1.0.0 (6) 已上传 TestFlight(含推送与加入 / 新建房间后的询问)。之后加了**夜间不推送**(T23,未提交):要用户确认 rules diff → 推送 main → 本机重新部署 Functions(T24)。真机双账号走查(T21)仍待做。
+2026-11-29:夜间不推送已随 1.0.0 (7) 上 TestFlight,rules 经 CI 部署,Functions 本机部署完成(T24)。CI 部署 Functions 仍缺权限(T19 B)。真机双账号走查(T21)仍待做。
 
 ## M1 · 服务端与数据
 - [x] T1 `firestore.rules`:新增 `devices` / `settings` / `workout_starts` / `notification_state` 四段 — owner: agent · done 2026-11-26
@@ -42,7 +42,8 @@
   - evidence: `shouldOfferPushPermission` / `OfferPushPermissionUsecase` 单测;全量 436 过;新 token `motion.pushOfferDelay`(800ms)
 - [x] T23 夜间不推送:设备登记带 `utcOffsetMinutes`(每次同步更新),服务端按接收者设备当地时间跳过 23:00–8:00(配置 `quietStartHour` / `quietEndHour`),不补发;全部设备在夜间时不占冷却 — owner: agent · done 2026-11-26
   - evidence: `isQuietHours` 单测 4 组;handler 模拟器测试「接收者当地夜间」;rules 测试「可以带当地时差」;App 端单测「登记时带上设备当地时差」
-- [ ] T24 用户确认 rules diff(devices 多一个可选字段 `utcOffsetMinutes`)后推送 main;**本机重新部署 Functions**(CI 仍缺权限,见 T19 B)— owner: me · after: T23
+- [x] T24 用户确认 rules diff(devices 多一个可选字段 `utcOffsetMinutes`)后推送 main;**本机重新部署 Functions**(CI 仍缺权限,见 T19 B)— owner: me · after: T23 · done 2026-11-29
+  - evidence: `firebase deploy --only functions` → `partnerStartPush(us-central1)` Successful update(nodejs22, v2)
 
 ## M4 · 外部配置与上线(me)
 

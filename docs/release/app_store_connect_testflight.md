@@ -85,7 +85,7 @@ scripts/export_ipa.sh
 - **命令行(推荐)**:`scripts/upload_testflight.sh` —— 用 App Store Connect API key 对现有归档做云签名并 `-exportArchive` 到 `destination: upload`,不依赖 Xcode 登录态(2026-11-12 实测:Xcode 已登录但 xcodebuild 仍报 `Failed to Use Accounts`,API key 路径可用)。配置 `~/.config/cofit-release/config.json` `{ "keyId", "issuerId" }`,私钥 `~/.appstoreconnect/private_keys/AuthKey_<keyId>.p8`;与 GeoGhost 共用同一团队 `J95TRWHWYM` 的发布 key(App Manager 角色)。
 - 命令行(API key):`xcrun altool --upload-app -f build/ios/ipa/<name>.ipa -t ios --apiKey <KEY_ID> --apiIssuer <ISSUER>`(要先在 Connect → Users and Access → Integrations 建 API key)。
 
-上传后 10–30 分钟处理完,Connect → TestFlight 页会出现 build;若 0.1 没加,这里会卡在「缺少出口合规信息」,点进去选「否,不使用非豁免加密」。
+上传后 10–30 分钟处理完,Connect → TestFlight 页会出现 build;若 0.1 没加,这里会卡在「缺少出口合规信息」,点进去选「否,不使用非豁免加密」。处理完只有内部组自动拿到,**外部组要按 §3.2 再推一次**。
 
 ---
 
@@ -99,9 +99,26 @@ scripts/export_ipa.sh
 
 ### 3.2 外部测试(第一个 build 要过 Beta App Review,通常 1 天内)
 
-1. TestFlight → 外部测试 → `+` 建组(如 `Friends`),可开「公开链接」让人扫码加入(上限 10,000)。
-2. 填「测试信息」(§4.1)和「Beta App 审核信息」(§4.2)。
-3. 把 build 加进组 → 提交审核。
+一次性:TestFlight → 外部测试 → `+` 建组(现有组 `Invited Testers`),可开「公开链接」让人扫码加入(上限 10,000);填「测试信息」(§4.1)和「Beta App 审核信息」(§4.2)。
+
+⚠️ **外部组不会自动拿到新 build**。内部组勾了「自动分发」,上传处理完就能测;外部组每个 build 都要手动「填 What to Test → 加进组 → 提交 Beta 审核」,否则外部测试者一直停在旧 build(2026-11-29 发现:build 5–7 只到了内部组,外部组还停在 build 4)。
+
+**每次上传后的推送流程**(脚本 `scripts/testflight_external.rb`,用与 §2.3 相同的 API key):
+
+1. 先在 §4.1 写好这个 build 的 What to Test,代码块第一行必须是 `v<版本> (<build>)`,例如 `v1.0.0 (8)`;脚本按这一行找文案,找不到就退出。
+2. 等 build 处理完(Connect 里出现,10–30 分钟),先只看状态:
+   ```bash
+   scripts/testflight_external.rb
+   ```
+   默认取 `pubspec.yaml` 的 build number;指定别的 build 用 `scripts/testflight_external.rb 8`。
+3. 确认无误后推送:
+   ```bash
+   scripts/testflight_external.rb --submit
+   ```
+   脚本会:写入 What to Test(zh-Hans)→ 用 §4.2 的英文备注覆盖「Beta 审核备注」(保持与文档一致;联系人和演示账号不动)→ 把 build 加进所有外部组 → 状态为 `READY_FOR_BETA_SUBMISSION` 时提交 Beta 审核。可以重复执行,已做过的步骤会跳过。
+4. 看脚本最后一行的外部状态:`IN_BETA_TESTING` = 外部测试者已能更新(同一版本号审过一次后,之后的 build 通常当场通过,build 7 即如此);`WAITING_FOR_BETA_REVIEW` = 等 Apple 审核,一般 1 天内。
+
+中间的 build 不必逐个推,直接推最新的即可(build 5、6 就没有推给外部组)。手动做的话:Connect → TestFlight → 选 build → 填「测试内容」→ 外部组「构建版本」`+` 加入 → 提交审核。
 
 ### 3.3 测试账号准备(Beta App Review 和正式审核都要)
 

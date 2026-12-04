@@ -1,0 +1,32 @@
+# Tasks: add-invite-landing
+
+## Now
+2026-12-05:提案已确认,未开始。用户决定首发不买域名,用项目自带的托管地址 `cofit-lmdyd.web.app`;没有被卡住的任务,从 T3 开始。
+开始前先写 delta(`invite` 能力第一次立规格)与 design.md(链接格式、关联域名、落地页与接口的契约)。
+`lib/features/room/`、`lib/features/invite/` 在本 change 合进 main 之前不要让 `add-i18n` 动。
+
+## M1 · 域名与托管
+- [x] ~~T1 买域名,并在 Firebase console → Hosting 里把它接到项目 `cofit-lmdyd`~~ dropped: 2026-12-05 用户决定首发不买域名,用自带托管地址;以后换域名见 M5
+- [ ] T1b 给 CI 用的服务账号加上托管的部署权限(Google Cloud console → IAM → 现在部署规则用的那个服务账号 → 加角色「Firebase Hosting Admin」);首次发布落地页前 agent 会把页面内容给你看 — owner: me · verify: T4 的工作流 success
+- [ ] T2 Apple Developer → Identifiers → `com.passerbo.cofitapp` 勾上 Associated Domains(自动签名会重新生成描述文件)— owner: me · verify: Xcode 里 Signing & Capabilities 不报错
+- [ ] T3 写 delta 与 design.md;用户确认 — owner: agent · verify: `spec_tool.py check-delta` 通过 + 用户说可以
+- [ ] T4 Hosting 配置 + 关联域名文件(`/.well-known/apple-app-site-association`,只匹配 `/r/*`)+ CI 部署工作流,发布到 `cofit-lmdyd.web.app` — owner: agent · after: T1b, T3 · verify: `curl` 该地址返回 JSON 且 `content-type` 为 `application/json`;工作流 success
+
+## M2 · App 内的链接
+- [ ] T5 链接格式改为网页链接:生成用的域名只有一处、可由远程参数覆盖(默认自带托管地址);解析认一张域名清单 + 旧格式;分享文案带上新链接 — owner: agent · after: T3 · verify: 单测(新格式拼装 / 解析、旧格式仍可解析、缺字段返回空、清单外的域名不认、远程参数为空或乱填时退回默认域名)
+- [ ] T6 App 加关联域名(`Runner.entitlements`),从网页链接冷启动 / 从后台进入都走到现有的邀请预览 — owner: agent · after: T2, T4, T5 · verify: 模拟器 `xcrun simctl openurl` 打开链接后出现邀请预览(截图)
+- [ ] T7 粘贴邀请:起名后的一步(仅当用户没有任何房间)+ 加入房间入口的粘贴框;无效内容给出提示 — owner: agent · after: T5 · verify: widget test(有效链接进预览、无效内容提示、跳过);界面先走 `ui-implementation` skill
+- [ ] T8 落地页(静态,通用文案):说明 + 「打开 App」+「去 App Store」+「复制邀请」;四语;社交预览图与标题 — owner: agent · after: T4 · verify: 手机 Safari 截图;把链接贴进 iMessage 能看到预览卡
+
+## M3 · 落地页显示房间信息(取舍线上可后做)
+- [ ] T9 不登录可访问的接口:凭房间与校验串返回房间名、成员人数;校验不对与房间不存在返回同一种结果;加访问频率限制 — owner: agent · after: T8 · verify: Functions 单测 + 模拟器测试
+- [ ] T10 落地页接上 T9;取不到时退回通用文案 — owner: agent · after: T9 · verify: 截图(有信息 / 取不到两种)
+
+## M4 · 验收
+- [ ] T11 真机:从 iMessage、LINE、微信各点一次——装了 App 进预览并加入;删掉 App 后点到落地页 → 装回来 → 粘贴邀请进房 — owner: me · after: T6–T8 · verify: 用户确认;微信内置浏览器打不开 App 属于已知限制,落地页要有「在浏览器中打开」的提示
+- [ ] T12 文档:`CLAUDE.md` 深链一节、`docs/flows_status.md` F3、`docs/release/app_store_connect_testflight.md` 的已知问题 — owner: agent · after: T11 · verify: 用户过目
+
+## M5 · 换成自有域名(以后,不在首发)
+- [ ] T13 买域名并在 Firebase console → Hosting 里接到项目(按页面提示加 DNS 记录,等证书签发)— owner: me · verify: 浏览器打开 `https://<域名>/` 不报证书错误;把域名告诉 agent
+- [ ] T14 新域名加进 App 的识别清单与关联域名,发一个版本;两个域名下的链接都能进房间 — owner: agent · after: T13 · verify: 单测 + 模拟器两种链接各开一次
+- [ ] T15 T14 的版本普及后,在 Remote Config 把生成用的域名切到自有域名 — owner: me · after: T14 · verify: 新分享出去的链接是新域名,旧链接仍可用

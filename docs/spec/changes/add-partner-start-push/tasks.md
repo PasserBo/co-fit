@@ -1,7 +1,9 @@
 # Tasks: add-partner-start-push
 
 ## Now
-2026-11-29:夜间不推送已随 1.0.0 (7) 上 TestFlight,rules 经 CI 部署,Functions 本机部署完成(T24)。CI 部署 Functions 仍缺权限(T19 B)。真机双账号走查(T21)仍待做。
+2026-12-05(对账):agent 任务全部完成,代码在 main 上(`d737124`、`3507124`、`129e05e`,修补 `706d987`),随 1.0.0 (6) / (7) 上 TestFlight;rules 经 CI 部署(最近一次 2026-11-29 run 46204987810 success),Functions 于 2026-11-29 本机部署(T24)。HEAD `364d053` 上 App 端全量测试 451 个通过;`functions/` 的测试今天没有重跑。
+还剩三条,都是 me:T19 的 B(给 CI 的服务账号补权限——`deploy-functions.yml` 最近三次都是 failure,最后一次报缺「Service Account User」;在补好之前 `functions/` 的任何改动都要本机部署,上线前还有别的 change 要改服务端)、T20(隐私说明过目)、T21(真机双账号走查,可并入上线前那一次真机走查)。
+没验证的:推送在真机上的整条链路(收到、冷却、静音、点开进房间、退出登录后不收、前台不弹、夜间不推送)只有单测与模拟器测试,没有真机记录;「我的 → 通知」分组没有在模拟器上目视过(T13 的 evidence)。
 
 ## M1 · 服务端与数据
 - [x] T1 `firestore.rules`:新增 `devices` / `settings` / `workout_starts` / `notification_state` 四段 — owner: agent · done 2026-11-26
@@ -64,6 +66,9 @@
     之后的改动走 CI;CI 的 service account(secret `FIREBASE_SERVICE_ACCOUNT`)仍需要下面 B 的角色。
   - B 只走 CI:在 Google Cloud IAM 给该 service account 加 Cloud Functions Admin、Cloud Run Admin、Service Account User、Artifact Registry Administrator、Cloud Build Editor、Eventarc Admin;推送 main 后看 `gh run list --workflow=deploy-functions.yml`,失败时按报错补角色 / 开 API。
   — owner: me · after: T16 · verify: Functions 列表里有 `partnerStartPush`(us-central1)
+  - 对账 2026-12-05: verify 写的条件已由 A 满足(T24 的 evidence:2026-11-29 本机部署 `partnerStartPush(us-central1)` Successful update)。B 没有做:`deploy-functions.yml` 最近三次都是 failure(run 45792521668、45840546630、46204987747);最后一次的报错是 CI 的服务账号对 `cofit-lmdyd@appspot.gserviceaccount.com` 缺 `iam.serviceAccounts.ActAs`,提示加「Service Account User」角色(补上后可能还会报别的角色)。owner 是 me,保留未勾
 - [ ] T20 隐私:推送内容(房间名、昵称)经 Apple / Google 送到对方设备;检查隐私政策是否需要一句说明,PrivacyInfo / ASC App Privacy 是否需要调整 — owner: me · verify: 用户确认
+  - 对账 2026-12-05: 仓库这一侧已经写了:`docs/legal/privacy.md` 有「推送通知」一段(推送令牌、设备时差、开始运动记录、通知内容经 Firebase Cloud Messaging 与 Apple 推送服务送达对方设备)和第三方服务里的 Cloud Messaging / APNs;`docs/release/app_store_connect_testflight.md` §5.1 的说明写了推送不需要在 App Privacy 表里新增类型(`PrivacyInfo.xcprivacy` 里也没有为推送新增条目)。用户有没有看过并确认,没有记录
 - [ ] T21 真机双账号走查(两台设备同一房间):A 开始一张卡 → B 收到推送;3 小时内 A 再开始 → B 不收;B 静音房间 / 关总开关 → 不收;B 点开推送 → 进房间;B 退出登录 → 不收;前台不弹 — owner: me · after: T2, T16–T19 · verify: 用户确认
+  - 对账 2026-12-05: 没有找到真机双账号走查的记录。前置条件都已满足(T2、T16–T18 完成,T19 的 A 已部署);1.0.0 (7) 的 What to Test 第 11 步(退出登录后不再收到推送)和这里有一项重合,但那是给测试者的说明,不是走查结果
 - 可选:Remote Config 新建字符串参数 `partner_start_push_config`(JSON:`cooldownHours` / `staleMinutes` / `title` / `body` / `fallbackNickname`)改冷却和文案;不建就用内置默认值(3 小时、「你的「{room}」运动伙伴 {nickname} 开始运动了!」)。

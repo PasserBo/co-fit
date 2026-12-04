@@ -24,6 +24,7 @@ Out of scope:
 
 - 2026-11-26: 用 Firebase Analytics,先做推送相关的数据 — 用户决定;推送的冷却、文案、询问时机要靠数据调。
 - 2026-11-26: 不上报用户 id、不收集广告标识符,统计不与账号关联 — agent 的默认做法(隐私表可以填「不关联身份」),用户未确认。
+- 2026-12-05: M2(今日面板的展开 / 收起、模块点击)移到 `add-launch-analytics` 做,本 change 在 M1 的用户任务完成后归档 — 用户确认了 `add-launch-analytics` 的提案,其中写明并入;一个 change 一个意图。
 
 ## Open questions
 - (无阻塞项)上线前隐私政策、App 内隐私清单与 App Store 隐私表必须三处一致(App Store 那一处由用户填)。

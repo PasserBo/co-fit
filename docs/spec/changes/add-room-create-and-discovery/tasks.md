@@ -1,7 +1,8 @@
 # Tasks: add-room-create-and-discovery
 
 ## Now
-M1–M4 agent 任务全部完成(模拟器走查 + analyze/test 绿)。剩 T11 真机双账号走查、T12 Review Room 可见性决定,均为 me。分支 `claude/community-basics-ab39ed` 未推送、未合并,等用户决定。无 rules / 索引改动,不涉及 CI 部署。
+2026-12-05(对账):agent 任务 T1–T10 全部完成。分支 `claude/community-basics-ab39ed` 已于 2026-11-21 合进 main(`dd7c230`)并推到远端,功能从 1.0.0 (4) 起一直在 TestFlight 包里。无 rules / 索引改动,不涉及 CI 部署。
+还剩两条,都是 me:T11 真机双账号走查(可并入上线前那一次真机走查)、T12 决定 Review Room 是否改公开(种子脚本里现在仍是仅邀请)。没有被别的事卡住,两条做完即可归档。
 
 ## M1 · Bug:「我的房间」返回键
 - [x] T1 定位返回键无反应的根因 — owner: agent · verify: 复现测试先红后绿 · done 2026-11-19
@@ -25,4 +26,6 @@ M1–M4 agent 任务全部完成(模拟器走查 + analyze/test 绿)。剩 T11 �
 - [x] T10 `fvm flutter analyze` 零告警、`fvm flutter test` 全绿 — owner: agent · verify: 命令输出 · done 2026-11-19
   - evidence: `No issues found!`;`+250: All tests passed!`
 - [ ] T11 真机走查:建一间公开房间,另一个账号在「发现房间」搜到并加入 — owner: me · after: 合并到 main · verify: 两台设备上都看到对方小人
+  - 对账 2026-12-05: 前置条件已满足(`dd7c230` 合进 main,1.0.0 (4)–(7) 的 TestFlight 包都带这两页);没有找到真机双账号走查的记录,仍待用户做
 - [ ] T12 决定审核演示账号的 Review Room 是否改为公开(现为仅邀请;改公开后所有用户都能在发现页看到它)— owner: me · verify: 若改,同步 `scripts/seed_review_account.py`
+  - 对账 2026-12-05: 没有找到决定的记录;`scripts/seed_review_account.py` 里 Review Room 仍是 `"visibility": "unlisted"`(仅邀请)

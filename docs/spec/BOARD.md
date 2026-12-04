@@ -1,16 +1,24 @@
 # Board
 
+> **上线前的顺序、日程与取舍线:[docs/release/launch_plan.md](../release/launch_plan.md)**(2026-12-05)。下表前五行是上线前要做的新 change(已确认),第六行屏蔽用户单独做设计;其余进行中的 change 上线前只剩对账、真机走查与归档。
+> ⚠️ 2026-12-05 核对:下面几行原先写的「代码完成未提交」「等确认规则 diff」已过时——代码都在 main 上,`firestore.rules` 已随 11/25–11/29 的推送部署成功,功能在 1.0.0 (6) / (7) 里。各 change 的 tasks.md 已于 2026-12-05 逐条对账(总计划 L0)。
+
 | Change | State | Next step | Owner |
 |---|---|---|---|
-| [add-room-create-and-discovery](changes/add-room-create-and-discovery/proposal.md) | in-progress | 2026-11-21 已合进 main(分支 `claude/community-basics-ab39ed`,未推远端);待真机走查(T11)后归档 | me |
+| [add-invite-landing](changes/add-invite-landing/proposal.md) | accepted | **上线前必须**(L1)。首发不买域名,用项目自带的托管地址,App 里留好切换点。下一步:写 delta 与 design(T3);用户给 CI 服务账号加托管部署权限(T1b),见 [tasks.md](changes/add-invite-landing/tasks.md) | agent(T3)· me(T1b) |
+| [add-i18n](changes/add-i18n/proposal.md) | in-progress | **上线前必须**(L2:英文、日文、简中;繁中应做)。框架与第一批界面文案已完成(T1、T3–T5):除 room / invite 外的界面都已四语。等用户:过目行为规格(T2)、定用语表、找人校对日文与繁中、回答 tasks「Now」里的几个取舍。agent 下一步:官方卡多语言(T9)、推送与配置文案(T11–T13)、法律文档(T15);room / invite 的文案等 L1、L3 合并,见 [tasks.md](changes/add-i18n/tasks.md) | me(T2、用语、校对)· agent(T9 起) |
+| [add-launch-analytics](changes/add-launch-analytics/proposal.md) | accepted | **上线前必须**(L3)。先在事件表登记(T1,事件名上线后不能改,要用户过目),见 [tasks.md](changes/add-launch-analytics/tasks.md) | agent |
+| [add-launch-safety-net](changes/add-launch-safety-net/proposal.md) | accepted | **上线前必须**(L4,更新提示 + 公告 + 崩溃上报全部进首发)。从 delta(T1)与规则(T2)开始,见 [tasks.md](changes/add-launch-safety-net/tasks.md) | agent |
+| [move-realtime-auth-to-server](changes/move-realtime-auth-to-server/proposal.md) | in-progress | **上线前必须**(L5,两步都进首发)。T1 完成:权限清单已写好。**下一步用户做 T2**:Ably 控制台把现有 key 收紧为资源 `room:*`、能力只留 Publish / Subscribe / Presence(十分钟);短期凭证依赖 Functions 的 CI 部署修好,见 [tasks.md](changes/move-realtime-auth-to-server/tasks.md) | me(T2) |
+| [add-room-create-and-discovery](changes/add-room-create-and-discovery/proposal.md) | in-progress | 2026-12-05 对账:代码从 1.0.0 (4) 起在包里,agent 任务全部完成。剩真机双账号走查(T11)和「审核演示房间是否公开」的决定(T12),之后归档 | me |
 | [add-ai-coach-beta](changes/add-ai-coach-beta/proposal.md) | in-progress | **暂停中**:2026-11-27 上线前暂时关闭(远程开关 `beta_ai_coach_enabled` 未配置 = 关,debug 也不再强制显示);重开前先处理日志清理 / 超时 / 报错文案,M2 需先启用 Firebase AI Logic | me |
-| [add-home-sheet](changes/add-home-sheet/proposal.md) | in-progress | M1–M3 大部分代码完成(测试 321 过),**未在模拟器 / 真机上看过**;下一步:用户在模拟器登录 → T7 走查;再补卡片飞行、房间页测试、被结束后补播,见 [tasks.md](changes/add-home-sheet/tasks.md) | me(登录)→ agent |
-| [add-usage-analytics](changes/add-usage-analytics/proposal.md) | in-progress | M1(Firebase Analytics + 推送 / 出牌事件)代码完成未提交;等用户确认隐私政策文字,并在 ASC 改 App Privacy 表,见 [tasks.md](changes/add-usage-analytics/tasks.md) | me |
-| [add-daily-card-goal](changes/add-daily-card-goal/proposal.md) | in-progress | 代码与测试完成(未提交);待用户试用:完成一张卡时数字随小人落地变化、达成反馈(T8),见 [tasks.md](changes/add-daily-card-goal/tasks.md) | me |
+| [add-home-sheet](changes/add-home-sheet/proposal.md) | in-progress | 2026-12-05 对账:**唯一还要写功能代码的进行中 change**——App 被系统结束后重开时补播庆祝没实现(T13 的一半);房间页一侧没有自动化测试(T11、T12);模拟器走查(T7)、两份文档(T17)未做。之后真机手感与完整走查(T8、T19),见 [tasks.md](changes/add-home-sheet/tasks.md) | agent → me |
+| [add-usage-analytics](changes/add-usage-analytics/proposal.md) | in-progress | 2026-12-05 对账:M1 在 1.0.0 (7) 里;M2 已移到 `add-launch-analytics`。剩用户三件:ASC 的 App 隐私表(T5,**提交审核前必须改**)、后台确认事件(T6)、建漏斗(T7),之后归档,见 [tasks.md](changes/add-usage-analytics/tasks.md) | me |
+| [add-daily-card-goal](changes/add-daily-card-goal/proposal.md) | in-progress | 2026-12-05 对账:在 1.0.0 (6) 里,agent 任务全部完成。剩真机确认数字变化的时机与达成反馈(T8),之后归档,见 [tasks.md](changes/add-daily-card-goal/tasks.md) | me |
 | [add-workout-streak](changes/add-workout-streak/proposal.md) | idea | 今日面板的连胜模块 + 历史页日历;design 需规划个人运动汇总与可替换的连胜规则 | agent |
 | [add-workout-reminder](changes/add-workout-reminder/proposal.md) | idea | 依赖 add-daily-card-goal;落地体验待首屏方案 | agent |
 | [add-avatar-unlocks](changes/add-avatar-unlocks/proposal.md) | idea | 依赖 add-workout-streak;里程碑与奖励做成独立清单 | agent |
-| [add-workout-memo](changes/add-workout-memo/proposal.md) | in-progress | 代码与测试完成(未提交,已按用户决议去掉次数);**等用户确认 `firestore.rules` 的 diff**,之后提交推送、核对规则部署、真机走一遍,见 [tasks.md](changes/add-workout-memo/tasks.md) | me |
+| [add-workout-memo](changes/add-workout-memo/proposal.md) | in-progress | 2026-12-05 对账:在 1.0.0 (6) 里,规则已部署。剩模拟器截图(T6,或由真机走查代替)与真机走一遍(T8),之后归档,见 [tasks.md](changes/add-workout-memo/tasks.md) | me |
 | [add-character-page](changes/add-character-page/proposal.md) | idea | 把「我的」拆成小人页 + 设置,运动记录归小人;排在 add-workout-memo 之后;有 5 个待定问题 | me |
-| [add-card-prescription](changes/add-card-prescription/proposal.md) | in-progress | 代码与测试完成(未提交);**等用户确认 `firestore.rules` 的 diff**(运动记录新增两个可选字段),见 [tasks.md](changes/add-card-prescription/tasks.md) | me |
-| [add-partner-start-push](changes/add-partner-start-push/proposal.md) | in-progress | 1.0.0 (7) 已上 TestFlight,夜间不推送已上线(Functions 本机部署 2026-11-29);CI 部署 Functions 仍缺权限;真机双账号走查(T21),见 [tasks.md](changes/add-partner-start-push/tasks.md) | me |
+| [add-card-prescription](changes/add-card-prescription/proposal.md) | in-progress | 2026-12-05 对账:在 1.0.0 (6) 里,规则与官方卡数据已部署。剩一份文档(T7,agent)与真机看手牌小卡、自建卡表单(T6),之后归档,见 [tasks.md](changes/add-card-prescription/tasks.md) | agent(T7)· me(T6) |
+| [add-partner-start-push](changes/add-partner-start-push/proposal.md) | in-progress | 2026-12-05 对账:在 1.0.0 (7) 里,agent 任务全部完成。剩:**CI 部署 Functions 的权限**(T19 B:给 CI 的服务账号在 `cofit-lmdyd@appspot.gserviceaccount.com` 上加「Service Account User」角色;上线前有三个 change 要改服务端,先修)、隐私说明过目(T20)、真机双账号走查(T21),见 [tasks.md](changes/add-partner-start-push/tasks.md) | me |

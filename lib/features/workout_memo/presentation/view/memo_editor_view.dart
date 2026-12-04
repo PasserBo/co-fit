@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widget/cofit_confirm_sheet.dart';
 import '../../../action/domain/entity/action_session_record.dart';
 import '../../provider/workout_memo_providers.dart';
@@ -21,6 +22,8 @@ class MemoEditorView extends ConsumerWidget {
     final config = ref.watch(workoutMemoConfigProvider);
     final memo = ref.watch(workoutMemoMapProvider)[record.sessionId];
     final container = ProviderScope.containerOf(context, listen: false);
+    final l10n = context.l10n;
+    final saveFailedText = l10n.memoSaveFailed;
 
     // 每次操作都按最新保存的 memo 合并(不用 build 时的快照,连点不会丢步)
     Future<void> change(
@@ -40,7 +43,7 @@ class MemoEditorView extends ConsumerWidget {
       } catch (_) {
         messenger
           ?..hideCurrentSnackBar()
-          ..showSnackBar(const SnackBar(content: Text('没有保存成功,请稍后再试')));
+          ..showSnackBar(SnackBar(content: Text(saveFailedText)));
       }
     }
 
@@ -54,12 +57,12 @@ class MemoEditorView extends ConsumerWidget {
         final messenger = ScaffoldMessenger.maybeOf(context);
         final typed = await showCoFitTextInputSheet(
           context,
-          title: '写一句',
-          label: '这次感觉怎么样',
+          title: l10n.memoNoteTitle,
+          label: l10n.memoNoteLabel,
           initialValue: memo?.note ?? '',
           maxLength: config.noteMaxLength,
           validator: (value) =>
-              value.length > config.noteMaxLength ? '太长了' : null,
+              value.length > config.noteMaxLength ? l10n.memoNoteTooLong : null,
         );
         if (typed != null) {
           await change(messenger, note: (_) => typed);

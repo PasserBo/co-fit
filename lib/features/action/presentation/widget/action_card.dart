@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../domain/entity/action_source.dart';
 import '../../domain/entity/action_template_card.dart';
+import '../card_prescription_text.dart';
 import 'action_type_style.dart';
 
 /// 动作卡片(#12b 定稿)— 全 App 复用的纯展示组件。
@@ -37,13 +39,13 @@ class ActionCard extends StatelessWidget {
   final VoidCallback? onShare;
   final VoidCallback? onRemove;
 
-  String get _durationLabel {
+  String _durationLabel(AppLocalizations l10n) {
     final minutes = (card.defaultDurationSec / 60).round().clamp(1, 999);
     // 时长 · 卡上的量(15 个 · 5 kg)· 来源;放不下时省略号截断
     return [
-      '$minutes min',
-      for (final amount in card.amounts) amount.text,
-      if (card.source == ActionSource.custom) '自建',
+      l10n.commonDurationMinutes(minutes),
+      for (final amount in card.amounts) cardAmountText(l10n, amount),
+      if (card.source == ActionSource.custom) l10n.actionCardSourceCustom,
     ].join(' · ');
   }
 
@@ -67,8 +69,9 @@ class ActionCard extends StatelessWidget {
         boxShadow: selected
             ? [
                 BoxShadow(
-                  color: colors.borderFocus
-                      .withValues(alpha: CoFitOpacities.glow),
+                  color: colors.borderFocus.withValues(
+                    alpha: CoFitOpacities.glow,
+                  ),
                   blurRadius: CoFitDimens.blurGlow,
                 ),
               ]
@@ -101,9 +104,10 @@ class ActionCard extends StatelessWidget {
                 ),
                 const SizedBox(height: CoFitDimens.spacingXs),
                 Text(
-                  _durationLabel,
-                  style: textTheme.bodySmall
-                      ?.copyWith(color: colors.textTertiary),
+                  _durationLabel(context.l10n),
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colors.textTertiary,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -173,11 +177,15 @@ class _SourceBadge extends StatelessWidget {
 
     switch (source) {
       case ActionSource.official:
-        return Text('官方',
-            style: labelStyle?.copyWith(color: colors.textDisabled));
+        return Text(
+          context.l10n.actionCardSourceOfficial,
+          style: labelStyle?.copyWith(color: colors.textDisabled),
+        );
       case ActionSource.friendShared:
-        return Text('好友',
-            style: labelStyle?.copyWith(color: colors.statusInfo));
+        return Text(
+          context.l10n.actionCardSourceFriend,
+          style: labelStyle?.copyWith(color: colors.statusInfo),
+        );
       case ActionSource.custom:
         // 自建卡:来源信息移到底行「· 自建」,右上角改为分享入口(#12b mock)。
         return GestureDetector(

@@ -61,6 +61,10 @@ dependencies:
   flutter_markdown_plus: ^1.0.12
   firebase_messaging: ^16.7.1
   firebase_analytics: ^12.6.1
+  # 多语言(change add-i18n);intl 的版本由 flutter_localizations 锁定,所以写 any。
+  flutter_localizations:
+    sdk: flutter
+  intl: any
 
 dev_dependencies:
   flutter_test:
@@ -85,6 +89,9 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # 多语言文案表(lib/l10n/*.arb)生成 AppLocalizations,配置见 l10n.yaml。
+  generate: true
 
   fonts:
     - family: SpaceGrotesk

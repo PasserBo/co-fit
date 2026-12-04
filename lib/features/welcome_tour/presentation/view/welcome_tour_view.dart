@@ -3,17 +3,21 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../../action/domain/entity/action_template_card.dart';
 import '../../../action/presentation/widget/card_fan.dart';
 import '../../../avatar/provider/avatar_renderer_provider.dart';
 import '../../../room/domain/entity/action_session.dart';
+import '../../../room/domain/entity/room_presence_member.dart';
 import '../../../room/domain/entity/user_activity_status_entity.dart';
 import '../../../room/presentation/widget/activity_hud.dart';
+import '../../../room/presentation/widget/avatar_bubble.dart';
 import '../../../room/presentation/widget/room_scene.dart';
 import '../../domain/entity/welcome_tour_demo.dart';
 import '../../provider/welcome_tour_providers.dart';
+import '../welcome_tour_demo_content.dart';
 import '../widget/tour_finish_card.dart';
 import '../widget/tour_hint_bubble.dart';
 
@@ -27,6 +31,8 @@ enum _TourStep { self, play, friends, done }
 /// 沉浸式布局沿用 #6b 主界面:场景 + 顶栏 + HUD + 扇形手牌,
 /// 只是数据全部来自 [WelcomeTourDemo],会话是页面内的本地 [ActionSession]
 /// (不走 OwnActionSessionNotifier:它会写 presence / 本地快照 / 历史)。
+/// 演示数据只有键,卡名 / 昵称等文字在 build 里按当前语言取
+/// (`welcome_tour_demo_content.dart`)。
 /// 自己不做导航:跳过 / 登录都只把「演示已看过」落下去,AuthGate 监听后切页。
 class WelcomeTourView extends ConsumerStatefulWidget {
   const WelcomeTourView({this.now = _wallClock, super.key});
@@ -35,18 +41,6 @@ class WelcomeTourView extends ConsumerStatefulWidget {
   final DateTime Function() now;
 
   static DateTime _wallClock() => DateTime.now();
-
-  static const String titleLabel = '演示房间';
-  static const String skipLabel = '跳过';
-  static const String focusTitle = '选择下一项';
-  static const String hintSelf = '这个发光的小人就是你';
-  static const String hintPlay = '点底部手牌,上滑中间那张开始运动';
-  static const String hintFriends = '好友会以小人形式出现在同一房间,实时看到彼此在练什么';
-  static const String shortenedNote =
-      '演示已缩短到 ${WelcomeTourDemo.sessionDurationSec} 秒,正式房间按卡面时长计时';
-  static const String finishTitle = '这就是 CoFit 里的一次运动';
-  static const String finishBody = '登录后建一间房,把好友叫进来,在同一个房间里一起练。';
-  static const String finishCta = '登录,把好友叫进来';
 
   @override
   ConsumerState<WelcomeTourView> createState() => _WelcomeTourViewState();
@@ -160,10 +154,10 @@ class _WelcomeTourViewState extends ConsumerState<WelcomeTourView> {
     setState(() {});
   }
 
-  String? get _hintText => switch (_step) {
-    _TourStep.self => WelcomeTourView.hintSelf,
-    _TourStep.play => WelcomeTourView.hintPlay,
-    _TourStep.friends => WelcomeTourView.hintFriends,
+  String? _hintText(AppLocalizations l10n) => switch (_step) {
+    _TourStep.self => l10n.tourHintSelf,
+    _TourStep.play => l10n.tourHintPlay,
+    _TourStep.friends => l10n.tourHintFriends,
     _TourStep.done => null,
   };
 
@@ -188,12 +182,14 @@ class _WelcomeTourViewState extends ConsumerState<WelcomeTourView> {
     final now = widget.now();
     final selfStatus =
         _session?.toActivityStatus(now) ?? UserActivityStatusEntity.idle();
-    final members = withSelfPresent(
-      WelcomeTourDemo.sampleMembers,
-      selfUserId: WelcomeTourDemo.selfUserId,
+    final l10n = context.l10n;
+    final renderer = ref.watch(avatarRendererProvider);
+    final selfMember = RoomPresenceMember(
+      clientId: 'local-${WelcomeTourDemo.selfUserId}',
+      userId: WelcomeTourDemo.selfUserId,
       activityStatus: selfStatus,
     );
-    final hintText = _hintText;
+    final hintText = _hintText(l10n);
 
     final safeTop = MediaQuery.paddingOf(context).top;
     final safeBottom = MediaQuery.paddingOf(context).bottom;
@@ -214,10 +210,39 @@ class _WelcomeTourViewState extends ConsumerState<WelcomeTourView> {
               behavior: HitTestBehavior.translucent,
               child: Padding(
                 padding: scenePadding,
-                child: RoomScene(
-                  members: members,
-                  selfUserId: WelcomeTourDemo.selfUserId,
-                  renderer: ref.watch(avatarRendererProvider),
+                child: Stack(
+                  fit: StackFit.expand,
+                  clipBehavior: Clip.none,
+                  children: [
+                    RoomScene(
+                      members: welcomeTourSampleMembers(l10n),
+                      selfUserId: WelcomeTourDemo.selfUserId,
+                      renderer: renderer,
+                      showSelf: false,
+                    ),
+                    // 自己的小人单独一层(房间主界面同样的做法),位置与
+                    // RoomScene 画自己时一致;名字与待机文案由这里按语言给。
+                    Align(
+                      alignment: RoomScene.selfAnchor,
+                      child: AvatarBubble(
+                        key: const ValueKey('self'),
+                        name: l10n.tourSelfName,
+                        state: selfStatus.activityState,
+                        actionType: RoomScene.actionTypeOf(selfMember),
+                        motionId: selfStatus.motionId,
+                        chipText:
+                            RoomScene.chipTextOf(selfMember) ??
+                            (selfStatus.activityState == UserActivityState.idle
+                                ? l10n.tourSelfIdleChip
+                                : null),
+                        isSelf: true,
+                        renderer: renderer,
+                        phaseSeed: RoomScene.phaseSeedOf(
+                          WelcomeTourDemo.selfUserId,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -239,7 +264,7 @@ class _WelcomeTourViewState extends ConsumerState<WelcomeTourView> {
                   children: [
                     Expanded(
                       child: Text(
-                        WelcomeTourView.titleLabel,
+                        l10n.tourTitle,
                         style: textTheme.labelMedium?.copyWith(
                           color: colors.primaryMain,
                           fontWeight: CoFitFontWeights.heading,
@@ -258,7 +283,7 @@ class _WelcomeTourViewState extends ConsumerState<WelcomeTourView> {
                         ),
                         foregroundColor: colors.textTertiary,
                       ),
-                      child: const Text(WelcomeTourView.skipLabel),
+                      child: Text(l10n.tourSkip),
                     ),
                   ],
                 ),
@@ -281,7 +306,7 @@ class _WelcomeTourViewState extends ConsumerState<WelcomeTourView> {
                   ActivityHud(status: selfStatus),
                   const SizedBox(height: CoFitDimens.spacingSm),
                   Text(
-                    WelcomeTourView.shortenedNote,
+                    l10n.tourShortenedNote(WelcomeTourDemo.sessionDurationSec),
                     textAlign: TextAlign.center,
                     style: textTheme.labelSmall?.copyWith(
                       color: colors.textTertiary,
@@ -317,9 +342,9 @@ class _WelcomeTourViewState extends ConsumerState<WelcomeTourView> {
               right: CoFitDimens.spacingXl,
               bottom: safeBottom + CoFitDimens.sizeFanHeight,
               child: TourFinishCard(
-                title: WelcomeTourView.finishTitle,
-                body: WelcomeTourView.finishBody,
-                ctaLabel: WelcomeTourView.finishCta,
+                title: l10n.tourFinishTitle,
+                body: l10n.tourFinishBody,
+                ctaLabel: l10n.tourFinishCta,
                 onCta: _leave,
               ),
             ),
@@ -344,10 +369,7 @@ class _WelcomeTourViewState extends ConsumerState<WelcomeTourView> {
               left: 0,
               right: 0,
               child: Center(
-                child: Text(
-                  WelcomeTourView.focusTitle,
-                  style: textTheme.titleMedium,
-                ),
+                child: Text(l10n.tourFocusTitle, style: textTheme.titleMedium),
               ),
             ),
 
@@ -357,7 +379,7 @@ class _WelcomeTourViewState extends ConsumerState<WelcomeTourView> {
             right: 0,
             bottom: safeBottom,
             child: CardFan(
-              cards: WelcomeTourDemo.cards,
+              cards: welcomeTourCards(l10n),
               focused: _fanFocused,
               centerIndex: _fanCenterIndex,
               onTapCollapsed: _openFan,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../../avatar/presentation/idle_avatar_figure.dart';
@@ -35,20 +36,20 @@ class _OnboardingPageViewState extends ConsumerState<OnboardingPageView> {
     if (!_formKey.currentState!.validate()) {
       return;
     }
+    final l10n = context.l10n;
     setState(() {
       _isSubmitting = true;
       _errorMessage = null;
     });
     try {
-      await ref.read(completeOnboardingUsecaseProvider).execute(
-            uid: widget.userId,
-            nickname: _nicknameController.text,
-          );
+      await ref
+          .read(completeOnboardingUsecaseProvider)
+          .execute(uid: widget.userId, nickname: _nicknameController.text);
       // 成功后无需导航:AuthGate watch userProfileProvider,流出新 profile 即切主壳。
     } catch (_) {
       if (mounted) {
         setState(() {
-          _errorMessage = '保存失败,请重试。';
+          _errorMessage = l10n.profileSaveFailed;
         });
       }
     } finally {
@@ -62,6 +63,7 @@ class _OnboardingPageViewState extends ConsumerState<OnboardingPageView> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CoFitColors>()!;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     return Scaffold(
       backgroundColor: colors.bgApp,
@@ -80,7 +82,7 @@ class _OnboardingPageViewState extends ConsumerState<OnboardingPageView> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      '你的小人已就位',
+                      l10n.profileOnboardingTitle,
                       textAlign: TextAlign.center,
                       style: textTheme.headlineSmall?.copyWith(
                         color: colors.textPrimary,
@@ -89,7 +91,7 @@ class _OnboardingPageViewState extends ConsumerState<OnboardingPageView> {
                     ),
                     const SizedBox(height: CoFitDimens.spacingXs),
                     Text(
-                      '起个名字,朋友在房间里认出你',
+                      l10n.profileOnboardingSubtitle,
                       textAlign: TextAlign.center,
                       style: textTheme.bodyMedium?.copyWith(
                         color: colors.textSecondary,
@@ -129,18 +131,18 @@ class _OnboardingPageViewState extends ConsumerState<OnboardingPageView> {
                       enabled: !_isSubmitting,
                       onChanged: (_) => setState(() {}),
                       maxLength: UserProfileEntity.nicknameMaxLength,
-                      decoration: const InputDecoration(
-                        labelText: '昵称',
+                      decoration: InputDecoration(
+                        labelText: l10n.profileNicknameLabel,
                       ),
                       validator: (value) {
                         final text = (value ?? '').trim();
                         if (text.isEmpty) {
-                          return '请输入昵称。';
+                          return l10n.profileNicknameRequired;
                         }
-                        if (text.length >
-                            UserProfileEntity.nicknameMaxLength) {
-                          return '昵称最多 '
-                              '${UserProfileEntity.nicknameMaxLength} 个字符。';
+                        if (text.length > UserProfileEntity.nicknameMaxLength) {
+                          return l10n.profileNicknameTooLong(
+                            UserProfileEntity.nicknameMaxLength,
+                          );
                         }
                         return null;
                       },
@@ -150,15 +152,17 @@ class _OnboardingPageViewState extends ConsumerState<OnboardingPageView> {
                       height: CoFitDimens.sizeMinTapTarget,
                       child: FilledButton(
                         // 空名禁用(#19b:lime@30% 底 + 半透字)
-                        onPressed: _isSubmitting ||
+                        onPressed:
+                            _isSubmitting ||
                                 _nicknameController.text.trim().isEmpty
                             ? null
                             : _submit,
                         style: FilledButton.styleFrom(
                           disabledBackgroundColor: colors.primaryMain
                               .withValues(alpha: CoFitOpacities.disabledFill),
-                          disabledForegroundColor: colors.primaryOn
-                              .withValues(alpha: CoFitOpacities.disabledOn),
+                          disabledForegroundColor: colors.primaryOn.withValues(
+                            alpha: CoFitOpacities.disabledOn,
+                          ),
                         ),
                         child: _isSubmitting
                             ? SizedBox(
@@ -169,7 +173,7 @@ class _OnboardingPageViewState extends ConsumerState<OnboardingPageView> {
                                   color: colors.primaryOn,
                                 ),
                               )
-                            : const Text('进入 CoFit'),
+                            : Text(l10n.profileEnterApp),
                       ),
                     ),
                     if (_errorMessage != null) ...[

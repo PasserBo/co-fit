@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../../action/presentation/widget/action_type_style.dart';
@@ -41,7 +42,7 @@ class RecommendationModuleView extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  '今日推荐',
+                  context.l10n.homeSheetRecommendationTitle,
                   style: textTheme.labelSmall?.copyWith(
                     color: colors.textTertiary,
                   ),
@@ -59,7 +60,10 @@ class RecommendationModuleView extends ConsumerWidget {
                 ),
                 const SizedBox(height: CoFitDimens.spacingXs),
                 Text(
-                  '${card.type.label} · $minutes 分钟',
+                  context.l10n.homeSheetRecommendationMeta(
+                    card.type.labelOf(context.l10n),
+                    minutes,
+                  ),
                   style: textTheme.labelSmall?.copyWith(
                     color: card.type.mainOf(colors),
                   ),

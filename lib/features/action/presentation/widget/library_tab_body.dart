@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../../../core/widget/dashed_border.dart';
@@ -38,7 +39,9 @@ class LibraryTabBody extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: CoFitDimens.spacingSm),
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: CoFitDimens.spacingLg),
+          padding: const EdgeInsets.symmetric(
+            horizontal: CoFitDimens.spacingLg,
+          ),
           child: _CreateCardBanner(onTap: onCreateCard),
         ),
         const SizedBox(height: CoFitDimens.spacingLg),
@@ -98,11 +101,15 @@ class _CreateCardBanner extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('创建卡片', style: textTheme.titleSmall),
                     Text(
-                      '按你的运动习惯自定义 · 可分享给好友',
-                      style: textTheme.bodySmall
-                          ?.copyWith(color: colors.textTertiary),
+                      context.l10n.actionCardCreate,
+                      style: textTheme.titleSmall,
+                    ),
+                    Text(
+                      context.l10n.actionLibraryCreateCardHint,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colors.textTertiary,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -158,11 +165,15 @@ class _TypeSection extends StatelessWidget {
                   borderRadius: BorderRadius.circular(CoFitDimens.radiusXs),
                 ),
               ),
-              Text(type.sectionTitle, style: textTheme.titleSmall),
+              Text(
+                type.sectionTitleOf(context.l10n),
+                style: textTheme.titleSmall,
+              ),
               Text(
                 '${cards.length}',
-                style:
-                    textTheme.labelSmall?.copyWith(color: colors.textDisabled),
+                style: textTheme.labelSmall?.copyWith(
+                  color: colors.textDisabled,
+                ),
               ),
               const Spacer(),
               if (onSeeAll != null)
@@ -170,9 +181,10 @@ class _TypeSection extends StatelessWidget {
                   onTap: () => onSeeAll!(type),
                   behavior: HitTestBehavior.opaque,
                   child: Text(
-                    '全部 ›',
-                    style: textTheme.labelSmall
-                        ?.copyWith(color: colors.textTertiary),
+                    context.l10n.actionLibrarySeeAll,
+                    style: textTheme.labelSmall?.copyWith(
+                      color: colors.textTertiary,
+                    ),
                   ),
                 ),
             ],
@@ -180,8 +192,9 @@ class _TypeSection extends StatelessWidget {
         ),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          padding:
-              const EdgeInsets.symmetric(horizontal: CoFitDimens.spacingLg),
+          padding: const EdgeInsets.symmetric(
+            horizontal: CoFitDimens.spacingLg,
+          ),
           child: Row(
             spacing: CoFitDimens.spacingSm,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,9 +204,9 @@ class _TypeSection extends StatelessWidget {
                   width: CoFitDimens.sizeLibraryCardItem,
                   child: ActionCard(
                     card: card,
-                    onTap:
-                        onCardTap == null ? null : () => onCardTap!(card),
-                    onShare: card.source == ActionSource.custom &&
+                    onTap: onCardTap == null ? null : () => onCardTap!(card),
+                    onShare:
+                        card.source == ActionSource.custom &&
                             onShareCard != null
                         ? () => onShareCard!(card)
                         : null,

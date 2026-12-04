@@ -1,5 +1,7 @@
+import 'package:cofit/core/l10n/l10n.dart';
 import 'package:cofit/features/action/domain/entity/action_type.dart';
 import 'package:cofit/features/avatar/domain/entity/avatar_motion.dart';
+import 'package:cofit/features/avatar/presentation/motion_names.dart';
 import 'package:cofit/features/avatar/presentation/renderer/clips/core_states.dart';
 import 'package:cofit/features/avatar/presentation/renderer/motion_clip_library.dart';
 import 'package:cofit/features/avatar/presentation/renderer/rig/bone.dart';
@@ -140,9 +142,9 @@ void main() {
           reason: '${clip.id} 缺类型',
         );
         expect(
-          MotionClipLibrary.nameOf,
-          contains(clip.id),
-          reason: '${clip.id} 缺中文名',
+          motionDisplayName(lookupAppLocalizations(AppLocale.en), clip.id),
+          isNotNull,
+          reason: '${clip.id} 缺名字',
         );
       }
       expect(exercises.length, 12);

@@ -5,14 +5,14 @@ import 'package:cofit/features/action/domain/entity/action_type.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 ActionTemplateCard _card(String id) => ActionTemplateCard(
-      id: id,
-      name: id,
-      type: ActionType.strength,
-      rawType: 'strength',
-      source: ActionSource.official,
-      ablyActionId: id,
-      defaultDurationSec: 600,
-    );
+  id: id,
+  name: id,
+  type: ActionType.strength,
+  rawType: 'strength',
+  source: ActionSource.official,
+  ablyActionId: id,
+  defaultDurationSec: 600,
+);
 
 void main() {
   test('seeds sample decks from provided cards', () async {
@@ -22,7 +22,10 @@ void main() {
 
     final decks = await repo.getDecks();
     expect(decks, hasLength(3));
-    expect(decks.first.name, '考研自习室');
+    expect(
+      decks.first.name,
+      InMemoryActionDeckRepository.defaultSeedNames.first,
+    );
     expect(decks.first.cardIds, hasLength(5));
     // 所有引用都指向真实存在的卡
     for (final deck in decks) {

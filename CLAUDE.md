@@ -68,11 +68,12 @@ fvm flutter analyze
 - entity 用 `@freezed`;repository 接口在 domain,实现在 infrastructure。
 - 现状约定:repository 实现实际放各 feature 的 `data/`(历史沿用,不迁移);action 特性旧 usecase 在 `domain/` 下(遗留,不迁移),新 usecase 一律放 `usecase/`。
 
-已实现 feature:`room`(房间 CRUD/建房页/公开房间发现与搜索/presence/事件折叠/成员管理/举报/实时感知被移出与解散)、`auth`(Apple+Google+邮箱登录、bootstrap)、`profile`(资料/onboarding/账号删除)、`invite`(邀请深链)、`action`(动作卡模板/自建卡/牌组云端化/打卡历史/会话被杀恢复)、`avatar`(豆豆骨架引擎:Rig/MotionClip/PoseSampler,动作是数据不是代码,见 `docs/avatar_bean_spec.md`)、`ai_coach`(beta:A2UI 生成式 UI + Firebase AI Logic)、`home_sheet`(今日面板:台子 / 模块注册表 / 今日推荐,进行中)、`daily_goal`(今日进度:每日清零的进度与目标,进行中)、`workout_memo`(运动 memo:感受 / 次数 / 一句话,进行中)、`notification`(伙伴开始运动推送:设备登记 / 设置 / 开始信号 / 点开进房间,进行中)。`social` 仍是空目录。
+已实现 feature:`room`(房间 CRUD/建房页/公开房间发现与搜索/presence/事件折叠/成员管理/举报/实时感知被移出与解散)、`auth`(Apple+Google+邮箱登录、bootstrap)、`profile`(资料/onboarding/账号删除)、`invite`(邀请深链)、`action`(动作卡模板/自建卡/牌组云端化/打卡历史/会话被杀恢复)、`avatar`(豆豆骨架引擎:Rig/MotionClip/PoseSampler,动作是数据不是代码,见 `docs/avatar_bean_spec.md`)、`ai_coach`(beta:A2UI 生成式 UI + Firebase AI Logic)、`home_sheet`(今日面板:台子 / 模块注册表 / 今日推荐,进行中)、`daily_goal`(今日进度:每日清零的进度与目标,进行中)、`workout_memo`(运动 memo:感受 / 一句话,进行中)、`notification`(伙伴开始运动推送:设备登记 / 设置 / 开始信号 / 点开进房间,进行中)。`social` 仍是空目录。
 
 **架构总览(现状)与踩坑清单:[docs/project_overview.md](docs/project_overview.md);用户流程与页面完成度:[docs/flows_status.md](docs/flows_status.md)。** 产品提案 / 行为规格 / 任务看板走 `solo-spec` skill,根目录 [docs/spec/](docs/spec/SPEC_SYSTEM.md)(随 docs 一起发布到 GitHub Pages,**内容公开**);产品讨论出结论、开始/结束一个 change 时先更新那里。 跨 feature 纯 UI 组件放 `lib/core/widget/`(确认弹窗一律用 `showCoFitConfirmSheet`,不要再写原生 AlertDialog;AppBar 里的主按钮一律用 `AppBarFilledAction`,直接放 `FilledButton` 会撑坏工具栏导致返回键失灵)。
 
 - `dart format` 只跑在自己改的文件上,整目录 format 会把大量未格式化的历史文件卷进 diff。
+- **界面文案一律进文案表**(change `add-i18n`,2026-12-05,进行中):支持 英文 / 日文 / 简体中文 / 繁体中文,跟随系统语言,其余语言显示英文。文案在 `lib/l10n/app_{en,ja,zh,zh_Hant}.arb`(英文是模板;`app_zh.arb` = 简体),取用一律 `context.l10n.<键>`(`lib/core/l10n/l10n.dart`),**代码里不再写给人看的字面量**;语言清单、回退规则与数据里的语言键(`en` / `ja` / `zh-Hans` / `zh-Hant`,只加不改)在 `AppLocale`。改完 arb 跑 `fvm flutter gen-l10n`,生成的 `lib/l10n/generated/` 要提交。键名、占位符、并行抽取的规矩见 [docs/spec/changes/add-i18n/design.md](docs/spec/changes/add-i18n/design.md)。没有挂多语言代理的树(只包一层 `MaterialApp` 的 widget test、widgetbook)里 `context.l10n` 给的是简体中文,所以断言中文的旧测试不用改。文案表按 feature 分区(`"@_AUTH": {}` 这样的标记行),加键只加在自己的分区里;日期用 `l10n.monthDay(...)` 等(`lib/core/l10n/l10n_dates.dart`),不要直接 new `DateFormat`;没有 `context` 的一次性场合用 `appLocalizationsProvider`。domain / usecase 不产生给人看的句子,只给键,显示文字在 presentation 按键取(例:`daily_goal_texts.dart`、`card_prescription_text.dart`、`motion_names.dart`)。⚠️ `room` 与 `invite` 的文案还没抽(等邀请落地与埋点合并),`ai_coach` 与 `widgetbook` 不抽。
 
 ## UI 大改造(进行中)
 

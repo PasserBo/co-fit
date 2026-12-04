@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/l10n_provider.dart';
 import '../../auth/provider/auth_state_provider.dart';
 import '../data/firebase_action_deck_repository.dart';
 import '../data/in_memory_action_deck_repository.dart';
@@ -20,10 +21,19 @@ final actionDeckRepositoryProvider = Provider<ActionDeckRepository>((ref) {
   return FirebaseActionDeckRepository(userId: user.uid);
 });
 
+/// 默认牌组的名字取播种那一刻的系统语言;写进去之后是用户自己的内容。
 final seedDefaultDecksUsecaseProvider = Provider<SeedDefaultDecksUsecase>((
   ref,
 ) {
-  return SeedDefaultDecksUsecase(ref.watch(actionDeckRepositoryProvider));
+  final l10n = ref.watch(appLocalizationsProvider);
+  return SeedDefaultDecksUsecase(
+    ref.watch(actionDeckRepositoryProvider),
+    deckNames: [
+      l10n.actionDeckSeedStudy,
+      l10n.actionDeckSeedMorning,
+      l10n.actionDeckSeedSpare,
+    ],
+  );
 });
 
 final createDeckUsecaseProvider = Provider<CreateDeckUsecase>((ref) {

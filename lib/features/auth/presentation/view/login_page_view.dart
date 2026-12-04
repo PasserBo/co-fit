@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/flags/feature_flags_provider.dart';
 import '../../../../core/theme/cofit_dimens.dart';
@@ -33,6 +34,9 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
   String? _errorMessage;
   String? _infoMessage;
 
+  /// 密码最短长度(Firebase 邮箱账号的下限)。
+  static const _passwordMinLength = 6;
+
   bool get _isBusy =>
       _isSubmittingEmail || _isSubmittingGoogle || _isSubmittingApple;
 
@@ -44,6 +48,7 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
   }
 
   Future<void> _signInWithApple() async {
+    final l10n = context.l10n;
     setState(() {
       _isSubmittingApple = true;
       _errorMessage = null;
@@ -54,9 +59,9 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
     } on AuthCancelledException {
       // 用户主动取消,静默返回。
     } on FirebaseAuthException catch (error) {
-      _showError(error.message ?? 'Apple 登录失败,请重试。');
+      _showError(error.message ?? l10n.authAppleSignInFailed);
     } catch (_) {
-      _showError('Apple 登录失败,请重试。');
+      _showError(l10n.authAppleSignInFailed);
     } finally {
       if (mounted) {
         setState(() => _isSubmittingApple = false);
@@ -65,6 +70,7 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
   }
 
   Future<void> _signInWithGoogle() async {
+    final l10n = context.l10n;
     setState(() {
       _isSubmittingGoogle = true;
       _errorMessage = null;
@@ -75,9 +81,9 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
     } on AuthCancelledException {
       // 用户主动取消,静默返回。
     } on FirebaseAuthException catch (error) {
-      _showError(error.message ?? 'Google 登录失败,请重试。');
+      _showError(error.message ?? l10n.authGoogleSignInFailed);
     } catch (_) {
-      _showError('Google 登录失败,请重试。');
+      _showError(l10n.authGoogleSignInFailed);
     } finally {
       if (mounted) {
         setState(() => _isSubmittingGoogle = false);
@@ -89,6 +95,7 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
     if (!_formKey.currentState!.validate()) {
       return;
     }
+    final l10n = context.l10n;
     setState(() {
       _isSubmittingEmail = true;
       _errorMessage = null;
@@ -107,9 +114,9 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
             .execute(email: email, password: password);
       }
     } on FirebaseAuthException catch (error) {
-      _showError(error.message ?? '认证失败,请重试。');
+      _showError(error.message ?? l10n.authEmailAuthFailed);
     } catch (_) {
-      _showError('发生未知错误,请重试。');
+      _showError(l10n.authUnknownError);
     } finally {
       if (mounted) {
         setState(() => _isSubmittingEmail = false);
@@ -118,9 +125,10 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
   }
 
   Future<void> _sendPasswordReset() async {
+    final l10n = context.l10n;
     final email = _emailController.text.trim();
     if (email.isEmpty || !email.contains('@')) {
-      _showError('请先在邮箱栏填写有效邮箱,再点击「忘记密码」。');
+      _showError(l10n.authResetNeedsEmail);
       return;
     }
     setState(() {
@@ -133,12 +141,12 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
         return;
       }
       setState(() {
-        _infoMessage = '重置邮件已发送至 $email,请查收。';
+        _infoMessage = l10n.authResetEmailSent(email);
       });
     } on FirebaseAuthException catch (error) {
-      _showError(error.message ?? '重置邮件发送失败,请重试。');
+      _showError(error.message ?? l10n.authResetEmailFailed);
     } catch (_) {
-      _showError('重置邮件发送失败,请重试。');
+      _showError(l10n.authResetEmailFailed);
     }
   }
 
@@ -153,6 +161,7 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CoFitColors>()!;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     return Scaffold(
       backgroundColor: colors.bgApp,
@@ -193,7 +202,7 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
                   ),
                   const SizedBox(height: CoFitDimens.spacingXs),
                   Text(
-                    '和朋友在同一间虚拟健身房',
+                    l10n.authTagline,
                     textAlign: TextAlign.center,
                     style: textTheme.bodyMedium?.copyWith(
                       color: colors.textSecondary,
@@ -208,7 +217,7 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
                       color: colors.primaryOn,
                       size: CoFitDimens.sizeBannerIcon,
                     ),
-                    label: '通过 Apple 登录',
+                    label: l10n.authSignInWithApple,
                     isLoading: _isSubmittingApple,
                     onPressed: _isBusy ? null : _signInWithApple,
                   ),
@@ -221,7 +230,7 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
                         color: colors.textPrimary,
                         size: CoFitDimens.sizeBannerIcon,
                       ),
-                      label: '通过 Google 登录',
+                      label: l10n.authSignInWithGoogle,
                       isLoading: _isSubmittingGoogle,
                       onPressed: _isBusy ? null : _signInWithGoogle,
                     ),
@@ -235,7 +244,7 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
                           horizontal: CoFitDimens.spacingMd,
                         ),
                         child: Text(
-                          '或',
+                          l10n.authOrDivider,
                           style: textTheme.bodySmall?.copyWith(
                             color: colors.textTertiary,
                           ),
@@ -254,7 +263,7 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
                             : () =>
                                 setState(() => _isEmailFormExpanded = true),
                         child: Text(
-                          '使用邮箱登录',
+                          l10n.authUseEmail,
                           style: TextStyle(color: colors.textSecondary),
                         ),
                       ),
@@ -290,6 +299,7 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
   }
 
   Widget _buildEmailForm(CoFitColors colors) {
+    final l10n = context.l10n;
     return Form(
       key: _formKey,
       child: Column(
@@ -299,16 +309,14 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
             controller: _emailController,
             enabled: !_isBusy,
             keyboardType: TextInputType.emailAddress,
-            decoration: const InputDecoration(
-              labelText: '邮箱',
-            ),
+            decoration: InputDecoration(labelText: l10n.authEmailLabel),
             validator: (value) {
               final text = (value ?? '').trim();
               if (text.isEmpty) {
-                return '请输入邮箱。';
+                return l10n.authEmailRequired;
               }
               if (!text.contains('@')) {
-                return '请输入有效邮箱。';
+                return l10n.authEmailInvalid;
               }
               return null;
             },
@@ -318,16 +326,14 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
             controller: _passwordController,
             enabled: !_isBusy,
             obscureText: true,
-            decoration: const InputDecoration(
-              labelText: '密码',
-            ),
+            decoration: InputDecoration(labelText: l10n.authPasswordLabel),
             validator: (value) {
               final text = (value ?? '').trim();
               if (text.isEmpty) {
-                return '请输入密码。';
+                return l10n.authPasswordRequired;
               }
-              if (text.length < 6) {
-                return '密码至少 6 位。';
+              if (text.length < _passwordMinLength) {
+                return l10n.authPasswordTooShort(_passwordMinLength);
               }
               return null;
             },
@@ -346,7 +352,7 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
                         color: colors.primaryOn,
                       ),
                     )
-                  : Text(_isRegisterMode ? '注册' : '登录'),
+                  : Text(_isRegisterMode ? l10n.authRegister : l10n.authSignIn),
             ),
           ),
           Row(
@@ -363,7 +369,9 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
                         });
                       },
                 child: Text(
-                  _isRegisterMode ? '已有账号?登录' : '没有账号?注册',
+                  _isRegisterMode
+                      ? l10n.authSwitchToSignIn
+                      : l10n.authSwitchToRegister,
                   style: TextStyle(color: colors.textSecondary),
                 ),
               ),
@@ -371,7 +379,7 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
                 TextButton(
                   onPressed: _isBusy ? null : _sendPasswordReset,
                   child: Text(
-                    '忘记密码',
+                    l10n.authForgotPassword,
                     style: TextStyle(color: colors.textTertiary),
                   ),
                 ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:widgetbook/widgetbook.dart';
 
+import '../core/l10n/l10n.dart';
 import '../core/navigation/app_shell.dart';
 import '../core/navigation/app_shell_index_provider.dart';
 import '../core/theme/cofit_colors.dart';
@@ -245,7 +246,7 @@ Widget _avatarPlayground(BuildContext context) {
   final type = context.knobs.object.dropdown(
     label: '动作类型',
     options: ActionType.values,
-    labelBuilder: (t) => t.label,
+    labelBuilder: (t) => t.labelOf(context.l10n),
   );
   final tempo = context.knobs.object.dropdown(
     label: '节奏',
@@ -711,7 +712,7 @@ Widget _dock(BuildContext context) {
     body: Padding(
       padding: const EdgeInsets.all(24),
       child: FloatingDock(
-        destinations: AppShell.destinations,
+        destinations: AppShell.destinationsOf(context),
         currentIndex: 1,
         onSelect: (_) {},
       ),
@@ -913,7 +914,7 @@ Widget _playground(BuildContext context) {
   final type = context.knobs.object.dropdown(
     label: '类型',
     options: ActionType.values,
-    labelBuilder: (t) => t.label,
+    labelBuilder: (t) => t.labelOf(context.l10n),
   );
   final source = context.knobs.object.dropdown(
     label: '来源',

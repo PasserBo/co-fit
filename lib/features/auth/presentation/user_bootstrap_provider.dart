@@ -13,7 +13,8 @@ import '../../action/presentation/action_template_usecase_provider.dart';
 import '../../action/provider/action_decks_provider.dart';
 import '../../action/provider/own_action_session_notifier.dart';
 
-/// 启动数据加载的阶段(splash 文案与首屏放行的依据)。
+/// 启动数据加载的阶段(splash 文案与首屏放行的依据;文案在
+/// `bootstrap_splash_label.dart`,按语言取)。
 ///
 /// 新增「首屏之前必须做完」的任务(离线期间的数据变更同步、版本迁移、
 /// 远端配置预热……)时:加一个阶段 + 在 [UserBootstrapNotifier._runBootstrap]
@@ -29,18 +30,6 @@ enum UserBootstrapPhase {
 
   /// 加载流程已结束(成功或失败),可以放行首屏。
   bool get isSettled => this == ready || this == failed;
-}
-
-extension UserBootstrapPhaseLabel on UserBootstrapPhase {
-  /// splash 上的阶段文案。
-  String get splashLabel => switch (this) {
-    UserBootstrapPhase.idle || UserBootstrapPhase.connecting => '正在连接…',
-    UserBootstrapPhase.loadingRooms => '正在加载房间…',
-    UserBootstrapPhase.loadingCards => '正在整理卡牌…',
-    UserBootstrapPhase.restoringSession => '正在恢复运动…',
-    UserBootstrapPhase.ready => '准备就绪',
-    UserBootstrapPhase.failed => '连接遇到问题,先进入看看',
-  };
 }
 
 class UserBootstrapState {

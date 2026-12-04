@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/cofit_colors.dart';
 import '../theme/cofit_dimens.dart';
 
 /// 全 App 统一的「确认」底部 sheet(替代散落各处的原生 AlertDialog)。
 /// 结构:可选图标块 → 标题 → 说明 → [取消 | 确认] 双按钮。
 /// [danger] = 确认按钮用 coral 实底(删除/退出/移出等不可逆操作)。
-/// 返回 true = 确认;null/false = 取消或滑掉。
+/// 返回 true = 确认;null/false = 取消或滑掉。[cancelLabel] 不传 = 通用的「取消」。
 Future<bool?> showCoFitConfirmSheet(
   BuildContext context, {
   required String title,
   required String message,
   required String confirmLabel,
-  String cancelLabel = '取消',
+  String? cancelLabel,
   bool danger = false,
   IconData? icon,
 }) {
@@ -35,7 +36,7 @@ class CoFitConfirmSheet extends StatelessWidget {
     required this.title,
     required this.message,
     required this.confirmLabel,
-    this.cancelLabel = '取消',
+    this.cancelLabel,
     this.danger = false,
     this.icon,
     super.key,
@@ -44,7 +45,7 @@ class CoFitConfirmSheet extends StatelessWidget {
   final String title;
   final String message;
   final String confirmLabel;
-  final String cancelLabel;
+  final String? cancelLabel;
   final bool danger;
   final IconData? icon;
 
@@ -108,7 +109,7 @@ class CoFitConfirmSheet extends StatelessWidget {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => Navigator.of(context).pop(false),
-                    child: Text(cancelLabel),
+                    child: Text(cancelLabel ?? context.l10n.commonCancel),
                   ),
                 ),
                 Expanded(
@@ -134,12 +135,13 @@ class CoFitConfirmSheet extends StatelessWidget {
 
 /// 统一的单字段文本输入 sheet(昵称等简单改名场景)。
 /// 返回 trim 后的文本;取消/空值返回 null。[validator] 返回错误文案则禁用确认。
+/// [confirmLabel] 不传 = 通用的「保存」。
 Future<String?> showCoFitTextInputSheet(
   BuildContext context, {
   required String title,
   required String label,
   String initialValue = '',
-  String confirmLabel = '保存',
+  String? confirmLabel,
   int? maxLength,
   String? Function(String value)? validator,
 }) {
@@ -171,7 +173,7 @@ class _TextInputSheet extends StatefulWidget {
   final String title;
   final String label;
   final String initialValue;
-  final String confirmLabel;
+  final String? confirmLabel;
   final int? maxLength;
   final String? Function(String value)? validator;
 
@@ -240,13 +242,13 @@ class _TextInputSheetState extends State<_TextInputSheet> {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('取消'),
+                    child: Text(context.l10n.commonCancel),
                   ),
                 ),
                 Expanded(
                   child: FilledButton(
                     onPressed: _canSubmit ? _submit : null,
-                    child: Text(widget.confirmLabel),
+                    child: Text(widget.confirmLabel ?? context.l10n.commonSave),
                   ),
                 ),
               ],

@@ -56,12 +56,6 @@ abstract class ActionSessionRecord with _$ActionSessionRecord {
     };
   }
 
-  /// 「中等 · 15 个 · 5 kg」;都没有返回空串。
-  String get prescriptionText => [
-    if (intensityLabel != null && intensityLabel!.isNotEmpty) intensityLabel!,
-    for (final amount in amounts) amount.text,
-  ].join(' · ');
-
   factory ActionSessionRecord.fromMap(Map<String, dynamic> source) {
     return ActionSessionRecord(
       sessionId: (source['sessionId'] ?? '').toString(),
@@ -73,12 +67,13 @@ abstract class ActionSessionRecord with _$ActionSessionRecord {
       durationSec: _asInt(source['durationSec']),
       startedAt: _asDateTime(source['startedAt']) ?? DateTime.now(),
       completedAt: _asDateTime(source['completedAt']) ?? DateTime.now(),
-      status:
-          (source['status'] ?? ActionSessionRecordStatus.completed).toString(),
+      status: (source['status'] ?? ActionSessionRecordStatus.completed)
+          .toString(),
       motionId: (source['motionId']?.toString().trim().isEmpty ?? true)
           ? null
           : source['motionId'].toString().trim(),
-      intensityLabel: source['intensityLabel'] is String &&
+      intensityLabel:
+          source['intensityLabel'] is String &&
               (source['intensityLabel'] as String).isNotEmpty
           ? source['intensityLabel'] as String
           : null,

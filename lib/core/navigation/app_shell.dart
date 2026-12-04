@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/cofit_dimens.dart';
 import '../widget/floating_dock.dart';
 import 'app_shell_index_provider.dart';
@@ -13,15 +14,22 @@ import 'app_shell_index_provider.dart';
 /// 当前 tab 由 [appShellIndexProvider] 承载(深链流程可外部驱动)。
 class AppShell extends ConsumerWidget {
   const AppShell({required this.pages, super.key})
-      : assert(pages.length == destinations.length);
+    : assert(pages.length == destinationCount);
 
-  static const destinations = [
-    DockDestination(icon: Icons.home_rounded, label: '房间'),
-    DockDestination(icon: Icons.style_rounded, label: '牌库'),
-    DockDestination(icon: Icons.person_rounded, label: '我的'),
-  ];
+  /// 槽位数;顺序固定为 房间 / 牌库 / 我的(见 [destinationsOf])。
+  static const destinationCount = 3;
 
-  /// 与 [destinations] 一一对应。
+  /// dock 的三个目的地;标签按当前语言取。
+  static List<DockDestination> destinationsOf(BuildContext context) {
+    final l10n = context.l10n;
+    return [
+      DockDestination(icon: Icons.home_rounded, label: l10n.navRoom),
+      DockDestination(icon: Icons.style_rounded, label: l10n.navLibrary),
+      DockDestination(icon: Icons.person_rounded, label: l10n.navMe),
+    ];
+  }
+
+  /// 与 [destinationsOf] 一一对应。
   final List<Widget> pages;
 
   @override
@@ -37,7 +45,7 @@ class AppShell extends ConsumerWidget {
             top: safeTop + CoFitDimens.spacingSm,
             left: CoFitDimens.spacingLg,
             child: FloatingDock(
-              destinations: AppShell.destinations,
+              destinations: AppShell.destinationsOf(context),
               currentIndex: index,
               onSelect: (next) =>
                   ref.read(appShellIndexProvider.notifier).set(next),

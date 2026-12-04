@@ -1,15 +1,21 @@
 // 演示数据与 SSOT 的一致性(design §3):改 `firestore/card_templates.json`
 // 或 clip 库时,这里会先红。
+//
+// 演示数据本身只有键;卡名 / 昵称是按语言取的文字。SSOT 里的名字是
+// 简体中文,所以名字一项拿简体中文的文案来对。
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cofit/core/l10n/l10n.dart';
 import 'package:cofit/features/avatar/presentation/renderer/motion_clip_library.dart';
 import 'package:cofit/features/room/domain/entity/user_activity_status_entity.dart';
 import 'package:cofit/features/welcome_tour/domain/entity/welcome_tour_demo.dart';
+import 'package:cofit/features/welcome_tour/presentation/welcome_tour_demo_content.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   late Map<String, Map<String, dynamic>> ssot;
+  final zh = lookupAppLocalizations(AppLocale.zhHans);
 
   setUpAll(() {
     final raw = File('firestore/card_templates.json').readAsStringSync();
@@ -21,8 +27,10 @@ void main() {
   });
 
   test('demo cards match the card_templates SSOT field by field', () {
-    expect(WelcomeTourDemo.cards.length, inInclusiveRange(3, 5));
-    for (final card in WelcomeTourDemo.cards) {
+    final cards = welcomeTourCards(zh);
+    expect(cards.length, WelcomeTourDemo.cards.length);
+    expect(cards.length, inInclusiveRange(3, 5));
+    for (final card in cards) {
       final doc = ssot[card.id];
       expect(doc, isNotNull, reason: '${card.id} 不在 SSOT 里');
       expect(card.name, doc!['name'], reason: card.id);
@@ -55,13 +63,14 @@ void main() {
   });
 
   test('sample members are 2–3 active, labelled 示例, with real clips', () {
-    final members = WelcomeTourDemo.sampleMembers;
+    final members = welcomeTourSampleMembers(zh);
+    expect(members.length, WelcomeTourDemo.sampleMembers.length);
     expect(members.length, inInclusiveRange(2, 3));
 
     final demoCardMotions = {for (final c in WelcomeTourDemo.cards) c.motionId};
     final seenMotions = <String>{};
     for (final member in members) {
-      expect(member.nickname, startsWith(WelcomeTourDemo.sampleNickname));
+      expect(member.nickname, startsWith('示例'));
       expect(member.userId, isNot(WelcomeTourDemo.selfUserId));
       final status = member.activityStatus;
       expect(status.activityState, UserActivityState.active);
@@ -78,6 +87,26 @@ void main() {
       );
       expect(status.templateName, doc['name']);
       expect(status.actionKey, doc['type']);
+    }
+  });
+
+  test('demo text exists in every language, with no leftover keys', () {
+    for (final locale in AppLocale.supported) {
+      final l10n = lookupAppLocalizations(locale);
+      for (final card in welcomeTourCards(l10n)) {
+        // 取不到动作名时会退回卡 id(如 jumping_jack)。
+        expect(card.name, isNot(card.id), reason: '$locale ${card.id}');
+      }
+      final nicknames = <String>{};
+      for (final member in welcomeTourSampleMembers(l10n)) {
+        expect(member.nickname, isNotEmpty, reason: '$locale');
+        expect(nicknames.add(member.nickname!), isTrue, reason: '昵称应各不相同');
+        expect(
+          member.activityStatus.templateName,
+          isNotNull,
+          reason: '$locale ${member.userId}',
+        );
+      }
     }
   });
 

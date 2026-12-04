@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../../../core/widget/cofit_confirm_sheet.dart';
-import '../../domain/entity/card_amount.dart';
 import '../../domain/entity/action_deck.dart';
 import '../../domain/entity/action_source.dart';
 import '../../domain/entity/action_template_card.dart';
@@ -12,7 +11,9 @@ import '../../provider/action_deck_repository_provider.dart';
 import '../../provider/action_decks_provider.dart';
 import '../../provider/custom_card_providers.dart';
 import '../action_template_usecase_provider.dart';
-import '../../../avatar/presentation/renderer/motion_clip_library.dart';
+import '../card_prescription_text.dart';
+import '../../../../core/l10n/l10n.dart';
+import '../../../avatar/presentation/motion_names.dart';
 import '../../../avatar/presentation/widget/motion_preview_figure.dart';
 import '../widget/action_type_style.dart';
 import '../widget/card_face_preview.dart';
@@ -25,8 +26,10 @@ class CardDetailSheetView extends ConsumerWidget {
 
   final ActionTemplateCard card;
 
-  static Future<void> show(BuildContext context,
-      {required ActionTemplateCard card}) {
+  static Future<void> show(
+    BuildContext context, {
+    required ActionTemplateCard card,
+  }) {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -49,13 +52,12 @@ class CardDetailSheetView extends ConsumerWidget {
   }
 
   Future<void> _addToDeck(BuildContext context, WidgetRef ref) async {
-    final decks =
-        ref.read(actionDecksProvider).value ?? const <ActionDeck>[];
+    final decks = ref.read(actionDecksProvider).value ?? const <ActionDeck>[];
     if (decks.isEmpty) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(content: Text('还没有牌组,先去「我的卡组」新建一组')),
+          SnackBar(content: Text(context.l10n.actionCardNoDecksYet)),
         );
       return;
     }
@@ -83,14 +85,20 @@ class CardDetailSheetView extends ConsumerWidget {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(
-            SnackBar(content: Text('已加入「${deck.name}」')),
+            SnackBar(
+              content: Text(context.l10n.actionCardAddedToDeck(deck.name)),
+            ),
           );
       }
     } catch (error) {
       if (context.mounted) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text('加入失败:$error')));
+          ..showSnackBar(
+            SnackBar(
+              content: Text(context.l10n.actionCardAddToDeckFailed('$error')),
+            ),
+          );
       }
     }
   }
@@ -104,19 +112,20 @@ class CardDetailSheetView extends ConsumerWidget {
   }
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
-    final decks =
-        ref.read(actionDecksProvider).value ?? const <ActionDeck>[];
+    final decks = ref.read(actionDecksProvider).value ?? const <ActionDeck>[];
     final affected = _decksContaining(decks);
-    final affectedLabel = affected.isEmpty
-        ? '该卡未加入任何牌组。'
-        : '该卡将同时从 ${affected.length} 个牌组'
-            '(${affected.map((d) => d.name).join('、')})中移除全部引用。';
+    final l10n = context.l10n;
 
     final confirmed = await showCoFitConfirmSheet(
       context,
-      title: '删除「${card.name}」?',
-      message: '$affectedLabel此操作不可撤销。',
-      confirmLabel: '删除',
+      title: l10n.actionCardDeleteTitle(card.name),
+      message: affected.isEmpty
+          ? l10n.actionCardDeleteMessageNoDecks
+          : l10n.actionCardDeleteMessageInDecks(
+              affected.length,
+              affected.map((d) => d.name).join(l10n.actionNameListSeparator),
+            ),
+      confirmLabel: l10n.commonDelete,
       danger: true,
       icon: Icons.delete_outline_rounded,
     );
@@ -137,13 +146,17 @@ class CardDetailSheetView extends ConsumerWidget {
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text('已删除「${card.name}」')));
+          ..showSnackBar(
+            SnackBar(content: Text(l10n.actionCardDeleted(card.name))),
+          );
       }
     } catch (error) {
       if (context.mounted) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text('删除失败:$error')));
+          ..showSnackBar(
+            SnackBar(content: Text(l10n.actionCardDeleteFailed('$error'))),
+          );
       }
     }
   }
@@ -152,8 +165,8 @@ class CardDetailSheetView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).extension<CoFitColors>()!;
     final textTheme = Theme.of(context).textTheme;
-    final decks =
-        ref.watch(actionDecksProvider).value ?? const <ActionDeck>[];
+    final l10n = context.l10n;
+    final decks = ref.watch(actionDecksProvider).value ?? const <ActionDeck>[];
     final containing = _decksContaining(decks);
     final isCustom = card.source == ActionSource.custom;
 
@@ -172,9 +185,10 @@ class CardDetailSheetView extends ConsumerWidget {
                   name: card.name,
                   type: card.type,
                   durationSec: card.defaultDurationSec,
-                  intensityLabel:
-                      card.intensityLabel.isEmpty ? null : card.intensityLabel,
-                  amountsText: CardAmount.textOf(card.amounts),
+                  intensityLabel: card.intensityLabel.isEmpty
+                      ? null
+                      : card.intensityLabel,
+                  amountsText: cardAmountsText(l10n, card.amounts),
                   source: card.source,
                   large: true,
                 ),
@@ -190,10 +204,13 @@ class CardDetailSheetView extends ConsumerWidget {
                     ),
                     const SizedBox(height: CoFitDimens.spacingXs),
                     Text(
-                      MotionClipLibrary.nameOf[card.motionId] ??
-                          '${card.type.label}原型',
-                      style: textTheme.labelSmall
-                          ?.copyWith(color: colors.textTertiary),
+                      motionDisplayName(l10n, card.motionId) ??
+                          l10n.actionCardMotionTypeDefault(
+                            card.type.labelOf(l10n),
+                          ),
+                      style: textTheme.labelSmall?.copyWith(
+                        color: colors.textTertiary,
+                      ),
                     ),
                   ],
                 ),
@@ -202,21 +219,22 @@ class CardDetailSheetView extends ConsumerWidget {
             const SizedBox(height: CoFitDimens.spacingMd),
             Text(
               containing.isEmpty
-                  ? '尚未加入任何牌组'
-                  : '已加入 ${containing.length} 个牌组:'
-                      '${containing.map((d) => d.name).join(' · ')}',
+                  ? l10n.actionCardNotInAnyDeck
+                  : l10n.actionCardInDecks(
+                      containing.length,
+                      containing.map((d) => d.name).join(' · '),
+                    ),
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style:
-                  textTheme.bodySmall?.copyWith(color: colors.textTertiary),
+              style: textTheme.bodySmall?.copyWith(color: colors.textTertiary),
             ),
             const SizedBox(height: CoFitDimens.spacingLg),
             SizedBox(
               height: CoFitDimens.sizeMinTapTarget,
               child: FilledButton(
                 onPressed: () => _addToDeck(context, ref),
-                child: const Text('加入牌组'),
+                child: Text(l10n.actionCardAddToDeck),
               ),
             ),
             if (isCustom) ...[
@@ -232,7 +250,7 @@ class CardDetailSheetView extends ConsumerWidget {
                       width: CoFitDimens.borderWidthHairline,
                     ),
                   ),
-                  child: const Text('编辑卡片'),
+                  child: Text(l10n.actionCardEdit),
                 ),
               ),
               const SizedBox(height: CoFitDimens.spacingSm),
@@ -241,20 +259,21 @@ class CardDetailSheetView extends ConsumerWidget {
                 child: TextButton(
                   onPressed: () => _delete(context, ref),
                   style: TextButton.styleFrom(
-                    backgroundColor: colors.statusDanger
-                        .withValues(alpha: CoFitOpacities.dangerFaint),
+                    backgroundColor: colors.statusDanger.withValues(
+                      alpha: CoFitOpacities.dangerFaint,
+                    ),
                     shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(CoFitDimens.radiusMd),
+                      borderRadius: BorderRadius.circular(CoFitDimens.radiusMd),
                       side: BorderSide(
-                        color: colors.statusDanger
-                            .withValues(alpha: CoFitOpacities.dangerBorder),
+                        color: colors.statusDanger.withValues(
+                          alpha: CoFitOpacities.dangerBorder,
+                        ),
                         width: CoFitDimens.borderWidthHairline,
                       ),
                     ),
                   ),
                   child: Text(
-                    '删除该卡',
+                    l10n.actionCardDelete,
                     style: TextStyle(
                       color: colors.statusDanger,
                       fontWeight: CoFitFontWeights.label,
@@ -280,6 +299,7 @@ class _DeckPickerSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CoFitColors>()!;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     return SafeArea(
       child: Padding(
@@ -289,7 +309,7 @@ class _DeckPickerSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              '加入哪个牌组?',
+              l10n.actionCardPickDeckTitle,
               textAlign: TextAlign.center,
               style: textTheme.titleMedium?.copyWith(
                 fontWeight: CoFitFontWeights.heading,
@@ -304,8 +324,9 @@ class _DeckPickerSheet extends StatelessWidget {
                     const SizedBox(height: CoFitDimens.spacingSm),
                 itemBuilder: (context, index) {
                   final deck = decks[index];
-                  final alreadyCount =
-                      deck.cardIds.where((id) => id == cardId).length;
+                  final alreadyCount = deck.cardIds
+                      .where((id) => id == cardId)
+                      .length;
                   return GestureDetector(
                     onTap: () => Navigator.of(context).pop(deck),
                     behavior: HitTestBehavior.opaque,
@@ -313,8 +334,9 @@ class _DeckPickerSheet extends StatelessWidget {
                       padding: const EdgeInsets.all(CoFitDimens.spacingMd),
                       decoration: BoxDecoration(
                         color: colors.bgDeep,
-                        borderRadius:
-                            BorderRadius.circular(CoFitDimens.radiusMd),
+                        borderRadius: BorderRadius.circular(
+                          CoFitDimens.radiusMd,
+                        ),
                         border: Border.all(
                           color: colors.borderSubtle,
                           width: CoFitDimens.borderWidthHairline,
@@ -334,8 +356,8 @@ class _DeckPickerSheet extends StatelessWidget {
                           ),
                           Text(
                             alreadyCount > 0
-                                ? '已有 ×$alreadyCount · 再加一张'
-                                : '${deck.cardIds.length} 张',
+                                ? l10n.actionCardPickDeckAlreadyIn(alreadyCount)
+                                : l10n.actionDeckCardCount(deck.cardIds.length),
                             style: textTheme.labelSmall?.copyWith(
                               color: alreadyCount > 0
                                   ? colors.primaryMain

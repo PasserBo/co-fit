@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../domain/entity/action_template_card.dart';
@@ -123,7 +124,7 @@ class _CardFanState extends State<CardFan> {
         height: CoFitDimens.sizeFanHeight,
         child: Center(
           child: Text(
-            '当前牌组还没有卡',
+            context.l10n.actionFanEmpty,
             style: textTheme.bodySmall?.copyWith(color: colors.textTertiary),
           ),
         ),
@@ -178,7 +179,7 @@ class _CardFanState extends State<CardFan> {
                         cardH +
                         CoFitDimens.spacingXl,
                     child: Text(
-                      '↑ 上滑打出 · ${cards[center].name}',
+                      context.l10n.actionFanSwipeHint(cards[center].name),
                       textAlign: TextAlign.center,
                       style: textTheme.labelSmall?.copyWith(
                         color: colors.textTertiary,
@@ -333,7 +334,9 @@ class _FanCard extends StatelessWidget {
           ),
           const Spacer(),
           Text(
-            '${(card.defaultDurationSec / 60).round().clamp(1, 999)} min',
+            context.l10n.commonDurationMinutes(
+              (card.defaultDurationSec / 60).round().clamp(1, 999),
+            ),
             style: textTheme.labelSmall?.copyWith(color: colors.textTertiary),
             maxLines: 1,
           ),

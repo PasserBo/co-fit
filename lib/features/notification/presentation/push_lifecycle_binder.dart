@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/analytics/analytics_events.dart';
 import '../../../core/analytics/analytics_provider.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/cofit_dimens.dart';
 import '../../../core/widget/cofit_confirm_sheet.dart';
 import '../../invite/provider/pending_invite_provider.dart';
@@ -159,15 +160,19 @@ class _PushLifecycleBinderState extends ConsumerState<PushLifecycleBinder>
     }
   }
 
-  static String _offerMessage({
+  static String _offerMessage(
+    AppLocalizations l10n, {
     required String? roomName,
     required bool isNewRoom,
   }) {
-    final where = roomName == null ? '房间' : '「$roomName」';
-    final what = isNewRoom
-        ? '伙伴加入$where后开始运动,你会第一时间知道。'
-        : '$where里有人开始运动,你会第一时间知道,一起动起来。';
-    return '打开通知,$what不会刷屏,随时可以在「我的」里关闭。';
+    if (isNewRoom) {
+      return roomName == null
+          ? l10n.pushOfferBodyNewRoom
+          : l10n.pushOfferBodyNewRoomNamed(roomName);
+    }
+    return roomName == null
+        ? l10n.pushOfferBodyJoined
+        : l10n.pushOfferBodyJoinedNamed(roomName);
   }
 
   Future<void> _offer({
@@ -194,15 +199,17 @@ class _PushLifecycleBinderState extends ConsumerState<PushLifecycleBinder>
                   AnalyticsEvents.pTrigger: trigger,
                 }),
               );
+              final l10n = context.l10n;
               final accepted = await showCoFitConfirmSheet(
                 context,
-                title: '伙伴开始运动时通知你?',
+                title: l10n.pushOfferTitle,
                 message: _offerMessage(
+                  l10n,
                   roomName: roomName,
                   isNewRoom: isNewRoom,
                 ),
-                confirmLabel: '打开通知',
-                cancelLabel: '以后再说',
+                confirmLabel: l10n.pushOfferConfirm,
+                cancelLabel: l10n.pushOfferLater,
                 icon: Icons.notifications_active_outlined,
               );
               unawaited(

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../../action/presentation/view/workout_history_page_view.dart';
@@ -194,12 +195,14 @@ class _DailyProgressModuleViewState
             },
       child: DailyProgressSummary(
         progress: shown,
-        hint: recommended == null ? null : '从今日推荐开始',
+        hint: recommended == null
+            ? null
+            : context.l10n.dailyGoalStartFromRecommendation,
         animate: animate,
         pulseTick: animate ? _pulseTick : 0,
         trailing: IconButton(
           key: const ValueKey('daily_progress_edit_target'),
-          tooltip: '调整今日目标',
+          tooltip: context.l10n.dailyGoalEditTargetTooltip,
           onPressed: () => _pickTarget(shown),
           icon: Icon(Icons.tune, color: colors.textTertiary),
           constraints: const BoxConstraints(

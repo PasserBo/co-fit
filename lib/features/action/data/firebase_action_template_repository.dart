@@ -15,7 +15,7 @@ class FirebaseActionTemplateRepository implements ActionTemplateRepository {
   Future<List<ActionTemplateCard>> getTemplateCards() async {
     final snapshot = await _firestore.collection('card_templates').get();
     if (snapshot.docs.isEmpty) {
-      throw StateError('未配置模板卡');
+      throw StateError('No card templates configured');
     }
 
     return snapshot.docs.map(_toTemplateCard).toList(growable: false);
@@ -72,7 +72,9 @@ class FirebaseActionTemplateRepository implements ActionTemplateRepository {
     if (value is String && value.trim().isNotEmpty) {
       return value.trim();
     }
-    throw StateError('模板卡 $templateId 缺少有效字段: $fieldName');
+    throw StateError(
+      'Card template $templateId has no valid field: $fieldName',
+    );
   }
 
   int _readRequiredInt(
@@ -86,7 +88,9 @@ class FirebaseActionTemplateRepository implements ActionTemplateRepository {
     if (value is double) {
       return value.toInt();
     }
-    throw StateError('模板卡 $templateId 缺少有效字段: $fieldName');
+    throw StateError(
+      'Card template $templateId has no valid field: $fieldName',
+    );
   }
 
   Map<String, dynamic> _readMap(Object? value) {

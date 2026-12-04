@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../../../core/widget/cofit_confirm_sheet.dart';
@@ -41,7 +42,7 @@ class _CardLibraryPageState extends ConsumerState<CardLibraryPage> {
   Future<void> _createCard() async {
     final created = await CustomCardFormSheetView.show(context);
     if (created == true && mounted) {
-      _toast('已创建');
+      _toast(context.l10n.actionCardCreated);
     }
   }
 
@@ -60,22 +61,23 @@ class _CardLibraryPageState extends ConsumerState<CardLibraryPage> {
   Future<void> _createDeck() async {
     final name = await showDeckNameDialog(
       context,
-      title: '新建牌组',
-      confirmLabel: '创建',
+      title: context.l10n.actionDeckNew,
+      confirmLabel: context.l10n.actionDeckCreateConfirm,
     );
     if (name == null || !mounted) {
       return;
     }
     try {
-      final deck =
-          await ref.read(createDeckUsecaseProvider).execute(name: name);
+      final deck = await ref
+          .read(createDeckUsecaseProvider)
+          .execute(name: name);
       ref.invalidate(actionDecksProvider);
       if (mounted) {
         _openDeckDetail(deck);
       }
     } catch (error) {
       if (mounted) {
-        _toast('创建失败:$error');
+        _toast(context.l10n.actionDeckCreateFailed('$error'));
       }
     }
   }
@@ -86,13 +88,13 @@ class _CardLibraryPageState extends ConsumerState<CardLibraryPage> {
         await ref.read(actionDeckRepositoryProvider).setActiveDeckId(deck.id);
         ref.invalidate(activeDeckIdProvider);
         if (mounted) {
-          _toast('「${deck.name}」已设为当前使用');
+          _toast(context.l10n.actionDeckSetActiveDone(deck.name));
         }
       case DeckMenuAction.rename:
         final name = await showDeckNameDialog(
           context,
-          title: '重命名牌组',
-          confirmLabel: '保存',
+          title: context.l10n.actionDeckRenameTitle,
+          confirmLabel: context.l10n.commonSave,
           initialName: deck.name,
         );
         if (name == null || name == deck.name || !mounted) {
@@ -105,7 +107,7 @@ class _CardLibraryPageState extends ConsumerState<CardLibraryPage> {
           ref.invalidate(actionDecksProvider);
         } catch (error) {
           if (mounted) {
-            _toast('重命名失败:$error');
+            _toast(context.l10n.actionDeckRenameFailed('$error'));
           }
         }
       case DeckMenuAction.delete:
@@ -127,15 +129,16 @@ class _CardLibraryPageState extends ConsumerState<CardLibraryPage> {
       }
     }
 
+    final l10n = context.l10n;
     final confirmed = await showCoFitConfirmSheet(
       context,
-      title: '删除牌组「${deck.name}」?',
-      message: isActive
-          ? '该组正在使用中,删除后当前使用将切换为'
-              '${successor == null ? '空' : '「${successor.name}」'}。'
-              '此操作不可撤销。'
-          : '此操作不可撤销。',
-      confirmLabel: '删除',
+      title: l10n.actionDeckDeleteTitle(deck.name),
+      message: !isActive
+          ? l10n.actionDeckDeleteMessage
+          : (successor == null
+                ? l10n.actionDeckDeleteMessageActiveNone
+                : l10n.actionDeckDeleteMessageActiveNext(successor.name)),
+      confirmLabel: l10n.commonDelete,
       danger: true,
       icon: Icons.delete_outline_rounded,
     );
@@ -150,13 +153,13 @@ class _CardLibraryPageState extends ConsumerState<CardLibraryPage> {
       if (mounted) {
         _toast(
           isActive && successor != null
-              ? '已删除「${deck.name}」· 当前使用切换为 ${successor.name}'
-              : '已删除「${deck.name}」',
+              ? l10n.actionDeckDeletedSwitched(deck.name, successor.name)
+              : l10n.actionDeckDeleted(deck.name),
         );
       }
     } catch (error) {
       if (mounted) {
-        _toast('删除失败:$error');
+        _toast(l10n.actionDeckDeleteFailed('$error'));
       }
     }
   }
@@ -181,7 +184,10 @@ class _CardLibraryPageState extends ConsumerState<CardLibraryPage> {
                 CoFitDimens.spacingSm,
               ),
               child: LibrarySegmentedControl(
-                labels: const ['牌库', '我的卡组'],
+                labels: [
+                  context.l10n.actionLibraryTabCards,
+                  context.l10n.actionLibraryTabDecks,
+                ],
                 index: _tabIndex,
                 onChanged: (index) => setState(() => _tabIndex = index),
               ),
@@ -256,13 +262,12 @@ class _ErrorRetry extends StatelessWidget {
         children: [
           Text(
             message,
-            style: Theme.of(context)
-                .textTheme
-                .bodySmall
-                ?.copyWith(color: colors.textTertiary),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: colors.textTertiary),
             textAlign: TextAlign.center,
           ),
-          TextButton(onPressed: onRetry, child: const Text('重试')),
+          TextButton(onPressed: onRetry, child: Text(context.l10n.commonRetry)),
         ],
       ),
     );

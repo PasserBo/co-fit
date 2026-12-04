@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
+import '../../../../core/l10n/l10n.dart';
+import '../../../avatar/presentation/motion_names.dart';
 import '../../../avatar/presentation/renderer/motion_clip_library.dart';
 import '../../../avatar/presentation/widget/motion_preview_figure.dart';
 import '../../domain/entity/action_type.dart';
@@ -49,6 +51,7 @@ class MotionPickerSheet extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final orderedTypes = [type, ...ActionType.values.where((t) => t != type)];
     final exercises = MotionClipLibrary.exercises;
+    final l10n = context.l10n;
 
     return SafeArea(
       child: Padding(
@@ -58,7 +61,7 @@ class MotionPickerSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              '选择动作',
+              l10n.actionMotionPickerTitle,
               textAlign: TextAlign.center,
               style: textTheme.titleMedium?.copyWith(
                 fontWeight: CoFitFontWeights.heading,
@@ -66,7 +69,7 @@ class MotionPickerSheet extends StatelessWidget {
             ),
             const SizedBox(height: CoFitDimens.spacingSm),
             Text(
-              '小人在房间里会做这个动作;不选则按类型默认。',
+              l10n.actionMotionPickerHint,
               textAlign: TextAlign.center,
               style: textTheme.bodySmall?.copyWith(color: colors.textTertiary),
             ),
@@ -77,12 +80,12 @@ class MotionPickerSheet extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _Section(
-                      title: '默认',
+                      title: l10n.actionMotionPickerDefaultSection,
                       children: [
                         _MotionTile(
                           type: type,
                           motionId: null,
-                          label: '按类型原型',
+                          label: l10n.actionMotionPickerTypeDefault,
                           selected: selected == null,
                           onTap: () =>
                               Navigator.of(context).pop(useTypeDefault),
@@ -91,7 +94,7 @@ class MotionPickerSheet extends StatelessWidget {
                     ),
                     for (final t in orderedTypes)
                       _Section(
-                        title: t.label,
+                        title: t.labelOf(l10n),
                         children: [
                           for (final clip in exercises)
                             if (MotionClipLibrary.typeOf[clip.id] == t)
@@ -99,8 +102,7 @@ class MotionPickerSheet extends StatelessWidget {
                                 type: t,
                                 motionId: clip.id,
                                 label:
-                                    MotionClipLibrary.nameOf[clip.id] ??
-                                    clip.id,
+                                    motionDisplayName(l10n, clip.id) ?? clip.id,
                                 selected: selected == clip.id,
                                 onTap: () => Navigator.of(context).pop(clip.id),
                               ),

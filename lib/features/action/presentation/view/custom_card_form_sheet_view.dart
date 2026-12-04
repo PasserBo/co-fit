@@ -8,11 +8,15 @@ import '../../../../core/widget/cofit_confirm_sheet.dart';
 import '../../domain/entity/card_amount.dart';
 import '../../domain/entity/action_template_card.dart';
 import '../../domain/entity/action_type.dart';
+import '../../domain/entity/card_intensity.dart';
 import '../../provider/custom_card_providers.dart';
+import '../../../../core/l10n/l10n.dart';
+import '../../../avatar/presentation/motion_names.dart';
 import '../../../avatar/presentation/renderer/motion_clip_library.dart';
 import '../../../avatar/presentation/widget/motion_preview_figure.dart';
 import '../../usecase/create_custom_card_usecase.dart';
 import '../action_template_usecase_provider.dart';
+import '../card_prescription_text.dart';
 import '../widget/action_type_style.dart';
 import '../widget/card_face_preview.dart';
 import '../widget/motion_picker_sheet.dart';
@@ -27,8 +31,10 @@ class CustomCardFormSheetView extends ConsumerStatefulWidget {
   /// 非 null = 编辑模式(仅自建卡,#16b 入口)。
   final ActionTemplateCard? editing;
 
-  static Future<bool?> show(BuildContext context,
-      {ActionTemplateCard? editing}) {
+  static Future<bool?> show(
+    BuildContext context, {
+    ActionTemplateCard? editing,
+  }) {
     return showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
@@ -51,10 +57,10 @@ class CustomCardFormSheetView extends ConsumerStatefulWidget {
 class _CustomCardFormSheetViewState
     extends ConsumerState<CustomCardFormSheetView> {
   static const _durationPresets = [30, 45, 60, 90, 120];
-  static const _intensityLabels = ['轻松', '中等', '挑战'];
 
-  late final TextEditingController _nameController =
-      TextEditingController(text: widget.editing?.name ?? '');
+  late final TextEditingController _nameController = TextEditingController(
+    text: widget.editing?.name ?? '',
+  );
   late final TextEditingController _customDurationController =
       TextEditingController();
 
@@ -63,18 +69,21 @@ class _CustomCardFormSheetViewState
   late int? _presetDurationSec = widget.editing == null
       ? _durationPresets.first
       : (_durationPresets.contains(widget.editing!.defaultDurationSec)
-          ? widget.editing!.defaultDurationSec
-          : null);
+            ? widget.editing!.defaultDurationSec
+            : null);
+
+  /// 强度:存进卡片的值([CardIntensity] 或卡上原有的别的标签),不是显示文字。
   late String? _intensity = widget.editing?.intensityLabel.isNotEmpty == true
       ? widget.editing!.intensityLabel
       : null;
+
   /// 卡上的量(可选、可多选):种类 key → 这一项。
   late final Map<String, CardAmount> _amounts = {
     for (final amount in widget.editing?.amounts ?? const <CardAmount>[])
       amount.kind: amount,
   };
   bool _isSubmitting = false;
-  String? _errorMessage;
+  bool _saveFailed = false;
 
   /// 按种类清单的顺序;清单里没有的(以后删掉的种类)排在后面,不丢。
   List<CardAmount> get _amountList => [
@@ -92,14 +101,15 @@ class _CustomCardFormSheetViewState
       setState(() => _amounts.remove(kind.key));
       return;
     }
+    final l10n = context.l10n;
     final typed = await showCoFitTextInputSheet(
       context,
-      title: kind.label,
-      label: '${kind.label}(${kind.unit})',
-      confirmLabel: '确定',
+      title: cardAmountKindName(l10n, kind.key),
+      label: cardAmountInputLabel(l10n, kind),
+      confirmLabel: l10n.actionCardFormAmountConfirm,
       maxLength: 7,
       validator: (value) => CardAmount.tryParseValue(value) == null
-          ? '请输入大于 0 的数字'
+          ? l10n.actionCardFormAmountInvalid
           : null,
     );
     final parsed = typed == null ? null : CardAmount.tryParseValue(typed);
@@ -142,8 +152,10 @@ class _CustomCardFormSheetViewState
   bool get _canSubmit => _isNameValid && _durationSec > 0 && !_isSubmitting;
 
   String get _motionLabel => _motionId == null
-      ? '按类型原型(${_type.label})'
-      : (MotionClipLibrary.nameOf[_motionId] ?? _motionId!);
+      ? context.l10n.actionCardFormMotionTypeDefault(
+          _type.labelOf(context.l10n),
+        )
+      : (motionDisplayName(context.l10n, _motionId) ?? _motionId!);
 
   void _selectType(ActionType type) {
     setState(() {
@@ -172,12 +184,14 @@ class _CustomCardFormSheetViewState
   Future<void> _submit() async {
     setState(() {
       _isSubmitting = true;
-      _errorMessage = null;
+      _saveFailed = false;
     });
     try {
       final editing = widget.editing;
       if (editing == null) {
-        await ref.read(createCustomCardUsecaseProvider).execute(
+        await ref
+            .read(createCustomCardUsecaseProvider)
+            .execute(
               name: _trimmedName,
               rawType: _type.name,
               durationSec: _durationSec,
@@ -185,7 +199,9 @@ class _CustomCardFormSheetViewState
               motionId: _motionId,
             );
       } else {
-        await ref.read(updateCustomCardUsecaseProvider).execute(
+        await ref
+            .read(updateCustomCardUsecaseProvider)
+            .execute(
               card: editing,
               name: _trimmedName,
               rawType: _type.name,
@@ -203,7 +219,7 @@ class _CustomCardFormSheetViewState
       if (mounted) {
         setState(() {
           _isSubmitting = false;
-          _errorMessage = '保存失败,请重试。';
+          _saveFailed = true;
         });
       }
     }
@@ -214,6 +230,7 @@ class _CustomCardFormSheetViewState
     final colors = Theme.of(context).extension<CoFitColors>()!;
     final textTheme = Theme.of(context).textTheme;
     final isEditing = widget.editing != null;
+    final l10n = context.l10n;
 
     return SafeArea(
       child: Padding(
@@ -230,7 +247,7 @@ class _CustomCardFormSheetViewState
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                isEditing ? '编辑卡片' : '创建卡片',
+                isEditing ? l10n.actionCardEdit : l10n.actionCardCreate,
                 textAlign: TextAlign.center,
                 style: textTheme.titleMedium?.copyWith(
                   fontWeight: CoFitFontWeights.heading,
@@ -243,20 +260,20 @@ class _CustomCardFormSheetViewState
                   type: _type,
                   durationSec: _durationSec,
                   intensityLabel: _intensity,
-                  amountsText: CardAmount.textOf(_amountList),
+                  amountsText: cardAmountsText(l10n, _amountList),
                 ),
               ),
               const SizedBox(height: CoFitDimens.spacingLg),
-              _FieldLabel('名称'),
+              _FieldLabel(l10n.actionCardFormName),
               TextField(
                 controller: _nameController,
                 enabled: !_isSubmitting,
                 maxLength: CreateCustomCardUsecase.nameMaxLength,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                  hintText: '如:壶铃摆荡',
-                  enabledBorder: !_isNameValid &&
-                          _nameController.text.isNotEmpty
+                  hintText: l10n.actionCardFormNameHint,
+                  enabledBorder:
+                      !_isNameValid && _nameController.text.isNotEmpty
                       ? OutlineInputBorder(
                           borderSide: BorderSide(
                             color: colors.statusDanger,
@@ -267,7 +284,7 @@ class _CustomCardFormSheetViewState
                 ),
               ),
               const SizedBox(height: CoFitDimens.spacingMd),
-              _FieldLabel('类型'),
+              _FieldLabel(l10n.actionCardFormType),
               Row(
                 spacing: CoFitDimens.spacingSm,
                 children: [
@@ -276,15 +293,13 @@ class _CustomCardFormSheetViewState
                       child: _TypeChip(
                         type: type,
                         selected: _type == type,
-                        onTap: _isSubmitting
-                            ? null
-                            : () => _selectType(type),
+                        onTap: _isSubmitting ? null : () => _selectType(type),
                       ),
                     ),
                 ],
               ),
               const SizedBox(height: CoFitDimens.spacingLg),
-              _FieldLabel('动作'),
+              _FieldLabel(l10n.actionCardFormMotion),
               _MotionRow(
                 type: _type,
                 motionId: _motionId,
@@ -292,21 +307,25 @@ class _CustomCardFormSheetViewState
                 onTap: _isSubmitting ? null : _pickMotion,
               ),
               const SizedBox(height: CoFitDimens.spacingLg),
-              _FieldLabel('时长'),
+              _FieldLabel(l10n.actionCardFormDuration),
               Wrap(
                 spacing: CoFitDimens.spacingSm,
                 runSpacing: CoFitDimens.spacingSm,
                 children: [
                   for (final preset in _durationPresets)
                     _SelectChip(
-                      label: preset < 60 ? '${preset}s' : '${preset ~/ 60}min',
+                      label: preset < Duration.secondsPerMinute
+                          ? l10n.actionCardFormPresetSeconds(preset)
+                          : l10n.actionCardFormPresetMinutes(
+                              preset ~/ Duration.secondsPerMinute,
+                            ),
                       selected: _presetDurationSec == preset,
                       onTap: _isSubmitting
                           ? null
                           : () => setState(() => _presetDurationSec = preset),
                     ),
                   _SelectChip(
-                    label: '自定义',
+                    label: l10n.actionCardFormDurationCustom,
                     selected: _isCustomDuration,
                     onTap: _isSubmitting
                         ? null
@@ -322,31 +341,32 @@ class _CustomCardFormSheetViewState
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(
-                    labelText: '自定义时长(秒)',
+                  decoration: InputDecoration(
+                    labelText: l10n.actionCardFormDurationCustomLabel,
                   ),
                 ),
               ],
               const SizedBox(height: CoFitDimens.spacingLg),
-              _FieldLabel('强度标签(可选)'),
+              _FieldLabel(l10n.actionCardFormIntensity),
               Wrap(
                 spacing: CoFitDimens.spacingSm,
                 children: [
-                  for (final label in _intensityLabels)
+                  for (final stored in CardIntensity.all)
                     _SelectChip(
-                      label: label,
-                      selected: _intensity == label,
+                      label: cardIntensityName(l10n, stored),
+                      selected: _intensity == stored,
                       onTap: _isSubmitting
                           ? null
                           : () => setState(
-                                () => _intensity =
-                                    _intensity == label ? null : label,
-                              ),
+                              () => _intensity = _intensity == stored
+                                  ? null
+                                  : stored,
+                            ),
                     ),
                 ],
               ),
               const SizedBox(height: CoFitDimens.spacingLg),
-              _FieldLabel('做多少(可选,可多选)'),
+              _FieldLabel(l10n.actionCardFormAmounts),
               Wrap(
                 spacing: CoFitDimens.spacingSm,
                 runSpacing: CoFitDimens.spacingSm,
@@ -355,8 +375,11 @@ class _CustomCardFormSheetViewState
                     _SelectChip(
                       key: ValueKey('card_amount_${kind.key}'),
                       label: _amounts[kind.key] == null
-                          ? kind.label
-                          : '${kind.label} ${_amounts[kind.key]!.text}',
+                          ? cardAmountKindName(l10n, kind.key)
+                          : l10n.actionCardFormAmountChipSelected(
+                              cardAmountKindName(l10n, kind.key),
+                              cardAmountText(l10n, _amounts[kind.key]!),
+                            ),
                       selected: _amounts.containsKey(kind.key),
                       onTap: _isSubmitting ? null : () => _toggleAmount(kind),
                     ),
@@ -368,10 +391,12 @@ class _CustomCardFormSheetViewState
                 child: FilledButton(
                   onPressed: _canSubmit ? _submit : null,
                   style: FilledButton.styleFrom(
-                    disabledBackgroundColor: colors.primaryMain
-                        .withValues(alpha: CoFitOpacities.disabledFill),
-                    disabledForegroundColor: colors.primaryOn
-                        .withValues(alpha: CoFitOpacities.disabledOn),
+                    disabledBackgroundColor: colors.primaryMain.withValues(
+                      alpha: CoFitOpacities.disabledFill,
+                    ),
+                    disabledForegroundColor: colors.primaryOn.withValues(
+                      alpha: CoFitOpacities.disabledOn,
+                    ),
                   ),
                   child: _isSubmitting
                       ? SizedBox(
@@ -382,13 +407,17 @@ class _CustomCardFormSheetViewState
                             color: colors.primaryOn,
                           ),
                         )
-                      : Text(isEditing ? '保存修改' : '创建卡片'),
+                      : Text(
+                          isEditing
+                              ? l10n.actionCardFormSaveChanges
+                              : l10n.actionCardCreate,
+                        ),
                 ),
               ),
-              if (_errorMessage != null) ...[
+              if (_saveFailed) ...[
                 const SizedBox(height: CoFitDimens.spacingMd),
                 Text(
-                  _errorMessage!,
+                  l10n.actionCardFormSaveFailed,
                   textAlign: TextAlign.center,
                   style: TextStyle(color: colors.statusDanger),
                 ),
@@ -422,8 +451,9 @@ class _MotionRow extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
-        constraints:
-            const BoxConstraints(minHeight: CoFitDimens.sizeMinTapTarget),
+        constraints: const BoxConstraints(
+          minHeight: CoFitDimens.sizeMinTapTarget,
+        ),
         padding: const EdgeInsets.symmetric(
           horizontal: CoFitDimens.spacingMd,
           vertical: CoFitDimens.spacingSm,
@@ -449,9 +479,9 @@ class _MotionRow extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: colors.textPrimary,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: colors.textPrimary),
               ),
             ),
             Icon(Icons.chevron_right, color: colors.textTertiary),
@@ -476,20 +506,16 @@ class _FieldLabel extends StatelessWidget {
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: colors.textTertiary,
-              fontWeight: CoFitFontWeights.label,
-            ),
+          color: colors.textTertiary,
+          fontWeight: CoFitFontWeights.label,
+        ),
       ),
     );
   }
 }
 
 class _TypeChip extends StatelessWidget {
-  const _TypeChip({
-    required this.type,
-    required this.selected,
-    this.onTap,
-  });
+  const _TypeChip({required this.type, required this.selected, this.onTap});
 
   final ActionType type;
   final bool selected;
@@ -504,8 +530,7 @@ class _TypeChip extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
-        padding:
-            const EdgeInsets.symmetric(vertical: CoFitDimens.spacingSm),
+        padding: const EdgeInsets.symmetric(vertical: CoFitDimens.spacingSm),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: selected ? type.subtleOf(colors) : colors.bgDeep,
@@ -518,13 +543,13 @@ class _TypeChip extends StatelessWidget {
           ),
         ),
         child: Text(
-          type.label,
+          type.labelOf(context.l10n),
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: selected ? typeColor : colors.textSecondary,
-                fontWeight: selected
-                    ? CoFitFontWeights.heading
-                    : CoFitFontWeights.label,
-              ),
+            color: selected ? typeColor : colors.textSecondary,
+            fontWeight: selected
+                ? CoFitFontWeights.heading
+                : CoFitFontWeights.label,
+          ),
         ),
       ),
     );
@@ -568,12 +593,11 @@ class _SelectChip extends StatelessWidget {
         child: Text(
           label,
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color:
-                    selected ? colors.primaryMain : colors.textSecondary,
-                fontWeight: selected
-                    ? CoFitFontWeights.heading
-                    : CoFitFontWeights.label,
-              ),
+            color: selected ? colors.primaryMain : colors.textSecondary,
+            fontWeight: selected
+                ? CoFitFontWeights.heading
+                : CoFitFontWeights.label,
+          ),
         ),
       ),
     );

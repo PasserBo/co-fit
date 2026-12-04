@@ -20,7 +20,7 @@ void main() {
     );
     expect(progress.current, 1);
     expect(progress.target, 2);
-    expect(progress.unit, '张');
+    expect(progress.unit, DailyProgressUnits.cards);
     expect(progress.reached, isFalse);
     expect(progress.remaining, 1);
     expect(progress.fraction, 0.5);
@@ -73,7 +73,7 @@ void main() {
       target: 5,
     );
     expect(progress.current, 2); // 135 秒 → 2 分钟
-    expect(progress.unit, '分钟');
+    expect(progress.unit, DailyProgressUnits.minutes);
   });
 
   test('localDayOf 取本地日历日的零点', () {

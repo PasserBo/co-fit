@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../usecase/create_deck_usecase.dart';
@@ -39,8 +40,9 @@ class _DeckNameDialog extends StatefulWidget {
 }
 
 class _DeckNameDialogState extends State<_DeckNameDialog> {
-  late final TextEditingController _controller =
-      TextEditingController(text: widget.initialName);
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initialName,
+  );
 
   @override
   void dispose() {
@@ -50,8 +52,7 @@ class _DeckNameDialogState extends State<_DeckNameDialog> {
 
   String get _trimmed => _controller.text.trim();
 
-  bool get _isOverLimit =>
-      _trimmed.length > CreateDeckUsecase.nameMaxLength;
+  bool get _isOverLimit => _trimmed.length > CreateDeckUsecase.nameMaxLength;
 
   bool get _isValid => _trimmed.isNotEmpty && !_isOverLimit;
 
@@ -71,7 +72,7 @@ class _DeckNameDialogState extends State<_DeckNameDialog> {
             autofocus: true,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
-              labelText: '牌组名',
+              labelText: context.l10n.actionDeckNameLabel,
               enabledBorder: _isOverLimit
                   ? OutlineInputBorder(
                       borderSide: BorderSide(
@@ -83,19 +84,17 @@ class _DeckNameDialogState extends State<_DeckNameDialog> {
               counterText:
                   '${_trimmed.length}/${CreateDeckUsecase.nameMaxLength}',
               counterStyle: textTheme.labelSmall?.copyWith(
-                color: _isOverLimit
-                    ? colors.statusDanger
-                    : colors.textDisabled,
+                color: _isOverLimit ? colors.statusDanger : colors.textDisabled,
               ),
             ),
           ),
           if (!_isValid && _controller.text.isNotEmpty) ...[
             const SizedBox(height: CoFitDimens.spacingXs),
             Text(
-              '名称需为 1–${CreateDeckUsecase.nameMaxLength} 字',
-              style: textTheme.labelSmall?.copyWith(
-                color: colors.statusDanger,
+              context.l10n.actionDeckNameInvalid(
+                CreateDeckUsecase.nameMaxLength,
               ),
+              style: textTheme.labelSmall?.copyWith(color: colors.statusDanger),
             ),
           ],
         ],
@@ -103,16 +102,22 @@ class _DeckNameDialogState extends State<_DeckNameDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text('取消', style: TextStyle(color: colors.textSecondary)),
+          child: Text(
+            context.l10n.commonCancel,
+            style: TextStyle(color: colors.textSecondary),
+          ),
         ),
         FilledButton(
-          onPressed:
-              _isValid ? () => Navigator.of(context).pop(_trimmed) : null,
+          onPressed: _isValid
+              ? () => Navigator.of(context).pop(_trimmed)
+              : null,
           style: FilledButton.styleFrom(
-            disabledBackgroundColor: colors.primaryMain
-                .withValues(alpha: CoFitOpacities.disabledFill),
-            disabledForegroundColor: colors.primaryOn
-                .withValues(alpha: CoFitOpacities.disabledOn),
+            disabledBackgroundColor: colors.primaryMain.withValues(
+              alpha: CoFitOpacities.disabledFill,
+            ),
+            disabledForegroundColor: colors.primaryOn.withValues(
+              alpha: CoFitOpacities.disabledOn,
+            ),
           ),
           child: Text(widget.confirmLabel),
         ),

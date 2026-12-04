@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../domain/entity/action_source.dart';
 import '../../domain/entity/action_type.dart';
+import '../card_prescription_text.dart';
 import 'action_type_style.dart';
 
 /// 卡面预览(纯展示,#16a 实时预览 / #16b 详情大图共用):
@@ -24,6 +26,8 @@ class CardFacePreview extends StatelessWidget {
   final String name;
   final ActionType type;
   final int durationSec;
+
+  /// 卡上存着的强度标签(不是显示文字);认得出的档位按界面语言显示。
   final String? intensityLabel;
 
   /// 卡上的量(「15 个 · 5 kg」);null 或空 = 不显示这一行。
@@ -33,12 +37,12 @@ class CardFacePreview extends StatelessWidget {
   final ActionSource? source;
   final bool large;
 
-  String get _durationLabel {
-    if (durationSec < 60) {
-      return '$durationSec s';
+  String _durationLabel(AppLocalizations l10n) {
+    if (durationSec < Duration.secondsPerMinute) {
+      return l10n.actionDurationSeconds(durationSec);
     }
-    final minutes = (durationSec / 60).round();
-    return '$minutes min';
+    final minutes = (durationSec / Duration.secondsPerMinute).round();
+    return l10n.commonDurationMinutes(minutes);
   }
 
   @override
@@ -46,22 +50,23 @@ class CardFacePreview extends StatelessWidget {
     final colors = Theme.of(context).extension<CoFitColors>()!;
     final textTheme = Theme.of(context).textTheme;
     final typeColor = type.mainOf(colors);
+    final l10n = context.l10n;
 
     final meta = [
-      type.label,
-      _durationLabel,
+      type.labelOf(l10n),
+      _durationLabel(l10n),
       if (intensityLabel != null && intensityLabel!.isNotEmpty)
-        intensityLabel!,
+        cardIntensityName(l10n, intensityLabel!),
     ].join(' · ');
 
     // 小屏 375 下创建预览缩窄(#16a 附注)。
-    final compact = MediaQuery.sizeOf(context).width <=
-        CoFitDimens.sizeAuthFormMaxWidth;
+    final compact =
+        MediaQuery.sizeOf(context).width <= CoFitDimens.sizeAuthFormMaxWidth;
     final width = large
         ? CoFitDimens.sizeCardPreviewLg
         : (compact
-            ? CoFitDimens.sizeCardPreviewCompact
-            : CoFitDimens.sizeCardPreview);
+              ? CoFitDimens.sizeCardPreviewCompact
+              : CoFitDimens.sizeCardPreview);
 
     return Container(
       width: width,
@@ -95,8 +100,9 @@ class CardFacePreview extends StatelessWidget {
                       height: CoFitDimens.sizeCardIconBlock,
                       decoration: BoxDecoration(
                         color: type.subtleOf(colors),
-                        borderRadius:
-                            BorderRadius.circular(CoFitDimens.radiusSm),
+                        borderRadius: BorderRadius.circular(
+                          CoFitDimens.radiusSm,
+                        ),
                       ),
                       child: Icon(
                         type.icon,
@@ -109,10 +115,8 @@ class CardFacePreview extends StatelessWidget {
                 ),
                 const SizedBox(height: CoFitDimens.spacingSm),
                 Text(
-                  name.isEmpty ? '未命名' : name,
-                  style: (large
-                          ? textTheme.titleMedium
-                          : textTheme.labelLarge)
+                  name.isEmpty ? l10n.actionCardUnnamed : name,
+                  style: (large ? textTheme.titleMedium : textTheme.labelLarge)
                       ?.copyWith(fontWeight: CoFitFontWeights.heading),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -120,8 +124,9 @@ class CardFacePreview extends StatelessWidget {
                 const SizedBox(height: CoFitDimens.spacingXs),
                 Text(
                   meta,
-                  style: textTheme.labelSmall
-                      ?.copyWith(color: colors.textTertiary),
+                  style: textTheme.labelSmall?.copyWith(
+                    color: colors.textTertiary,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -130,8 +135,9 @@ class CardFacePreview extends StatelessWidget {
                   Text(
                     amountsText!,
                     key: const ValueKey('card_face_amounts'),
-                    style: textTheme.labelSmall
-                        ?.copyWith(color: colors.textSecondary),
+                    style: textTheme.labelSmall?.copyWith(
+                      color: colors.textSecondary,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -154,10 +160,11 @@ class _SourceBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CoFitColors>()!;
     final isCustom = source == ActionSource.custom;
+    final l10n = context.l10n;
     final label = switch (source) {
-      ActionSource.official => '官方',
-      ActionSource.custom => '自建',
-      ActionSource.friendShared => '好友',
+      ActionSource.official => l10n.actionCardSourceOfficial,
+      ActionSource.custom => l10n.actionCardSourceCustom,
+      ActionSource.friendShared => l10n.actionCardSourceFriend,
     };
     final color = switch (source) {
       ActionSource.official => colors.textTertiary,
@@ -177,10 +184,10 @@ class _SourceBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: Theme.of(context)
-            .textTheme
-            .labelSmall
-            ?.copyWith(color: color, fontWeight: CoFitFontWeights.label),
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: color,
+          fontWeight: CoFitFontWeights.label,
+        ),
       ),
     );
   }

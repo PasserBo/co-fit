@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../../../core/widget/cofit_confirm_sheet.dart';
 import '../../../action/domain/entity/action_session_record.dart';
+import '../../../action/presentation/card_prescription_text.dart';
 import '../../provider/workout_memo_providers.dart';
 import 'memo_editor_view.dart';
 
@@ -27,17 +29,12 @@ class WorkoutMemoSheetView extends ConsumerWidget {
 
   final ActionSessionRecord record;
 
-  String _when(DateTime time) {
-    final t = time.toLocal();
-    String two(int v) => v.toString().padLeft(2, '0');
-    return '${t.month}月${t.day}日 ${two(t.hour)}:${two(t.minute)}';
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).extension<CoFitColors>()!;
     final textTheme = Theme.of(context).textTheme;
     final memo = ref.watch(workoutMemoMapProvider)[record.sessionId];
+    final l10n = context.l10n;
     final minutes = (record.durationSec / Duration.secondsPerMinute)
         .round()
         .clamp(1, 999);
@@ -67,9 +64,10 @@ class WorkoutMemoSheetView extends ConsumerWidget {
             const SizedBox(height: CoFitDimens.spacingXs),
             Text(
               [
-                _when(record.completedAt),
-                '$minutes min',
-                if (record.prescriptionText.isNotEmpty) record.prescriptionText,
+                l10n.monthDayTime(record.completedAt),
+                l10n.commonDurationMinutes(minutes),
+                if (sessionPrescriptionText(l10n, record).isNotEmpty)
+                  sessionPrescriptionText(l10n, record),
               ].join(' · '),
               style: textTheme.bodySmall?.copyWith(color: colors.textTertiary),
             ),
@@ -93,9 +91,9 @@ class WorkoutMemoSheetView extends ConsumerWidget {
                 onPressed: () async {
                   final confirmed = await showCoFitConfirmSheet(
                     context,
-                    title: '删除这条 memo?',
-                    message: '运动记录会保留,只删除你记下的感受和文字。',
-                    confirmLabel: '删除',
+                    title: l10n.memoDeleteTitle,
+                    message: l10n.memoDeleteMessage,
+                    confirmLabel: l10n.commonDelete,
                     danger: true,
                   );
                   if (confirmed != true || !context.mounted) {
@@ -108,14 +106,14 @@ class WorkoutMemoSheetView extends ConsumerWidget {
                         .remove(record);
                   } catch (_) {
                     messenger?.showSnackBar(
-                      const SnackBar(content: Text('没有删除成功,请稍后再试')),
+                      SnackBar(content: Text(l10n.memoDeleteFailed)),
                     );
                   }
                 },
                 style: TextButton.styleFrom(
                   foregroundColor: colors.statusDanger,
                 ),
-                child: const Text('删除 memo'),
+                child: Text(l10n.memoDeleteAction),
               ),
             ],
           ],

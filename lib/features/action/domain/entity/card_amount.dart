@@ -4,26 +4,23 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'card_amount.freezed.dart';
 
-/// 量的种类:决定叫什么、默认用什么单位。这份清单是内容,增减不影响已有数据
-/// (数据里存的是 key + 数值 + 单位,不认识的 key 照样能显示)。
+/// 量的种类:决定是哪一种量、写进数据时默认用什么单位。这份清单是内容,增减不影响
+/// 已有数据(数据里存的是 key + 数值 + 单位,不认识的 key 照样能显示)。
+///
+/// 这里没有给人看的文字:种类叫什么、单位怎么写按界面语言取,
+/// 见 `presentation/card_prescription_text.dart`。
 class CardAmountKind {
-  const CardAmountKind({
-    required this.key,
-    required this.label,
-    required this.unit,
-  });
+  const CardAmountKind({required this.key, required this.storedUnit});
 
   final String key;
-  final String label;
-  final String unit;
 
-  static const reps = CardAmountKind(key: 'reps', label: '次数', unit: '个');
-  static const weight = CardAmountKind(key: 'weight', label: '重量', unit: 'kg');
-  static const distance = CardAmountKind(
-    key: 'distance',
-    label: '距离',
-    unit: 'm',
-  );
+  /// 写进卡片 / 运动记录的单位字符串。**不是显示文字**:已有数据里存的就是这些值
+  /// (次数存的是「个」),不迁移、不跟语言变。
+  final String storedUnit;
+
+  static const reps = CardAmountKind(key: 'reps', storedUnit: '个');
+  static const weight = CardAmountKind(key: 'weight', storedUnit: 'kg');
+  static const distance = CardAmountKind(key: 'distance', storedUnit: 'm');
 
   /// 表单里可选的种类,按显示顺序。没有「组数」:一张卡就是一组
   /// (2026-11-25 用户决议),想做几组就打几次。
@@ -39,7 +36,8 @@ class CardAmountKind {
   }
 }
 
-/// 一项量:种类 + 数值 + 单位(如 15 个 / 5 kg / 400 m)。全部可选,一张卡可以有几项。
+/// 一项量:种类 + 数值 + 单位(如 reps 15 / weight 5 kg / distance 400 m)。
+/// 全部可选,一张卡可以有几项。显示成文字见 `cardAmountText`(presentation)。
 @freezed
 abstract class CardAmount with _$CardAmount {
   const CardAmount._();
@@ -52,7 +50,7 @@ abstract class CardAmount with _$CardAmount {
 
   /// 用某个种类的默认单位。
   factory CardAmount.of(CardAmountKind kind, num value) =>
-      CardAmount(kind: kind.key, value: value, unit: kind.unit);
+      CardAmount(kind: kind.key, value: value, unit: kind.storedUnit);
 
   /// 一张卡最多带几项(服务端规则里也是这个上限)。
   static const maxPerCard = 8;
@@ -68,14 +66,6 @@ abstract class CardAmount with _$CardAmount {
   static num? tryParseValue(String text) {
     final parsed = num.tryParse(text.trim());
     return parsed != null && isValidValue(parsed) ? parsed : null;
-  }
-
-  /// 「15 个」「2.5 kg」:整数不带小数点。
-  String get text {
-    final number = value == value.roundToDouble()
-        ? value.round().toString()
-        : value.toString();
-    return unit.isEmpty ? number : '$number $unit';
   }
 
   Map<String, dynamic> toMap() => {'kind': kind, 'value': value, 'unit': unit};
@@ -107,7 +97,7 @@ abstract class CardAmount with _$CardAmount {
           value: value,
           unit: unit is String
               ? unit
-              : (CardAmountKind.byKey(kind)?.unit ?? ''),
+              : (CardAmountKind.byKey(kind)?.storedUnit ?? ''),
         ),
       );
       if (result.length == maxPerCard) {
@@ -116,10 +106,6 @@ abstract class CardAmount with _$CardAmount {
     }
     return result;
   }
-
-  /// 「15 个 · 5 kg」;没有返回空串。
-  static String textOf(List<CardAmount> amounts) =>
-      amounts.map((amount) => amount.text).join(' · ');
 
   /// 组装卡片的强度基线:强度标签与量都可选,都没有就是空表。
   static Map<String, dynamic> baseline({

@@ -1,0 +1,1879 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_ja.dart';
+import 'app_localizations_zh.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'generated/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations? of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations);
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('ja'),
+    Locale('zh'),
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+  ];
+
+  /// Dismisses a sheet or dialog without doing anything.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get commonCancel;
+
+  /// Default confirm label of the single-field text input sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get commonSave;
+
+  /// Generic destructive confirm label.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get commonDelete;
+
+  /// Generic label to finish or close a flow.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get commonDone;
+
+  /// Generic acknowledgement button.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get commonOk;
+
+  /// Generic retry button after a failed action.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get commonRetry;
+
+  /// Generic edit button.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get commonEdit;
+
+  /// Generic close button or tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get commonClose;
+
+  /// A duration in whole minutes, abbreviated, as shown on cards, decks and history rows ("10 min"). The Chinese UI deliberately uses the Latin abbreviation too.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String commonDurationMinutes(int count);
+
+  /// Dock tab: the room the user is in.
+  ///
+  /// In en, this message translates to:
+  /// **'Room'**
+  String get navRoom;
+
+  /// Dock tab: the card library and decks.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get navLibrary;
+
+  /// Dock tab: profile, history and settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Me'**
+  String get navMe;
+
+  /// Title of the fallback screen shown when app initialisation fails; the raw error is shown below it.
+  ///
+  /// In en, this message translates to:
+  /// **'CoFit couldn\'t start'**
+  String get startupFailedTitle;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Squat'**
+  String get motionSquat;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunge'**
+  String get motionLunge;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Push-up'**
+  String get motionPushup;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Run in place'**
+  String get motionRunInPlace;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumping jack'**
+  String get motionJumpingJack;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'High knees'**
+  String get motionHighKnees;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Plank'**
+  String get motionPlank;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Crunch'**
+  String get motionCrunch;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Leg raise'**
+  String get motionLegRaise;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Side stretch'**
+  String get motionSideStretch;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Cat-cow'**
+  String get motionCatCow;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward fold'**
+  String get motionForwardFold;
+
+  /// Intensity label of a card (how hard it is). Used by the demo room; official cards carry their own labels as data.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy'**
+  String get intensityEasy;
+
+  /// Intensity label of a card (how hard it is). Used by the demo room; official cards carry their own labels as data.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderate'**
+  String get intensityModerate;
+
+  /// Intensity label of a card (how hard it is). Used by the demo room; official cards carry their own labels as data.
+  ///
+  /// In en, this message translates to:
+  /// **'Challenging'**
+  String get intensityChallenging;
+
+  /// Status line on the splash screen right after sign-in, while the realtime connection is being set up.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get authBootstrapConnecting;
+
+  /// Status line on the splash screen right after sign-in, while the rooms the user has joined are being loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your rooms…'**
+  String get authBootstrapLoadingRooms;
+
+  /// Status line on the splash screen right after sign-in, while the user's cards and decks are being loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting your cards ready…'**
+  String get authBootstrapLoadingCards;
+
+  /// Status line on the splash screen right after sign-in, while a workout that was interrupted when the app was closed is being restored.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring your workout…'**
+  String get authBootstrapRestoringSession;
+
+  /// Status line on the splash screen when start-up loading has finished, just before the main screen appears.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get authBootstrapReady;
+
+  /// Status line on the splash screen when start-up loading failed; the app opens anyway and loads what it can.
+  ///
+  /// In en, this message translates to:
+  /// **'Trouble connecting. Let\'s head in anyway.'**
+  String get authBootstrapFailed;
+
+  /// Tagline under the CoFit logo on the sign-in page.
+  ///
+  /// In en, this message translates to:
+  /// **'Work out with friends in one virtual gym'**
+  String get authTagline;
+
+  /// Label of the Sign in with Apple button on the sign-in page. Use Apple's approved wording for the language.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Apple'**
+  String get authSignInWithApple;
+
+  /// Label of the Sign in with Google button on the sign-in page.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google'**
+  String get authSignInWithGoogle;
+
+  /// Divider between the Apple / Google buttons and the email sign-in option on the sign-in page.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get authOrDivider;
+
+  /// Text button on the sign-in page that reveals the email and password form.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with email'**
+  String get authUseEmail;
+
+  /// Label of the email field on the sign-in form, and of the email row in the Account section of the Me page.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get authEmailLabel;
+
+  /// Validation message under the email field when it is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email.'**
+  String get authEmailRequired;
+
+  /// Validation message under the email field when the text is not an email address.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email.'**
+  String get authEmailInvalid;
+
+  /// Label of the password field on the sign-in form.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get authPasswordLabel;
+
+  /// Validation message under the password field when it is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password.'**
+  String get authPasswordRequired;
+
+  /// Validation message under the password field when the password is shorter than the minimum length {count}.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Use at least 1 character.} other{Use at least {count} characters.}}'**
+  String authPasswordTooShort(int count);
+
+  /// Submit button of the email form when signing in to an existing account.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get authSignIn;
+
+  /// Submit button of the email form when creating a new account.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up'**
+  String get authRegister;
+
+  /// Text button under the email form, shown while creating an account; switches the form to sign-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Have an account? Sign in'**
+  String get authSwitchToSignIn;
+
+  /// Text button under the email form, shown while signing in; switches the form to account creation.
+  ///
+  /// In en, this message translates to:
+  /// **'No account? Sign up'**
+  String get authSwitchToRegister;
+
+  /// Text button under the email form that sends a password reset email to the address typed in the email field.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password'**
+  String get authForgotPassword;
+
+  /// Error shown on the sign-in page when Sign in with Apple fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sign in with Apple. Please try again.'**
+  String get authAppleSignInFailed;
+
+  /// Error shown on the sign-in page when Sign in with Google fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t sign in with Google. Please try again.'**
+  String get authGoogleSignInFailed;
+
+  /// Error shown on the sign-in page when signing in or signing up with email and password is rejected and no more specific reason is available.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication failed. Please try again.'**
+  String get authEmailAuthFailed;
+
+  /// Error shown on the sign-in page when email sign-in or sign-up fails for an unknown reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get authUnknownError;
+
+  /// Error shown when the user taps the Forgot password button (authForgotPassword — quote the same wording) while the email field is empty or invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email in the email field first, then tap “Forgot password”.'**
+  String get authResetNeedsEmail;
+
+  /// Confirmation shown on the sign-in page after the password reset email was sent. {email} is the address the user typed.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a password reset email to {email}. Check your inbox.'**
+  String authResetEmailSent(String email);
+
+  /// Error shown on the sign-in page when sending the password reset email fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send the reset email. Please try again.'**
+  String get authResetEmailFailed;
+
+  /// Footer of the sign-in page. The text inside <terms>…</terms> and inside <privacy>…</privacy> becomes a tappable link to that document. Keep both tag pairs exactly as written; move them wherever the sentence needs them.
+  ///
+  /// In en, this message translates to:
+  /// **'By signing in, you agree to the <terms>Terms of Use</terms> and <privacy>Privacy Policy</privacy>.'**
+  String get authLegalConsent;
+
+  /// Title at the top of the Me page (profile, stats and settings); matches the dock tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Me'**
+  String get authMeTitle;
+
+  /// Caption under the number of rooms the user has joined, in the three-tile stats row of the Me page. Must be very short (one line in a narrow tile).
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms'**
+  String get authMeStatRooms;
+
+  /// Caption under the number of decks the user has, in the stats row of the Me page. Must be very short.
+  ///
+  /// In en, this message translates to:
+  /// **'Decks'**
+  String get authMeStatDecks;
+
+  /// Caption under the number of exercise cards the user has, in the stats row of the Me page. Must be very short.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get authMeStatCards;
+
+  /// Section heading on the Me page above the workout totals.
+  ///
+  /// In en, this message translates to:
+  /// **'Workouts'**
+  String get authMeGroupWorkouts;
+
+  /// Row label on the Me page: total time the user has spent working out. Tapping opens workout history.
+  ///
+  /// In en, this message translates to:
+  /// **'Total time'**
+  String get authMeTotalDuration;
+
+  /// Value at the end of the Total time row: total workout time in whole minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String authMeTotalDurationValue(int minutes);
+
+  /// Row label on the Me page: how many workouts (cards played to the end) the user has completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Workouts completed'**
+  String get authMeSessionCount;
+
+  /// Value at the end of the Workouts completed row: the number of completed workouts. Add a counter word if the language needs one; English shows the bare number.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}'**
+  String authMeSessionCountValue(int count);
+
+  /// Section heading on the Me page above the room entries.
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms'**
+  String get authMeGroupRooms;
+
+  /// Row on the Me page that opens the list of rooms the user has joined.
+  ///
+  /// In en, this message translates to:
+  /// **'My rooms'**
+  String get authMeMyRooms;
+
+  /// Value at the end of the My rooms row: how many rooms the user has joined. Add a counter word if the language needs one; English shows the bare number.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}'**
+  String authMeRoomCountValue(int count);
+
+  /// Row on the Me page that opens the public room directory.
+  ///
+  /// In en, this message translates to:
+  /// **'Find public rooms'**
+  String get authMeDiscoverRooms;
+
+  /// Row on the Me page that opens the page for creating a new room.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a room'**
+  String get authMeCreateRoom;
+
+  /// Section heading on the Me page above the notification settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get authMeGroupNotifications;
+
+  /// Label of the switch on the Me page that turns push notifications on or off for when someone in one of the user's rooms starts a workout. May wrap to two lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify me when a friend starts a workout'**
+  String get authMePartnerStartPush;
+
+  /// Row on the Me page shown when notifications for CoFit are disabled in the iOS Settings app.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off in system settings'**
+  String get authMeSystemNotificationsOff;
+
+  /// Action text at the end of the row authMeSystemNotificationsOff; tapping opens the iOS Settings page for CoFit.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get authMeOpenSettings;
+
+  /// Section heading on the Me page above nickname and email.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get authMeGroupAccount;
+
+  /// Label of the nickname row on the Me page, and of the text field in the sheet for editing the nickname.
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname'**
+  String get authNicknameLabel;
+
+  /// Value of the email row on the Me page when the account has no email address.
+  ///
+  /// In en, this message translates to:
+  /// **'Not linked'**
+  String get authMeEmailNotLinked;
+
+  /// Section heading on the Me page above the links to the legal documents.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get authMeGroupAbout;
+
+  /// Row on the Me page that opens the privacy policy in the browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get authPrivacyPolicy;
+
+  /// Row on the Me page that opens the terms of use in the browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of use'**
+  String get authTermsOfUse;
+
+  /// Button at the bottom of the Me page that signs the user out.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get authSignOut;
+
+  /// Link at the bottom of the Me page that starts account deletion, and the confirm button of the confirmation that follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get authDeleteAccount;
+
+  /// Button under the user's buddy (their character) on the Me page that opens buddy customisation.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit buddy'**
+  String get authMeEditBuddy;
+
+  /// Display name shown on the Me page when the user has neither a nickname nor an email address.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous'**
+  String get authAnonymousName;
+
+  /// Title of the sheet for changing the nickname, opened from the Me page.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit nickname'**
+  String get authEditNicknameTitle;
+
+  /// Snackbar on the Me page when saving the new nickname fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save your nickname. Please try again.'**
+  String get authNicknameSaveFailed;
+
+  /// Snackbar on the Me page when a legal document link could not be opened in the browser. {url} is the web address.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open {url}'**
+  String authOpenLinkFailed(String url);
+
+  /// Snackbar on the Me page when changing the notification switch fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the setting. Please try again.'**
+  String get authSettingSaveFailed;
+
+  /// Snackbar on the Me page when the iOS Settings app could not be opened automatically; tells the user where to allow notifications. Use the names the iOS Settings app shows in this language.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications in Settings → CoFit → Notifications.'**
+  String get authEnableNotificationsHint;
+
+  /// Title of the confirmation shown before deleting the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get authDeleteAccountConfirmTitle;
+
+  /// Body of the confirmation shown before deleting the account: lists what is removed and that it cannot be undone.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes your profile and nickname, all your decks and custom cards, and your workout history. You\'ll also leave every room, and rooms you created will be deleted. This can\'t be undone.'**
+  String get authDeleteAccountConfirmMessage;
+
+  /// Snackbar when account deletion needs a recent sign-in and the app cannot re-authenticate silently (email accounts).
+  ///
+  /// In en, this message translates to:
+  /// **'For your security, sign out and sign in again before deleting your account.'**
+  String get authDeleteAccountReauthRequired;
+
+  /// Snackbar when account deletion fails for any other reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete your account. Check your connection and try again.'**
+  String get authDeleteAccountFailed;
+
+  /// Headline of the first-run page shown after the first sign-in, above the user's new buddy (their character).
+  ///
+  /// In en, this message translates to:
+  /// **'Your buddy is ready'**
+  String get profileOnboardingTitle;
+
+  /// Line under the headline of the first-run page, asking the user to choose a nickname.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a name so friends can spot you in the room'**
+  String get profileOnboardingSubtitle;
+
+  /// Label of the nickname field on the first-run page.
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname'**
+  String get profileNicknameLabel;
+
+  /// Validation message under the nickname field on the first-run page when it is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a nickname.'**
+  String get profileNicknameRequired;
+
+  /// Validation message under the nickname field on the first-run page when the nickname is longer than the maximum length {count}.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Nicknames can be at most 1 character.} other{Nicknames can be at most {count} characters.}}'**
+  String profileNicknameTooLong(int count);
+
+  /// Button on the first-run page that saves the nickname and opens the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter CoFit'**
+  String get profileEnterApp;
+
+  /// Error on the first-run page when saving the nickname fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Please try again.'**
+  String get profileSaveFailed;
+
+  /// Small title at the top of the demo room, an interactive preview shown before sign-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo room'**
+  String get tourTitle;
+
+  /// Button at the top of the demo room that leaves the demo and goes to the sign-in page.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get tourSkip;
+
+  /// Title shown at the top of the demo room while the user's hand of exercise cards is open for picking.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your next card'**
+  String get tourFocusTitle;
+
+  /// First hint bubble in the demo room, pointing at the user's own character (buddy), which has a glow around it.
+  ///
+  /// In en, this message translates to:
+  /// **'The glowing buddy is you'**
+  String get tourHintSelf;
+
+  /// Second hint bubble in the demo room: how to play an exercise card from the hand at the bottom of the screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap your hand at the bottom, then swipe the middle card up to start a workout'**
+  String get tourHintPlay;
+
+  /// Third hint bubble in the demo room, shown after the user plays a card: explains the other characters in the room.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends show up as buddies in the same room, and you can all see what each other is doing in real time'**
+  String get tourHintFriends;
+
+  /// Note under the countdown in the demo room: the demo workout only lasts {seconds} seconds, whereas a real workout lasts as long as the card says.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds, plural, =1{Shortened to 1 second for the demo. In a real room, the timer follows the card.} other{Shortened to {seconds} seconds for the demo. In a real room, the timer follows the card.}}'**
+  String tourShortenedNote(int seconds);
+
+  /// Title of the card shown in the demo room after the demo workout ends.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s one workout in CoFit'**
+  String get tourFinishTitle;
+
+  /// Body of the card shown in the demo room after the demo workout ends.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in, create a room, and invite your friends to work out together in the same room.'**
+  String get tourFinishBody;
+
+  /// Main button of the card shown after the demo workout ends; goes to the sign-in page.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in and invite friends'**
+  String get tourFinishCta;
+
+  /// Name under a made-up character in the demo room. It must be obvious that this is an example, not a real person. {label} is a single letter: A, B or C.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample {label}'**
+  String tourSampleNickname(String label);
+
+  /// Name under the user's own character (buddy) in the demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get tourSelfName;
+
+  /// Status chip above the user's own character in the demo room while they are not working out. Keep it to one short word.
+  ///
+  /// In en, this message translates to:
+  /// **'Idle'**
+  String get tourSelfIdleChip;
+
+  /// Exercise card type name. Shown on cards, filters, the card form and workout history.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get actionTypeStrength;
+
+  /// Exercise card type name. Shown on cards, filters, the card form and workout history.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardio'**
+  String get actionTypeCardio;
+
+  /// Exercise card type name. Shown on cards, filters, the card form and workout history.
+  ///
+  /// In en, this message translates to:
+  /// **'Core'**
+  String get actionTypeCore;
+
+  /// Exercise card type name. Shown on cards, filters, the card form and workout history.
+  ///
+  /// In en, this message translates to:
+  /// **'Flexibility'**
+  String get actionTypeFlexibility;
+
+  /// Card library: heading of the section listing strength cards.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength training'**
+  String get actionLibrarySectionStrength;
+
+  /// Card library: heading of the section listing cardio cards.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardio'**
+  String get actionLibrarySectionCardio;
+
+  /// Small badge on a card: the card ships with the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Official'**
+  String get actionCardSourceOfficial;
+
+  /// Small badge on a card: the user made this card themselves.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get actionCardSourceCustom;
+
+  /// Small badge on a card: the card was shared by a friend.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend'**
+  String get actionCardSourceFriend;
+
+  /// Card preview in the card form: shown in place of the name while the name field is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled'**
+  String get actionCardUnnamed;
+
+  /// Compact duration in seconds, shown on the card preview for cards shorter than a minute. Example: 45 sec.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} sec'**
+  String actionDurationSeconds(int seconds);
+
+  /// Name of an amount kind on a card: number of repetitions. Chip label in the card form and title of the input sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Reps'**
+  String get actionAmountKindReps;
+
+  /// Name of an amount kind on a card: weight used. Chip label in the card form and title of the input sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get actionAmountKindWeight;
+
+  /// Name of an amount kind on a card: distance covered. Chip label in the card form and title of the input sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get actionAmountKindDistance;
+
+  /// An amount of repetitions shown on cards and workout history. {value} is the number already formatted as text (15 or 2.5); {count} is the same number, only used to pick singular or plural.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{value} rep} other{{value} reps}}'**
+  String actionAmountReps(num count, String value);
+
+  /// A weight in kilograms shown on cards and workout history. {value} is the number as text. Example: 5 kg.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} kg'**
+  String actionAmountWeight(String value);
+
+  /// A distance in metres shown on cards and workout history. {value} is the number as text. Example: 200 m.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} m'**
+  String actionAmountDistance(String value);
+
+  /// Card form: label of the number field when entering how many repetitions.
+  ///
+  /// In en, this message translates to:
+  /// **'Reps'**
+  String get actionCardFormAmountInputReps;
+
+  /// Card form: label of the number field when entering the weight, with its unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight (kg)'**
+  String get actionCardFormAmountInputWeight;
+
+  /// Card form: label of the number field when entering the distance, with its unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance (m)'**
+  String get actionCardFormAmountInputDistance;
+
+  /// Card form: label of the number field for an amount kind this app version has no name for. {kind} is the raw kind id, {unit} its unit.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind} ({unit})'**
+  String actionCardFormAmountInputOther(String kind, String unit);
+
+  /// Card form: chip of an amount kind that already has a value. {kind} is the kind name (Reps), {amount} the formatted amount (15 reps).
+  ///
+  /// In en, this message translates to:
+  /// **'{kind}: {amount}'**
+  String actionCardFormAmountChipSelected(String kind, String amount);
+
+  /// Card form: confirm button of the sheet where the user types an amount.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get actionCardFormAmountConfirm;
+
+  /// Card form: validation error when the typed amount is not a number above zero.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number greater than 0'**
+  String get actionCardFormAmountInvalid;
+
+  /// Card detail: snackbar when the user taps Add to deck but has no decks. "My decks" is the second tab of the card library.
+  ///
+  /// In en, this message translates to:
+  /// **'No decks yet. Create one under My decks first.'**
+  String get actionCardNoDecksYet;
+
+  /// Card detail: snackbar after the card was added to a deck. {deck} is the deck name typed by the user.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to “{deck}”'**
+  String actionCardAddedToDeck(String deck);
+
+  /// Card detail: snackbar when adding the card to a deck failed. {error} is the raw technical error.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t add the card: {error}'**
+  String actionCardAddToDeckFailed(String error);
+
+  /// Card detail: title of the confirmation before deleting a card the user made. {name} is the card name.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”?'**
+  String actionCardDeleteTitle(String name);
+
+  /// Card detail: body of the delete confirmation when the card is not in any deck.
+  ///
+  /// In en, this message translates to:
+  /// **'This card isn\'t in any deck. This can\'t be undone.'**
+  String get actionCardDeleteMessageNoDecks;
+
+  /// Card detail: body of the delete confirmation when the card is used in decks. {count} is how many decks, {decks} their names joined by the list separator.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{It will also be removed from 1 deck ({decks}).} other{It will also be removed from {count} decks ({decks}).}} This can\'t be undone.'**
+  String actionCardDeleteMessageInDecks(int count, String decks);
+
+  /// Separator placed between names when several deck names are listed inside a sentence. Keep the trailing space in languages that use one.
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get actionNameListSeparator;
+
+  /// Card detail: snackbar after a card was deleted. {name} is the card name.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted “{name}”'**
+  String actionCardDeleted(String name);
+
+  /// Card detail: snackbar when deleting a card failed. {error} is the raw technical error.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the card: {error}'**
+  String actionCardDeleteFailed(String error);
+
+  /// Card detail: caption under the buddy preview when the card has no movement of its own and uses the default movement of its type. {type} is the type name (Strength).
+  ///
+  /// In en, this message translates to:
+  /// **'Default for {type}'**
+  String actionCardMotionTypeDefault(String type);
+
+  /// Card detail: line under the preview when the card is in no deck.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in any deck yet'**
+  String get actionCardNotInAnyDeck;
+
+  /// Card detail: line under the preview listing the decks that contain the card. {count} is how many, {decks} their names joined by " · ".
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{In 1 deck: {decks}} other{In {count} decks: {decks}}}'**
+  String actionCardInDecks(int count, String decks);
+
+  /// Card detail: main button, opens the deck picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to deck'**
+  String get actionCardAddToDeck;
+
+  /// Button on the card detail that opens the edit form for a card the user made; also the title of that form.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit card'**
+  String get actionCardEdit;
+
+  /// Card detail: destructive button that deletes a card the user made.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete card'**
+  String get actionCardDelete;
+
+  /// Deck picker opened from the card detail: title.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to which deck?'**
+  String get actionCardPickDeckTitle;
+
+  /// Deck picker: note on a deck that already contains this card {count} times; tapping adds one more copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Already ×{count} · add another'**
+  String actionCardPickDeckAlreadyIn(int count);
+
+  /// Number of cards in a deck, shown at the end of a deck row in pickers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 card} other{{count} cards}}'**
+  String actionDeckCardCount(int count);
+
+  /// Create a new exercise card: banner in the card library, title of the form and its submit button.
+  ///
+  /// In en, this message translates to:
+  /// **'Create card'**
+  String get actionCardCreate;
+
+  /// Card library: snackbar after a new card was created.
+  ///
+  /// In en, this message translates to:
+  /// **'Card created'**
+  String get actionCardCreated;
+
+  /// Card library: first tab, all cards grouped by type.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get actionLibraryTabCards;
+
+  /// Card library: second tab, the decks the user put together.
+  ///
+  /// In en, this message translates to:
+  /// **'My decks'**
+  String get actionLibraryTabDecks;
+
+  /// Card library: one line under the Create card banner title.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it fit how you work out · share with friends'**
+  String get actionLibraryCreateCardHint;
+
+  /// Card library: link at the end of a type section heading that opens the full list of that type.
+  ///
+  /// In en, this message translates to:
+  /// **'All ›'**
+  String get actionLibrarySeeAll;
+
+  /// Create a new deck: the dashed row at the end of the deck list and the title of the naming dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'New deck'**
+  String get actionDeckNew;
+
+  /// New deck dialog: confirm button.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get actionDeckCreateConfirm;
+
+  /// Snackbar when creating a deck failed. {error} is the raw technical error.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t create the deck: {error}'**
+  String actionDeckCreateFailed(String error);
+
+  /// Snackbar after a deck was made the one whose cards are in the hand. {deck} is the deck name.
+  ///
+  /// In en, this message translates to:
+  /// **'Now using “{deck}”'**
+  String actionDeckSetActiveDone(String deck);
+
+  /// Title of the dialog for renaming a deck.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename deck'**
+  String get actionDeckRenameTitle;
+
+  /// Snackbar when renaming a deck failed. {error} is the raw technical error.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t rename the deck: {error}'**
+  String actionDeckRenameFailed(String error);
+
+  /// Title of the confirmation before deleting a deck. {deck} is the deck name.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the deck “{deck}”?'**
+  String actionDeckDeleteTitle(String deck);
+
+  /// Body of the delete-deck confirmation when the deck is not the one in use.
+  ///
+  /// In en, this message translates to:
+  /// **'This can\'t be undone.'**
+  String get actionDeckDeleteMessage;
+
+  /// Body of the delete-deck confirmation when the deck is the one in use and another deck will take over. {next} is the name of the deck that takes over.
+  ///
+  /// In en, this message translates to:
+  /// **'This deck is in use. After deleting it you\'ll be using “{next}”. This can\'t be undone.'**
+  String actionDeckDeleteMessageActiveNext(String next);
+
+  /// Body of the delete-deck confirmation when the deck is the one in use and it is the last deck, so no deck will be in use afterwards.
+  ///
+  /// In en, this message translates to:
+  /// **'This deck is in use. After deleting it no deck will be in use. This can\'t be undone.'**
+  String get actionDeckDeleteMessageActiveNone;
+
+  /// Snackbar after a deck was deleted. {deck} is the deck name.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted “{deck}”'**
+  String actionDeckDeleted(String deck);
+
+  /// Snackbar after the deck in use was deleted and another deck took over. {deck} is the deleted deck, {next} the deck now in use.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted “{deck}” · now using “{next}”'**
+  String actionDeckDeletedSwitched(String deck, String next);
+
+  /// Snackbar when deleting a deck failed. {error} is the raw technical error.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the deck: {error}'**
+  String actionDeckDeleteFailed(String error);
+
+  /// Card form: text of the Movement row when no movement is chosen, so the default movement of the card type is used. {type} is the type name.
+  ///
+  /// In en, this message translates to:
+  /// **'Type default ({type})'**
+  String actionCardFormMotionTypeDefault(String type);
+
+  /// Card form: error under the submit button when saving the card failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Please try again.'**
+  String get actionCardFormSaveFailed;
+
+  /// Card form: label of the card name field.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get actionCardFormName;
+
+  /// Card form: placeholder of the card name field, an example exercise name.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Kettlebell swing'**
+  String get actionCardFormNameHint;
+
+  /// Card form: label above the four type choices.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get actionCardFormType;
+
+  /// Card form: label above the row that picks which movement the buddy performs.
+  ///
+  /// In en, this message translates to:
+  /// **'Movement'**
+  String get actionCardFormMotion;
+
+  /// Card form: label above the duration choices.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get actionCardFormDuration;
+
+  /// Card form: duration choice chip in seconds. Keep it as short as possible. Example: 30s.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s'**
+  String actionCardFormPresetSeconds(int seconds);
+
+  /// Card form: duration choice chip in minutes. Keep it as short as possible. Example: 2 min.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String actionCardFormPresetMinutes(int minutes);
+
+  /// Card form: duration chip that lets the user type their own duration.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get actionCardFormDurationCustom;
+
+  /// Card form: label of the field where the user types a duration in seconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom duration (seconds)'**
+  String get actionCardFormDurationCustomLabel;
+
+  /// Card form: label above the optional intensity choices (Easy / Moderate / Challenging).
+  ///
+  /// In en, this message translates to:
+  /// **'Intensity (optional)'**
+  String get actionCardFormIntensity;
+
+  /// Card form: label above the optional amount chips (reps, weight, distance); several can be chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'How much (optional, pick any)'**
+  String get actionCardFormAmounts;
+
+  /// Card form: submit button when editing an existing card.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get actionCardFormSaveChanges;
+
+  /// Sheet for adding cards to a deck: title.
+  ///
+  /// In en, this message translates to:
+  /// **'Add cards'**
+  String get actionDeckAddCardsTitle;
+
+  /// Sheet for adding cards to a deck: note next to the title.
+  ///
+  /// In en, this message translates to:
+  /// **'The same card can be added more than once'**
+  String get actionDeckAddCardsHint;
+
+  /// Sheet for adding cards to a deck: filter chip that shows every type.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get actionDeckAddCardsFilterAll;
+
+  /// Sheet for adding cards to a deck: disabled submit button while nothing is selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick cards'**
+  String get actionDeckAddCardsPick;
+
+  /// Sheet for adding cards to a deck: submit button. {count} is how many cards are selected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add 1 card} other{Add {count} cards}}'**
+  String actionDeckAddCardsConfirm(int count);
+
+  /// Sheet for adding cards to a deck: shown when the chosen type has no cards.
+  ///
+  /// In en, this message translates to:
+  /// **'No cards of this type yet'**
+  String get actionDeckAddCardsEmpty;
+
+  /// Deck detail: snackbar when saving the card order or the card list failed. {error} is the raw technical error.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save: {error}'**
+  String actionDeckSaveFailed(String error);
+
+  /// Badge on the deck whose cards are currently in the hand.
+  ///
+  /// In en, this message translates to:
+  /// **'In use'**
+  String get actionDeckActiveBadge;
+
+  /// Deck detail: line under the title. {count} cards, about {minutes} minutes in total, then a hint that rows can be reordered by pressing and holding.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 card} other{{count} cards}} · about {minutes} min · press and hold to reorder'**
+  String actionDeckDetailSummary(int count, int minutes);
+
+  /// Deck detail: name shown for a row whose card no longer exists.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted card'**
+  String get actionDeckCardDeleted;
+
+  /// Deck detail: small badge on a card that appears more than once in the deck; {n} says this row is its n-th appearance (2 or more).
+  ///
+  /// In en, this message translates to:
+  /// **'No. {n}'**
+  String actionDeckCardOccurrence(int n);
+
+  /// Deck detail: dashed row at the end of the list that opens the add-cards sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Add cards'**
+  String get actionDeckAddCard;
+
+  /// My decks tab: guidance when the user has no decks.
+  ///
+  /// In en, this message translates to:
+  /// **'No decks yet — create one to keep your go-to exercises together'**
+  String get actionDeckListEmpty;
+
+  /// My decks tab: second line of a deck that has no cards; tapping the row opens it.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty · add your first card ›'**
+  String get actionDeckRowEmpty;
+
+  /// My decks tab: second line of a deck row. {count} cards, about {minutes} minutes in total.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 card} other{{count} cards}} · about {minutes} min'**
+  String actionDeckSummary(int count, int minutes);
+
+  /// Deck row menu: make this the deck whose cards are in the hand.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this deck'**
+  String get actionDeckMenuSetActive;
+
+  /// Deck row menu: rename the deck.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get actionDeckMenuRename;
+
+  /// Deck row menu: delete the deck.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete deck'**
+  String get actionDeckMenuDelete;
+
+  /// Deck naming dialog: label of the name field.
+  ///
+  /// In en, this message translates to:
+  /// **'Deck name'**
+  String get actionDeckNameLabel;
+
+  /// Deck naming dialog: validation error. {max} is the maximum number of characters.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 1–{max} characters'**
+  String actionDeckNameInvalid(int max);
+
+  /// Deck switcher popover in the room: last row, opens the full deck list.
+  ///
+  /// In en, this message translates to:
+  /// **'See all decks →'**
+  String get actionDeckSwitcherSeeAll;
+
+  /// Movement picker in the card form: title.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a movement'**
+  String get actionMotionPickerTitle;
+
+  /// Movement picker: explanation under the title. The buddy is the user's little character in the room.
+  ///
+  /// In en, this message translates to:
+  /// **'Your buddy does this movement in the room. Skip it to use the default for the card\'s type.'**
+  String get actionMotionPickerHint;
+
+  /// Movement picker: heading of the section holding the "type default" choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get actionMotionPickerDefaultSection;
+
+  /// Movement picker: the choice that uses the default movement of the card type.
+  ///
+  /// In en, this message translates to:
+  /// **'Type default'**
+  String get actionMotionPickerTypeDefault;
+
+  /// Hand of cards in the room: shown when the deck in use has no cards.
+  ///
+  /// In en, this message translates to:
+  /// **'This deck has no cards yet'**
+  String get actionFanEmpty;
+
+  /// Hand of cards in the room: hint above the focused card. {card} is the card name.
+  ///
+  /// In en, this message translates to:
+  /// **'↑ Swipe up to play · {card}'**
+  String actionFanSwipeHint(String card);
+
+  /// Workout history page: title.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout history'**
+  String get actionHistoryTitle;
+
+  /// Workout history page: button in the top bar that opens the AI coach (beta).
+  ///
+  /// In en, this message translates to:
+  /// **'AI coach'**
+  String get actionHistoryCoachEntry;
+
+  /// Workout history page: shown when the list could not be loaded, above a retry button.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your workouts'**
+  String get actionHistoryLoadFailed;
+
+  /// Workout history page: title of the empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'No workouts yet'**
+  String get actionHistoryEmptyTitle;
+
+  /// Workout history page: body of the empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'Head back to the room and play your first exercise card'**
+  String get actionHistoryEmptyBody;
+
+  /// Workout history page: button of the empty state, goes to the room.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to room'**
+  String get actionHistoryGoToRoom;
+
+  /// Workout history: heading of the group of workouts done today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get actionHistoryToday;
+
+  /// Workout history: heading of the group of workouts done yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get actionHistoryYesterday;
+
+  /// Workout history: note at the end of the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing your 100 most recent workouts'**
+  String get actionHistoryLimitNote;
+
+  /// Workout history: label of the summary card for the last 7 days.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get actionHistoryThisWeek;
+
+  /// Workout history: number of workouts in the last 7 days, shown large in the summary card next to the total minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 workout} other{{count} workouts}}'**
+  String actionHistoryWeekWorkouts(int count);
+
+  /// Name of a default deck created once for a new user: gentle moves for breaks during long desk or study sessions. After creation it is the user's own content.
+  ///
+  /// In en, this message translates to:
+  /// **'Study break'**
+  String get actionDeckSeedStudy;
+
+  /// Name of a default deck created once for a new user: a short routine to wake up in the morning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning wake-up'**
+  String get actionDeckSeedMorning;
+
+  /// Name of a default deck created once for a new user: quick moves for a few spare minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Spare minutes'**
+  String get actionDeckSeedSpare;
+
+  /// Accessibility label of the grabber at the top of the Today panel in the room (tap or drag to open and close it).
+  ///
+  /// In en, this message translates to:
+  /// **'Today panel handle'**
+  String get homeSheetHandleLabel;
+
+  /// Today panel: small heading of the module that suggests one card from the hand.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s pick'**
+  String get homeSheetRecommendationTitle;
+
+  /// Today panel: line under the suggested card name. {type} is the type name (Strength), {minutes} the duration in minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{type} · {minutes} min'**
+  String homeSheetRecommendationMeta(String type, int minutes);
+
+  /// Label above the progress value in the daily progress module (home sheet and workout history).
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s progress'**
+  String get dailyGoalProgressTitle;
+
+  /// Daily progress value when the goal is counted in cards: done so far / goal.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} / {target} cards'**
+  String dailyGoalValueCards(int current, int target);
+
+  /// Daily progress value when the goal is counted in minutes of exercise: done so far / goal.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} / {target} min'**
+  String dailyGoalValueMinutes(int current, int target);
+
+  /// Hint under the daily progress value: how many cards are left to reach today's goal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more card to go} other{{count} more cards to go}}'**
+  String dailyGoalRemainingCards(int count);
+
+  /// Hint under the daily progress value: how many minutes are left to reach today's goal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more minute to go} other{{count} more minutes to go}}'**
+  String dailyGoalRemainingMinutes(int count);
+
+  /// Hint under the daily progress value once today's goal is met.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s goal reached'**
+  String get dailyGoalReached;
+
+  /// Hint shown when nothing is done yet today; tapping the module focuses the hand on today's recommended card.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with today\'s pick'**
+  String get dailyGoalStartFromRecommendation;
+
+  /// Tooltip of the button that opens the daily goal picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Change today\'s goal'**
+  String get dailyGoalEditTargetTooltip;
+
+  /// Title of the sheet where the user picks the daily goal.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s goal'**
+  String get dailyGoalTargetTitle;
+
+  /// Subtitle of the daily goal picker: the chosen goal carries over to the following days.
+  ///
+  /// In en, this message translates to:
+  /// **'Stays the same every day. You can change it anytime.'**
+  String get dailyGoalTargetHint;
+
+  /// One selectable goal in the daily goal picker, counted in cards.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 card} other{{count} cards}}'**
+  String dailyGoalChoiceCards(int count);
+
+  /// One selectable goal in the daily goal picker, counted in minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String dailyGoalChoiceMinutes(int count);
+
+  /// Label before the card name in the memo module shown right after finishing a card ("Just now · Squat").
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get memoJustNowLabel;
+
+  /// Placeholder in the memo row when no note has been written yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note…'**
+  String get memoNotePlaceholder;
+
+  /// Title of the sheet for writing a one-line note about the workout just done.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note'**
+  String get memoNoteTitle;
+
+  /// Field label in the note sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'How did it feel?'**
+  String get memoNoteLabel;
+
+  /// Validation message when the note exceeds the maximum length.
+  ///
+  /// In en, this message translates to:
+  /// **'Too long'**
+  String get memoNoteTooLong;
+
+  /// Snackbar when saving the memo fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Please try again later.'**
+  String get memoSaveFailed;
+
+  /// Button in the memo detail sheet that deletes the memo (feeling and note) of one workout.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete memo'**
+  String get memoDeleteAction;
+
+  /// Title of the confirmation before deleting a memo.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this memo?'**
+  String get memoDeleteTitle;
+
+  /// Body of the confirmation before deleting a memo.
+  ///
+  /// In en, this message translates to:
+  /// **'Your workout stays in your history. Only the feeling and note you added will be removed.'**
+  String get memoDeleteMessage;
+
+  /// Snackbar when deleting the memo fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete. Please try again later.'**
+  String get memoDeleteFailed;
+
+  /// Title of the in-app prompt shown before the system notification permission request.
+  ///
+  /// In en, this message translates to:
+  /// **'Get notified when friends start a workout?'**
+  String get pushOfferTitle;
+
+  /// Body of the notification prompt right after the user created a room. {room} is the room name.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notifications and you\'ll know right away when a friend joins “{room}” and starts a workout. We won\'t spam you, and you can turn it off anytime in Me.'**
+  String pushOfferBodyNewRoomNamed(String room);
+
+  /// Same as pushOfferBodyNewRoomNamed when the room name is not available.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notifications and you\'ll know right away when a friend joins your room and starts a workout. We won\'t spam you, and you can turn it off anytime in Me.'**
+  String get pushOfferBodyNewRoom;
+
+  /// Body of the notification prompt after the user joined a room (or already is in one). {room} is the room name.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notifications and you\'ll know right away when someone in “{room}” starts a workout, so you can join in. We won\'t spam you, and you can turn it off anytime in Me.'**
+  String pushOfferBodyJoinedNamed(String room);
+
+  /// Same as pushOfferBodyJoinedNamed when the room name is not available.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notifications and you\'ll know right away when someone in your room starts a workout, so you can join in. We won\'t spam you, and you can turn it off anytime in Me.'**
+  String get pushOfferBodyJoined;
+
+  /// Confirm button of the notification prompt; leads to the system permission request.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notifications'**
+  String get pushOfferConfirm;
+
+  /// Dismiss button of the notification prompt; the prompt comes back after a while.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get pushOfferLater;
+
+  /// Action that blocks another room member: in the per-member action list, and as the confirm button of the block confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get blockActionBlock;
+
+  /// Subtitle under the Block action in the per-member action list.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop seeing them and getting notifications about them'**
+  String get blockActionBlockSubtitle;
+
+  /// Action in the per-member action list that opens the report form for this member.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get blockActionReport;
+
+  /// Subtitle under the Report action in the per-member action list.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what happened'**
+  String get blockActionReportSubtitle;
+
+  /// Action in the per-member action list, only for the room owner: removes this member from the room.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from room'**
+  String get blockActionRemove;
+
+  /// Subtitle under the Remove from room action.
+  ///
+  /// In en, this message translates to:
+  /// **'They\'ll leave this room'**
+  String get blockActionRemoveSubtitle;
+
+  /// Title of the confirmation shown before blocking. {name} is the other member's nickname.
+  ///
+  /// In en, this message translates to:
+  /// **'Block “{name}”?'**
+  String blockConfirmTitle(String name);
+
+  /// First paragraph of the block confirmation: what blocking does. 'buddy' is the user's character in the room.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll no longer see their buddy, nickname or workout status, and you won\'t get notifications about them. They won\'t be told.'**
+  String get blockConfirmEffects;
+
+  /// Second paragraph of the block confirmation: an honest note that the blocked person can still see the user in shared rooms.
+  ///
+  /// In en, this message translates to:
+  /// **'They may still see you in rooms you share. If you don\'t want that, you can leave the room.'**
+  String get blockConfirmStillVisible;
+
+  /// Extra line in the block confirmation when the person being blocked owns the current room.
+  ///
+  /// In en, this message translates to:
+  /// **'This is their room. You can also leave it.'**
+  String get blockConfirmOwnerHint;
+
+  /// Switch in the block confirmation (off by default): also send a report about this person.
+  ///
+  /// In en, this message translates to:
+  /// **'Also report'**
+  String get blockConfirmAlsoReport;
+
+  /// Hint of the optional text field that appears when 'Also report' is on.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened? (optional)'**
+  String get blockConfirmReportNoteHint;
+
+  /// Switch in the block confirmation, only for the room owner (on by default): also remove this member from the current room.
+  ///
+  /// In en, this message translates to:
+  /// **'Also remove from this room'**
+  String get blockConfirmAlsoRemove;
+
+  /// Brief message after blocking succeeded. {name} is the blocked member's nickname.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked “{name}”'**
+  String blockDone(String name);
+
+  /// Error in the block confirmation when blocking failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t block. Please try again.'**
+  String get blockFailed;
+
+  /// Message after blocking succeeded but removing the member from the room failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked, but they couldn\'t be removed from the room. You can try again from the member list.'**
+  String get blockRemovalFailed;
+
+  /// Message after blocking succeeded but the accompanying report could not be sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked, but the report wasn\'t sent. You can report again from the room menu.'**
+  String get blockReportFailed;
+
+  /// Last row of a room's member list when {count} members of this room are blocked by the user; their names are not shown. Tapping opens the blocked users list.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 blocked user} other{{count} blocked users}}'**
+  String blockMembersHiddenRow(int count);
+
+  /// Title of the blocked users page, and the label of the row on the Me tab that opens it.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked users'**
+  String get blockListTitle;
+
+  /// Empty state of the blocked users page.
+  ///
+  /// In en, this message translates to:
+  /// **'No one here. You can block someone from a room\'s member list.'**
+  String get blockListEmpty;
+
+  /// Button on each row of the blocked users page.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get blockListUnblock;
+
+  /// Name shown on the blocked users page for a blocked person whose account no longer exists.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted account'**
+  String get blockListDeletedUser;
+
+  /// Error on the blocked users page when unblocking failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t unblock. Please try again.'**
+  String get blockListUnblockFailed;
+
+  /// Switch in the report form (off by default), shown when the report is about a member: also block that member.
+  ///
+  /// In en, this message translates to:
+  /// **'Also block this person'**
+  String get blockReportAlsoBlock;
+
+  /// Brief message in the member list after a report about a member was sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Report received. Thank you.'**
+  String get blockReportReceived;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'ja', 'zh'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'zh':
+      {
+        switch (locale.scriptCode) {
+          case 'Hant':
+            return AppLocalizationsZhHant();
+        }
+        break;
+      }
+  }
+
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'ja':
+      return AppLocalizationsJa();
+    case 'zh':
+      return AppLocalizationsZh();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

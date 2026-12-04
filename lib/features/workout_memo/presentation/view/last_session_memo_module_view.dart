@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../../home_sheet/presentation/widget/home_sheet_panel.dart';
@@ -34,7 +35,7 @@ class LastSessionMemoModuleView extends ConsumerWidget {
             TextSpan(
               children: [
                 TextSpan(
-                  text: '刚才 · ',
+                  text: '${context.l10n.memoJustNowLabel} · ',
                   style: textTheme.labelSmall?.copyWith(
                     color: colors.textTertiary,
                   ),

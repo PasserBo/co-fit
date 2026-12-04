@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 
@@ -57,7 +58,7 @@ class HomeSheetPanel extends StatelessWidget {
         children: [
           Semantics(
             button: true,
-            label: '今日面板把手',
+            label: context.l10n.homeSheetHandleLabel,
             child: GestureDetector(
               key: const ValueKey('home_sheet_handle'),
               behavior: HitTestBehavior.opaque,

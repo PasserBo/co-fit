@@ -4,32 +4,35 @@ import '../domain/entity/action_template_card.dart';
 
 /// G3 stub:内存牌组仓库。
 /// 用真实模板卡的 id 播种示例牌组,保证 UI 能关联出卡片;无卡时返回空列表。
+/// 示例牌组的名字只是占位([seedNames],测试 / 预览用),不是给用户看的文案。
 class InMemoryActionDeckRepository implements ActionDeckRepository {
-  InMemoryActionDeckRepository({List<ActionTemplateCard> seedCards = const []})
-      : _decks = List.of(_seedDecks(seedCards)) {
+  InMemoryActionDeckRepository({
+    List<ActionTemplateCard> seedCards = const [],
+    List<String> seedNames = defaultSeedNames,
+  }) : assert(seedNames.length == _seedSizes.length),
+       _decks = List.of(_seedDecks(seedCards, seedNames)) {
     _activeDeckId = _decks.isEmpty ? null : _decks.first.id;
   }
 
-  static const _seedNames = ['考研自习室', '晨间唤醒', '碎片时间'];
+  static const defaultSeedNames = ['Deck 1', 'Deck 2', 'Deck 3'];
   static const _seedSizes = [5, 4, 3];
 
   final List<ActionDeck> _decks;
   String? _activeDeckId;
 
-  static List<ActionDeck> _seedDecks(List<ActionTemplateCard> cards) {
+  static List<ActionDeck> _seedDecks(
+    List<ActionTemplateCard> cards,
+    List<String> names,
+  ) {
     if (cards.isEmpty) {
       return const [];
     }
-    return List.generate(_seedNames.length, (i) {
+    return List.generate(_seedSizes.length, (i) {
       final cardIds = List.generate(
         _seedSizes[i],
         (j) => cards[(i * 2 + j) % cards.length].id,
       );
-      return ActionDeck(
-        id: 'deck_${i + 1}',
-        name: _seedNames[i],
-        cardIds: cardIds,
-      );
+      return ActionDeck(id: 'deck_${i + 1}', name: names[i], cardIds: cardIds);
     });
   }
 

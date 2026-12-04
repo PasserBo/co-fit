@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/analytics/analytics_events.dart';
 import '../../../../core/analytics/analytics_provider.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/legal/legal_links.dart';
 import '../../../../core/widget/cofit_confirm_sheet.dart';
 
@@ -45,12 +46,12 @@ class MyPageView extends ConsumerWidget {
     return id.length <= 6 ? id : id.substring(0, 6);
   }
 
-  String _fallbackDisplayName() {
+  String _fallbackDisplayName(AppLocalizations l10n) {
     final email = user.email;
     if (email != null && email.contains('@')) {
       return email.split('@').first;
     }
-    return '匿名用户';
+    return l10n.authAnonymousName;
   }
 
   Future<void> _editNickname(
@@ -58,10 +59,11 @@ class MyPageView extends ConsumerWidget {
     WidgetRef ref,
     UserProfileEntity profile,
   ) async {
+    final l10n = context.l10n;
     final newNickname = await showCoFitTextInputSheet(
       context,
-      title: '编辑昵称',
-      label: '昵称',
+      title: l10n.authEditNicknameTitle,
+      label: l10n.authNicknameLabel,
       initialValue: profile.nickname,
       maxLength: UserProfileEntity.nicknameMaxLength,
     );
@@ -81,17 +83,20 @@ class MyPageView extends ConsumerWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(const SnackBar(content: Text('昵称保存失败,请重试')));
+          ..showSnackBar(SnackBar(content: Text(l10n.authNicknameSaveFailed)));
       }
     }
   }
 
   Future<void> _openLegal(BuildContext context, Uri uri) async {
+    final l10n = context.l10n;
     final opened = await LegalLinks.open(uri);
     if (!opened && context.mounted) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text('无法打开:$uri')));
+        ..showSnackBar(
+          SnackBar(content: Text(l10n.authOpenLinkFailed(uri.toString()))),
+        );
     }
   }
 
@@ -101,6 +106,7 @@ class MyPageView extends ConsumerWidget {
     WidgetRef ref,
     bool enabled,
   ) async {
+    final l10n = context.l10n;
     final analytics = ref.read(analyticsTrackerProvider);
     final before = ref.read(pushPermissionStatusProvider).value;
     try {
@@ -127,7 +133,7 @@ class MyPageView extends ConsumerWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(const SnackBar(content: Text('设置保存失败,请重试')));
+          ..showSnackBar(SnackBar(content: Text(l10n.authSettingSaveFailed)));
       }
     } finally {
       ref.invalidate(pushPermissionStatusProvider);
@@ -136,25 +142,26 @@ class MyPageView extends ConsumerWidget {
 
   /// iOS 本 App 的系统设置页(通知开关在里面)。
   Future<void> _openSystemSettings(BuildContext context) async {
+    final l10n = context.l10n;
     final opened = await launchUrl(Uri.parse('app-settings:'));
     if (!opened && context.mounted) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(content: Text('请在「设置 → CoFit → 通知」中允许通知')),
+          SnackBar(content: Text(l10n.authEnableNotificationsHint)),
         );
     }
   }
 
   /// 删除账号(Apple 上架要求)。二次确认 → 重认证 → 清数据 → 注销。
   Future<void> _deleteAccount(BuildContext context, WidgetRef ref) async {
+    // 文案也事先取好:删除过程中 context 会失效(见下)。
+    final l10n = context.l10n;
     final confirmed = await showCoFitConfirmSheet(
       context,
-      title: '删除账号?',
-      message:
-          '将永久删除:你的资料与昵称、全部牌组与自建卡、运动历史记录,'
-          '并退出所有房间(你创建的房间会被解散)。此操作不可撤销。',
-      confirmLabel: '删除账号',
+      title: l10n.authDeleteAccountConfirmTitle,
+      message: l10n.authDeleteAccountConfirmMessage,
+      confirmLabel: l10n.authDeleteAccount,
       danger: true,
       icon: Icons.delete_forever_outlined,
     );
@@ -193,10 +200,10 @@ class MyPageView extends ConsumerWidget {
       closeProgress();
     } on ReauthenticationRequiredException {
       closeProgress();
-      showMessage('为安全起见,请先退出登录并重新登录后再删除账号');
+      showMessage(l10n.authDeleteAccountReauthRequired);
     } catch (error) {
       closeProgress();
-      showMessage('删除失败,请检查网络后重试');
+      showMessage(l10n.authDeleteAccountFailed);
       debugPrint('delete account failed: $error');
     }
   }
@@ -217,7 +224,7 @@ class MyPageView extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         child: MyPageBody(
-          displayName: profile?.nickname ?? _fallbackDisplayName(),
+          displayName: profile?.nickname ?? _fallbackDisplayName(context.l10n),
           handle: _handle,
           email: user.email,
           roomCount: roomCount,

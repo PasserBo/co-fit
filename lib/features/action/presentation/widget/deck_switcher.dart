@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../domain/entity/action_deck.dart';
@@ -123,10 +124,11 @@ class DeckPopover extends StatelessWidget {
                 ),
               ),
               child: Text(
-                '查看全部牌组 →',
+                context.l10n.actionDeckSwitcherSeeAll,
                 textAlign: TextAlign.center,
-                style:
-                    textTheme.labelMedium?.copyWith(color: colors.textTertiary),
+                style: textTheme.labelMedium?.copyWith(
+                  color: colors.textTertiary,
+                ),
               ),
             ),
           ),
@@ -172,7 +174,9 @@ class _DeckRow extends StatelessWidget {
               ),
             ),
             Text(
-              active ? '✓' : '${deck.cardIds.length} 张',
+              active
+                  ? '✓'
+                  : context.l10n.actionDeckCardCount(deck.cardIds.length),
               style: textTheme.labelSmall?.copyWith(color: fg),
             ),
           ],

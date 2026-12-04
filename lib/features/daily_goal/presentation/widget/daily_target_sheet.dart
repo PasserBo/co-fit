@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
+import '../daily_goal_texts.dart';
 
 /// 选今日目标的底部面板(纯展示)。返回选中的值;滑掉返回 null。
 Future<int?> showDailyTargetSheet(
@@ -47,14 +49,14 @@ class DailyTargetSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '今日目标',
+              context.l10n.dailyGoalTargetTitle,
               style: textTheme.titleMedium?.copyWith(
                 fontWeight: CoFitFontWeights.heading,
               ),
             ),
             const SizedBox(height: CoFitDimens.spacingXs),
             Text(
-              '每天沿用,随时可以再改',
+              context.l10n.dailyGoalTargetHint,
               style: textTheme.bodySmall?.copyWith(color: colors.textTertiary),
             ),
             const SizedBox(height: CoFitDimens.spacingLg),
@@ -65,7 +67,7 @@ class DailyTargetSheet extends StatelessWidget {
                 for (final value in choices)
                   _TargetChoice(
                     key: ValueKey('daily_target_$value'),
-                    label: '$value $unit',
+                    label: dailyTargetChoiceText(context.l10n, unit, value),
                     selected: value == current,
                     onTap: () => Navigator.of(context).pop(value),
                   ),

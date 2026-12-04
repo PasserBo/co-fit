@@ -1,8 +1,53 @@
-import '../../../action/domain/entity/action_source.dart';
-import '../../../action/domain/entity/action_template_card.dart';
 import '../../../action/domain/entity/action_type.dart';
-import '../../../room/domain/entity/room_presence_member.dart';
-import '../../../room/domain/entity/user_activity_status_entity.dart';
+import '../../../action/domain/entity/card_intensity.dart';
+
+/// 演示手牌里的一张官方卡:只有键与数值,没有给人看的字。
+///
+/// 卡名按 [motionId] 的动作名在 presentation(`welcome_tour_demo_content.dart`)
+/// 里换成当前语言的文字——演示在登录前出现,每种语言都要对。
+/// [intensity] 是强度档位的键([CardIntensity],与官方卡数据里存的值相同),
+/// 要显示时和别的卡一样按键取文案。
+class WelcomeTourDemoCard {
+  const WelcomeTourDemoCard({
+    required this.id,
+    required this.type,
+    required this.rawType,
+    required this.ablyActionId,
+    required this.defaultDurationSec,
+    required this.intensity,
+    required this.motionId,
+    required this.order,
+  });
+
+  final String id;
+  final ActionType type;
+  final String rawType;
+  final String ablyActionId;
+  final int defaultDurationSec;
+  final String intensity;
+  final String motionId;
+  final int order;
+}
+
+/// 一个示例小人:只有键。昵称是「示例 + [label]」,动作名按 [motionId] 取,
+/// 同样在 presentation 里按语言换成文字。
+class WelcomeTourSampleMember {
+  const WelcomeTourSampleMember({
+    required this.userId,
+    required this.label,
+    required this.actionKey,
+    required this.motionId,
+  });
+
+  final String userId;
+
+  /// 区分几个示例小人的字母(A / B / C),各语言通用。
+  final String label;
+
+  /// 动作类型原文(= 官方卡的 `type`)。
+  final String actionKey;
+  final String motionId;
+}
 
 /// 登录前演示房间的固定数据(规格 `welcome-tour`,design §3)。
 ///
@@ -16,97 +61,72 @@ abstract final class WelcomeTourDemo {
   /// 演示里打出的卡一律按这个时长倒计时(决议 2026-11-13:约 10 秒)。
   static const sessionDurationSec = 10;
 
-  /// 示例小人昵称前缀——规格要求「带示例标注、不是真人名字」。
-  static const sampleNickname = '示例';
-
   /// 演示手牌:4 张有 clip 的官方卡(字段逐项对齐 SSOT)。
-  static const cards = <ActionTemplateCard>[
-    ActionTemplateCard(
+  static const cards = <WelcomeTourDemoCard>[
+    WelcomeTourDemoCard(
       id: 'squat',
-      name: '深蹲',
       type: ActionType.strength,
       rawType: 'strength',
-      source: ActionSource.official,
       ablyActionId: 'squat',
       defaultDurationSec: 60,
-      intensityBaseline: <String, dynamic>{'label': '中等'},
+      intensity: CardIntensity.moderate,
       motionId: 'squat',
       order: 10,
     ),
-    ActionTemplateCard(
+    WelcomeTourDemoCard(
       id: 'jumping_jack',
-      name: '开合跳',
       type: ActionType.cardio,
       rawType: 'cardio',
-      source: ActionSource.official,
       ablyActionId: 'jumping_jack',
       defaultDurationSec: 45,
-      intensityBaseline: <String, dynamic>{'label': '中等'},
+      intensity: CardIntensity.moderate,
       motionId: 'jumping_jack',
       order: 90,
     ),
-    ActionTemplateCard(
+    WelcomeTourDemoCard(
       id: 'plank',
-      name: '平板支撑',
       type: ActionType.core,
       rawType: 'core',
-      source: ActionSource.official,
       ablyActionId: 'plank',
       defaultDurationSec: 45,
-      intensityBaseline: <String, dynamic>{'label': '挑战'},
+      intensity: CardIntensity.challenging,
       motionId: 'plank',
       order: 170,
     ),
-    ActionTemplateCard(
+    WelcomeTourDemoCard(
       id: 'pushup',
-      name: '俯卧撑',
       type: ActionType.strength,
       rawType: 'strength',
-      source: ActionSource.official,
       ablyActionId: 'pushup',
       defaultDurationSec: 45,
-      intensityBaseline: <String, dynamic>{'label': '挑战'},
+      intensity: CardIntensity.challenging,
       motionId: 'pushup',
       order: 30,
     ),
   ];
 
   /// 3 个示例小人,各做一个**不在演示手牌里**的动作,
-  /// 让用户打出的动作一定是新的。`remainingSec` 留空:场景只看
-  /// state + motionId,气泡 chip 只显示动作名,不显示会走偏的剩余时间。
-  static const sampleMembers = <RoomPresenceMember>[
-    RoomPresenceMember(
-      clientId: 'demo_sample_1',
+  /// 让用户打出的动作一定是新的。场景只看 state + motionId,
+  /// 气泡 chip 只显示动作名,不显示会走偏的剩余时间。
+  /// 昵称带示例标注、不是真人名字(规格要求)。
+  static const sampleMembers = <WelcomeTourSampleMember>[
+    WelcomeTourSampleMember(
       userId: 'demo_sample_1',
-      nickname: '$sampleNickname A',
-      activityStatus: UserActivityStatusEntity(
-        activityState: UserActivityState.active,
-        actionKey: 'cardio',
-        templateName: '原地跑',
-        motionId: 'run_in_place',
-      ),
+      label: 'A',
+      actionKey: 'cardio',
+      motionId: 'run_in_place',
     ),
-    RoomPresenceMember(
-      clientId: 'demo_sample_2',
+    WelcomeTourSampleMember(
       userId: 'demo_sample_2',
-      nickname: '$sampleNickname B',
-      activityStatus: UserActivityStatusEntity(
-        activityState: UserActivityState.active,
-        actionKey: 'cardio',
-        templateName: '高抬腿',
-        motionId: 'high_knees',
-      ),
+      label: 'B',
+      actionKey: 'cardio',
+      motionId: 'high_knees',
     ),
-    RoomPresenceMember(
-      clientId: 'demo_sample_3',
+    WelcomeTourSampleMember(
       userId: 'demo_sample_3',
-      nickname: '$sampleNickname C',
-      activityStatus: UserActivityStatusEntity(
-        activityState: UserActivityState.active,
-        actionKey: 'core',
-        templateName: '卷腹',
-        motionId: 'crunch',
-      ),
+      label: 'C',
+      actionKey: 'core',
+      motionId: 'crunch',
     ),
   ];
 }

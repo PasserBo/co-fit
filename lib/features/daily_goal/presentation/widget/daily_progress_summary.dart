@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../domain/entity/daily_progress.dart';
+import '../daily_goal_texts.dart';
 import 'progress_ring.dart';
 
 /// 今日进度的一行摘要(纯展示):进度环 + 「当前 / 目标 单位」+ 一句提示。
@@ -29,10 +31,6 @@ class DailyProgressSummary extends StatefulWidget {
   final int pulseTick;
 
   final Widget? trailing;
-
-  static String defaultHint(DailyProgress progress) => progress.reached
-      ? '今日目标已达成'
-      : '还差 ${progress.remaining} ${progress.unit}';
 
   @override
   State<DailyProgressSummary> createState() => _DailyProgressSummaryState();
@@ -108,7 +106,7 @@ class _DailyProgressSummaryState extends State<DailyProgressSummary>
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                '今日进度',
+                context.l10n.dailyGoalProgressTitle,
                 style: textTheme.labelSmall?.copyWith(
                   color: colors.textTertiary,
                 ),
@@ -119,7 +117,7 @@ class _DailyProgressSummaryState extends State<DailyProgressSummary>
               Text(
                 progress == null
                     ? '—'
-                    : '${progress.current} / ${progress.target} ${progress.unit}',
+                    : dailyProgressValueText(context.l10n, progress),
                 key: const ValueKey('daily_progress_value'),
                 style: textTheme.titleMedium?.copyWith(
                   color: colors.textPrimary,
@@ -130,7 +128,7 @@ class _DailyProgressSummaryState extends State<DailyProgressSummary>
               if (progress != null) ...[
                 const SizedBox(height: CoFitDimens.spacingXs),
                 Text(
-                  widget.hint ?? DailyProgressSummary.defaultHint(progress),
+                  widget.hint ?? dailyProgressHintText(context.l10n, progress),
                   key: const ValueKey('daily_progress_hint'),
                   style: textTheme.labelSmall?.copyWith(
                     color: reached ? colors.primaryMain : colors.textSecondary,

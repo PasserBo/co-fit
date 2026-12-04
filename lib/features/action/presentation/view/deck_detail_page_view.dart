@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../../../core/widget/dashed_border.dart';
@@ -36,7 +37,11 @@ class DeckDetailPageView extends ConsumerWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text('保存失败:$error')));
+          ..showSnackBar(
+            SnackBar(
+              content: Text(context.l10n.actionDeckSaveFailed('$error')),
+            ),
+          );
       }
     }
   }
@@ -48,8 +53,8 @@ class DeckDetailPageView extends ConsumerWidget {
   ) async {
     final name = await showDeckNameDialog(
       context,
-      title: '重命名牌组',
-      confirmLabel: '保存',
+      title: context.l10n.actionDeckRenameTitle,
+      confirmLabel: context.l10n.commonSave,
       initialName: deck.name,
     );
     if (name == null || name == deck.name || !context.mounted) {
@@ -64,7 +69,11 @@ class DeckDetailPageView extends ConsumerWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text('重命名失败:$error')));
+          ..showSnackBar(
+            SnackBar(
+              content: Text(context.l10n.actionDeckRenameFailed('$error')),
+            ),
+          );
       }
     }
   }
@@ -109,19 +118,14 @@ class DeckDetailPageView extends ConsumerWidget {
       return const Scaffold(body: SizedBox.shrink());
     }
     if (deck == null) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     final currentDeck = deck;
 
-    final deckCards = [
-      for (final id in currentDeck.cardIds) cardsById[id],
-    ];
+    final deckCards = [for (final id in currentDeck.cardIds) cardsById[id]];
     final totalMinutes = deckCards.fold<int>(
       0,
-      (sum, card) =>
-          sum + ((card?.defaultDurationSec ?? 0) / 60).round(),
+      (sum, card) => sum + ((card?.defaultDurationSec ?? 0) / 60).round(),
     );
 
     // 「第 N 次」标注:同 id 在此索引前出现的次数 + 1
@@ -176,7 +180,7 @@ class DeckDetailPageView extends ConsumerWidget {
                   ),
                 ),
                 child: Text(
-                  '使用中',
+                  context.l10n.actionDeckActiveBadge,
                   style: textTheme.labelSmall?.copyWith(
                     color: colors.primaryMain,
                     fontWeight: CoFitFontWeights.label,
@@ -198,9 +202,13 @@ class DeckDetailPageView extends ConsumerWidget {
                 CoFitDimens.spacingSm,
               ),
               child: Text(
-                '${currentDeck.cardIds.length} 张 · 约 $totalMinutes min · 长按拖动排序',
-                style:
-                    textTheme.bodySmall?.copyWith(color: colors.textTertiary),
+                context.l10n.actionDeckDetailSummary(
+                  currentDeck.cardIds.length,
+                  totalMinutes,
+                ),
+                style: textTheme.bodySmall?.copyWith(
+                  color: colors.textTertiary,
+                ),
               ),
             ),
             Expanded(
@@ -214,8 +222,7 @@ class DeckDetailPageView extends ConsumerWidget {
                 ),
                 itemCount: currentDeck.cardIds.length,
                 footer: Padding(
-                  padding:
-                      const EdgeInsets.only(top: CoFitDimens.spacingSm),
+                  padding: const EdgeInsets.only(top: CoFitDimens.spacingSm),
                   child: _AddCardRow(
                     onTap: () => _addCards(context, ref, currentDeck),
                   ),
@@ -232,9 +239,12 @@ class DeckDetailPageView extends ConsumerWidget {
                 itemBuilder: (context, index) {
                   final card = cardsById[currentDeck.cardIds[index]];
                   return Padding(
-                    key: ValueKey('deck-card-$index-${currentDeck.cardIds[index]}'),
-                    padding:
-                        const EdgeInsets.only(bottom: CoFitDimens.spacingSm),
+                    key: ValueKey(
+                      'deck-card-$index-${currentDeck.cardIds[index]}',
+                    ),
+                    padding: const EdgeInsets.only(
+                      bottom: CoFitDimens.spacingSm,
+                    ),
                     child: _DeckCardRow(
                       index: index,
                       card: card,
@@ -274,6 +284,7 @@ class _DeckCardRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CoFitColors>()!;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     final typeColor = card?.type.mainOf(colors) ?? colors.statusIdle;
 
     return Container(
@@ -316,7 +327,7 @@ class _DeckCardRow extends StatelessWidget {
                   children: [
                     Flexible(
                       child: Text(
-                        card?.name ?? '已删除的卡片',
+                        card?.name ?? l10n.actionDeckCardDeleted,
                         style: textTheme.labelLarge?.copyWith(
                           fontWeight: CoFitFontWeights.heading,
                         ),
@@ -332,11 +343,12 @@ class _DeckCardRow extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: colors.typeStrengthSubtle,
-                          borderRadius:
-                              BorderRadius.circular(CoFitDimens.radiusSm),
+                          borderRadius: BorderRadius.circular(
+                            CoFitDimens.radiusSm,
+                          ),
                         ),
                         child: Text(
-                          '第 $occurrence 次',
+                          l10n.actionDeckCardOccurrence(occurrence),
                           style: textTheme.labelSmall?.copyWith(
                             color: colors.typeStrength,
                           ),
@@ -347,8 +359,12 @@ class _DeckCardRow extends StatelessWidget {
                 ),
                 if (card != null)
                   Text(
-                    '${card!.type.label} · '
-                    '${(card!.defaultDurationSec / 60).round().clamp(1, 999)} min',
+                    [
+                      card!.type.labelOf(l10n),
+                      l10n.commonDurationMinutes(
+                        (card!.defaultDurationSec / 60).round().clamp(1, 999),
+                      ),
+                    ].join(' · '),
                     style: textTheme.labelSmall?.copyWith(
                       color: colors.textTertiary,
                     ),
@@ -405,11 +421,11 @@ class _AddCardRow extends StatelessWidget {
                 color: colors.primaryMain,
               ),
               Text(
-                '加卡',
+                context.l10n.actionDeckAddCard,
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      fontWeight: CoFitFontWeights.heading,
-                      color: colors.primaryMain,
-                    ),
+                  fontWeight: CoFitFontWeights.heading,
+                  color: colors.primaryMain,
+                ),
               ),
             ],
           ),

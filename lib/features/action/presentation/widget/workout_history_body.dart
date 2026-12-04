@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../domain/entity/action_session_record.dart';
 import '../../domain/entity/action_type.dart';
+import '../card_prescription_text.dart';
 import 'action_type_style.dart';
 
 /// 运动历史列表体(#18a,纯展示):
 /// 顶部「本周」小结卡(次数/时长 + 7 日微柱图,均由 [records] 现算)
-/// + 日期分组(今天/昨天/M月d日)行列表 + 尾注「仅显示最近 100 条」。
+/// + 日期分组(今天 / 昨天 / 按界面语言写的月日)行列表 + 尾注「仅显示最近 100 条」。
 class WorkoutHistoryBody extends StatelessWidget {
   const WorkoutHistoryBody({
     required this.records,
@@ -34,15 +36,15 @@ class WorkoutHistoryBody extends StatelessWidget {
 
   DateTime _dayOf(DateTime time) => DateTime(time.year, time.month, time.day);
 
-  String _groupLabel(DateTime day) {
+  String _groupLabel(AppLocalizations l10n, DateTime day) {
     final today = _dayOf(now);
     if (day == today) {
-      return '今天';
+      return l10n.actionHistoryToday;
     }
     if (day == today.subtract(const Duration(days: 1))) {
-      return '昨天';
+      return l10n.actionHistoryYesterday;
     }
-    return '${day.month}月${day.day}日';
+    return l10n.monthDay(day);
   }
 
   String _timeLabel(DateTime time) {
@@ -56,11 +58,13 @@ class WorkoutHistoryBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CoFitColors>()!;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     // 分组(保持倒序)
     final groups = <DateTime, List<ActionSessionRecord>>{};
     for (final record in records) {
-      groups.putIfAbsent(_dayOf(record.completedAt.toLocal()), () => [])
+      groups
+          .putIfAbsent(_dayOf(record.completedAt.toLocal()), () => [])
           .add(record);
     }
 
@@ -84,7 +88,7 @@ class WorkoutHistoryBody extends StatelessWidget {
               bottom: CoFitDimens.spacingSm,
             ),
             child: Text(
-              _groupLabel(entry.key),
+              _groupLabel(l10n, entry.key),
               style: textTheme.labelMedium?.copyWith(
                 color: colors.textTertiary,
                 fontWeight: CoFitFontWeights.label,
@@ -98,16 +102,14 @@ class WorkoutHistoryBody extends StatelessWidget {
                 record: record,
                 timeLabel: _timeLabel(record.completedAt),
                 memoSummary: memoSummaries[record.sessionId],
-                onTap: onRecordTap == null
-                    ? null
-                    : () => onRecordTap!(record),
+                onTap: onRecordTap == null ? null : () => onRecordTap!(record),
               ),
             ),
         ],
         Padding(
           padding: const EdgeInsets.only(top: CoFitDimens.spacingXs),
           child: Text(
-            '仅显示最近 100 条',
+            l10n.actionHistoryLimitNote,
             textAlign: TextAlign.center,
             style: textTheme.labelSmall?.copyWith(color: colors.textDisabled),
           ),
@@ -127,6 +129,8 @@ class _WeekSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CoFitColors>()!;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
+    final restStyle = textTheme.bodySmall?.copyWith(color: colors.textTertiary);
 
     final today = DateTime(now.year, now.month, now.day);
     // 近 7 天(含今天),index 0 = 6 天前 … index 6 = 今天
@@ -143,8 +147,9 @@ class _WeekSummaryCard extends StatelessWidget {
       weekCount++;
     }
     final weekMinutes = dayMinutes.fold<int>(0, (a, b) => a + b);
-    final maxMinutes =
-        dayMinutes.fold<int>(0, (a, b) => a > b ? a : b).clamp(1, 1 << 30);
+    final maxMinutes = dayMinutes
+        .fold<int>(0, (a, b) => a > b ? a : b)
+        .clamp(1, 1 << 30);
 
     return Container(
       padding: const EdgeInsets.all(CoFitDimens.spacingMd),
@@ -163,7 +168,7 @@ class _WeekSummaryCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '本周',
+                  l10n.actionHistoryThisWeek,
                   style: textTheme.labelMedium?.copyWith(
                     color: colors.textTertiary,
                     fontWeight: CoFitFontWeights.label,
@@ -173,30 +178,23 @@ class _WeekSummaryCard extends StatelessWidget {
                 Text.rich(
                   TextSpan(
                     children: [
-                      TextSpan(
-                        text: '$weekCount',
-                        style: textTheme.titleLarge?.copyWith(
+                      ..._emphasizeNumber(
+                        l10n.actionHistoryWeekWorkouts(weekCount),
+                        weekCount,
+                        numberStyle: textTheme.titleLarge?.copyWith(
                           color: colors.primaryMain,
                           fontWeight: CoFitFontWeights.heading,
                         ),
+                        restStyle: restStyle,
                       ),
-                      TextSpan(
-                        text: ' 次 · ',
-                        style: textTheme.bodySmall?.copyWith(
-                          color: colors.textTertiary,
-                        ),
-                      ),
-                      TextSpan(
-                        text: '$weekMinutes',
-                        style: textTheme.titleLarge?.copyWith(
+                      TextSpan(text: ' · ', style: restStyle),
+                      ..._emphasizeNumber(
+                        l10n.commonDurationMinutes(weekMinutes),
+                        weekMinutes,
+                        numberStyle: textTheme.titleLarge?.copyWith(
                           fontWeight: CoFitFontWeights.heading,
                         ),
-                      ),
-                      TextSpan(
-                        text: ' min',
-                        style: textTheme.bodySmall?.copyWith(
-                          color: colors.textTertiary,
-                        ),
+                        restStyle: restStyle,
                       ),
                     ],
                   ),
@@ -216,18 +214,18 @@ class _WeekSummaryCard extends StatelessWidget {
                     height: dayMinutes[i] == 0
                         ? CoFitDimens.sizeHistoryChartBar
                         : CoFitDimens.sizeHistoryChartHeight *
-                            (dayMinutes[i] / maxMinutes)
-                                .clamp(0.2, 1.0),
+                              (dayMinutes[i] / maxMinutes).clamp(0.2, 1.0),
                     decoration: BoxDecoration(
                       color: dayMinutes[i] == 0
-                          ? colors.textPrimary
-                              .withValues(alpha: CoFitOpacities.chartEmpty)
+                          ? colors.textPrimary.withValues(
+                              alpha: CoFitOpacities.chartEmpty,
+                            )
                           : (i == 6
-                              ? colors.primaryMain
-                              : colors.primaryMain.withValues(
-                                  alpha: CoFitOpacities.chartDim)),
-                      borderRadius:
-                          BorderRadius.circular(CoFitDimens.radiusXs),
+                                ? colors.primaryMain
+                                : colors.primaryMain.withValues(
+                                    alpha: CoFitOpacities.chartDim,
+                                  )),
+                      borderRadius: BorderRadius.circular(CoFitDimens.radiusXs),
                     ),
                   ),
               ],
@@ -237,6 +235,28 @@ class _WeekSummaryCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 一句「3 次」「25 min」里把数字单独加重:数字在句子里的位置、前后的字
+/// 由各语言的文案决定,这里只负责找到它换个样式。
+List<TextSpan> _emphasizeNumber(
+  String text,
+  int number, {
+  required TextStyle? numberStyle,
+  required TextStyle? restStyle,
+}) {
+  final digits = '$number';
+  final at = text.indexOf(digits);
+  if (at < 0) {
+    return [TextSpan(text: text, style: restStyle)];
+  }
+  final end = at + digits.length;
+  return [
+    if (at > 0) TextSpan(text: text.substring(0, at), style: restStyle),
+    TextSpan(text: digits, style: numberStyle),
+    if (end < text.length)
+      TextSpan(text: text.substring(end), style: restStyle),
+  ];
 }
 
 class _RecordRow extends StatelessWidget {
@@ -258,6 +278,8 @@ class _RecordRow extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final type = ActionType.fromRaw(record.actionKey);
     final minutes = (record.durationSec / 60).round().clamp(1, 999);
+    final l10n = context.l10n;
+    final prescription = sessionPrescriptionText(l10n, record);
 
     final row = Container(
       key: ValueKey('history_record_${record.sessionId}'),
@@ -300,10 +322,9 @@ class _RecordRow extends StatelessWidget {
                 ),
                 Text(
                   [
-                    type.label,
-                    '$minutes min',
-                    if (record.prescriptionText.isNotEmpty)
-                      record.prescriptionText,
+                    type.labelOf(l10n),
+                    l10n.commonDurationMinutes(minutes),
+                    if (prescription.isNotEmpty) prescription,
                   ].join(' · '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

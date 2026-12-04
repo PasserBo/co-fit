@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../domain/entity/workout_memo.dart';
@@ -81,7 +82,7 @@ class MemoEditor extends StatelessWidget {
                 ),
                 Expanded(
                   child: Text(
-                    note ?? '写一句…',
+                    note ?? context.l10n.memoNotePlaceholder,
                     style: textTheme.bodySmall?.copyWith(
                       color: note == null
                           ? colors.textTertiary

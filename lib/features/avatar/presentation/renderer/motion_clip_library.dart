@@ -59,22 +59,6 @@ abstract final class MotionClipLibrary {
     'forward_fold': ActionType.flexibility,
   };
 
-  /// 动作中文名(选择器/详情用;SSOT 卡名可能不同,这里是动作本身的名字)。
-  static const Map<String, String> nameOf = {
-    'squat': '深蹲',
-    'lunge': '弓步蹲',
-    'pushup': '俯卧撑',
-    'run_in_place': '原地跑',
-    'jumping_jack': '开合跳',
-    'high_knees': '高抬腿',
-    'plank': '平板支撑',
-    'crunch': '卷腹',
-    'leg_raise': '仰卧举腿',
-    'side_stretch': '体侧伸展',
-    'cat_cow': '猫牛式',
-    'forward_fold': '站立前屈',
-  };
-
   static MotionClip? byId(String? id) {
     if (id == null) {
       return null;

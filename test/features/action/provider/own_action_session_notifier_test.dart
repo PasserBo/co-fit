@@ -197,7 +197,8 @@ void main() {
       expect(record.templateId, 'my-card');
       expect(record.templateName, '自建深蹲');
       expect(record.durationSec, 300);
-      expect(record.prescriptionText, '中等 · 15 个');
+      expect(record.intensityLabel, '中等');
+      expect(record.amounts, [CardAmount.of(CardAmountKind.reps, 15)]);
       expect(await pending.load(), isNull);
     });
   });

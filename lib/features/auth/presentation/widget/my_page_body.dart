@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../../../core/widget/floating_dock.dart';
@@ -76,6 +77,7 @@ class MyPageBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CoFitColors>()!;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(
@@ -91,7 +93,7 @@ class MyPageBody extends StatelessWidget {
             left: FloatingDock.collapsedWidth + CoFitDimens.spacingSm,
             bottom: CoFitDimens.spacingSm,
           ),
-          child: Text('我的', style: textTheme.titleLarge),
+          child: Text(l10n.authMeTitle, style: textTheme.titleLarge),
         ),
         _HeroCard(
           displayName: displayName,
@@ -105,21 +107,21 @@ class MyPageBody extends StatelessWidget {
             Expanded(
               child: _StatTile(
                 value: '$roomCount',
-                label: '加入房间',
+                label: l10n.authMeStatRooms,
                 valueColor: colors.primaryMain,
               ),
             ),
             Expanded(
               child: _StatTile(
                 value: '$deckCount',
-                label: '牌组',
+                label: l10n.authMeStatDecks,
                 valueColor: colors.statusPaused,
               ),
             ),
             Expanded(
               child: _StatTile(
                 value: '$cardCount',
-                label: '卡牌',
+                label: l10n.authMeStatCards,
                 valueColor: colors.textPrimary,
               ),
             ),
@@ -127,23 +129,23 @@ class MyPageBody extends StatelessWidget {
         ),
         if (sessionCount != null && totalDurationMin != null) ...[
           const SizedBox(height: CoFitDimens.spacingLg),
-          _GroupLabel('运动'),
+          _GroupLabel(l10n.authMeGroupWorkouts),
           _SettingsGroup(
             children: [
               _SettingsRow(
                 iconColor: colors.statusActive,
                 iconBg: colors.primarySubtle,
                 icon: Icons.timer_outlined,
-                label: '累计时长',
-                trailing: '$totalDurationMin 分钟',
+                label: l10n.authMeTotalDuration,
+                trailing: l10n.authMeTotalDurationValue(totalDurationMin!),
                 onTap: onOpenHistory,
               ),
               _SettingsRow(
                 iconColor: colors.statusInfo,
                 iconBg: colors.typeFlexibilitySubtle,
                 icon: Icons.check_circle_outline_rounded,
-                label: '完成动作',
-                trailing: '$sessionCount 次',
+                label: l10n.authMeSessionCount,
+                trailing: l10n.authMeSessionCountValue(sessionCount!),
                 onTap: onOpenHistory,
               ),
             ],
@@ -153,7 +155,7 @@ class MyPageBody extends StatelessWidget {
             onDiscoverRooms != null ||
             onCreateRoom != null) ...[
           const SizedBox(height: CoFitDimens.spacingLg),
-          _GroupLabel('房间'),
+          _GroupLabel(l10n.authMeGroupRooms),
           _SettingsGroup(
             children: [
               if (onOpenMyRooms != null)
@@ -161,8 +163,8 @@ class MyPageBody extends StatelessWidget {
                   iconColor: colors.primaryMain,
                   iconBg: colors.primarySubtle,
                   icon: Icons.home_rounded,
-                  label: '我的房间',
-                  trailing: '$roomCount 间',
+                  label: l10n.authMeMyRooms,
+                  trailing: l10n.authMeRoomCountValue(roomCount),
                   onTap: onOpenMyRooms,
                 ),
               if (onDiscoverRooms != null)
@@ -170,7 +172,7 @@ class MyPageBody extends StatelessWidget {
                   iconColor: colors.statusInfo,
                   iconBg: colors.typeFlexibilitySubtle,
                   icon: Icons.explore_rounded,
-                  label: '发现公开房间',
+                  label: l10n.authMeDiscoverRooms,
                   trailing: '',
                   onTap: onDiscoverRooms,
                 ),
@@ -179,7 +181,7 @@ class MyPageBody extends StatelessWidget {
                   iconColor: colors.statusPaused,
                   iconBg: colors.typeCoreSubtle,
                   icon: Icons.add_rounded,
-                  label: '新建房间',
+                  label: l10n.authMeCreateRoom,
                   trailing: '',
                   onTap: onCreateRoom,
                 ),
@@ -188,14 +190,14 @@ class MyPageBody extends StatelessWidget {
         ],
         if (partnerStartPushOn != null) ...[
           const SizedBox(height: CoFitDimens.spacingLg),
-          _GroupLabel('通知'),
+          _GroupLabel(l10n.authMeGroupNotifications),
           _SettingsGroup(
             children: [
               _SettingsToggleRow(
                 iconColor: colors.primaryMain,
                 iconBg: colors.primarySubtle,
                 icon: Icons.notifications_active_outlined,
-                label: '伙伴开始运动时通知我',
+                label: l10n.authMePartnerStartPush,
                 value: partnerStartPushOn!,
                 onChanged: onPartnerStartPushChanged,
               ),
@@ -204,22 +206,22 @@ class MyPageBody extends StatelessWidget {
                   iconColor: colors.statusPaused,
                   iconBg: colors.typeCoreSubtle,
                   icon: Icons.notifications_off_outlined,
-                  label: '系统通知已关闭',
-                  trailing: '去设置',
+                  label: l10n.authMeSystemNotificationsOff,
+                  trailing: l10n.authMeOpenSettings,
                   onTap: onOpenSystemNotificationSettings,
                 ),
             ],
           ),
         ],
         const SizedBox(height: CoFitDimens.spacingLg),
-        _GroupLabel('账号'),
+        _GroupLabel(l10n.authMeGroupAccount),
         _SettingsGroup(
           children: [
             _SettingsRow(
               iconColor: colors.primaryMain,
               iconBg: colors.primarySubtle,
               icon: Icons.badge_outlined,
-              label: '昵称',
+              label: l10n.authNicknameLabel,
               trailing: displayName,
               onTap: onEditNickname,
             ),
@@ -227,14 +229,14 @@ class MyPageBody extends StatelessWidget {
               iconColor: colors.statusPaused,
               iconBg: colors.typeCoreSubtle,
               icon: Icons.mail_outline_rounded,
-              label: '邮箱',
-              trailing: email ?? '未绑定',
+              label: l10n.authEmailLabel,
+              trailing: email ?? l10n.authMeEmailNotLinked,
             ),
           ],
         ),
         if (onOpenPrivacyPolicy != null || onOpenTerms != null) ...[
           const SizedBox(height: CoFitDimens.spacingLg),
-          _GroupLabel('关于'),
+          _GroupLabel(l10n.authMeGroupAbout),
           _SettingsGroup(
             children: [
               if (onOpenPrivacyPolicy != null)
@@ -242,7 +244,7 @@ class MyPageBody extends StatelessWidget {
                   iconColor: colors.textSecondary,
                   iconBg: colors.bgOverlay,
                   icon: Icons.privacy_tip_outlined,
-                  label: '隐私政策',
+                  label: l10n.authPrivacyPolicy,
                   trailing: '',
                   onTap: onOpenPrivacyPolicy,
                 ),
@@ -251,7 +253,7 @@ class MyPageBody extends StatelessWidget {
                   iconColor: colors.textSecondary,
                   iconBg: colors.bgOverlay,
                   icon: Icons.description_outlined,
-                  label: '用户协议',
+                  label: l10n.authTermsOfUse,
                   trailing: '',
                   onTap: onOpenTerms,
                 ),
@@ -276,7 +278,7 @@ class MyPageBody extends StatelessWidget {
             ),
             child: Center(
               child: Text(
-                '退出登录',
+                l10n.authSignOut,
                 style: textTheme.labelLarge?.copyWith(
                   color: colors.statusDanger,
                 ),
@@ -294,7 +296,7 @@ class MyPageBody extends StatelessWidget {
               ),
               child: Center(
                 child: Text(
-                  '删除账号',
+                  l10n.authDeleteAccount,
                   style: textTheme.bodySmall?.copyWith(
                     color: colors.textTertiary,
                     decoration: TextDecoration.underline,
@@ -396,7 +398,7 @@ class _HeroCard extends StatelessWidget {
                         shape: const StadiumBorder(),
                       ),
                       child: Text(
-                        '编辑形象',
+                        context.l10n.authMeEditBuddy,
                         style: textTheme.labelMedium?.copyWith(
                           color: colors.primaryOn,
                           fontWeight: CoFitFontWeights.heading,

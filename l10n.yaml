@@ -1,0 +1,10 @@
+# 界面文案的多语言(change add-i18n)。约定见 docs/spec/changes/add-i18n/design.md。
+# 模板语言是英文:加一条文案 = 先在 app_en.arb 加键,再补 ja / zh / zh_Hant。
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-dir: lib/l10n/generated
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: true
+# 缺译清单(不进仓库);键是否齐全由 test/core/l10n/arb_consistency_test.dart 把关。
+untranslated-messages-file: .dart_tool/l10n_untranslated.json

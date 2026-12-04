@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../domain/entity/action_source.dart';
@@ -44,6 +45,7 @@ class _DeckAddCardsSheetViewState extends ConsumerState<DeckAddCardsSheetView> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CoFitColors>()!;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     final cardsAsync = ref.watch(templateCardsProvider);
     final cards = (cardsAsync.value ?? const <ActionTemplateCard>[])
         .where((card) => _filter == null || card.type == _filter)
@@ -60,13 +62,13 @@ class _DeckAddCardsSheetViewState extends ConsumerState<DeckAddCardsSheetView> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  '加入卡片',
+                  l10n.actionDeckAddCardsTitle,
                   style: textTheme.titleMedium?.copyWith(
                     fontWeight: CoFitFontWeights.heading,
                   ),
                 ),
                 Text(
-                  '同一张卡可多次加入',
+                  l10n.actionDeckAddCardsHint,
                   style: textTheme.labelSmall?.copyWith(
                     color: colors.textTertiary,
                   ),
@@ -80,13 +82,13 @@ class _DeckAddCardsSheetViewState extends ConsumerState<DeckAddCardsSheetView> {
                 spacing: CoFitDimens.spacingSm,
                 children: [
                   _FilterChip(
-                    label: '全部',
+                    label: l10n.actionDeckAddCardsFilterAll,
                     selected: _filter == null,
                     onTap: () => setState(() => _filter = null),
                   ),
                   for (final type in ActionType.values)
                     _FilterChip(
-                      label: type.label,
+                      label: type.labelOf(l10n),
                       selected: _filter == type,
                       onTap: () => setState(() => _filter = type),
                     ),
@@ -108,16 +110,21 @@ class _DeckAddCardsSheetViewState extends ConsumerState<DeckAddCardsSheetView> {
               child: FilledButton(
                 onPressed: _picked.isEmpty
                     ? null
-                    : () => Navigator.of(context)
-                        .pop(List<String>.unmodifiable(_picked)),
+                    : () => Navigator.of(
+                        context,
+                      ).pop(List<String>.unmodifiable(_picked)),
                 style: FilledButton.styleFrom(
-                  disabledBackgroundColor: colors.primaryMain
-                      .withValues(alpha: CoFitOpacities.disabledFill),
-                  disabledForegroundColor: colors.primaryOn
-                      .withValues(alpha: CoFitOpacities.disabledOn),
+                  disabledBackgroundColor: colors.primaryMain.withValues(
+                    alpha: CoFitOpacities.disabledFill,
+                  ),
+                  disabledForegroundColor: colors.primaryOn.withValues(
+                    alpha: CoFitOpacities.disabledOn,
+                  ),
                 ),
                 child: Text(
-                  _picked.isEmpty ? '选择卡片' : '加入 ${_picked.length} 张',
+                  _picked.isEmpty
+                      ? l10n.actionDeckAddCardsPick
+                      : l10n.actionDeckAddCardsConfirm(_picked.length),
                 ),
               ),
             ),
@@ -132,12 +139,11 @@ class _DeckAddCardsSheetViewState extends ConsumerState<DeckAddCardsSheetView> {
       return Padding(
         padding: const EdgeInsets.all(CoFitDimens.spacing2xl),
         child: Text(
-          '该类型下暂无卡片',
+          context.l10n.actionDeckAddCardsEmpty,
           textAlign: TextAlign.center,
-          style: Theme.of(context)
-              .textTheme
-              .bodySmall
-              ?.copyWith(color: colors.textTertiary),
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: colors.textTertiary),
         ),
       );
     }
@@ -145,8 +151,9 @@ class _DeckAddCardsSheetViewState extends ConsumerState<DeckAddCardsSheetView> {
     return LayoutBuilder(
       builder: (context, constraints) {
         // 小屏 3 → 2 列(#15c 附注)
-        final columns =
-            constraints.maxWidth <= CoFitDimens.sizeAuthFormMaxWidth ? 2 : 3;
+        final columns = constraints.maxWidth <= CoFitDimens.sizeAuthFormMaxWidth
+            ? 2
+            : 3;
         return GridView.builder(
           shrinkWrap: true,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -201,11 +208,11 @@ class _FilterChip extends StatelessWidget {
         child: Text(
           label,
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: selected ? colors.primaryOn : colors.textSecondary,
-                fontWeight: selected
-                    ? CoFitFontWeights.heading
-                    : CoFitFontWeights.label,
-              ),
+            color: selected ? colors.primaryOn : colors.textSecondary,
+            fontWeight: selected
+                ? CoFitFontWeights.heading
+                : CoFitFontWeights.label,
+          ),
         ),
       ),
     );
@@ -273,7 +280,9 @@ class _PickableCardTile extends StatelessWidget {
                       ),
                       const SizedBox(height: CoFitDimens.spacingXs),
                       Text(
-                        '${(card.defaultDurationSec / 60).round().clamp(1, 999)} min',
+                        context.l10n.commonDurationMinutes(
+                          (card.defaultDurationSec / 60).round().clamp(1, 999),
+                        ),
                         style: textTheme.labelSmall?.copyWith(
                           color: colors.textTertiary,
                         ),
@@ -281,7 +290,7 @@ class _PickableCardTile extends StatelessWidget {
                       if (card.source == ActionSource.custom) ...[
                         const SizedBox(height: CoFitDimens.spacingXs),
                         Text(
-                          '自建',
+                          context.l10n.actionCardSourceCustom,
                           style: textTheme.labelSmall?.copyWith(
                             color: colors.primaryMain,
                           ),
@@ -308,8 +317,7 @@ class _PickableCardTile extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: colors.primaryMain,
-                  borderRadius:
-                      BorderRadius.circular(CoFitDimens.radiusSm),
+                  borderRadius: BorderRadius.circular(CoFitDimens.radiusSm),
                 ),
                 child: Text(
                   count == 1 ? '✓' : '×$count',

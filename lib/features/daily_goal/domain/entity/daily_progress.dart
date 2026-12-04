@@ -3,6 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'daily_progress.freezed.dart';
 
 /// 今日进度:界面只认这三个值,不知道计量方式是什么。
+/// [unit] 是单位的键(`DailyProgressUnits`),显示文字由界面按语言取。
 @freezed
 abstract class DailyProgress with _$DailyProgress {
   const DailyProgress._();

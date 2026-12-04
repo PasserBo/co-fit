@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/navigation/app_shell.dart';
 import '../../../core/theme/cofit_dimens.dart';
 import '../../../core/widget/brand_splash.dart';
@@ -18,6 +19,7 @@ import '../../welcome_tour/presentation/view/welcome_tour_view.dart';
 import '../../welcome_tour/provider/welcome_tour_providers.dart';
 import '../provider/auth_state_provider.dart';
 import '../provider/auth_usecase_providers.dart';
+import 'bootstrap_splash_label.dart';
 import 'unauthenticated_stage.dart';
 import 'user_bootstrap_provider.dart';
 import 'view/login_page_view.dart';
@@ -167,11 +169,11 @@ class _AuthGatePageState extends ConsumerState<AuthGatePage> {
     if (!gateOpen) {
       return BrandSplash(
         key: _splashKey,
-        statusText: bootstrap.phase.splashLabel,
+        statusText: bootstrapSplashLabel(context.l10n, bootstrap.phase),
       );
     }
 
-    // 槽位顺序与 AppShell.destinations 一致:房间 / 牌库 / 我的
+    // 槽位顺序与 AppShell.destinationsOf 一致:房间 / 牌库 / 我的
     return InviteLinkGate(
       key: _shellKey,
       userId: user.uid,

@@ -3,6 +3,7 @@
 // 门控决策的纯函数单测见 unauthenticated_stage_test.dart,这里验证接线。
 import 'package:cofit/core/flags/feature_flags.dart';
 import 'package:cofit/core/flags/feature_flags_provider.dart';
+import 'package:cofit/core/l10n/l10n.dart';
 import 'package:cofit/core/theme/cofit_colors.dart';
 import 'package:cofit/core/widget/brand_splash.dart';
 import 'package:cofit/features/auth/presentation/auth_gate_page.dart';
@@ -162,9 +163,11 @@ void main() {
     testWidgets('一进来就跳过 → 立即登录页,并落下已看过', (tester) async {
       final repo = InMemoryWelcomeTourSeenRepository();
       await _pumpGate(tester, seenRepo: repo);
-      expect(find.text(WelcomeTourView.titleLabel), findsOneWidget);
+      // 这棵树没有挂多语言代理,显示的是简体中文。
+      final l10n = lookupAppLocalizations(AppLocale.zhHans);
+      expect(find.text(l10n.tourTitle), findsOneWidget);
 
-      await tester.tap(find.text(WelcomeTourView.skipLabel));
+      await tester.tap(find.text(l10n.tourSkip));
       await _settle(tester);
 
       expect(find.byType(LoginPageView), findsOneWidget);

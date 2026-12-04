@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../../../core/widget/dashed_border.dart';
@@ -33,8 +34,7 @@ class DeckListBody extends StatelessWidget {
   final Map<String, ActionTemplateCard> cardsById;
   final String? activeDeckId;
   final ValueChanged<ActionDeck>? onDeckTap;
-  final void Function(ActionDeck deck, DeckMenuAction action)?
-      onDeckMenuAction;
+  final void Function(ActionDeck deck, DeckMenuAction action)? onDeckMenuAction;
   final VoidCallback? onCreateDeck;
 
   @override
@@ -49,7 +49,7 @@ class DeckListBody extends StatelessWidget {
           _CreateDeckRow(onTap: onCreateDeck),
           const SizedBox(height: CoFitDimens.spacingMd),
           Text(
-            '还没有牌组 — 新建一组,把常练的动作放在一起',
+            context.l10n.actionDeckListEmpty,
             textAlign: TextAlign.center,
             style: textTheme.bodySmall?.copyWith(color: colors.textTertiary),
           ),
@@ -60,8 +60,7 @@ class DeckListBody extends StatelessWidget {
     return ListView.separated(
       padding: const EdgeInsets.all(CoFitDimens.spacingLg),
       itemCount: decks.length + 1,
-      separatorBuilder: (_, _) =>
-          const SizedBox(height: CoFitDimens.spacingSm),
+      separatorBuilder: (_, _) => const SizedBox(height: CoFitDimens.spacingSm),
       itemBuilder: (context, index) {
         if (index == decks.length) {
           return _CreateDeckRow(onTap: onCreateDeck);
@@ -160,8 +159,11 @@ class _DeckRow extends StatelessWidget {
                   const SizedBox(height: CoFitDimens.spacingXs / 2),
                   Text(
                     isEmptyDeck
-                        ? '空组 · 去加第一张卡 ›'
-                        : '${deck.cardIds.length} 张 · 约 $totalMinutes min',
+                        ? context.l10n.actionDeckRowEmpty
+                        : context.l10n.actionDeckSummary(
+                            deck.cardIds.length,
+                            totalMinutes,
+                          ),
                     style: textTheme.bodySmall?.copyWith(
                       color: isEmptyDeck
                           ? colors.statusPaused
@@ -202,11 +204,11 @@ class _ActiveBadge extends StatelessWidget {
         ),
       ),
       child: Text(
-        '使用中',
+        context.l10n.actionDeckActiveBadge,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: colors.primaryMain,
-              fontWeight: CoFitFontWeights.label,
-            ),
+          color: colors.primaryMain,
+          fontWeight: CoFitFontWeights.label,
+        ),
       ),
     );
   }
@@ -239,17 +241,24 @@ class _DeckMenuButton extends StatelessWidget {
         itemBuilder: (context) => [
           PopupMenuItem(
             value: DeckMenuAction.setActive,
-            child: Text('设为当前使用',
-                style: TextStyle(color: colors.textPrimary)),
+            child: Text(
+              context.l10n.actionDeckMenuSetActive,
+              style: TextStyle(color: colors.textPrimary),
+            ),
           ),
           PopupMenuItem(
             value: DeckMenuAction.rename,
-            child: Text('重命名', style: TextStyle(color: colors.textPrimary)),
+            child: Text(
+              context.l10n.actionDeckMenuRename,
+              style: TextStyle(color: colors.textPrimary),
+            ),
           ),
           PopupMenuItem(
             value: DeckMenuAction.delete,
-            child: Text('删除牌组',
-                style: TextStyle(color: colors.statusDanger)),
+            child: Text(
+              context.l10n.actionDeckMenuDelete,
+              style: TextStyle(color: colors.statusDanger),
+            ),
           ),
         ],
       ),
@@ -296,11 +305,11 @@ class _CreateDeckRow extends StatelessWidget {
                 ),
               ),
               Text(
-                '新建牌组',
+                context.l10n.actionDeckNew,
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      fontWeight: CoFitFontWeights.heading,
-                      color: colors.textPrimary,
-                    ),
+                  fontWeight: CoFitFontWeights.heading,
+                  color: colors.textPrimary,
+                ),
               ),
             ],
           ),
@@ -357,14 +366,18 @@ class _DeckStack extends StatelessWidget {
           Positioned(
             left: 0,
             top: slackY / 2,
-            child:
-                miniCard(colors.borderSubtle, CoFitDecor.deckStackTiltBackDeg),
+            child: miniCard(
+              colors.borderSubtle,
+              CoFitDecor.deckStackTiltBackDeg,
+            ),
           ),
           Positioned(
             left: slackX / 2,
             top: slackY / 4,
-            child:
-                miniCard(colors.borderStrong, CoFitDecor.deckStackTiltMidDeg),
+            child: miniCard(
+              colors.borderStrong,
+              CoFitDecor.deckStackTiltMidDeg,
+            ),
           ),
           Positioned(left: slackX, top: 0, child: frontCard),
         ],

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/l10n/l10n.dart';
 import 'core/navigation/app_navigator.dart';
 import 'core/theme/cofit_theme.dart';
 import 'features/auth/presentation/auth_gate_page.dart';
@@ -44,15 +45,24 @@ class StartupErrorApp extends StatelessWidget {
     return MaterialApp(
       title: 'CoFit',
       theme: CoFitTheme.dark,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocale.supported,
+      localeListResolutionCallback: (locales, _) => AppLocale.resolve(locales),
       home: Scaffold(
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: ListView(
               children: [
-                const Text(
-                  '启动失败',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+                // Builder:文案要从 MaterialApp 之下的 context 取。
+                Builder(
+                  builder: (context) => Text(
+                    context.l10n.startupFailedTitle,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 SelectableText(error),
@@ -79,6 +89,11 @@ class CoFitApp extends StatelessWidget {
       child: MaterialApp(
         title: 'CoFit',
         theme: CoFitTheme.dark,
+        // 界面语言跟随系统语言;不支持的语言显示英文(规则在 AppLocale)。
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocale.supported,
+        localeListResolutionCallback: (locales, _) =>
+            AppLocale.resolve(locales),
         navigatorKey: appNavigatorKey,
         home: const AuthGatePage(),
       ),

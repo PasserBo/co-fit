@@ -1,0 +1,1006 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Japanese (`ja`).
+class AppLocalizationsJa extends AppLocalizations {
+  AppLocalizationsJa([String locale = 'ja']) : super(locale);
+
+  @override
+  String get commonCancel => 'キャンセル';
+
+  @override
+  String get commonSave => '保存';
+
+  @override
+  String get commonDelete => '削除';
+
+  @override
+  String get commonDone => '完了';
+
+  @override
+  String get commonOk => 'OK';
+
+  @override
+  String get commonRetry => 'もう一度試す';
+
+  @override
+  String get commonEdit => '編集';
+
+  @override
+  String get commonClose => '閉じる';
+
+  @override
+  String commonDurationMinutes(int count) {
+    return '$count分';
+  }
+
+  @override
+  String get navRoom => 'ルーム';
+
+  @override
+  String get navLibrary => 'カード';
+
+  @override
+  String get navMe => 'マイページ';
+
+  @override
+  String get startupFailedTitle => 'CoFit を起動できませんでした';
+
+  @override
+  String get motionSquat => 'スクワット';
+
+  @override
+  String get motionLunge => 'ランジ';
+
+  @override
+  String get motionPushup => '腕立て伏せ';
+
+  @override
+  String get motionRunInPlace => 'その場ランニング';
+
+  @override
+  String get motionJumpingJack => 'ジャンピングジャック';
+
+  @override
+  String get motionHighKnees => 'もも上げ';
+
+  @override
+  String get motionPlank => 'プランク';
+
+  @override
+  String get motionCrunch => 'クランチ';
+
+  @override
+  String get motionLegRaise => 'レッグレイズ';
+
+  @override
+  String get motionSideStretch => '体側ストレッチ';
+
+  @override
+  String get motionCatCow => 'キャット&カウ';
+
+  @override
+  String get motionForwardFold => '立位前屈';
+
+  @override
+  String get intensityEasy => 'らくらく';
+
+  @override
+  String get intensityModerate => 'ふつう';
+
+  @override
+  String get intensityChallenging => 'チャレンジ';
+
+  @override
+  String get authBootstrapConnecting => '接続中…';
+
+  @override
+  String get authBootstrapLoadingRooms => 'ルームを読み込み中…';
+
+  @override
+  String get authBootstrapLoadingCards => 'カードを準備中…';
+
+  @override
+  String get authBootstrapRestoringSession => '運動を復元中…';
+
+  @override
+  String get authBootstrapReady => '準備完了';
+
+  @override
+  String get authBootstrapFailed => '接続に問題が発生しました。このまま進みます';
+
+  @override
+  String get authTagline => '友だちと同じバーチャルジムで';
+
+  @override
+  String get authSignInWithApple => 'Appleでサインイン';
+
+  @override
+  String get authSignInWithGoogle => 'Googleでログイン';
+
+  @override
+  String get authOrDivider => 'または';
+
+  @override
+  String get authUseEmail => 'メールアドレスでログイン';
+
+  @override
+  String get authEmailLabel => 'メールアドレス';
+
+  @override
+  String get authEmailRequired => 'メールアドレスを入力してください。';
+
+  @override
+  String get authEmailInvalid => '有効なメールアドレスを入力してください。';
+
+  @override
+  String get authPasswordLabel => 'パスワード';
+
+  @override
+  String get authPasswordRequired => 'パスワードを入力してください。';
+
+  @override
+  String authPasswordTooShort(int count) {
+    return 'パスワードは$count文字以上で入力してください。';
+  }
+
+  @override
+  String get authSignIn => 'ログイン';
+
+  @override
+  String get authRegister => '新規登録';
+
+  @override
+  String get authSwitchToSignIn => 'アカウントをお持ちの方はログイン';
+
+  @override
+  String get authSwitchToRegister => 'アカウントをお持ちでない方は新規登録';
+
+  @override
+  String get authForgotPassword => 'パスワードを忘れた場合';
+
+  @override
+  String get authAppleSignInFailed => 'Appleでログインできませんでした。もう一度お試しください。';
+
+  @override
+  String get authGoogleSignInFailed => 'Googleでログインできませんでした。もう一度お試しください。';
+
+  @override
+  String get authEmailAuthFailed => '認証に失敗しました。もう一度お試しください。';
+
+  @override
+  String get authUnknownError => 'エラーが発生しました。もう一度お試しください。';
+
+  @override
+  String get authResetNeedsEmail =>
+      '先にメールアドレス欄に有効なメールアドレスを入力してから、「パスワードを忘れた場合」をタップしてください。';
+
+  @override
+  String authResetEmailSent(String email) {
+    return 'パスワード再設定メールを$emailに送信しました。ご確認ください。';
+  }
+
+  @override
+  String get authResetEmailFailed => '再設定メールを送信できませんでした。もう一度お試しください。';
+
+  @override
+  String get authLegalConsent =>
+      'ログインすると、<terms>利用規約</terms>と<privacy>プライバシーポリシー</privacy>に同意したことになります。';
+
+  @override
+  String get authMeTitle => 'マイページ';
+
+  @override
+  String get authMeStatRooms => '参加ルーム';
+
+  @override
+  String get authMeStatDecks => 'デッキ';
+
+  @override
+  String get authMeStatCards => 'カード';
+
+  @override
+  String get authMeGroupWorkouts => '運動';
+
+  @override
+  String get authMeTotalDuration => '合計時間';
+
+  @override
+  String authMeTotalDurationValue(int minutes) {
+    return '$minutes分';
+  }
+
+  @override
+  String get authMeSessionCount => '完了した運動';
+
+  @override
+  String authMeSessionCountValue(int count) {
+    return '$count回';
+  }
+
+  @override
+  String get authMeGroupRooms => 'ルーム';
+
+  @override
+  String get authMeMyRooms => 'マイルーム';
+
+  @override
+  String authMeRoomCountValue(int count) {
+    return '$count件';
+  }
+
+  @override
+  String get authMeDiscoverRooms => '公開ルームを探す';
+
+  @override
+  String get authMeCreateRoom => 'ルームを作成';
+
+  @override
+  String get authMeGroupNotifications => '通知';
+
+  @override
+  String get authMePartnerStartPush => '友だちが運動を始めたら通知する';
+
+  @override
+  String get authMeSystemNotificationsOff => 'システムの通知がオフです';
+
+  @override
+  String get authMeOpenSettings => '設定を開く';
+
+  @override
+  String get authMeGroupAccount => 'アカウント';
+
+  @override
+  String get authNicknameLabel => 'ニックネーム';
+
+  @override
+  String get authMeEmailNotLinked => '未登録';
+
+  @override
+  String get authMeGroupAbout => 'このアプリについて';
+
+  @override
+  String get authPrivacyPolicy => 'プライバシーポリシー';
+
+  @override
+  String get authTermsOfUse => '利用規約';
+
+  @override
+  String get authSignOut => 'ログアウト';
+
+  @override
+  String get authDeleteAccount => 'アカウントを削除';
+
+  @override
+  String get authMeEditBuddy => 'バディを編集';
+
+  @override
+  String get authAnonymousName => '匿名ユーザー';
+
+  @override
+  String get authEditNicknameTitle => 'ニックネームを編集';
+
+  @override
+  String get authNicknameSaveFailed => 'ニックネームを保存できませんでした。もう一度お試しください。';
+
+  @override
+  String authOpenLinkFailed(String url) {
+    return '開けませんでした：$url';
+  }
+
+  @override
+  String get authSettingSaveFailed => '設定を保存できませんでした。もう一度お試しください。';
+
+  @override
+  String get authEnableNotificationsHint => '「設定 → CoFit → 通知」で通知を許可してください。';
+
+  @override
+  String get authDeleteAccountConfirmTitle => 'アカウントを削除しますか？';
+
+  @override
+  String get authDeleteAccountConfirmMessage =>
+      'プロフィールとニックネーム、すべてのデッキと自作カード、運動の記録が完全に削除され、すべてのルームから退出します（あなたが作成したルームは解散されます）。この操作は取り消せません。';
+
+  @override
+  String get authDeleteAccountReauthRequired =>
+      '安全のため、一度ログアウトしてログインし直してから、アカウントを削除してください。';
+
+  @override
+  String get authDeleteAccountFailed => '削除できませんでした。通信環境を確認して、もう一度お試しください。';
+
+  @override
+  String get profileOnboardingTitle => 'あなたのバディの準備ができました';
+
+  @override
+  String get profileOnboardingSubtitle => '名前を付けて、ルームで友だちに見つけてもらいましょう';
+
+  @override
+  String get profileNicknameLabel => 'ニックネーム';
+
+  @override
+  String get profileNicknameRequired => 'ニックネームを入力してください。';
+
+  @override
+  String profileNicknameTooLong(int count) {
+    return 'ニックネームは$count文字以内で入力してください。';
+  }
+
+  @override
+  String get profileEnterApp => 'CoFitを始める';
+
+  @override
+  String get profileSaveFailed => '保存できませんでした。もう一度お試しください。';
+
+  @override
+  String get tourTitle => 'デモルーム';
+
+  @override
+  String get tourSkip => 'スキップ';
+
+  @override
+  String get tourFocusTitle => '次のカードを選ぶ';
+
+  @override
+  String get tourHintSelf => '光っているバディがあなたです';
+
+  @override
+  String get tourHintPlay => '下の手札をタップして、真ん中のカードを上にスワイプすると運動が始まります';
+
+  @override
+  String get tourHintFriends => '友だちはバディとして同じルームに現れ、お互いの運動をリアルタイムで見られます';
+
+  @override
+  String tourShortenedNote(int seconds) {
+    return 'デモでは$seconds秒に短縮しています。実際のルームではカードの時間どおりに計測します';
+  }
+
+  @override
+  String get tourFinishTitle => 'これがCoFitでの1回の運動です';
+
+  @override
+  String get tourFinishBody => 'ログインしてルームを作り、友だちを招待して、同じルームで一緒に運動しましょう。';
+
+  @override
+  String get tourFinishCta => 'ログインして友だちを招待';
+
+  @override
+  String tourSampleNickname(String label) {
+    return 'サンプル$label';
+  }
+
+  @override
+  String get tourSelfName => 'あなた';
+
+  @override
+  String get tourSelfIdleChip => '待機中';
+
+  @override
+  String get actionTypeStrength => '筋力';
+
+  @override
+  String get actionTypeCardio => '有酸素';
+
+  @override
+  String get actionTypeCore => '体幹';
+
+  @override
+  String get actionTypeFlexibility => '柔軟';
+
+  @override
+  String get actionLibrarySectionStrength => '筋力トレーニング';
+
+  @override
+  String get actionLibrarySectionCardio => '有酸素運動';
+
+  @override
+  String get actionCardSourceOfficial => '公式';
+
+  @override
+  String get actionCardSourceCustom => '自作';
+
+  @override
+  String get actionCardSourceFriend => '友だち';
+
+  @override
+  String get actionCardUnnamed => '名前なし';
+
+  @override
+  String actionDurationSeconds(int seconds) {
+    return '$seconds秒';
+  }
+
+  @override
+  String get actionAmountKindReps => '回数';
+
+  @override
+  String get actionAmountKindWeight => '重量';
+
+  @override
+  String get actionAmountKindDistance => '距離';
+
+  @override
+  String actionAmountReps(num count, String value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$value回',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String actionAmountWeight(String value) {
+    return '${value}kg';
+  }
+
+  @override
+  String actionAmountDistance(String value) {
+    return '${value}m';
+  }
+
+  @override
+  String get actionCardFormAmountInputReps => '回数';
+
+  @override
+  String get actionCardFormAmountInputWeight => '重量（kg）';
+
+  @override
+  String get actionCardFormAmountInputDistance => '距離（m）';
+
+  @override
+  String actionCardFormAmountInputOther(String kind, String unit) {
+    return '$kind($unit)';
+  }
+
+  @override
+  String actionCardFormAmountChipSelected(String kind, String amount) {
+    return '$kind $amount';
+  }
+
+  @override
+  String get actionCardFormAmountConfirm => '決定';
+
+  @override
+  String get actionCardFormAmountInvalid => '0より大きい数字を入力してください';
+
+  @override
+  String get actionCardNoDecksYet => 'デッキがまだありません。先に「マイデッキ」で作成してください。';
+
+  @override
+  String actionCardAddedToDeck(String deck) {
+    return '「$deck」に追加しました';
+  }
+
+  @override
+  String actionCardAddToDeckFailed(String error) {
+    return '追加できませんでした：$error';
+  }
+
+  @override
+  String actionCardDeleteTitle(String name) {
+    return '「$name」を削除しますか？';
+  }
+
+  @override
+  String get actionCardDeleteMessageNoDecks =>
+      'このカードはどのデッキにも入っていません。この操作は取り消せません。';
+
+  @override
+  String actionCardDeleteMessageInDecks(int count, String decks) {
+    return 'このカードは$count個のデッキ（$decks）からも外されます。この操作は取り消せません。';
+  }
+
+  @override
+  String get actionNameListSeparator => '、';
+
+  @override
+  String actionCardDeleted(String name) {
+    return '「$name」を削除しました';
+  }
+
+  @override
+  String actionCardDeleteFailed(String error) {
+    return '削除できませんでした：$error';
+  }
+
+  @override
+  String actionCardMotionTypeDefault(String type) {
+    return '$typeの基本動作';
+  }
+
+  @override
+  String get actionCardNotInAnyDeck => 'まだどのデッキにも入っていません';
+
+  @override
+  String actionCardInDecks(int count, String decks) {
+    return '$count個のデッキに入っています：$decks';
+  }
+
+  @override
+  String get actionCardAddToDeck => 'デッキに追加';
+
+  @override
+  String get actionCardEdit => 'カードを編集';
+
+  @override
+  String get actionCardDelete => 'このカードを削除';
+
+  @override
+  String get actionCardPickDeckTitle => 'どのデッキに追加しますか？';
+
+  @override
+  String actionCardPickDeckAlreadyIn(int count) {
+    return 'すでに×$count · もう1枚追加';
+  }
+
+  @override
+  String actionDeckCardCount(int count) {
+    return '$count枚';
+  }
+
+  @override
+  String get actionCardCreate => 'カードを作成';
+
+  @override
+  String get actionCardCreated => 'カードを作成しました';
+
+  @override
+  String get actionLibraryTabCards => 'カード';
+
+  @override
+  String get actionLibraryTabDecks => 'マイデッキ';
+
+  @override
+  String get actionLibraryCreateCardHint => '自分の運動に合わせて作成 · 友だちとシェアも';
+
+  @override
+  String get actionLibrarySeeAll => 'すべて ›';
+
+  @override
+  String get actionDeckNew => '新しいデッキ';
+
+  @override
+  String get actionDeckCreateConfirm => '作成';
+
+  @override
+  String actionDeckCreateFailed(String error) {
+    return '作成できませんでした：$error';
+  }
+
+  @override
+  String actionDeckSetActiveDone(String deck) {
+    return '「$deck」を使用中にしました';
+  }
+
+  @override
+  String get actionDeckRenameTitle => 'デッキ名を変更';
+
+  @override
+  String actionDeckRenameFailed(String error) {
+    return '名前を変更できませんでした：$error';
+  }
+
+  @override
+  String actionDeckDeleteTitle(String deck) {
+    return 'デッキ「$deck」を削除しますか？';
+  }
+
+  @override
+  String get actionDeckDeleteMessage => 'この操作は取り消せません。';
+
+  @override
+  String actionDeckDeleteMessageActiveNext(String next) {
+    return 'このデッキは使用中です。削除すると「$next」に切り替わります。この操作は取り消せません。';
+  }
+
+  @override
+  String get actionDeckDeleteMessageActiveNone =>
+      'このデッキは使用中です。削除すると使用中のデッキがなくなります。この操作は取り消せません。';
+
+  @override
+  String actionDeckDeleted(String deck) {
+    return '「$deck」を削除しました';
+  }
+
+  @override
+  String actionDeckDeletedSwitched(String deck, String next) {
+    return '「$deck」を削除しました · 「$next」に切り替えました';
+  }
+
+  @override
+  String actionDeckDeleteFailed(String error) {
+    return '削除できませんでした：$error';
+  }
+
+  @override
+  String actionCardFormMotionTypeDefault(String type) {
+    return 'タイプの基本動作（$type）';
+  }
+
+  @override
+  String get actionCardFormSaveFailed => '保存できませんでした。もう一度お試しください。';
+
+  @override
+  String get actionCardFormName => '名前';
+
+  @override
+  String get actionCardFormNameHint => '例：ケトルベルスイング';
+
+  @override
+  String get actionCardFormType => 'タイプ';
+
+  @override
+  String get actionCardFormMotion => '動作';
+
+  @override
+  String get actionCardFormDuration => '時間';
+
+  @override
+  String actionCardFormPresetSeconds(int seconds) {
+    return '$seconds秒';
+  }
+
+  @override
+  String actionCardFormPresetMinutes(int minutes) {
+    return '$minutes分';
+  }
+
+  @override
+  String get actionCardFormDurationCustom => 'カスタム';
+
+  @override
+  String get actionCardFormDurationCustomLabel => 'カスタム時間（秒）';
+
+  @override
+  String get actionCardFormIntensity => '強度（任意）';
+
+  @override
+  String get actionCardFormAmounts => 'どのくらい（任意・複数選択可）';
+
+  @override
+  String get actionCardFormSaveChanges => '変更を保存';
+
+  @override
+  String get actionDeckAddCardsTitle => 'カードを追加';
+
+  @override
+  String get actionDeckAddCardsHint => '同じカードを何枚でも追加できます';
+
+  @override
+  String get actionDeckAddCardsFilterAll => 'すべて';
+
+  @override
+  String get actionDeckAddCardsPick => 'カードを選択';
+
+  @override
+  String actionDeckAddCardsConfirm(int count) {
+    return '$count枚を追加';
+  }
+
+  @override
+  String get actionDeckAddCardsEmpty => 'このタイプのカードはまだありません';
+
+  @override
+  String actionDeckSaveFailed(String error) {
+    return '保存できませんでした：$error';
+  }
+
+  @override
+  String get actionDeckActiveBadge => '使用中';
+
+  @override
+  String actionDeckDetailSummary(int count, int minutes) {
+    return '$count枚 · 約$minutes分 · 長押しで並べ替え';
+  }
+
+  @override
+  String get actionDeckCardDeleted => '削除されたカード';
+
+  @override
+  String actionDeckCardOccurrence(int n) {
+    return '$n回目';
+  }
+
+  @override
+  String get actionDeckAddCard => 'カードを追加';
+
+  @override
+  String get actionDeckListEmpty => 'デッキがまだありません。よくやる運動をまとめてみましょう';
+
+  @override
+  String get actionDeckRowEmpty => '空のデッキ · 最初のカードを追加 ›';
+
+  @override
+  String actionDeckSummary(int count, int minutes) {
+    return '$count枚 · 約$minutes分';
+  }
+
+  @override
+  String get actionDeckMenuSetActive => 'このデッキを使う';
+
+  @override
+  String get actionDeckMenuRename => '名前を変更';
+
+  @override
+  String get actionDeckMenuDelete => 'デッキを削除';
+
+  @override
+  String get actionDeckNameLabel => 'デッキ名';
+
+  @override
+  String actionDeckNameInvalid(int max) {
+    return '1〜$max文字で入力してください';
+  }
+
+  @override
+  String get actionDeckSwitcherSeeAll => 'すべてのデッキを見る →';
+
+  @override
+  String get actionMotionPickerTitle => '動作を選ぶ';
+
+  @override
+  String get actionMotionPickerHint =>
+      'ルームでバディがこの動作をします。選ばない場合はタイプごとの基本動作になります。';
+
+  @override
+  String get actionMotionPickerDefaultSection => 'デフォルト';
+
+  @override
+  String get actionMotionPickerTypeDefault => 'タイプの基本動作';
+
+  @override
+  String get actionFanEmpty => 'このデッキにはまだカードがありません';
+
+  @override
+  String actionFanSwipeHint(String card) {
+    return '↑ 上にスワイプして出す · $card';
+  }
+
+  @override
+  String get actionHistoryTitle => '運動の記録';
+
+  @override
+  String get actionHistoryCoachEntry => 'AIコーチ';
+
+  @override
+  String get actionHistoryLoadFailed => '運動の記録を読み込めませんでした';
+
+  @override
+  String get actionHistoryEmptyTitle => 'まだ運動の記録がありません';
+
+  @override
+  String get actionHistoryEmptyBody => 'ルームに戻って、最初のエクササイズカードを出してみましょう';
+
+  @override
+  String get actionHistoryGoToRoom => 'ルームへ';
+
+  @override
+  String get actionHistoryToday => '今日';
+
+  @override
+  String get actionHistoryYesterday => '昨日';
+
+  @override
+  String get actionHistoryLimitNote => '直近100件のみ表示しています';
+
+  @override
+  String get actionHistoryThisWeek => '今週';
+
+  @override
+  String actionHistoryWeekWorkouts(int count) {
+    return '$count回';
+  }
+
+  @override
+  String get actionDeckSeedStudy => '勉強の合間に';
+
+  @override
+  String get actionDeckSeedMorning => '朝の目覚め';
+
+  @override
+  String get actionDeckSeedSpare => 'スキマ時間';
+
+  @override
+  String get homeSheetHandleLabel => '今日のパネルのハンドル';
+
+  @override
+  String get homeSheetRecommendationTitle => '今日のおすすめ';
+
+  @override
+  String homeSheetRecommendationMeta(String type, int minutes) {
+    return '$type · $minutes分';
+  }
+
+  @override
+  String get dailyGoalProgressTitle => '今日の進み具合';
+
+  @override
+  String dailyGoalValueCards(int current, int target) {
+    return '$current / $target 枚';
+  }
+
+  @override
+  String dailyGoalValueMinutes(int current, int target) {
+    return '$current / $target 分';
+  }
+
+  @override
+  String dailyGoalRemainingCards(int count) {
+    return 'あと$count枚';
+  }
+
+  @override
+  String dailyGoalRemainingMinutes(int count) {
+    return 'あと$count分';
+  }
+
+  @override
+  String get dailyGoalReached => '今日の目標を達成しました';
+
+  @override
+  String get dailyGoalStartFromRecommendation => '今日のおすすめから始める';
+
+  @override
+  String get dailyGoalEditTargetTooltip => '今日の目標を変更';
+
+  @override
+  String get dailyGoalTargetTitle => '今日の目標';
+
+  @override
+  String get dailyGoalTargetHint => '毎日同じ目標で続きます。いつでも変更できます。';
+
+  @override
+  String dailyGoalChoiceCards(int count) {
+    return '$count枚';
+  }
+
+  @override
+  String dailyGoalChoiceMinutes(int count) {
+    return '$count分';
+  }
+
+  @override
+  String get memoJustNowLabel => 'さっき';
+
+  @override
+  String get memoNotePlaceholder => 'ひとことメモ…';
+
+  @override
+  String get memoNoteTitle => 'ひとことメモ';
+
+  @override
+  String get memoNoteLabel => '今回はどうでしたか？';
+
+  @override
+  String get memoNoteTooLong => '長すぎます';
+
+  @override
+  String get memoSaveFailed => '保存できませんでした。しばらくしてからもう一度お試しください。';
+
+  @override
+  String get memoDeleteAction => 'メモを削除';
+
+  @override
+  String get memoDeleteTitle => 'このメモを削除しますか？';
+
+  @override
+  String get memoDeleteMessage => '運動の記録は残ります。記録した感想とメモだけが削除されます。';
+
+  @override
+  String get memoDeleteFailed => '削除できませんでした。しばらくしてからもう一度お試しください。';
+
+  @override
+  String get pushOfferTitle => '友だちが運動を始めたらお知らせしますか？';
+
+  @override
+  String pushOfferBodyNewRoomNamed(String room) {
+    return '通知をオンにすると、友だちが「$room」に参加して運動を始めたときにすぐわかります。通知が多すぎることはなく、「マイページ」からいつでもオフにできます。';
+  }
+
+  @override
+  String get pushOfferBodyNewRoom =>
+      '通知をオンにすると、友だちがルームに参加して運動を始めたときにすぐわかります。通知が多すぎることはなく、「マイページ」からいつでもオフにできます。';
+
+  @override
+  String pushOfferBodyJoinedNamed(String room) {
+    return '通知をオンにすると、「$room」でだれかが運動を始めたときにすぐわかります。いっしょに体を動かしましょう。通知が多すぎることはなく、「マイページ」からいつでもオフにできます。';
+  }
+
+  @override
+  String get pushOfferBodyJoined =>
+      '通知をオンにすると、ルームでだれかが運動を始めたときにすぐわかります。いっしょに体を動かしましょう。通知が多すぎることはなく、「マイページ」からいつでもオフにできます。';
+
+  @override
+  String get pushOfferConfirm => '通知をオンにする';
+
+  @override
+  String get pushOfferLater => 'あとで';
+
+  @override
+  String get blockActionBlock => 'ブロック';
+
+  @override
+  String get blockActionBlockSubtitle => '相手が表示されなくなり、通知も届かなくなります';
+
+  @override
+  String get blockActionReport => '通報';
+
+  @override
+  String get blockActionReportSubtitle => '何があったかを運営に知らせます';
+
+  @override
+  String get blockActionRemove => 'ルームから外す';
+
+  @override
+  String get blockActionRemoveSubtitle => '相手はこのルームから外れます';
+
+  @override
+  String blockConfirmTitle(String name) {
+    return '「$name」さんをブロックしますか?';
+  }
+
+  @override
+  String get blockConfirmEffects =>
+      '相手のバディ、ニックネーム、運動の状況が表示されなくなり、相手についての通知も届かなくなります。相手には知らされません。';
+
+  @override
+  String get blockConfirmStillVisible =>
+      '同じルームでは、相手からあなたが見えることがあります。見られたくない場合は、ルームを退出できます。';
+
+  @override
+  String get blockConfirmOwnerHint => 'ここは相手のルームです。退出することもできます。';
+
+  @override
+  String get blockConfirmAlsoReport => 'あわせて通報する';
+
+  @override
+  String get blockConfirmReportNoteHint => '何がありましたか?(任意)';
+
+  @override
+  String get blockConfirmAlsoRemove => 'このルームからも外す';
+
+  @override
+  String blockDone(String name) {
+    return '「$name」さんをブロックしました';
+  }
+
+  @override
+  String get blockFailed => 'ブロックできませんでした。もう一度お試しください。';
+
+  @override
+  String get blockRemovalFailed =>
+      'ブロックしましたが、ルームから外せませんでした。メンバー一覧からもう一度お試しください。';
+
+  @override
+  String get blockReportFailed =>
+      'ブロックしましたが、通報を送信できませんでした。ルームのメニューからもう一度通報できます。';
+
+  @override
+  String blockMembersHiddenRow(int count) {
+    return 'ブロック中のユーザー $count人';
+  }
+
+  @override
+  String get blockListTitle => 'ブロックしたユーザー';
+
+  @override
+  String get blockListEmpty => 'まだ誰もいません。ルームのメンバー一覧からブロックできます。';
+
+  @override
+  String get blockListUnblock => 'ブロック解除';
+
+  @override
+  String get blockListDeletedUser => '退会したユーザー';
+
+  @override
+  String get blockListUnblockFailed => '解除できませんでした。もう一度お試しください。';
+
+  @override
+  String get blockReportAlsoBlock => 'この人をブロックする';
+
+  @override
+  String get blockReportReceived => '通報を受け付けました。ありがとうございます。';
+}

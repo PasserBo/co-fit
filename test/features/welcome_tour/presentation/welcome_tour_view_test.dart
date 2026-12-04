@@ -2,18 +2,26 @@
 // 引导步骤、收尾卡。ProviderScope 里**只**覆盖「已看过」仓库——
 // 页面若碰到任何 Firebase / Ably provider,测试环境会直接报错,
 // 这也是「演示房间可离线运行」的回归保护。
+import 'package:cofit/core/l10n/l10n.dart';
 import 'package:cofit/core/theme/cofit_colors.dart';
 import 'package:cofit/features/action/presentation/widget/card_fan.dart';
 import 'package:cofit/features/room/presentation/widget/activity_hud.dart';
 import 'package:cofit/features/welcome_tour/data/in_memory_welcome_tour_seen_repository.dart';
 import 'package:cofit/features/welcome_tour/domain/entity/welcome_tour_demo.dart';
 import 'package:cofit/features/welcome_tour/presentation/view/welcome_tour_view.dart';
+import 'package:cofit/features/welcome_tour/presentation/welcome_tour_demo_content.dart';
 import 'package:cofit/features/welcome_tour/presentation/widget/tour_finish_card.dart';
 import 'package:cofit/features/welcome_tour/presentation/widget/tour_hint_bubble.dart';
 import 'package:cofit/features/welcome_tour/provider/welcome_tour_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+/// 这里的树没有挂多语言代理,页面显示的是简体中文。
+final _l10n = lookupAppLocalizations(AppLocale.zhHans);
+final _shortenedNote = _l10n.tourShortenedNote(
+  WelcomeTourDemo.sessionDurationSec,
+);
 
 const _tick = Duration(seconds: 1);
 final _demoLength = Duration(seconds: WelcomeTourDemo.sessionDurationSec + 1);
@@ -70,23 +78,24 @@ Future<void> _teardown(WidgetTester tester) async {
 }
 
 void main() {
-  final firstCard = WelcomeTourDemo.cards.first.name;
-  final secondCard = WelcomeTourDemo.cards[1].name;
+  final cards = welcomeTourCards(_l10n);
+  final firstCard = cards.first.name;
+  final secondCard = cards[1].name;
 
   testWidgets('演示房间内容:自己 + 示例小人 + 固定手牌,无 HUD 无收尾卡', (tester) async {
     await _pump(tester);
 
     expect(find.text('你'), findsOneWidget);
-    for (final m in WelcomeTourDemo.sampleMembers) {
+    for (final m in welcomeTourSampleMembers(_l10n)) {
       expect(find.text(m.nickname!), findsOneWidget);
     }
     expect(find.byType(CardFan), findsOneWidget);
-    for (final c in WelcomeTourDemo.cards) {
+    for (final c in cards) {
       expect(find.text(c.name), findsWidgets);
     }
     expect(find.byType(ActivityHud), findsNothing);
     expect(find.byType(TourFinishCard), findsNothing);
-    expect(find.text(WelcomeTourView.shortenedNote), findsNothing);
+    expect(find.text(_shortenedNote), findsNothing);
     await _teardown(tester);
   });
 
@@ -104,12 +113,12 @@ void main() {
       tester.widget<ActivityHud>(find.byType(ActivityHud)).status.durationSec,
       WelcomeTourDemo.sessionDurationSec,
     );
-    expect(find.text(WelcomeTourView.shortenedNote), findsOneWidget);
+    expect(find.text(_shortenedNote), findsOneWidget);
 
     await _advance(tester, _demoLength);
 
     expect(find.byType(ActivityHud), findsNothing);
-    expect(find.text(WelcomeTourView.shortenedNote), findsNothing);
+    expect(find.text(_shortenedNote), findsNothing);
     await _teardown(tester);
   });
 
@@ -129,27 +138,27 @@ void main() {
   group('引导步骤', () {
     testWidgets('初始第一条;点场景第二条;打牌后第三条', (tester) async {
       await _pump(tester);
-      expect(find.text(WelcomeTourView.hintSelf), findsOneWidget);
+      expect(find.text(_l10n.tourHintSelf), findsOneWidget);
       expect(find.byType(TourHintBubble), findsOneWidget);
 
       await tester.tapAt(const Offset(40, 300));
       await _advance(tester, _tick);
-      expect(find.text(WelcomeTourView.hintPlay), findsOneWidget);
-      expect(find.text(WelcomeTourView.hintSelf), findsNothing);
+      expect(find.text(_l10n.tourHintPlay), findsOneWidget);
+      expect(find.text(_l10n.tourHintSelf), findsNothing);
 
       await _play(tester, firstCard);
-      expect(find.text(WelcomeTourView.hintFriends), findsOneWidget);
+      expect(find.text(_l10n.tourHintFriends), findsOneWidget);
       await _teardown(tester);
     });
 
     testWidgets('不点引导直接打牌:从第一条跳到第三条', (tester) async {
       await _pump(tester);
-      expect(find.text(WelcomeTourView.hintSelf), findsOneWidget);
+      expect(find.text(_l10n.tourHintSelf), findsOneWidget);
 
       await _play(tester, firstCard);
 
-      expect(find.text(WelcomeTourView.hintFriends), findsOneWidget);
-      expect(find.text(WelcomeTourView.hintPlay), findsNothing);
+      expect(find.text(_l10n.tourHintFriends), findsOneWidget);
+      expect(find.text(_l10n.tourHintPlay), findsNothing);
       await _teardown(tester);
     });
 
@@ -160,7 +169,7 @@ void main() {
       await tester.tap(find.text(firstCard), warnIfMissed: false);
       await _advance(tester, _tick);
 
-      expect(find.text(WelcomeTourView.focusTitle), findsOneWidget);
+      expect(find.text(_l10n.tourFocusTitle), findsOneWidget);
       expect(tester.widget<CardFan>(find.byType(CardFan)).focused, isTrue);
       await _teardown(tester);
     });
@@ -190,7 +199,7 @@ void main() {
       expect(find.byType(ActivityHud), findsOneWidget);
       expect(find.byType(TourFinishCard), findsOneWidget);
 
-      await tester.tap(find.text(WelcomeTourView.finishCta));
+      await tester.tap(find.text(_l10n.tourFinishCta));
       await _advance(tester, _tick);
       expect(repo.seen, isTrue);
       await _teardown(tester);
@@ -211,7 +220,7 @@ void main() {
       final repo = await _pump(tester);
       await _play(tester, firstCard);
 
-      await tester.tap(find.text(WelcomeTourView.skipLabel));
+      await tester.tap(find.text(_l10n.tourSkip));
       await _advance(tester, _tick);
 
       expect(repo.seen, isTrue);

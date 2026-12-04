@@ -1,3 +1,5 @@
+import 'package:cofit/core/l10n/l10n.dart';
+import 'package:cofit/features/auth/presentation/bootstrap_splash_label.dart';
 import 'package:cofit/features/auth/presentation/user_bootstrap_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -12,10 +14,24 @@ void main() {
     }
   });
 
-  test('every phase has a splash label', () {
-    for (final phase in UserBootstrapPhase.values) {
-      expect(phase.splashLabel, isNotEmpty, reason: '$phase');
+  test('every phase has a splash label in every language', () {
+    for (final locale in AppLocale.supported) {
+      final l10n = lookupAppLocalizations(locale);
+      for (final phase in UserBootstrapPhase.values) {
+        expect(
+          bootstrapSplashLabel(l10n, phase),
+          isNotEmpty,
+          reason: '$locale $phase',
+        );
+      }
     }
+    expect(
+      bootstrapSplashLabel(
+        lookupAppLocalizations(AppLocale.zhHans),
+        UserBootstrapPhase.loadingRooms,
+      ),
+      '正在加载房间…',
+    );
   });
 
   test('initial state keeps the gate closed; copyWith can open it', () {

@@ -1,3 +1,4 @@
+import 'package:cofit/core/l10n/l10n.dart';
 import 'package:cofit/core/theme/cofit_theme.dart';
 import 'package:cofit/features/action/data/in_memory_pending_session_repository.dart';
 import 'package:cofit/features/action/domain/action_session_history_repository.dart';
@@ -8,6 +9,7 @@ import 'package:cofit/features/action/domain/entity/action_type.dart';
 import 'package:cofit/features/action/domain/entity/card_amount.dart';
 import 'package:cofit/features/action/domain/entity/pending_session_snapshot.dart';
 import 'package:cofit/features/action/domain/entity/template_card_session.dart';
+import 'package:cofit/features/action/presentation/card_prescription_text.dart';
 import 'package:cofit/features/action/presentation/widget/card_face_preview.dart';
 import 'package:cofit/features/action/presentation/widget/workout_history_body.dart';
 import 'package:cofit/features/action/usecase/record_completed_session_usecase.dart';
@@ -41,6 +43,9 @@ ActionTemplateCard _card(Map<String, dynamic> baseline) => ActionTemplateCard(
 );
 
 void main() {
+  // 显示文字按界面语言取(各语言的写法见 card_prescription_text_test.dart);
+  // 这里只关心数据,统一用简体中文看结果。
+  final zh = lookupAppLocalizations(AppLocale.zhHans);
   final at = DateTime(2026, 11, 25, 12);
   final baseline = {
     'label': '中等',
@@ -51,18 +56,14 @@ void main() {
   };
 
   group('CardAmount', () {
-    test('显示:整数不带小数点,带单位', () {
-      expect(CardAmount.of(CardAmountKind.reps, 15).text, '15 个');
-      expect(CardAmount.of(CardAmountKind.weight, 2.5).text, '2.5 kg');
-      expect(CardAmount.of(CardAmountKind.distance, 400.0).text, '400 m');
-      expect(
-        CardAmount.textOf([
-          CardAmount.of(CardAmountKind.reps, 12),
-          CardAmount.of(CardAmountKind.weight, 5),
-        ]),
-        '12 个 · 5 kg',
-      );
-      expect(CardAmount.textOf(const []), '');
+    test('写进数据的单位不跟界面语言变', () {
+      expect(CardAmount.of(CardAmountKind.reps, 15).toMap(), {
+        'kind': 'reps',
+        'value': 15,
+        'unit': '个',
+      });
+      expect(CardAmount.of(CardAmountKind.weight, 2.5).unit, 'kg');
+      expect(CardAmount.of(CardAmountKind.distance, 400).unit, 'm');
     });
 
     test('读取:丢掉不合法的项,同一种类只留第一项,不认识的种类照样保留', () {
@@ -75,7 +76,11 @@ void main() {
         {'kind': 'weight', 'value': 2},
         'junk',
       ]);
-      expect(amounts.map((a) => a.text), ['12 个', '3 圈', '2 kg']);
+      expect(amounts.map((a) => cardAmountText(zh, a)), [
+        '12 个',
+        '3 圈',
+        '2 kg',
+      ]);
       expect(CardAmount.listFrom(null), isEmpty);
       expect(CardAmount.listFrom('x'), isEmpty);
     });
@@ -88,7 +93,7 @@ void main() {
         amounts: [CardAmount.of(CardAmountKind.reps, 12)],
       );
       expect(_card(both).intensityLabel, '中等');
-      expect(_card(both).amounts.single.text, '12 个');
+      expect(cardAmountText(zh, _card(both).amounts.single), '12 个');
     });
 
     test('卡上没有量:空表', () {
@@ -119,7 +124,7 @@ void main() {
         {'kind': 'weight', 'value': double.infinity, 'unit': 'kg'},
         {'kind': 'distance', 'value': 400, 'unit': 'm'},
       ]);
-      expect(amounts.map((a) => a.text), ['400 m']);
+      expect(amounts.map((a) => cardAmountText(zh, a)), ['400 m']);
     });
   });
 
@@ -141,11 +146,11 @@ void main() {
       ).execute(session: session, card: _card(baseline));
 
       expect(record.intensityLabel, '中等');
-      expect(record.prescriptionText, '中等 · 12 个 · 2.5 kg');
+      expect(sessionPrescriptionText(zh, record), '中等 · 12 个 · 2.5 kg');
 
       // 写入 → 读回一致;之后卡怎么改都不影响这条记录
       final back = ActionSessionRecord.fromMap(record.toMap());
-      expect(back.prescriptionText, '中等 · 12 个 · 2.5 kg');
+      expect(sessionPrescriptionText(zh, back), '中等 · 12 个 · 2.5 kg');
     });
 
     test('卡上什么都没有:记录里不写这两个字段', () async {
@@ -155,7 +160,7 @@ void main() {
       ).execute(session: session, card: _card(const {}));
       expect(record.toMap().keys, isNot(contains('intensityLabel')));
       expect(record.toMap().keys, isNot(contains('amounts')));
-      expect(record.prescriptionText, '');
+      expect(sessionPrescriptionText(zh, record), '');
     });
 
     test('以前的记录(没有这两个字段):照常读取', () {
@@ -196,7 +201,10 @@ void main() {
         history,
         now: () => at.add(const Duration(minutes: 5)),
       ).execute(userId: 'me');
-      expect(history.recorded.single.prescriptionText, '中等 · 12 个 · 2.5 kg');
+      expect(
+        sessionPrescriptionText(zh, history.recorded.single),
+        '中等 · 12 个 · 2.5 kg',
+      );
     });
 
     test('快照还原的卡:恢复时找不到原卡也能照样记下强度与量', () async {

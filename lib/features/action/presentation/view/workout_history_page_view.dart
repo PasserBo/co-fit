@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_shell_index_provider.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
@@ -33,7 +34,7 @@ class WorkoutHistoryPageView extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('运动历史'),
+        title: Text(context.l10n.actionHistoryTitle),
         actions: [
           if (showCoach)
             TextButton(
@@ -42,10 +43,13 @@ class WorkoutHistoryPageView extends ConsumerWidget {
                   builder: (_) => const AiCoachPageView(),
                 ),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 spacing: CoFitDimens.spacingXs,
-                children: [Text('AI 教练'), CoachBetaBadge()],
+                children: [
+                  Text(context.l10n.actionHistoryCoachEntry),
+                  const CoachBetaBadge(),
+                ],
               ),
             ),
         ],
@@ -74,7 +78,7 @@ class WorkoutHistoryPageView extends ConsumerWidget {
               spacing: CoFitDimens.spacingSm,
               children: [
                 Text(
-                  '运动记录加载失败',
+                  context.l10n.actionHistoryLoadFailed,
                   style: Theme.of(
                     context,
                   ).textTheme.bodySmall?.copyWith(color: colors.textTertiary),
@@ -88,7 +92,7 @@ class WorkoutHistoryPageView extends ConsumerWidget {
                       width: CoFitDimens.borderWidthHairline,
                     ),
                   ),
-                  child: const Text('重试'),
+                  child: Text(context.l10n.commonRetry),
                 ),
               ],
             ),
@@ -121,13 +125,13 @@ class _EmptyHistory extends StatelessWidget {
               spacing: CoFitDimens.spacingXs,
               children: [
                 Text(
-                  '还没有运动记录',
+                  context.l10n.actionHistoryEmptyTitle,
                   style: textTheme.titleMedium?.copyWith(
                     fontWeight: CoFitFontWeights.heading,
                   ),
                 ),
                 Text(
-                  '回到房间,打出你的第一张动作卡',
+                  context.l10n.actionHistoryEmptyBody,
                   textAlign: TextAlign.center,
                   style: textTheme.bodySmall?.copyWith(
                     color: colors.textTertiary,
@@ -135,7 +139,10 @@ class _EmptyHistory extends StatelessWidget {
                 ),
               ],
             ),
-            FilledButton(onPressed: onGoToRoom, child: const Text('去房间')),
+            FilledButton(
+              onPressed: onGoToRoom,
+              child: Text(context.l10n.actionHistoryGoToRoom),
+            ),
           ],
         ),
       ),

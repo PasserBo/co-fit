@@ -33,6 +33,12 @@ abstract class CoFitDimens {
   static const sizeRemoveBadge = 19.0;
   static const sizeRemoveBadgeOffset = 6.0;
   static const sizeCardIcon = 14.0;
+
+  /// 卡面左上角的类型花色符号
+  static const sizeCardSuit = 10.0;
+
+  /// 牌库小卡底行的场景图标(比 sizeCardIcon 小一档)
+  static const sizeCardSceneIcon = 12.0;
   static const sizeCheckBadge = 18.0;
   static const sizeMinTapTarget = 44.0;
   static const sizeLibraryCardItem = 112.0;
@@ -62,7 +68,7 @@ abstract class CoFitDimens {
   static const sizeAuthFormMaxWidth = 360.0;
   static const sizeCardPreview = 88.0;
   static const sizeCardPreviewCompact = 76.0;
-  static const sizeCardPreviewLg = 120.0;
+  static const sizeCardPreviewLg = 160.0;
   static const sizeTypeBarHeight = 28.0;
   static const sizeHistoryChartHeight = 34.0;
   static const sizeHistoryChartBar = 7.0;

@@ -17,6 +17,7 @@ import '../../../avatar/presentation/motion_names.dart';
 import '../../../avatar/presentation/widget/motion_preview_figure.dart';
 import '../widget/action_type_style.dart';
 import '../widget/card_face_preview.dart';
+import '../widget/scene_tag_label.dart';
 import 'custom_card_form_sheet_view.dart';
 
 /// 卡片详情 sheet(#16b):大卡预览 + 「已加入 N 个牌组」+
@@ -177,45 +178,48 @@ class CardDetailSheetView extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                CardFacePreview(
-                  name: card.name,
+            // 大卡:小人在卡面里做这张卡的动作(打出后朋友看到的就是它)。
+            Center(
+              child: CardFacePreview(
+                name: card.name,
+                type: card.type,
+                durationSec: card.defaultDurationSec,
+                motionId: card.motionId,
+                figure: MotionPreviewFigure(
                   type: card.type,
-                  durationSec: card.defaultDurationSec,
-                  intensityLabel: card.intensityLabel.isEmpty
-                      ? null
-                      : card.intensityLabel,
-                  amountsText: cardAmountsText(l10n, card.amounts),
-                  source: card.source,
-                  large: true,
+                  motionId: card.motionId,
+                  figureHeight: CoFitDimens.sizeFigureHero,
                 ),
-                const SizedBox(width: CoFitDimens.spacingLg),
-                // 打出这张卡时小人做的动作(P2):null → 类型原型
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    MotionPreviewFigure(
-                      type: card.type,
-                      motionId: card.motionId,
-                      figureHeight: CoFitDimens.sizeFigureHero,
-                    ),
-                    const SizedBox(height: CoFitDimens.spacingXs),
-                    Text(
-                      motionDisplayName(l10n, card.motionId) ??
-                          l10n.actionCardMotionTypeDefault(
-                            card.type.labelOf(l10n),
-                          ),
-                      style: textTheme.labelSmall?.copyWith(
-                        color: colors.textTertiary,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+                intensityLabel: card.intensityLabel.isEmpty
+                    ? null
+                    : card.intensityLabel,
+                amountsText: cardAmountsText(l10n, card.amounts),
+                source: card.source,
+                large: true,
+              ),
             ),
+            const SizedBox(height: CoFitDimens.spacingSm),
+            Text(
+              motionDisplayName(l10n, card.motionId) ??
+                  l10n.actionCardMotionTypeDefault(card.type.labelOf(l10n)),
+              textAlign: TextAlign.center,
+              style: textTheme.labelSmall?.copyWith(color: colors.textTertiary),
+            ),
+            if (card.tags.isNotEmpty) ...[
+              const SizedBox(height: CoFitDimens.spacingMd),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: CoFitDimens.spacingSm,
+                runSpacing: CoFitDimens.spacingSm,
+                children: [
+                  for (final tag in card.tags)
+                    SceneTagLabel(
+                      key: ValueKey('card_detail_scene_${tag.key}'),
+                      tag: tag,
+                    ),
+                ],
+              ),
+            ],
             const SizedBox(height: CoFitDimens.spacingMd),
             Text(
               containing.isEmpty

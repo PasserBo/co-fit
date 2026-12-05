@@ -86,6 +86,87 @@ class AppLocalizationsEn extends AppLocalizations {
   String get motionForwardFold => 'Forward fold';
 
   @override
+  String get motionSitToStand => 'Sit-to-stand';
+
+  @override
+  String get motionDeskPushup => 'Desk push-up';
+
+  @override
+  String get motionWallSit => 'Wall sit';
+
+  @override
+  String get motionCalfRaise => 'Calf raise';
+
+  @override
+  String get motionGluteBridge => 'Glute bridge';
+
+  @override
+  String get motionBicepsCurl => 'Dumbbell curl';
+
+  @override
+  String get motionShoulderPress => 'Shoulder press';
+
+  @override
+  String get motionStepJack => 'Step jack';
+
+  @override
+  String get motionFastMarch => 'Fast march';
+
+  @override
+  String get motionWalk => 'Walk';
+
+  @override
+  String get motionSkater => 'Skater hop';
+
+  @override
+  String get motionBurpee => 'Burpee';
+
+  @override
+  String get motionMountainClimber => 'Mountain climber';
+
+  @override
+  String get motionJumpRope => 'Jump rope';
+
+  @override
+  String get motionStandingCrossCrunch => 'Standing cross crunch';
+
+  @override
+  String get motionSidePlank => 'Side plank';
+
+  @override
+  String get motionBicycleCrunch => 'Bicycle crunch';
+
+  @override
+  String get motionRussianTwist => 'Russian twist';
+
+  @override
+  String get motionDeadBug => 'Dead bug';
+
+  @override
+  String get motionBirdDog => 'Bird dog';
+
+  @override
+  String get motionShoulderSqueeze => 'Shoulder blade squeeze';
+
+  @override
+  String get motionSeatedTwist => 'Seated twist';
+
+  @override
+  String get motionNeckStretch => 'Neck and shoulder stretch';
+
+  @override
+  String get motionBreathing => 'Deep breathing';
+
+  @override
+  String get motionDownwardDog => 'Downward dog';
+
+  @override
+  String get motionChildPose => 'Child\'s pose';
+
+  @override
+  String get motionHipStretch => 'Hip stretch';
+
+  @override
   String get intensityEasy => 'Easy';
 
   @override
@@ -877,13 +958,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get actionDeckSeedStudy => 'Study break';
+  String get actionTagQuiet => 'Quiet';
 
   @override
-  String get actionDeckSeedMorning => 'Morning wake-up';
+  String get actionTagDesk => 'At your desk';
 
   @override
-  String get actionDeckSeedSpare => 'Spare minutes';
+  String get actionTagNoSweat => 'No sweat';
+
+  @override
+  String get actionTagBed => 'Bed or sofa';
+
+  @override
+  String get actionTagWalk => 'Walking';
+
+  @override
+  String get actionLibraryFilterEmpty => 'No cards fit all of these';
+
+  @override
+  String get actionLibraryFilterClear => 'Clear filters';
+
+  @override
+  String get actionDeckSeedFallback => 'My deck';
 
   @override
   String get homeSheetHandleLabel => 'Today panel handle';

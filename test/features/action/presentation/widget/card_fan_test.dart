@@ -3,6 +3,7 @@ import 'package:cofit/features/action/domain/entity/action_source.dart';
 import 'package:cofit/features/action/domain/entity/action_template_card.dart';
 import 'package:cofit/features/action/domain/entity/action_type.dart';
 import 'package:cofit/features/action/presentation/widget/card_fan.dart';
+import 'package:cofit/features/avatar/presentation/widget/motion_pose_figure.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -45,6 +46,9 @@ void main() {
     for (var i = 0; i < 3; i++) {
       expect(find.text('动作$i'), findsOneWidget);
     }
+    // 手牌小卡:每张都有定格小人和时长
+    expect(find.byType(MotionPoseFigure), findsNWidgets(3));
+    expect(find.text('10 min'), findsNWidgets(3));
 
     await _pump(
       tester,
@@ -85,7 +89,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('动作2'), warnIfMissed: false);
+    // 侧牌左边被中间的牌压住,点它露在外面的右半边。
+    final side = tester.getRect(find.byKey(const ValueKey('fan_c2_2')));
+    await tester.tapAt(side.center + Offset(side.width / 4, 0));
     expect(focusedIndex, 2);
   });
 

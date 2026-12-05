@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
+import '../../../avatar/presentation/widget/motion_pose_figure.dart';
 import '../../domain/entity/action_template_card.dart';
+import '../card_prescription_text.dart';
 import 'action_type_style.dart';
 
 /// 底部扇形手牌(#6b/#5d)。
@@ -273,7 +275,10 @@ class _CardFanState extends State<CardFan> {
   }
 }
 
-/// 扇形中的迷你卡(#6b:图标块 + 名称 + 时长),尺寸由父级 Positioned 决定。
+/// 扇形中的迷你卡(卡面 v2:小人定格姿势 + 名称 + 时长),尺寸由父级 Positioned 决定。
+///
+/// 小人占掉文字以外的全部高度并等比缩放:名字两行、系统字号放大时小人变小,
+/// 聚焦放大时小人跟着变大,任何情况下都不溢出。
 class _FanCard extends StatelessWidget {
   const _FanCard({required this.card, required this.highlighted});
 
@@ -310,17 +315,21 @@ class _FanCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: CoFitDimens.sizeCardIcon + CoFitDimens.spacingXs,
-            height: CoFitDimens.sizeCardIcon + CoFitDimens.spacingXs,
-            decoration: BoxDecoration(
-              color: card.type.subtleOf(colors),
-              borderRadius: BorderRadius.circular(CoFitDimens.radiusXs),
-            ),
-            child: Icon(
-              card.type.icon,
-              size: CoFitDimens.sizeCardIcon,
-              color: card.type.mainOf(colors),
+          Expanded(
+            child: Container(
+              width: double.infinity,
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                color: card.type.subtleOf(colors),
+                borderRadius: BorderRadius.circular(CoFitDimens.radiusXs),
+              ),
+              child: FittedBox(
+                child: MotionPoseFigure(
+                  type: card.type,
+                  motionId: card.motionId,
+                  figureHeight: CoFitDimens.sizeFigureFriend,
+                ),
+              ),
             ),
           ),
           const SizedBox(height: CoFitDimens.spacingXs),
@@ -332,11 +341,8 @@ class _FanCard extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
-          const Spacer(),
           Text(
-            context.l10n.commonDurationMinutes(
-              (card.defaultDurationSec / 60).round().clamp(1, 999),
-            ),
+            cardDurationText(context.l10n, card.defaultDurationSec),
             style: textTheme.labelSmall?.copyWith(color: colors.textTertiary),
             maxLines: 1,
           ),

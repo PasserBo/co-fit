@@ -17,6 +17,7 @@
 | L3 | [add-launch-analytics](../spec/changes/add-launch-analytics/proposal.md) | 注册、建房 / 进房、邀请三段漏斗,以及「完成时房间里有没有别人」(北极星指标的数据来源) | 必须 | S–M | L1(邀请事件) |
 | L4 | [add-launch-safety-net](../spec/changes/add-launch-safety-net/proposal.md) **补** | 版本过旧时提示更新;服务出问题时能在 App 里挂一条公告;崩溃上报 | 必须(全部) | S–M | — |
 | L5 | [move-realtime-auth-to-server](../spec/changes/move-realtime-auth-to-server/proposal.md) **补** | 实时连接的凭证不再打进安装包:先收紧现有凭证的权限,再改为登录后向服务端领取短期凭证 | 必须(全部) | S–M | Functions 的 CI 部署 |
+| L6 | 运动零食的卡片与牌组(2026-12-06 用户决定进首发):[add-card-tags](../spec/changes/add-card-tags/proposal.md)、[complete-motion-clips](../spec/changes/complete-motion-clips/proposal.md)、[redesign-card-face](../spec/changes/redesign-card-face/proposal.md)、[add-official-decks](../spec/changes/add-official-decks/proposal.md) | 定位收到「短时间、无器械的小运动」:新增 8 张运动零食卡、官方卡带场景标签且牌库可筛选、每张卡都有专属动作、卡面改成小人姿势卡、新用户拿到按场景组好的官方牌组。器械卡不下架 | 进首发(用户) | 代码 2026-12-06 当天写完 | 不依赖 L1–L5;卡片相关的界面文案在 L2 的文案表里 |
 
 **单独处理、不在这张表里的**:[add-block-user](../spec/changes/add-block-user/proposal.md)(屏蔽用户)。它需要先做一轮设计讨论——实时共处的房间里,屏蔽涉及单向还是双向、同房间怎么共存、房主的情况、和举报的关系等,提案的 Open questions 里列了要回答的问题。做不做进首发在设计之后定;在那之前,审核备注继续写「退出房间 / 房主移出 / 举报」(审核指南 1.2 的被拒风险仍在,见 §5)。
 
@@ -131,6 +132,17 @@ L4 和 L5 已确定全部进首发,不在可挪的范围里。**能挪的少了,
 | 首发语言 | 追加日文:英文、日文、简中必做,繁中应做(L2) |
 | L4、L5 | 全部进首发,不拆成「必须 / 应做」 |
 | 屏蔽用户 | 不和其他项一起排,单独做设计 |
+
+2026-12-06 已定(用户):
+
+| 事项 | 决定 |
+|---|---|
+| 定位 | 集中到「运动零食」(短时间、无器械的小运动) |
+| 要器械的官方卡 | 不下架;用官方牌组主推运动零食 |
+| 卡片这批改动(L6) | 进首发 |
+| 官方牌组 | 这次只加数据;牌组的管理与浏览方式之后调整 |
+
+L6 给「me 的事」带来的增量:真机走查多一轮(新卡面四种语言、新动作在房间里的辨识度、新账号的默认手牌);N4 的翻译校对多 8 个卡名、9 个牌组名、5 个标签名、27 个动作名;N6 的商店截图要在新卡面定下来之后拍。
 
 还没定的(按默认值在排):
 

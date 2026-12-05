@@ -150,7 +150,8 @@ class MotionClipLibrary { MotionClip resolve({String? motionId, ActionType? type
 ## P2 动作贯通 + 32 个 clip + 卡片 SSOT(4–6 天)— 🟡 2026-11-04 第一批完成
 
 > 已做:2.1 贯通(含 pending 快照、打卡日志、事件折叠)、2.2 rules、2.3 SSOT(JSON + 脚本 + 工作流 + 种子牌组按 id + 牌库排序)、2.4 批次 1 的 8 个 clip(每类型 2 个:lunge/pushup、jumping_jack/high_knees、crunch/leg_raise、cat_cow/forward_fold)、2.5 自建卡动作选择 + 卡详情预览、2.6 测试。
-> 未做:其余 20 个 clip(glute_bridge、wall_sit、biceps_curl🏋、shoulder_press🏋、calf_raise、burpee、mountain_climber、jump_rope、skater、side_plank、bicycle_crunch、russian_twist、dead_bug、bird_dog、downward_dog、child_pose、hip_stretch、breathing;道具 Prop 系统随哑铃/跳绳一起做)、剪影测试、卡面上的动作预览(性能顾虑,暂不做)。
+> **2026-12-06 第二批完成(change `complete-motion-clips`)**:补齐其余全部 clip 并新增运动零食卡的动作,共 27 个——`clips/prop_clips.dart`(sit_to_stand、desk_pushup、seated_twist、wall_sit)、`clips/snack_clips.dart`(step_jack、fast_march、walk、standing_cross_crunch、shoulder_squeeze、calf_raise、burpee、skater、neck_stretch、breathing)、`clips/mat_clips.dart`(glute_bridge、mountain_climber、side_plank、bicycle_crunch、russian_twist、dead_bug、bird_dog)、`clips/gear_clips.dart`(downward_dog、child_pose、hip_stretch、biceps_curl、shoulder_press、jump_rope)。40 张官方卡都有专属动作(march 与 walk_break 共用 walk)。**场地道具**已做:`Prop` / `PropPlacement`(`rig/motion_clip.dart`),内置椅子(侧 / 正)、桌子、墙,`MotionClip.props` 默认空,画在小人身后;`PropPlacement.anchor` 留给挂在骨骼上的手持道具,但这条路径还没有 clip 用、没测过。**卡面上的动作预览**以静态定格的方式做了(`redesign-card-face`)。仍未做:手持道具(哑铃 / 跳绳,三张器械卡现在空手做)、多人剪影盲测(只有 agent 自查,结论在该 change 的 tasks.md)。
+> 2026-11-04 时的未做清单(已过时,留作记录):其余 20 个 clip(glute_bridge、wall_sit、biceps_curl🏋、shoulder_press🏋、calf_raise、burpee、mountain_climber、jump_rope、skater、side_plank、bicycle_crunch、russian_twist、dead_bug、bird_dog、downward_dog、child_pose、hip_stretch、breathing;道具 Prop 系统随哑铃/跳绳一起做)、剪影测试、卡面上的动作预览(性能顾虑,暂不做)。
 
 ### 2.1 `motionId` 数据流(逐文件)
 

@@ -147,7 +147,8 @@ void main() {
           reason: '${clip.id} 缺名字',
         );
       }
-      expect(exercises.length, 12);
+      // 12 个第一批 + 27 个第二批(2026-12-06,complete-motion-clips)
+      expect(exercises.length, 39);
     });
 
     test('resolve prefers motionId over the type prototype', () {

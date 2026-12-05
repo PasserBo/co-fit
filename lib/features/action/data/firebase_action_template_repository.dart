@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../domain/entity/action_source.dart';
 import '../domain/entity/action_template_card.dart';
 import '../domain/entity/action_type.dart';
+import '../domain/entity/card_scene_tag.dart';
 import '../domain/official_card_name.dart';
 import 'action_template_repository.dart';
 
@@ -64,6 +65,7 @@ class FirebaseActionTemplateRepository implements ActionTemplateRepository {
       intensityBaseline: _readMap(data['intensityBaseline']),
       motionId: _readOptionalString(data['motionId']),
       order: _readOptionalInt(data['order']) ?? 0,
+      tags: CardSceneTag.listFrom(data['tags']),
     );
   }
 

@@ -7,12 +7,14 @@ import '../../domain/entity/action_source.dart';
 import '../../domain/entity/action_template_card.dart';
 import '../card_prescription_text.dart';
 import 'action_type_style.dart';
+import 'card_face_parts.dart';
+import 'card_scene_tag_style.dart';
 
-/// 动作卡片(#12b 定稿)— 全 App 复用的纯展示组件。
+/// 动作卡片(卡面 v2「豆豆姿势卡」)— 牌库 / 牌组里复用的纯展示组件。
 ///
-/// 解剖(2026-08-01 决议:按 #12b mock,不按 docs/README §4 底行写法):
-/// 顶部类型色条 → 图标块 + 右上来源徽章(官方灰字/好友蓝字,自建卡为分享按钮)
-/// → 名称 → 底行时长(自建卡追加「· 自建」)。
+/// 解剖:顶部类型色条 → 花色 + 时长 → 小人定格在这个动作上
+/// → 名称 → 底行「量 · 来源」+ 场景图标(最多 [maxSceneIcons] 个)。
+/// 官方卡不标来源(绝大多数卡都是官方的);自建 / 好友分享的在底行写明。
 ///
 /// 宽度由父级决定(横滑列表给固定子项宽度,网格由布局计算),组件内不写死宽度。
 class ActionCard extends StatelessWidget {
@@ -26,6 +28,9 @@ class ActionCard extends StatelessWidget {
     super.key,
   });
 
+  /// 卡面上最多放几个场景图标(再多就挤掉量的文字;完整的在卡片详情里)。
+  static const maxSceneIcons = 3;
+
   final ActionTemplateCard card;
 
   /// 已入组态:focus 描边 + 光晕 + ✓ 角标。
@@ -36,16 +41,17 @@ class ActionCard extends StatelessWidget {
   final bool editing;
 
   final VoidCallback? onTap;
+
+  /// 不为 null 时(仅自建卡)在时长旁显示分享入口。
   final VoidCallback? onShare;
   final VoidCallback? onRemove;
 
-  String _durationLabel(AppLocalizations l10n) {
-    final minutes = (card.defaultDurationSec / 60).round().clamp(1, 999);
-    // 时长 · 卡上的量(15 个 · 5 kg)· 来源;放不下时省略号截断
+  /// 底行文字:卡上的量(15 个 · 5 kg)· 来源;官方卡没有量时为空。
+  String _metaLabel(AppLocalizations l10n) {
     return [
-      l10n.commonDurationMinutes(minutes),
       for (final amount in card.amounts) cardAmountText(l10n, amount),
       if (card.source == ActionSource.custom) l10n.actionCardSourceCustom,
+      if (card.source == ActionSource.friendShared) l10n.actionCardSourceFriend,
     ].join(' · ');
   }
 
@@ -53,7 +59,9 @@ class ActionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CoFitColors>()!;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     final typeMain = card.type.mainOf(colors);
+    final sceneTags = card.tags.take(maxSceneIcons).toList(growable: false);
 
     final body = Container(
       clipBehavior: Clip.antiAlias,
@@ -88,14 +96,40 @@ class ActionCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _IconBlock(card: card),
-                    _SourceBadge(source: card.source, onShare: onShare),
-                  ],
+                CardFaceHeader(
+                  type: card.type,
+                  showLabel: false,
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: CoFitDimens.spacingXs,
+                    children: [
+                      Text(
+                        cardDurationText(l10n, card.defaultDurationSec),
+                        style: textTheme.labelSmall?.copyWith(
+                          color: colors.textTertiary,
+                        ),
+                        maxLines: 1,
+                      ),
+                      if (card.source == ActionSource.custom && onShare != null)
+                        GestureDetector(
+                          onTap: onShare,
+                          behavior: HitTestBehavior.opaque,
+                          child: Icon(
+                            Icons.arrow_outward,
+                            size: CoFitDimens.sizeCardIcon,
+                            color: colors.primaryMain,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: CoFitDimens.spacingXs),
+                CardPosePanel(
+                  type: card.type,
+                  motionId: card.motionId,
+                  figureHeight: CoFitDimens.sizeFigureFriend,
+                ),
+                const SizedBox(height: CoFitDimens.spacingSm),
                 Text(
                   card.name,
                   style: textTheme.titleSmall,
@@ -103,13 +137,28 @@ class ActionCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: CoFitDimens.spacingXs),
-                Text(
-                  _durationLabel(context.l10n),
-                  style: textTheme.bodySmall?.copyWith(
-                    color: colors.textTertiary,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                Row(
+                  spacing: CoFitDimens.spacingXs,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _metaLabel(l10n),
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colors.textTertiary,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    for (final tag in sceneTags)
+                      Icon(
+                        tag.icon,
+                        key: ValueKey('card_scene_${tag.key}'),
+                        size: CoFitDimens.sizeCardSceneIcon,
+                        color: colors.textTertiary,
+                        semanticLabel: tag.labelOf(l10n),
+                      ),
+                  ],
                 ),
               ],
             ),
@@ -137,70 +186,6 @@ class ActionCard extends StatelessWidget {
           ),
       ],
     );
-  }
-}
-
-class _IconBlock extends StatelessWidget {
-  const _IconBlock({required this.card});
-
-  final ActionTemplateCard card;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<CoFitColors>()!;
-    return Container(
-      width: CoFitDimens.sizeCardIconBlock,
-      height: CoFitDimens.sizeCardIconBlock,
-      decoration: BoxDecoration(
-        color: card.type.subtleOf(colors),
-        borderRadius: BorderRadius.circular(CoFitDimens.radiusSm),
-      ),
-      child: Icon(
-        card.type.icon,
-        size: CoFitDimens.sizeCardIcon,
-        color: card.type.mainOf(colors),
-      ),
-    );
-  }
-}
-
-class _SourceBadge extends StatelessWidget {
-  const _SourceBadge({required this.source, this.onShare});
-
-  final ActionSource source;
-  final VoidCallback? onShare;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<CoFitColors>()!;
-    final labelStyle = Theme.of(context).textTheme.labelSmall;
-
-    switch (source) {
-      case ActionSource.official:
-        return Text(
-          context.l10n.actionCardSourceOfficial,
-          style: labelStyle?.copyWith(color: colors.textDisabled),
-        );
-      case ActionSource.friendShared:
-        return Text(
-          context.l10n.actionCardSourceFriend,
-          style: labelStyle?.copyWith(color: colors.statusInfo),
-        );
-      case ActionSource.custom:
-        // 自建卡:来源信息移到底行「· 自建」,右上角改为分享入口(#12b mock)。
-        return GestureDetector(
-          onTap: onShare,
-          behavior: HitTestBehavior.opaque,
-          child: Padding(
-            padding: const EdgeInsets.all(CoFitDimens.spacingXs),
-            child: Icon(
-              Icons.arrow_outward,
-              size: CoFitDimens.sizeCardIcon,
-              color: colors.primaryMain,
-            ),
-          ),
-        );
-    }
   }
 }
 

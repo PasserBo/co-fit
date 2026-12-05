@@ -7,15 +7,19 @@ import '../../domain/entity/action_source.dart';
 import '../../domain/entity/action_type.dart';
 import '../card_prescription_text.dart';
 import 'action_type_style.dart';
+import 'card_face_parts.dart';
 
-/// 卡面预览(纯展示,#16a 实时预览 / #16b 详情大图共用):
-/// 顶部类型色条 + 图标块 + 名称 + 「类型 · 时长 · 强度」meta。
-/// [large] = #16b 详情版(更宽、带来源徽章与投影)。
+/// 卡面预览(纯展示,#16a 实时预览 / #16b 详情大图共用;卡面 v2「豆豆姿势卡」):
+/// 顶部类型色条 → 花色 + 类型名(+ 来源徽章)→ 小人定格在这个动作上
+/// → 名称 → 「时长 · 强度」→ 量。
+/// [large] = #16b 详情版(更宽、小人更大)。
 class CardFacePreview extends StatelessWidget {
   const CardFacePreview({
     required this.name,
     required this.type,
     required this.durationSec,
+    this.motionId,
+    this.figure,
     this.intensityLabel,
     this.amountsText,
     this.source,
@@ -27,6 +31,13 @@ class CardFacePreview extends StatelessWidget {
   final ActionType type;
   final int durationSec;
 
+  /// 卡上指定的小人动作;null 或不认识 → 该类型的原型动作。
+  final String? motionId;
+
+  /// 不为 null 时代替定格小人(详情里放会动的预览);
+  /// 尺寸按 [figureHeight] 给。
+  final Widget? figure;
+
   /// 卡上存着的强度标签(不是显示文字);认得出的档位按界面语言显示。
   final String? intensityLabel;
 
@@ -37,13 +48,9 @@ class CardFacePreview extends StatelessWidget {
   final ActionSource? source;
   final bool large;
 
-  String _durationLabel(AppLocalizations l10n) {
-    if (durationSec < Duration.secondsPerMinute) {
-      return l10n.actionDurationSeconds(durationSec);
-    }
-    final minutes = (durationSec / Duration.secondsPerMinute).round();
-    return l10n.commonDurationMinutes(minutes);
-  }
+  /// 卡面上小人的形体高:详情大卡用 hero 尺寸,预览用房间里好友小人的尺寸。
+  double get figureHeight =>
+      large ? CoFitDimens.sizeFigureHero : CoFitDimens.sizeFigureFriend;
 
   @override
   Widget build(BuildContext context) {
@@ -53,8 +60,7 @@ class CardFacePreview extends StatelessWidget {
     final l10n = context.l10n;
 
     final meta = [
-      type.labelOf(l10n),
-      _durationLabel(l10n),
+      cardDurationText(l10n, durationSec),
       if (intensityLabel != null && intensityLabel!.isNotEmpty)
         cardIntensityName(l10n, intensityLabel!),
     ].join(' · ');
@@ -92,26 +98,18 @@ class CardFacePreview extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Container(
-                      width: CoFitDimens.sizeCardIconBlock,
-                      height: CoFitDimens.sizeCardIconBlock,
-                      decoration: BoxDecoration(
-                        color: type.subtleOf(colors),
-                        borderRadius: BorderRadius.circular(
-                          CoFitDimens.radiusSm,
-                        ),
-                      ),
-                      child: Icon(
-                        type.icon,
-                        size: CoFitDimens.sizeCardIcon,
-                        color: typeColor,
-                      ),
-                    ),
-                    if (source != null) _SourceBadge(source: source!),
-                  ],
+                CardFaceHeader(
+                  type: type,
+                  trailing: source == null
+                      ? null
+                      : _SourceBadge(source: source!),
+                ),
+                const SizedBox(height: CoFitDimens.spacingXs),
+                CardPosePanel(
+                  type: type,
+                  motionId: motionId,
+                  figureHeight: figureHeight,
+                  figure: figure,
                 ),
                 const SizedBox(height: CoFitDimens.spacingSm),
                 Text(

@@ -86,6 +86,87 @@ class AppLocalizationsZh extends AppLocalizations {
   String get motionForwardFold => '站立前屈';
 
   @override
+  String get motionSitToStand => '坐站起立';
+
+  @override
+  String get motionDeskPushup => '桌边俯卧撑';
+
+  @override
+  String get motionWallSit => '靠墙静蹲';
+
+  @override
+  String get motionCalfRaise => '提踵';
+
+  @override
+  String get motionGluteBridge => '臀桥';
+
+  @override
+  String get motionBicepsCurl => '哑铃弯举';
+
+  @override
+  String get motionShoulderPress => '肩上推举';
+
+  @override
+  String get motionStepJack => '无跳开合';
+
+  @override
+  String get motionFastMarch => '快速踏步';
+
+  @override
+  String get motionWalk => '走路';
+
+  @override
+  String get motionSkater => '滑冰步';
+
+  @override
+  String get motionBurpee => '波比跳';
+
+  @override
+  String get motionMountainClimber => '登山跑';
+
+  @override
+  String get motionJumpRope => '跳绳';
+
+  @override
+  String get motionStandingCrossCrunch => '站立对侧卷腹';
+
+  @override
+  String get motionSidePlank => '侧平板';
+
+  @override
+  String get motionBicycleCrunch => '空中单车';
+
+  @override
+  String get motionRussianTwist => '俄罗斯转体';
+
+  @override
+  String get motionDeadBug => '死虫式';
+
+  @override
+  String get motionBirdDog => '鸟狗式';
+
+  @override
+  String get motionShoulderSqueeze => '扩胸夹背';
+
+  @override
+  String get motionSeatedTwist => '坐姿转体';
+
+  @override
+  String get motionNeckStretch => '肩颈拉伸';
+
+  @override
+  String get motionBreathing => '深呼吸放松';
+
+  @override
+  String get motionDownwardDog => '下犬式';
+
+  @override
+  String get motionChildPose => '婴儿式';
+
+  @override
+  String get motionHipStretch => '髋部拉伸';
+
+  @override
   String get intensityEasy => '轻松';
 
   @override
@@ -791,13 +872,28 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get actionDeckSeedStudy => '考研自习室';
+  String get actionTagQuiet => '安静';
 
   @override
-  String get actionDeckSeedMorning => '晨间唤醒';
+  String get actionTagDesk => '工位';
 
   @override
-  String get actionDeckSeedSpare => '碎片时间';
+  String get actionTagNoSweat => '不出汗';
+
+  @override
+  String get actionTagBed => '床上 / 沙发';
+
+  @override
+  String get actionTagWalk => '走动';
+
+  @override
+  String get actionLibraryFilterEmpty => '没有同时符合这些条件的卡';
+
+  @override
+  String get actionLibraryFilterClear => '清除筛选';
+
+  @override
+  String get actionDeckSeedFallback => '我的牌组';
 
   @override
   String get homeSheetHandleLabel => '今日面板把手';
@@ -1086,6 +1182,87 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get motionForwardFold => '站立前彎';
+
+  @override
+  String get motionSitToStand => '坐站起立';
+
+  @override
+  String get motionDeskPushup => '桌邊伏地挺身';
+
+  @override
+  String get motionWallSit => '靠牆深蹲';
+
+  @override
+  String get motionCalfRaise => '提踵';
+
+  @override
+  String get motionGluteBridge => '臀橋';
+
+  @override
+  String get motionBicepsCurl => '啞鈴彎舉';
+
+  @override
+  String get motionShoulderPress => '肩推';
+
+  @override
+  String get motionStepJack => '無跳開合';
+
+  @override
+  String get motionFastMarch => '快速踏步';
+
+  @override
+  String get motionWalk => '走路';
+
+  @override
+  String get motionSkater => '滑冰跳';
+
+  @override
+  String get motionBurpee => '波比跳';
+
+  @override
+  String get motionMountainClimber => '登山者';
+
+  @override
+  String get motionJumpRope => '跳繩';
+
+  @override
+  String get motionStandingCrossCrunch => '站立對側捲腹';
+
+  @override
+  String get motionSidePlank => '側棒式';
+
+  @override
+  String get motionBicycleCrunch => '空中腳踏車';
+
+  @override
+  String get motionRussianTwist => '俄羅斯轉體';
+
+  @override
+  String get motionDeadBug => '死蟲式';
+
+  @override
+  String get motionBirdDog => '鳥狗式';
+
+  @override
+  String get motionShoulderSqueeze => '擴胸夾背';
+
+  @override
+  String get motionSeatedTwist => '坐姿轉體';
+
+  @override
+  String get motionNeckStretch => '肩頸伸展';
+
+  @override
+  String get motionBreathing => '深呼吸放鬆';
+
+  @override
+  String get motionDownwardDog => '下犬式';
+
+  @override
+  String get motionChildPose => '嬰兒式';
+
+  @override
+  String get motionHipStretch => '髖部伸展';
 
   @override
   String get intensityEasy => '輕鬆';
@@ -1793,13 +1970,28 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get actionDeckSeedStudy => '讀書空檔';
+  String get actionTagQuiet => '安靜';
 
   @override
-  String get actionDeckSeedMorning => '晨間喚醒';
+  String get actionTagDesk => '辦公桌旁';
 
   @override
-  String get actionDeckSeedSpare => '零碎時間';
+  String get actionTagNoSweat => '不流汗';
+
+  @override
+  String get actionTagBed => '床上 / 沙發';
+
+  @override
+  String get actionTagWalk => '走動';
+
+  @override
+  String get actionLibraryFilterEmpty => '沒有同時符合這些條件的卡';
+
+  @override
+  String get actionLibraryFilterClear => '清除篩選';
+
+  @override
+  String get actionDeckSeedFallback => '我的牌組';
 
   @override
   String get homeSheetHandleLabel => '今日面板把手';

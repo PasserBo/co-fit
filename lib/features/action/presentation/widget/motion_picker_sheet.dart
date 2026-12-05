@@ -75,41 +75,41 @@ class MotionPickerSheet extends StatelessWidget {
             ),
             const SizedBox(height: CoFitDimens.spacingMd),
             Flexible(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
+              // 每格是一个一直在动的小人;动作多了以后(39 个)用懒加载的列表,
+              // 只有滚到屏幕附近的分组才挂载、才跑动画。
+              child: ListView(
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
+                children: [
+                  _Section(
+                    title: l10n.actionMotionPickerDefaultSection,
+                    children: [
+                      _MotionTile(
+                        type: type,
+                        motionId: null,
+                        label: l10n.actionMotionPickerTypeDefault,
+                        selected: selected == null,
+                        onTap: () => Navigator.of(context).pop(useTypeDefault),
+                      ),
+                    ],
+                  ),
+                  for (final t in orderedTypes)
                     _Section(
-                      title: l10n.actionMotionPickerDefaultSection,
+                      title: t.labelOf(l10n),
                       children: [
-                        _MotionTile(
-                          type: type,
-                          motionId: null,
-                          label: l10n.actionMotionPickerTypeDefault,
-                          selected: selected == null,
-                          onTap: () =>
-                              Navigator.of(context).pop(useTypeDefault),
-                        ),
+                        for (final clip in exercises)
+                          if (MotionClipLibrary.typeOf[clip.id] == t)
+                            _MotionTile(
+                              type: t,
+                              motionId: clip.id,
+                              label:
+                                  motionDisplayName(l10n, clip.id) ?? clip.id,
+                              selected: selected == clip.id,
+                              onTap: () => Navigator.of(context).pop(clip.id),
+                            ),
                       ],
                     ),
-                    for (final t in orderedTypes)
-                      _Section(
-                        title: t.labelOf(l10n),
-                        children: [
-                          for (final clip in exercises)
-                            if (MotionClipLibrary.typeOf[clip.id] == t)
-                              _MotionTile(
-                                type: t,
-                                motionId: clip.id,
-                                label:
-                                    motionDisplayName(l10n, clip.id) ?? clip.id,
-                                selected: selected == clip.id,
-                                onTap: () => Navigator.of(context).pop(clip.id),
-                              ),
-                        ],
-                      ),
-                  ],
-                ),
+                ],
               ),
             ),
           ],

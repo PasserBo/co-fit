@@ -15,6 +15,7 @@ import '../features/action/domain/entity/action_deck.dart';
 import '../features/action/domain/entity/action_source.dart';
 import '../features/action/domain/entity/action_template_card.dart';
 import '../features/action/domain/entity/action_type.dart';
+import '../features/action/domain/entity/card_scene_tag.dart';
 import '../features/action/presentation/action_template_usecase_provider.dart';
 import '../features/action/presentation/view/card_library_page.dart';
 import '../features/action/presentation/widget/action_card.dart';
@@ -899,6 +900,24 @@ ActionTemplateCard _sample({
     ActionType.core: '平板支撑',
     ActionType.flexibility: '肩颈拉伸',
   };
+  // 卡面 v2:样例带上动作(卡面上的定格姿势)与场景标签。
+  const motions = {
+    ActionType.strength: 'squat',
+    ActionType.cardio: 'jumping_jack',
+    ActionType.core: 'plank',
+    ActionType.flexibility: 'neck_stretch',
+  };
+  const tags = {
+    ActionType.strength: [CardSceneTag.quiet, CardSceneTag.desk],
+    ActionType.cardio: <CardSceneTag>[],
+    ActionType.core: [CardSceneTag.quiet],
+    ActionType.flexibility: [
+      CardSceneTag.quiet,
+      CardSceneTag.desk,
+      CardSceneTag.noSweat,
+      CardSceneTag.bed,
+    ],
+  };
   return ActionTemplateCard(
     id: 'preview_${type.name}_${name ?? names[type]!}',
     name: name ?? names[type]!,
@@ -907,6 +926,8 @@ ActionTemplateCard _sample({
     source: source,
     ablyActionId: 'preview',
     defaultDurationSec: durationSec,
+    motionId: motions[type],
+    tags: source == ActionSource.official ? tags[type]! : const [],
   );
 }
 

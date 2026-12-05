@@ -9,7 +9,12 @@ final actionDecksProvider = FutureProvider<List<ActionDeck>>((ref) async {
   // 首启幂等播种(空牌组 + 有模板卡时才生效)。
   final cards =
       ref.watch(templateCardsProvider).value ?? const <ActionTemplateCard>[];
-  await ref.watch(seedDefaultDecksUsecaseProvider).execute(cards: cards);
+  if (cards.isNotEmpty) {
+    final officialDecks = await ref.watch(officialDecksProvider.future);
+    await ref
+        .watch(seedDefaultDecksUsecaseProvider)
+        .execute(cards: cards, officialDecks: officialDecks);
+  }
   return ref.watch(actionDeckRepositoryProvider).getDecks();
 });
 

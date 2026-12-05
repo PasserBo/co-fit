@@ -251,6 +251,168 @@ abstract class AppLocalizations {
   /// **'Forward fold'**
   String get motionForwardFold;
 
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Sit-to-stand'**
+  String get motionSitToStand;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Desk push-up'**
+  String get motionDeskPushup;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Wall sit'**
+  String get motionWallSit;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Calf raise'**
+  String get motionCalfRaise;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Glute bridge'**
+  String get motionGluteBridge;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Dumbbell curl'**
+  String get motionBicepsCurl;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoulder press'**
+  String get motionShoulderPress;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Step jack'**
+  String get motionStepJack;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast march'**
+  String get motionFastMarch;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk'**
+  String get motionWalk;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Skater hop'**
+  String get motionSkater;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Burpee'**
+  String get motionBurpee;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Mountain climber'**
+  String get motionMountainClimber;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump rope'**
+  String get motionJumpRope;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Standing cross crunch'**
+  String get motionStandingCrossCrunch;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Side plank'**
+  String get motionSidePlank;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Bicycle crunch'**
+  String get motionBicycleCrunch;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Russian twist'**
+  String get motionRussianTwist;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Dead bug'**
+  String get motionDeadBug;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Bird dog'**
+  String get motionBirdDog;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoulder blade squeeze'**
+  String get motionShoulderSqueeze;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Seated twist'**
+  String get motionSeatedTwist;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Neck and shoulder stretch'**
+  String get motionNeckStretch;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep breathing'**
+  String get motionBreathing;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Downward dog'**
+  String get motionDownwardDog;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Child\'s pose'**
+  String get motionChildPose;
+
+  /// Name of an exercise movement, shown in the movement picker, card detail and the pre-sign-in demo room.
+  ///
+  /// In en, this message translates to:
+  /// **'Hip stretch'**
+  String get motionHipStretch;
+
   /// Intensity label of a card (how hard it is). Used by the demo room; official cards carry their own labels as data.
   ///
   /// In en, this message translates to:
@@ -1469,23 +1631,53 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 workout} other{{count} workouts}}'**
   String actionHistoryWeekWorkouts(int count);
 
-  /// Name of a default deck created once for a new user: gentle moves for breaks during long desk or study sessions. After creation it is the user's own content.
+  /// Scene tag on an exercise card: no jumping or stomping, neighbours will not hear it. Short label on filter chips in the card library and on the card detail.
   ///
   /// In en, this message translates to:
-  /// **'Study break'**
-  String get actionDeckSeedStudy;
+  /// **'Quiet'**
+  String get actionTagQuiet;
 
-  /// Name of a default deck created once for a new user: a short routine to wake up in the morning.
+  /// Scene tag on an exercise card: can be done at the office next to your desk, standing or sitting, no mat. Short label on filter chips and on the card detail.
   ///
   /// In en, this message translates to:
-  /// **'Morning wake-up'**
-  String get actionDeckSeedMorning;
+  /// **'At your desk'**
+  String get actionTagDesk;
 
-  /// Name of a default deck created once for a new user: quick moves for a few spare minutes.
+  /// Scene tag on an exercise card: you will not break a sweat, fine in work clothes. Short label on filter chips and on the card detail.
   ///
   /// In en, this message translates to:
-  /// **'Spare minutes'**
-  String get actionDeckSeedSpare;
+  /// **'No sweat'**
+  String get actionTagNoSweat;
+
+  /// Scene tag on an exercise card: can be done on a bed or sofa. Short label on filter chips and on the card detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Bed or sofa'**
+  String get actionTagBed;
+
+  /// Scene tag on an exercise card: the move is walking or marching, phone can stay in your pocket. Short label on filter chips and on the card detail.
+  ///
+  /// In en, this message translates to:
+  /// **'Walking'**
+  String get actionTagWalk;
+
+  /// Card library: shown when the selected scene filters match no card.
+  ///
+  /// In en, this message translates to:
+  /// **'No cards fit all of these'**
+  String get actionLibraryFilterEmpty;
+
+  /// Card library: button that clears the selected scene filters, shown with the empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get actionLibraryFilterClear;
+
+  /// Name of the single deck created for a new user when the official decks could not be prepared. After creation it is the user's own content.
+  ///
+  /// In en, this message translates to:
+  /// **'My deck'**
+  String get actionDeckSeedFallback;
 
   /// Accessibility label of the grabber at the top of the Today panel in the room (tap or drag to open and close it).
   ///

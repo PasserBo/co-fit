@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/cofit_colors.dart';
@@ -53,6 +55,8 @@ class RigAvatarPainter extends CustomPainter {
       }
     }
 
+    _paintProps(canvas, pose, PropLayer.behind);
+
     for (final bone in rig.drawOrder) {
       final def = rig.bones[bone]!;
       canvas.save();
@@ -66,6 +70,51 @@ class RigAvatarPainter extends CustomPainter {
           final far = rig.facing == Facing.side && bone.isRightSide;
           _paintCapsules(canvas, def.capsules, far: far);
       }
+      canvas.restore();
+    }
+
+    _paintProps(canvas, pose, PropLayer.front);
+  }
+
+  // ===== 道具 =====
+
+  /// 道具色:外观没指定就用主体色调淡(比小人暗一档);整体透明度照样乘上去。
+  Color get _propColor {
+    final base =
+        appearance.prop ??
+        appearance.body.withValues(
+          alpha: appearance.body.a * CoFitOpacities.silhouetteNear,
+        );
+    return clip.opacity < 1
+        ? base.withValues(alpha: base.a * clip.opacity)
+        : base;
+  }
+
+  void _paintProps(Canvas canvas, Pose pose, PropLayer layer) {
+    if (clip.props.isEmpty) {
+      return;
+    }
+    final paint = Paint()..color = _propColor;
+    for (final placement in clip.props) {
+      if (placement.layer != layer) {
+        continue;
+      }
+      // 所有部件并进一个 path 再填:半透明的部件重叠处不会叠深。
+      final path = Path();
+      for (final rect in placement.prop.parts) {
+        final radius = placement.prop.cornerRadius ?? rect.shortestSide / 2;
+        path.addRRect(RRect.fromRectAndRadius(rect, Radius.circular(radius)));
+      }
+      canvas.save();
+      final anchor = placement.anchor;
+      if (anchor != null) {
+        canvas.transform(pose.world[anchor]!.storage);
+      }
+      canvas.translate(placement.offset.dx, placement.offset.dy);
+      if (placement.rotDeg != 0) {
+        canvas.rotate(placement.rotDeg * math.pi / 180);
+      }
+      canvas.drawPath(path, paint);
       canvas.restore();
     }
   }

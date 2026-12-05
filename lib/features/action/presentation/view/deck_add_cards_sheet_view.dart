@@ -8,6 +8,7 @@ import '../../domain/entity/action_source.dart';
 import '../../domain/entity/action_template_card.dart';
 import '../../domain/entity/action_type.dart';
 import '../action_template_usecase_provider.dart';
+import '../card_prescription_text.dart';
 import '../widget/action_type_style.dart';
 
 /// 加卡 sheet(#15c):类型 chip 筛选 + 卡格多选;同卡可多次加入(×N 计数)。
@@ -280,9 +281,7 @@ class _PickableCardTile extends StatelessWidget {
                       ),
                       const SizedBox(height: CoFitDimens.spacingXs),
                       Text(
-                        context.l10n.commonDurationMinutes(
-                          (card.defaultDurationSec / 60).round().clamp(1, 999),
-                        ),
+                        cardDurationText(context.l10n, card.defaultDurationSec),
                         style: textTheme.labelSmall?.copyWith(
                           color: colors.textTertiary,
                         ),

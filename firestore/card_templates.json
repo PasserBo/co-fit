@@ -1,6 +1,13 @@
 {
   "$schema": "./card_templates.schema.json",
-  "$comment": "默认卡片模板 SSOT(docs/default_card_templates.md)。push main 由 .github/workflows/deploy-card-templates.yml 写入 Firestore card_templates;name 是简体中文卡名(旧版 App 只认它,保留不动);names 是按语言键(en / ja / zh-Hans / zh-Hant)取的卡名,四个键必填,其中 zh-Hans 与 name 相同;motionId 缺省 = 按 type 的类型原型动画;order 为牌库排序。",
+  "$comment": "默认卡片模板 SSOT(docs/default_card_templates.md)。push main 由 .github/workflows/deploy-card-templates.yml 写入 Firestore card_templates;name 是简体中文卡名(旧版 App 只认它,保留不动);names 是按语言键(en / ja / zh-Hans / zh-Hant)取的卡名,四个键必填,其中 zh-Hans 与 name 相同;motionId 缺省 = 按 type 的类型原型动画;order 为牌库排序;tags 是场景标签,只能取 tagVocabulary 里的值、按词表顺序、没有就写空数组,判定标准见 docs/default_card_templates.md §2b;还没有专属动作的新卡先写在 card_template_drafts.json(不部署),转正步骤见 docs/default_card_templates.md §6。官方牌组在 deck_templates.json。",
+  "tagVocabulary": [
+    "quiet",
+    "desk",
+    "no_sweat",
+    "bed",
+    "walk"
+  ],
   "templates": [
     {
       "id": "squat",
@@ -25,6 +32,10 @@
         ]
       },
       "equipment": "none",
+      "tags": [
+        "quiet",
+        "desk"
+      ],
       "order": 10,
       "motionId": "squat"
     },
@@ -51,6 +62,10 @@
         ]
       },
       "equipment": "none",
+      "tags": [
+        "quiet",
+        "desk"
+      ],
       "order": 20,
       "motionId": "lunge"
     },
@@ -77,6 +92,9 @@
         ]
       },
       "equipment": "mat",
+      "tags": [
+        "quiet"
+      ],
       "order": 30,
       "motionId": "pushup"
     },
@@ -103,7 +121,13 @@
         ]
       },
       "equipment": "mat",
-      "order": 40
+      "tags": [
+        "quiet",
+        "no_sweat",
+        "bed"
+      ],
+      "order": 40,
+      "motionId": "glute_bridge"
     },
     {
       "id": "wall_sit",
@@ -121,7 +145,12 @@
         "label": "挑战"
       },
       "equipment": "none",
-      "order": 50
+      "tags": [
+        "quiet",
+        "desk"
+      ],
+      "order": 50,
+      "motionId": "wall_sit"
     },
     {
       "id": "biceps_curl",
@@ -151,7 +180,11 @@
         ]
       },
       "equipment": "dumbbell",
-      "order": 60
+      "tags": [
+        "quiet"
+      ],
+      "order": 60,
+      "motionId": "biceps_curl"
     },
     {
       "id": "shoulder_press",
@@ -181,7 +214,11 @@
         ]
       },
       "equipment": "dumbbell",
-      "order": 70
+      "tags": [
+        "quiet"
+      ],
+      "order": 70,
+      "motionId": "shoulder_press"
     },
     {
       "id": "calf_raise",
@@ -206,7 +243,74 @@
         ]
       },
       "equipment": "none",
-      "order": 80
+      "tags": [
+        "quiet",
+        "desk",
+        "no_sweat"
+      ],
+      "order": 80,
+      "motionId": "calf_raise"
+    },
+    {
+      "id": "sit_to_stand",
+      "name": "坐站起立",
+      "names": {
+        "en": "Sit-to-stand",
+        "ja": "イス立ち座り",
+        "zh-Hans": "坐站起立",
+        "zh-Hant": "坐站起立"
+      },
+      "type": "strength",
+      "ablyActionId": "sit_to_stand",
+      "defaultDurationSec": 60,
+      "intensityBaseline": {
+        "label": "轻松",
+        "amounts": [
+          {
+            "kind": "reps",
+            "value": 12,
+            "unit": "个"
+          }
+        ]
+      },
+      "equipment": "none",
+      "tags": [
+        "quiet",
+        "desk",
+        "no_sweat"
+      ],
+      "order": 82,
+      "motionId": "sit_to_stand"
+    },
+    {
+      "id": "desk_pushup",
+      "name": "桌边俯卧撑",
+      "names": {
+        "en": "Desk push-up",
+        "ja": "机で腕立て伏せ",
+        "zh-Hans": "桌边俯卧撑",
+        "zh-Hant": "桌邊伏地挺身"
+      },
+      "type": "strength",
+      "ablyActionId": "desk_pushup",
+      "defaultDurationSec": 45,
+      "intensityBaseline": {
+        "label": "中等",
+        "amounts": [
+          {
+            "kind": "reps",
+            "value": 12,
+            "unit": "个"
+          }
+        ]
+      },
+      "equipment": "none",
+      "tags": [
+        "quiet",
+        "desk"
+      ],
+      "order": 84,
+      "motionId": "desk_pushup"
     },
     {
       "id": "jumping_jack",
@@ -231,6 +335,7 @@
         ]
       },
       "equipment": "none",
+      "tags": [],
       "order": 90,
       "motionId": "jumping_jack"
     },
@@ -257,6 +362,7 @@
         ]
       },
       "equipment": "none",
+      "tags": [],
       "order": 100,
       "motionId": "run_in_place"
     },
@@ -283,6 +389,7 @@
         ]
       },
       "equipment": "none",
+      "tags": [],
       "order": 110,
       "motionId": "high_knees"
     },
@@ -309,7 +416,9 @@
         ]
       },
       "equipment": "none",
-      "order": 120
+      "tags": [],
+      "order": 120,
+      "motionId": "burpee"
     },
     {
       "id": "mountain_climber",
@@ -334,7 +443,11 @@
         ]
       },
       "equipment": "mat",
-      "order": 130
+      "tags": [
+        "quiet"
+      ],
+      "order": 130,
+      "motionId": "mountain_climber"
     },
     {
       "id": "jump_rope",
@@ -359,7 +472,9 @@
         ]
       },
       "equipment": "rope",
-      "order": 140
+      "tags": [],
+      "order": 140,
+      "motionId": "jump_rope"
     },
     {
       "id": "skater",
@@ -384,7 +499,9 @@
         ]
       },
       "equipment": "none",
-      "order": 150
+      "tags": [],
+      "order": 150,
+      "motionId": "skater"
     },
     {
       "id": "march",
@@ -409,8 +526,107 @@
         ]
       },
       "equipment": "none",
+      "tags": [
+        "quiet",
+        "desk",
+        "no_sweat",
+        "walk"
+      ],
       "order": 160,
-      "motionId": "run_in_place"
+      "motionId": "walk"
+    },
+    {
+      "id": "step_jack",
+      "name": "无跳开合",
+      "names": {
+        "en": "Step jack",
+        "ja": "ステップジャック",
+        "zh-Hans": "无跳开合",
+        "zh-Hant": "無跳開合"
+      },
+      "type": "cardio",
+      "ablyActionId": "step_jack",
+      "defaultDurationSec": 45,
+      "intensityBaseline": {
+        "label": "中等",
+        "amounts": [
+          {
+            "kind": "reps",
+            "value": 24,
+            "unit": "个"
+          }
+        ]
+      },
+      "equipment": "none",
+      "tags": [
+        "quiet",
+        "desk"
+      ],
+      "order": 162,
+      "motionId": "step_jack"
+    },
+    {
+      "id": "fast_march",
+      "name": "快速踏步",
+      "names": {
+        "en": "Fast march",
+        "ja": "すばやく足踏み",
+        "zh-Hans": "快速踏步",
+        "zh-Hant": "快速踏步"
+      },
+      "type": "cardio",
+      "ablyActionId": "fast_march",
+      "defaultDurationSec": 60,
+      "intensityBaseline": {
+        "label": "中等",
+        "amounts": [
+          {
+            "kind": "distance",
+            "value": 120,
+            "unit": "m"
+          }
+        ]
+      },
+      "equipment": "none",
+      "tags": [
+        "quiet",
+        "desk",
+        "walk"
+      ],
+      "order": 164,
+      "motionId": "fast_march"
+    },
+    {
+      "id": "walk_break",
+      "name": "起身走走",
+      "names": {
+        "en": "Walk break",
+        "ja": "ウォーキング休憩",
+        "zh-Hans": "起身走走",
+        "zh-Hant": "起身走走"
+      },
+      "type": "cardio",
+      "ablyActionId": "walk_break",
+      "defaultDurationSec": 180,
+      "intensityBaseline": {
+        "label": "轻松",
+        "amounts": [
+          {
+            "kind": "distance",
+            "value": 250,
+            "unit": "m"
+          }
+        ]
+      },
+      "equipment": "none",
+      "tags": [
+        "quiet",
+        "desk",
+        "no_sweat",
+        "walk"
+      ],
+      "order": 166,
+      "motionId": "walk"
     },
     {
       "id": "plank",
@@ -428,6 +644,9 @@
         "label": "挑战"
       },
       "equipment": "mat",
+      "tags": [
+        "quiet"
+      ],
       "order": 170,
       "motionId": "plank"
     },
@@ -447,7 +666,11 @@
         "label": "挑战"
       },
       "equipment": "mat",
-      "order": 180
+      "tags": [
+        "quiet"
+      ],
+      "order": 180,
+      "motionId": "side_plank"
     },
     {
       "id": "crunch",
@@ -472,6 +695,9 @@
         ]
       },
       "equipment": "mat",
+      "tags": [
+        "quiet"
+      ],
       "order": 190,
       "motionId": "crunch"
     },
@@ -498,7 +724,11 @@
         ]
       },
       "equipment": "mat",
-      "order": 200
+      "tags": [
+        "quiet"
+      ],
+      "order": 200,
+      "motionId": "bicycle_crunch"
     },
     {
       "id": "russian_twist",
@@ -523,7 +753,11 @@
         ]
       },
       "equipment": "mat",
-      "order": 210
+      "tags": [
+        "quiet"
+      ],
+      "order": 210,
+      "motionId": "russian_twist"
     },
     {
       "id": "dead_bug",
@@ -548,7 +782,13 @@
         ]
       },
       "equipment": "mat",
-      "order": 220
+      "tags": [
+        "quiet",
+        "no_sweat",
+        "bed"
+      ],
+      "order": 220,
+      "motionId": "dead_bug"
     },
     {
       "id": "bird_dog",
@@ -573,7 +813,13 @@
         ]
       },
       "equipment": "mat",
-      "order": 230
+      "tags": [
+        "quiet",
+        "no_sweat",
+        "bed"
+      ],
+      "order": 230,
+      "motionId": "bird_dog"
     },
     {
       "id": "leg_raise",
@@ -598,8 +844,41 @@
         ]
       },
       "equipment": "mat",
+      "tags": [
+        "quiet"
+      ],
       "order": 240,
       "motionId": "leg_raise"
+    },
+    {
+      "id": "standing_cross_crunch",
+      "name": "站立对侧卷腹",
+      "names": {
+        "en": "Standing cross crunch",
+        "ja": "スタンディングクロスクランチ",
+        "zh-Hans": "站立对侧卷腹",
+        "zh-Hant": "站立對側捲腹"
+      },
+      "type": "core",
+      "ablyActionId": "standing_cross_crunch",
+      "defaultDurationSec": 45,
+      "intensityBaseline": {
+        "label": "中等",
+        "amounts": [
+          {
+            "kind": "reps",
+            "value": 20,
+            "unit": "个"
+          }
+        ]
+      },
+      "equipment": "none",
+      "tags": [
+        "quiet",
+        "desk"
+      ],
+      "order": 242,
+      "motionId": "standing_cross_crunch"
     },
     {
       "id": "neck_stretch",
@@ -617,7 +896,14 @@
         "label": "轻松"
       },
       "equipment": "none",
-      "order": 250
+      "tags": [
+        "quiet",
+        "desk",
+        "no_sweat",
+        "bed"
+      ],
+      "order": 250,
+      "motionId": "neck_stretch"
     },
     {
       "id": "cat_cow",
@@ -635,6 +921,11 @@
         "label": "轻松"
       },
       "equipment": "mat",
+      "tags": [
+        "quiet",
+        "no_sweat",
+        "bed"
+      ],
       "order": 260,
       "motionId": "cat_cow"
     },
@@ -654,7 +945,12 @@
         "label": "轻松"
       },
       "equipment": "mat",
-      "order": 270
+      "tags": [
+        "quiet",
+        "no_sweat"
+      ],
+      "order": 270,
+      "motionId": "downward_dog"
     },
     {
       "id": "child_pose",
@@ -672,7 +968,13 @@
         "label": "轻松"
       },
       "equipment": "mat",
-      "order": 280
+      "tags": [
+        "quiet",
+        "no_sweat",
+        "bed"
+      ],
+      "order": 280,
+      "motionId": "child_pose"
     },
     {
       "id": "forward_fold",
@@ -690,6 +992,11 @@
         "label": "轻松"
       },
       "equipment": "none",
+      "tags": [
+        "quiet",
+        "desk",
+        "no_sweat"
+      ],
       "order": 290,
       "motionId": "forward_fold"
     },
@@ -709,7 +1016,13 @@
         "label": "轻松"
       },
       "equipment": "mat",
-      "order": 300
+      "tags": [
+        "quiet",
+        "no_sweat",
+        "bed"
+      ],
+      "order": 300,
+      "motionId": "hip_stretch"
     },
     {
       "id": "side_bend",
@@ -727,6 +1040,11 @@
         "label": "轻松"
       },
       "equipment": "none",
+      "tags": [
+        "quiet",
+        "desk",
+        "no_sweat"
+      ],
       "order": 310,
       "motionId": "side_stretch"
     },
@@ -746,7 +1064,71 @@
         "label": "轻松"
       },
       "equipment": "none",
-      "order": 320
+      "tags": [
+        "quiet",
+        "desk",
+        "no_sweat",
+        "bed"
+      ],
+      "order": 320,
+      "motionId": "breathing"
+    },
+    {
+      "id": "shoulder_squeeze",
+      "name": "扩胸夹背",
+      "names": {
+        "en": "Shoulder blade squeeze",
+        "ja": "肩甲骨寄せ",
+        "zh-Hans": "扩胸夹背",
+        "zh-Hant": "擴胸夾背"
+      },
+      "type": "flexibility",
+      "ablyActionId": "shoulder_squeeze",
+      "defaultDurationSec": 45,
+      "intensityBaseline": {
+        "label": "轻松",
+        "amounts": [
+          {
+            "kind": "reps",
+            "value": 15,
+            "unit": "个"
+          }
+        ]
+      },
+      "equipment": "none",
+      "tags": [
+        "quiet",
+        "desk",
+        "no_sweat",
+        "bed"
+      ],
+      "order": 322,
+      "motionId": "shoulder_squeeze"
+    },
+    {
+      "id": "seated_twist",
+      "name": "坐姿转体",
+      "names": {
+        "en": "Seated twist",
+        "ja": "イスでツイスト",
+        "zh-Hans": "坐姿转体",
+        "zh-Hant": "坐姿轉體"
+      },
+      "type": "flexibility",
+      "ablyActionId": "seated_twist",
+      "defaultDurationSec": 45,
+      "intensityBaseline": {
+        "label": "轻松"
+      },
+      "equipment": "none",
+      "tags": [
+        "quiet",
+        "desk",
+        "no_sweat",
+        "bed"
+      ],
+      "order": 324,
+      "motionId": "seated_twist"
     }
   ]
 }

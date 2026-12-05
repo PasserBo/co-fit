@@ -1,30 +1,33 @@
 import '../domain/action_deck_repository.dart';
 import '../domain/entity/action_deck.dart';
 import '../domain/entity/action_template_card.dart';
+import '../domain/entity/official_deck.dart';
 
-/// 首启种子牌组。幂等:已有任何牌组则不再播种;固定 deck id。
-/// 按 SSOT 模板 id 指定(docs/default_card_templates.md §4);线上缺卡时跳过该 id,
-/// 一张都没有(老模板集)则退回按下标取卡的旧规则。
+/// 首启播种牌组。幂等:已有任何牌组则不再播种;固定 deck id(`deck_1`、`deck_2`…)。
 ///
-/// 牌组名由调用方传入([deckNames],与 [seedCardIds] 一一对应):这是给人看的文字,
-/// 接线处按播种那一刻的系统语言取;写进去之后就是用户自己的内容,不再跟语言变。
+/// 播种哪几副、叫什么、放哪些卡,都来自官方牌组清单([officialDecks],
+/// `firestore/deck_templates.json` 里 `seed` 为 true 的那些,按清单顺序;
+/// 第一副成为默认手牌)。名字是播种那一刻系统语言的名字,
+/// 写进去之后就是用户自己的内容,不再跟语言变。
+///
+/// 线上缺卡时跳过该 id;某副牌一张卡都不在线上就不播种这副。
+/// 一副都播不出来(清单读不到、线上是很旧的卡集)时退回一副「前几张卡」的牌组,
+/// 保证新用户进房间时手里有牌。
 class SeedDefaultDecksUsecase {
-  SeedDefaultDecksUsecase(this._repository, {required this.deckNames})
-    : assert(deckNames.length == seedCardIds.length);
+  SeedDefaultDecksUsecase(this._repository, {required this.fallbackDeckName});
 
-  /// 三个默认牌组的名字,顺序同 [seedCardIds]。
-  final List<String> deckNames;
+  /// 兜底牌组的名字(给人看的文字,由接线处按系统语言取)。
+  final String fallbackDeckName;
 
-  static const _seedSizes = [5, 4, 3];
-  static const seedCardIds = [
-    ['neck_stretch', 'side_bend', 'calf_raise', 'wall_sit', 'breathing'],
-    ['cat_cow', 'jumping_jack', 'squat', 'forward_fold'],
-    ['squat', 'plank', 'march'],
-  ];
+  /// 兜底牌组最多放几张卡。
+  static const fallbackDeckSize = 5;
 
   final ActionDeckRepository _repository;
 
-  Future<void> execute({required List<ActionTemplateCard> cards}) async {
+  Future<void> execute({
+    required List<ActionTemplateCard> cards,
+    required List<OfficialDeck> officialDecks,
+  }) async {
     if (cards.isEmpty) {
       return;
     }
@@ -34,18 +37,34 @@ class SeedDefaultDecksUsecase {
     }
 
     final available = cards.map((c) => c.id).toSet();
-    for (var i = 0; i < seedCardIds.length; i++) {
-      var cardIds = seedCardIds[i]
-          .where(available.contains)
-          .toList(growable: false);
-      if (cardIds.isEmpty) {
-        cardIds = List.generate(
-          _seedSizes[i],
-          (j) => cards[(i * 2 + j) % cards.length].id,
-        );
-      }
+    final seeds = <({String name, List<String> cardIds})>[
+      for (final deck in officialDecks)
+        if (deck.seed)
+          (
+            name: deck.name,
+            cardIds: deck.cardIds
+                .where(available.contains)
+                .toList(growable: false),
+          ),
+    ].where((seed) => seed.cardIds.isNotEmpty).toList();
+
+    if (seeds.isEmpty) {
+      seeds.add((
+        name: fallbackDeckName,
+        cardIds: cards
+            .take(fallbackDeckSize)
+            .map((c) => c.id)
+            .toList(growable: false),
+      ));
+    }
+
+    for (var i = 0; i < seeds.length; i++) {
       await _repository.createDeck(
-        ActionDeck(id: 'deck_${i + 1}', name: deckNames[i], cardIds: cardIds),
+        ActionDeck(
+          id: 'deck_${i + 1}',
+          name: seeds[i].name,
+          cardIds: seeds[i].cardIds,
+        ),
       );
     }
 

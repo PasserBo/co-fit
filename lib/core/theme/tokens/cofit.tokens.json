@@ -436,6 +436,20 @@
       },
       "$description": "动作卡图标块内 glyph / 角标内图标 (seed v1)"
     },
+    "cardSuit": {
+      "$value": {
+        "value": 10,
+        "unit": "px"
+      },
+      "$description": "卡面左上角的类型花色符号(seed v1,卡面 v2:花色替换通用图标;图形待设计定稿)"
+    },
+    "cardSceneIcon": {
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      },
+      "$description": "牌库小卡底行的场景图标(seed v1,卡面 v2:比 cardIcon 小一档,三个图标并排时给「15 reps」这样的量留出位置)"
+    },
     "checkBadge": {
       "$value": {
         "value": 18,
@@ -641,10 +655,10 @@
     },
     "cardPreviewLg": {
       "$value": {
-        "value": 120,
+        "value": 160,
         "unit": "px"
       },
-      "$description": "卡片详情大预览宽 (#16b)"
+      "$description": "卡片详情大预览宽 (#16b 原为 120;卡面 v2 把旁边的动作预览并进了卡面,2026-12-06 加宽到 160:顶行要同时放下类型名与来源徽章)"
     },
     "typeBarHeight": {
       "$value": {

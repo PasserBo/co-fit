@@ -17,7 +17,8 @@ const double avatarFeetFraction = 0.89;
 /// - 自己:body = gray-50 白,headRing = lime@90 常亮(#6b 定稿,豆豆上为蛋体描边);
 /// - 好友:body = 状态色 hue,无描边(#6b 定稿;P3 改为自定义身体色);
 /// - ink:深色「墨」= 两点眼与四肢分段缝(背景色),null 则不画眼、不留缝;
-/// - 远侧肢体 = body @80%(#14a 派生规则)由实现层推导。
+/// - 远侧肢体 = body @80%(#14a 派生规则)由实现层推导;
+/// - prop:场地道具(椅子 / 桌子 / 墙)的颜色,null 则由实现层从 body 推导。
 @immutable
 class AvatarAppearance {
   const AvatarAppearance({
@@ -26,6 +27,7 @@ class AvatarAppearance {
     required this.auraOpacity,
     this.headRing,
     this.ink,
+    this.prop,
   });
 
   final Color body;
@@ -33,6 +35,7 @@ class AvatarAppearance {
   final double auraOpacity;
   final Color? headRing;
   final Color? ink;
+  final Color? prop;
 
   @override
   bool operator ==(Object other) =>
@@ -41,10 +44,11 @@ class AvatarAppearance {
       other.aura == aura &&
       other.auraOpacity == auraOpacity &&
       other.headRing == headRing &&
-      other.ink == ink;
+      other.ink == ink &&
+      other.prop == prop;
 
   @override
-  int get hashCode => Object.hash(body, aura, auraOpacity, headRing, ink);
+  int get hashCode => Object.hash(body, aura, auraOpacity, headRing, ink, prop);
 }
 
 /// 动画实现的模块化边界(用户要求 1):场景层只依赖本接口 +

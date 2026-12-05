@@ -10,6 +10,7 @@ import '../../domain/entity/action_template_card.dart';
 import '../../provider/action_deck_repository_provider.dart';
 import '../../provider/action_decks_provider.dart';
 import '../action_template_usecase_provider.dart';
+import '../card_prescription_text.dart';
 import '../widget/action_type_style.dart';
 import '../widget/deck_name_dialog.dart';
 import 'deck_add_cards_sheet_view.dart';
@@ -361,9 +362,7 @@ class _DeckCardRow extends StatelessWidget {
                   Text(
                     [
                       card!.type.labelOf(l10n),
-                      l10n.commonDurationMinutes(
-                        (card!.defaultDurationSec / 60).round().clamp(1, 999),
-                      ),
+                      cardDurationText(l10n, card!.defaultDurationSec),
                     ].join(' · '),
                     style: textTheme.labelSmall?.copyWith(
                       color: colors.textTertiary,

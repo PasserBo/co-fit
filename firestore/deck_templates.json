@@ -1,0 +1,157 @@
+{
+  "$comment": "官方牌组 SSOT(docs/default_card_templates.md §4)。用来主推「运动零食」:每副牌按场景组好,名字是内容。本文件随 App 打包(pubspec.yaml 的 assets),App 首次给新用户播种牌组时读它;现在不写进 Firestore,等牌组的管理与浏览方式定了再决定是否搬到线上。name 是简体中文名;names 按语言键(en / ja / zh-Hans / zh-Hant)取,四个键必填,其中 zh-Hans 与 name 相同;cardIds 只能用 card_templates.json 里的正式卡,有序、可重复,不放要哑铃或跳绳的卡;seed 为 true 的牌组按本文件的顺序播种给新用户,第一副是默认手牌;seed 为 false 的只是数据,App 里暂时没有入口。id 只加不改。校验:node tool/seed_card_templates.mjs --validate-only 与 test/features/action/data/deck_templates_json_test.dart。",
+  "decks": [
+    {
+      "id": "anytime",
+      "name": "随手动一动",
+      "names": {
+        "en": "Anytime snacks",
+        "ja": "いつでもちょこっと",
+        "zh-Hans": "随手动一动",
+        "zh-Hant": "隨手動一動"
+      },
+      "cardIds": [
+        "squat",
+        "step_jack",
+        "standing_cross_crunch",
+        "shoulder_squeeze",
+        "calf_raise"
+      ],
+      "seed": true
+    },
+    {
+      "id": "desk_3min",
+      "name": "工位 3 分钟",
+      "names": {
+        "en": "3 minutes at your desk",
+        "ja": "デスクで3分",
+        "zh-Hans": "工位 3 分钟",
+        "zh-Hant": "辦公桌 3 分鐘"
+      },
+      "cardIds": [
+        "sit_to_stand",
+        "shoulder_squeeze",
+        "seated_twist",
+        "neck_stretch"
+      ],
+      "seed": true
+    },
+    {
+      "id": "quiet",
+      "name": "安静版",
+      "names": {
+        "en": "The quiet set",
+        "ja": "静かにできる",
+        "zh-Hans": "安静版",
+        "zh-Hant": "安靜版"
+      },
+      "cardIds": [
+        "step_jack",
+        "lunge",
+        "standing_cross_crunch",
+        "wall_sit",
+        "forward_fold"
+      ],
+      "seed": true
+    },
+    {
+      "id": "morning",
+      "name": "晨间唤醒",
+      "names": {
+        "en": "Morning wake-up",
+        "ja": "朝の目覚め",
+        "zh-Hans": "晨间唤醒",
+        "zh-Hant": "晨間喚醒"
+      },
+      "cardIds": [
+        "cat_cow",
+        "march",
+        "squat",
+        "forward_fold"
+      ],
+      "seed": true
+    },
+    {
+      "id": "bedtime",
+      "name": "睡前放松",
+      "names": {
+        "en": "Bedtime wind-down",
+        "ja": "寝る前にゆるめる",
+        "zh-Hans": "睡前放松",
+        "zh-Hant": "睡前放鬆"
+      },
+      "cardIds": [
+        "cat_cow",
+        "child_pose",
+        "hip_stretch",
+        "breathing"
+      ],
+      "seed": true
+    },
+    {
+      "id": "sitting_break",
+      "name": "久坐打断",
+      "names": {
+        "en": "Sitting break",
+        "ja": "座りっぱなしリセット",
+        "zh-Hans": "久坐打断",
+        "zh-Hant": "久坐起來動"
+      },
+      "cardIds": [
+        "walk_break",
+        "fast_march",
+        "side_bend"
+      ],
+      "seed": false
+    },
+    {
+      "id": "noodle_3min",
+      "name": "等泡面的 3 分钟",
+      "names": {
+        "en": "While the noodles cook",
+        "ja": "カップ麺の3分",
+        "zh-Hans": "等泡面的 3 分钟",
+        "zh-Hant": "等泡麵的 3 分鐘"
+      },
+      "cardIds": [
+        "squat",
+        "calf_raise",
+        "wall_sit"
+      ],
+      "seed": false
+    },
+    {
+      "id": "ad_break",
+      "name": "广告时间",
+      "names": {
+        "en": "Ad break",
+        "ja": "CMのあいだに",
+        "zh-Hans": "广告时间",
+        "zh-Hant": "廣告時間"
+      },
+      "cardIds": [
+        "seated_twist",
+        "shoulder_squeeze",
+        "glute_bridge",
+        "breathing"
+      ],
+      "seed": false
+    },
+    {
+      "id": "one_minute_breathless",
+      "name": "一分钟喘起来",
+      "names": {
+        "en": "Out of breath in a minute",
+        "ja": "1分で息が上がる",
+        "zh-Hans": "一分钟喘起来",
+        "zh-Hant": "一分鐘喘起來"
+      },
+      "cardIds": [
+        "fast_march",
+        "step_jack",
+        "high_knees"
+      ],
+      "seed": false
+    }
+  ]
+}

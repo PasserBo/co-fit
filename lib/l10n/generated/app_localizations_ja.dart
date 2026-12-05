@@ -86,6 +86,87 @@ class AppLocalizationsJa extends AppLocalizations {
   String get motionForwardFold => '立位前屈';
 
   @override
+  String get motionSitToStand => 'イス立ち座り';
+
+  @override
+  String get motionDeskPushup => '机で腕立て伏せ';
+
+  @override
+  String get motionWallSit => '空気イス';
+
+  @override
+  String get motionCalfRaise => 'カーフレイズ';
+
+  @override
+  String get motionGluteBridge => 'ヒップリフト';
+
+  @override
+  String get motionBicepsCurl => 'ダンベルカール';
+
+  @override
+  String get motionShoulderPress => 'ショルダープレス';
+
+  @override
+  String get motionStepJack => 'ステップジャック';
+
+  @override
+  String get motionFastMarch => 'すばやく足踏み';
+
+  @override
+  String get motionWalk => 'ウォーキング';
+
+  @override
+  String get motionSkater => 'スケータージャンプ';
+
+  @override
+  String get motionBurpee => 'バーピー';
+
+  @override
+  String get motionMountainClimber => 'マウンテンクライマー';
+
+  @override
+  String get motionJumpRope => '縄跳び';
+
+  @override
+  String get motionStandingCrossCrunch => 'スタンディングクロスクランチ';
+
+  @override
+  String get motionSidePlank => 'サイドプランク';
+
+  @override
+  String get motionBicycleCrunch => 'バイシクルクランチ';
+
+  @override
+  String get motionRussianTwist => 'ロシアンツイスト';
+
+  @override
+  String get motionDeadBug => 'デッドバグ';
+
+  @override
+  String get motionBirdDog => 'バードドッグ';
+
+  @override
+  String get motionShoulderSqueeze => '肩甲骨寄せ';
+
+  @override
+  String get motionSeatedTwist => 'イスでツイスト';
+
+  @override
+  String get motionNeckStretch => '首・肩ストレッチ';
+
+  @override
+  String get motionBreathing => '深呼吸';
+
+  @override
+  String get motionDownwardDog => 'ダウンドッグ';
+
+  @override
+  String get motionChildPose => 'チャイルドポーズ';
+
+  @override
+  String get motionHipStretch => '股関節ストレッチ';
+
+  @override
   String get intensityEasy => 'らくらく';
 
   @override
@@ -795,13 +876,28 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get actionDeckSeedStudy => '勉強の合間に';
+  String get actionTagQuiet => '静か';
 
   @override
-  String get actionDeckSeedMorning => '朝の目覚め';
+  String get actionTagDesk => 'デスクで';
 
   @override
-  String get actionDeckSeedSpare => 'スキマ時間';
+  String get actionTagNoSweat => '汗をかかない';
+
+  @override
+  String get actionTagBed => 'ベッド・ソファ';
+
+  @override
+  String get actionTagWalk => '歩く';
+
+  @override
+  String get actionLibraryFilterEmpty => 'すべてに当てはまるカードはありません';
+
+  @override
+  String get actionLibraryFilterClear => '絞り込みを解除';
+
+  @override
+  String get actionDeckSeedFallback => 'マイデッキ';
 
   @override
   String get homeSheetHandleLabel => '今日のパネルのハンドル';

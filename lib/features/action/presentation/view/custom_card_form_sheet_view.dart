@@ -259,6 +259,7 @@ class _CustomCardFormSheetViewState
                   name: _trimmedName,
                   type: _type,
                   durationSec: _durationSec,
+                  motionId: _motionId,
                   intensityLabel: _intensity,
                   amountsText: cardAmountsText(l10n, _amountList),
                 ),

@@ -1,0 +1,4 @@
+{
+  "$comment": "下一批官方卡的草稿(docs/default_card_templates.md §6)。部署流程(tool/seed_card_templates.mjs)只读 card_templates.json 的 templates,不读本文件,所以这里的卡不会出现在线上。字段与正式卡相同,另有 draft(motionPlan:专属动作怎么做;note:备注)。转正:专属动作做好后填上 motionId、删掉 draft,把整条移进 card_templates.json 的 templates。校验:node tool/seed_card_templates.mjs --validate-only(同时检查本文件)。",
+  "drafts": []
+}

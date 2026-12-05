@@ -9,6 +9,17 @@ import '../domain/entity/card_intensity.dart';
 /// 各段之间的分隔(「中等 · 15 个 · 5 kg」)。
 const _separator = ' · ';
 
+/// 卡面上的时长:不满一分钟、或不是整分钟的两分钟以内(90 秒)按秒写,
+/// 其余按分钟写。运动零食的卡多是 30–90 秒,不能都四舍五入成「1 分钟」。
+String cardDurationText(AppLocalizations l10n, int durationSec) {
+  const minute = Duration.secondsPerMinute;
+  final wholeMinutes = durationSec % minute == 0;
+  if (durationSec < minute || (!wholeMinutes && durationSec < 2 * minute)) {
+    return l10n.actionDurationSeconds(durationSec);
+  }
+  return l10n.commonDurationMinutes((durationSec / minute).round());
+}
+
 /// 数值:整数不带小数点(15、2.5)。
 String _numberText(num value) => value == value.roundToDouble()
     ? value.round().toString()

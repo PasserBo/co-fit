@@ -6,15 +6,21 @@ import '../../../../core/theme/cofit_dimens.dart';
 import '../../../../core/widget/dashed_border.dart';
 import '../../domain/entity/action_source.dart';
 import '../../domain/entity/action_template_card.dart';
+import '../../domain/card_scene_filter.dart';
 import '../../domain/entity/action_type.dart';
+import '../../domain/entity/card_scene_tag.dart';
 import 'action_card.dart';
 import 'action_type_style.dart';
+import 'scene_tag_filter_bar.dart';
 
-/// 牌库 tab(#12b):创建卡片横幅 + 按类型分区的横滑卡片列。
-/// 纯展示:数据与回调全部由外部注入。
+/// 牌库 tab(#12b):创建卡片横幅 + 场景筛选条 + 按类型分区的横滑卡片列。
+/// 纯展示:数据、选中的筛选与回调全部由外部注入。
 class LibraryTabBody extends StatelessWidget {
   const LibraryTabBody({
     required this.cards,
+    this.selectedScenes = const <CardSceneTag>{},
+    this.onToggleScene,
+    this.onClearScenes,
     this.onCreateCard,
     this.onCardTap,
     this.onShareCard,
@@ -23,6 +29,13 @@ class LibraryTabBody extends StatelessWidget {
   });
 
   final List<ActionTemplateCard> cards;
+
+  /// 选中的场景标签:只显示同时带有这些标签的卡。
+  final Set<CardSceneTag> selectedScenes;
+
+  /// null = 不显示筛选条。
+  final ValueChanged<CardSceneTag>? onToggleScene;
+  final VoidCallback? onClearScenes;
   final VoidCallback? onCreateCard;
   final ValueChanged<ActionTemplateCard>? onCardTap;
   final ValueChanged<ActionTemplateCard>? onShareCard;
@@ -30,9 +43,14 @@ class LibraryTabBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 筛选条列的是全部卡里出现过的标签(不随筛选结果变少,否则选了就取消不掉)。
+    final sceneTags = onToggleScene == null
+        ? const <CardSceneTag>[]
+        : sceneTagsIn(cards);
+    final visible = cardsMatchingScenes(cards, selectedScenes);
     final sections = [
       for (final type in ActionType.values)
-        (type, cards.where((card) => card.type == type).toList()),
+        (type, visible.where((card) => card.type == type).toList()),
     ].where((section) => section.$2.isNotEmpty).toList();
 
     return ListView(
@@ -44,7 +62,22 @@ class LibraryTabBody extends StatelessWidget {
           ),
           child: _CreateCardBanner(onTap: onCreateCard),
         ),
-        const SizedBox(height: CoFitDimens.spacingLg),
+        if (sceneTags.isEmpty)
+          const SizedBox(height: CoFitDimens.spacingLg)
+        else ...[
+          const SizedBox(height: CoFitDimens.spacingSm),
+          SceneTagFilterBar(
+            tags: sceneTags,
+            selected: selectedScenes,
+            onToggle: onToggleScene!,
+            padding: const EdgeInsets.symmetric(
+              horizontal: CoFitDimens.spacingLg,
+            ),
+          ),
+          const SizedBox(height: CoFitDimens.spacingSm),
+        ],
+        if (sections.isEmpty && selectedScenes.isNotEmpty)
+          _NoMatch(onClear: onClearScenes),
         for (final (type, sectionCards) in sections) ...[
           _TypeSection(
             type: type,
@@ -56,6 +89,40 @@ class LibraryTabBody extends StatelessWidget {
           const SizedBox(height: CoFitDimens.spacingLg),
         ],
       ],
+    );
+  }
+}
+
+/// 选中的场景没有任何卡同时符合。
+class _NoMatch extends StatelessWidget {
+  const _NoMatch({this.onClear});
+
+  final VoidCallback? onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<CoFitColors>()!;
+
+    return Padding(
+      padding: const EdgeInsets.all(CoFitDimens.spacing2xl),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: CoFitDimens.spacingSm,
+        children: [
+          Text(
+            context.l10n.actionLibraryFilterEmpty,
+            textAlign: TextAlign.center,
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: colors.textTertiary),
+          ),
+          if (onClear != null)
+            TextButton(
+              onPressed: onClear,
+              child: Text(context.l10n.actionLibraryFilterClear),
+            ),
+        ],
+      ),
     );
   }
 }

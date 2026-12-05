@@ -1,6 +1,7 @@
 import 'action_source.dart';
 import 'action_type.dart';
 import 'card_amount.dart';
+import 'card_scene_tag.dart';
 
 class ActionTemplateCard {
   const ActionTemplateCard({
@@ -14,6 +15,7 @@ class ActionTemplateCard {
     this.intensityBaseline = const <String, dynamic>{},
     this.motionId,
     this.order = 0,
+    this.tags = const <CardSceneTag>[],
   });
 
   final String id;
@@ -33,6 +35,9 @@ class ActionTemplateCard {
 
   /// 牌库排序(SSOT `firestore/card_templates.json` 的 order;自建卡 0)。
   final int order;
+
+  /// 场景标签(安静 / 工位 / 不出汗…),按词表顺序;官方卡才有,自建卡为空。
+  final List<CardSceneTag> tags;
 
   /// 卡上写的「做多少」(次数 / 重量 / 距离…),可以没有,也可以有几项。
   List<CardAmount> get amounts =>
@@ -55,6 +60,7 @@ class ActionTemplateCard {
     String? motionId,
     bool clearMotionId = false,
     int? order,
+    List<CardSceneTag>? tags,
   }) {
     return ActionTemplateCard(
       id: id ?? this.id,
@@ -67,6 +73,7 @@ class ActionTemplateCard {
       intensityBaseline: intensityBaseline ?? this.intensityBaseline,
       motionId: clearMotionId ? null : (motionId ?? this.motionId),
       order: order ?? this.order,
+      tags: tags ?? this.tags,
     );
   }
 }

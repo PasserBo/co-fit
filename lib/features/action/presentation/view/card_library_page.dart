@@ -8,6 +8,7 @@ import '../../../../core/widget/cofit_confirm_sheet.dart';
 import '../../../../core/widget/floating_dock.dart';
 import '../../domain/entity/action_deck.dart';
 import '../../domain/entity/action_template_card.dart';
+import '../../domain/entity/card_scene_tag.dart';
 import '../../provider/action_deck_repository_provider.dart';
 import '../../provider/action_decks_provider.dart';
 import '../action_template_usecase_provider.dart';
@@ -32,6 +33,17 @@ class _CardLibraryPageState extends ConsumerState<CardLibraryPage> {
   static const _tabLibrary = 0;
 
   int _tabIndex = _tabLibrary;
+
+  /// 牌库里选中的场景筛选(多选,取交集);只在这个页面里有效,离开就清空。
+  final Set<CardSceneTag> _sceneFilter = {};
+
+  void _toggleScene(CardSceneTag tag) {
+    setState(() {
+      if (!_sceneFilter.remove(tag)) {
+        _sceneFilter.add(tag);
+      }
+    });
+  }
 
   void _toast(String message) {
     ScaffoldMessenger.of(context)
@@ -207,6 +219,9 @@ class _CardLibraryPageState extends ConsumerState<CardLibraryPage> {
     return cardsAsync.when(
       data: (cards) => LibraryTabBody(
         cards: cards,
+        selectedScenes: _sceneFilter,
+        onToggleScene: _toggleScene,
+        onClearScenes: () => setState(_sceneFilter.clear),
         onCreateCard: _createCard,
         onCardTap: _openCardDetail,
         // 分享给好友 / 查看全部 为 v2(social),首版不放入口。

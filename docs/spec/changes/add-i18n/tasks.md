@@ -1,19 +1,17 @@
 # Tasks: add-i18n
 
 ## Now
-2026-12-05(第二次更新):第一批界面文案已抽完(T4、T5):auth、profile、welcome_tour、action、home_sheet、daily_goal、workout_memo、notification、core、main。四个文案表各约 260 个键(不含屏蔽用户那个 change 自己加的分区)。`fvm flutter analyze` 无告警,全量 552 个测试通过(同一工作区里 `add-block-user` 也在改代码,这个数字包含它的测试)。已提交到本地 main,未推送。
-**还剩的中文字面量**(都有原因):room 155 行与 invite 8 行(T6,等 `add-invite-landing`、`add-launch-analytics` 合并);ai_coach 25 行(不抽);兼容旧数据的关键词匹配 6 行(`ActionType.fromRaw`、`AvatarTempo.fromIntensityLabel`);写进数据的存储值 4 行(强度三档、次数的单位「个」);运动 memo 感受档位的内置默认值 3 行(T13)。
-**等用户**:① 过目行为规格(T2);② 定用语表(design.md §7,现在是暂定的);③ 找人校对日文与繁中(T22、T16);④ 下面「要用户定的」。
-**在模拟器上看过的**(iPhone 16e,debug 构建,2026-12-05):登录页的日文和英文——标语、Apple 登录、邮箱登录、条款那一行都按语言显示;日文的条款那行在「同意したこ / とになります」处折行,不好看但没截断。登录后的页面和演示房间没有在模拟器上看过(模拟器上没有登录的账号,演示房间已经看过一次不再出现)。
-**没验证的**:英文、日文下较长的文字是否溢出或截断(类型 chip 的 Flexibility、牌组详情摘要、登录页底部两个并排的文字按钮、「我的」页三格统计),只有 widget test,没有逐页在模拟器上看过。
-**要用户定的**(抽取时冒出来的):
-- 简体中文的原文用的是半角标点(`,` `:` `?`);日文、繁中的译文我统一成了全角。简中要不要也改成全角?(改的话现有测试里断言的原文要一起改)
-- 「N min」:简中、繁中、英文都写 `10 min`(沿用现在的设计),日文写 `10分`。
-- 官方卡的强度(轻松 / 中等 / 挑战)现在会按语言显示,但卡名在 T9 之前仍是中文——英文界面下会出现「英文强度 + 中文卡名」,T9 做完才一致。
-- 登录失败时优先显示的是 Firebase 给的英文原文;牌库加载失败会把开发者报错原样显示出来。这两处留给 T7。
-- 演示房间里运动中的小标题「当前动作」还是中文(它在 room 目录里,T6 一起抽)。
-下一步(agent):T9(官方卡多语言)、T11–T13、T15 都可以开始;T6 等前置。
-⚠️ `lib/features/room/`、`lib/features/invite/` 要等 `add-invite-landing` 与 `add-launch-analytics` 合进 main 之后再抽;`add-block-user` 也在改 room,注意先后。
+2026-12-05(第三次更新):「不在界面里的文案」做了大半(T9–T13 的代码,已在本地 main 提交,未推送):官方卡名四语、设备登记带语言、推送按接收者语言发、运动 memo 配置文案按语言。`fvm flutter analyze` 无告警,App 全量 586 个测试通过;Functions 单测 29 条、模拟器测试 35 条通过,`npm run build` 通过。第一批界面文案(T1、T3–T5)已在本地 main 的 `a939c12`,未推送。
+**等用户**:
+1. ~~确认 `firestore.rules` 的 diff~~ 已确认(2026-12-05)。已在本地提交,还没推送;规则必须先于新版 App 上线,推 main 时由 CI 部署,推送后核对 `deploy-rules.yml` 为 success。
+2. 过目 32 张卡的译名(T10)和行为规格(T2)。
+3. 定用语表(design.md §7,现在是暂定的);找人校对日文与繁中(T22、T16)。
+4. 简中标点是否改全角、「N min」的写法(上一次更新列的取舍,还没回答)。
+**还没做**:room / invite 的文案(T6,等 `add-invite-landing`、`add-launch-analytics` 合并;「别人打出的卡名按本机语言」「当前动作」也在这一批);错误提示统一(T7);法律文档英文 / 日文版(T15——`add-block-user` 对 `docs/legal/` 的改动已在 `006cc43` 提交,可以开始);逐页模拟器走查(T18)。
+**没验证的**:登录后的页面(牌库、手牌、历史、推送)在四种语言下都没有在模拟器或真机上看过;推送没有部署,真机上按语言收推送(T19)没测。
+**在模拟器上看过的**(iPhone 16e,2026-12-05):登录页的日文和英文。
+**还剩的中文字面量**(都有原因):room 155 行与 invite 8 行(T6);ai_coach 25 行(不抽);兼容旧数据的关键词匹配 6 行;写进数据的存储值 4 行;运动 memo 内置档位的简体原文 3 行。
+⚠️ `add-block-user` 已在本地 main 的 `006cc43` 提交(未推送)。推 main 时两边的 `firestore.rules` 改动会一起由 CI 部署:本 change 的 devices 一段用户已确认,**屏蔽名单一段的 diff 还要用户确认后才能推**。
 ⚠️ 四个文案表文件按 feature 分区,加键只加在自己的分区里(design.md §5)。
 
 ## M1 · 框架
@@ -30,15 +28,27 @@
 - [x] T5 第二批:action(牌库、自建卡、牌组、运动历史)— owner: agent · after: T1 · verify: 同上;与 T4 改的文件不重叠,可并行 · done 2026-12-05
   - evidence: `lib/features/action/` 扫描剩 8 行,都是例外(4 行兼容关键词、4 行存储值);`test/features/action/presentation/card_prescription_text_test.dart`(四语:次数 15、重量 5 kg、距离 200 m、类型名、单复数、未知种类);`workout_history_body_test.dart` 加了英 / 日 / 繁的断言。API 变化:类型名 `ActionType.labelOf(l10n)`;量与强度的显示文字搬到 `presentation/card_prescription_text.dart`;默认牌组名由调用方按当时系统语言传入(`SeedDefaultDecksUsecase(repo, deckNames:)`);存进数据库的值与形状没变
 - [ ] T6 第三批:room、invite — owner: agent · after: T1,且 `add-invite-landing` 的 M2 与 `add-launch-analytics` 已合进 main · verify: 同上
+  - 2026-12-05: 抽 room 时一并做:好友气泡上「别人打出的卡」的名字要换成本机语言——在 `room_main_view.dart` 给 `RoomScene` 组装好友成员处,用 `localizedOfficialCardName(cards, templateId, nameFromSender)`(`lib/features/action/domain/official_card_name.dart`,已有单测)先换好再传;`activity_hud.dart` 的小标题「当前动作」也在这一批
 - [ ] T7 错误提示:登录 / 网络 / 服务端拒绝等从异常转成的提示文字,统一走文案表,不直接显示英文或中文的原始报错 — owner: agent · after: T4–T6 · verify: 单测(各类异常 → 文案键)
 - [ ] T8 日期、时长、数字的显示按语言(运动历史的日期分组、倒计时旁的说法、「N 名成员」的单复数)— owner: agent · after: T4–T6 · verify: 单测 + 英文截图
 
 ## M3 · 不在界面里的文案
 - [ ] T9 官方卡多语言:`firestore/card_templates.json` 的名字、强度标签、量的单位改为按语言取值,schema 与种子脚本同步;App 读卡时按当前语言取,取不到退回英文;旧版 App 仍能读到名字 — owner: agent · after: T1 · verify: schema 校验通过;单测(三种语言、缺译回退、旧形状仍可读);`deploy-card-templates.yml` success
+  - 2026-12-05: **卡名已完成,未推送**。`firestore/card_templates.json` 每张卡加了 `names`(四语),原 `name` 保留给旧版;App 读卡时按语言取(当前语言 → 英文 → `name`),`names` 不存在时照旧;种子脚本校验四语齐全(`node tool/seed_card_templates.mjs --validate-only` 通过)。测试:`official_card_name_test.dart`、`firebase_action_template_repository_test.dart`、`card_templates_json_test.dart`(读真实数据:32 张四语齐全、英文名无中日文)
+  - 与原任务写法的出入:强度标签与量的单位**没有改数据形状**——存的仍是原来的中文值,显示时按语言映射(T5 已做),所以旧版与新版数据完全兼容。仓库里没有 `card_templates.schema.json` 这个文件,「schema 校验」改为种子脚本校验 + Dart 测试
+  - 没勾的原因:`deploy-card-templates.yml` 要推到 main 才会跑,还没推;四种语言的牌库与手牌没在模拟器上看过
+  - 注意:新版把本机语言的卡名写进出牌事件,**旧版 App 会原样显示对方语言的卡名**(英文用户出牌,旧版中文用户看到 Squat)
 - [ ] T10 32 张官方卡的英文、日文名与标签初稿 — owner: agent · after: T9 · verify: 用户过目(健身动作有通用叫法,日文照日本健身 App 常用的片假名 / 汉字写法,如 スクワット、腕立て伏せ)
-- [ ] T11 设备登记带上语言;`firestore.rules` 放行这个新键 — owner: agent · after: T1 · verify: 单测 + 模拟器规则测试;**规则 diff 贴给用户确认后才推送**(与 `add-block-user` 的规则改动合成一次)
-- [ ] T12 推送正文按接收者语言选:服务端内置四语默认值,远程配置可覆盖;设备没有语言信息时(旧版 App)用简体中文;有语言信息但不在四种之内时用英文 — owner: agent · after: T11,且 Functions 的 CI 部署已修好 · verify: `cd functions && npm test`(四种语言、旧设备无语言信息 → 简中、未知语言 → 英文)
-- [ ] T13 远程配置里的文案(`workout_memo_config`、`daily_goal_config`、`home_sheet_layout` 的内置默认值与远程值)支持按语言取 — owner: agent · after: T1 · verify: 单测(配置里只有一种语言时不出错)
+  - 2026-12-05: 32 张卡的英文 / 日文 / 繁中名已写进数据,**等用户过目**。拿不准的:skater(Skater hop / スケータージャンプ / 滑冰跳)、side_bend(Standing side stretch)、breathing(英 / 日只写了「深呼吸」)、neck_stretch 英文偏长(小卡面可能截断)、繁中的 提踵 / 肩推 / 抬腿跑 / 靠牆深蹲
+- [x] T11 设备登记带上语言;`firestore.rules` 放行这个新键 — owner: agent · after: T1 · verify: 单测 + 模拟器规则测试;**规则 diff 贴给用户确认后才推送**(与 `add-block-user` 的规则改动合成一次) · done 2026-12-05
+  - 2026-12-05: 代码完成:设备登记多带 `locale`(`en` / `ja` / `zh-Hans` / `zh-Hant`,每次回前台更新);`firestore.rules` 的 devices 一段放行这个可选键(字符串,2–16 个字符)。测试:`notification_usecase_test.dart` 两条、`functions/test/rules.emu.test.ts`「可以带界面语言」一条(模拟器 35 条全过)
+  - 2026-12-05 用户确认了规则 diff(devices 一段多放行可选的 `locale` 键)。**还没推送,所以规则还没部署**。⚠️ 新版 App 登记设备时会带 `locale`,规则没部署之前会被服务端拒绝(登记失败 = 收不到推送),所以规则必须先于新版上线;规则走 CI,推 main 即部署
+  - 2026-12-05: 已在本地提交,未推送。`add-block-user` 的规则改动在 `006cc43`,推 main 时两段一起部署(屏蔽名单一段还要用户确认)
+- [x] T12 推送正文按接收者语言选:服务端内置四语默认值,远程配置可覆盖;设备没有语言信息时(旧版 App)用简体中文;有语言信息但不在四种之内时用英文 — owner: agent · after: T11,且 Functions 的 CI 部署已修好 · verify: `cd functions && npm test`(四种语言、旧设备无语言信息 → 简中、未知语言 → 英文) · done 2026-12-05
+  - evidence: `functions/src/partner_start/logic.ts`(`DEFAULT_TEXTS` 英 / 日 / 繁中、`languageOfDevice`、`textFor`;配置新增可选的 `texts: {语言键: {title, body, fallbackNickname}}`,顶层的 `title` / `body` 只管简体中文与没有语言信息的旧版)、`handler.ts`(每台设备按自己的语言发)。`npm test` 29 条全过(新增 5 条:四语默认文案、旧设备 → 简中、未知语言 → 英文、配置按语言覆盖、只改简中的旧配置不影响其他语言);模拟器 `handler.emu.test.ts` 新增一条(同一人日文与旧版两台设备各收各的语言);`npm run build` 通过
+  - **没部署**:Functions 的 CI 部署还是坏的(缺权限),要本机部署或先修 CI;部署时会连同 `add-block-user`(`006cc43`)对同一个函数的改动一起上线
+- [x] T13 远程配置里的文案(`workout_memo_config`、`daily_goal_config`、`home_sheet_layout` 的内置默认值与远程值)支持按语言取 — owner: agent · after: T1 · verify: 单测(配置里只有一种语言时不出错) · done 2026-12-05
+  - evidence: 有文字的只有 `workout_memo_config` 的感受档位(`daily_goal_config`、`home_sheet_layout` 里没有给人看的字)。内置三档按语言显示(`memoFeelEasy/Ok/Hard`);远程配置的 `label` 可以是一个字符串(所有语言都显示它),也可以按语言键给 `{"en": "...", "ja": "..."}`(取当前语言 → 英文 → 第一个)。`workout_memo_domain_test.dart` 新增 3 条。只有一种语言的旧配置照常工作
 - [ ] T14 演示房间的示例昵称、房间名按语言 — owner: agent · after: T4 · verify: 英文截图
 - [ ] T15 隐私政策与用户协议英文版、日文版;App 内按语言打开对应地址 — owner: agent(初稿)→ me(过目)· verify: 四个新地址可访问;`legal_links.dart` 单测
 

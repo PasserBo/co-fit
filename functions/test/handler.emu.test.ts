@@ -172,3 +172,24 @@ it('发起人屏蔽了接收者:不发给他,也不占他的冷却', async () =>
   const zhouState = await db.doc('users/zhou/notification_state/partner_start').get();
   expect(zhouState.exists).toBe(false);
 });
+
+it('每台设备按自己登记的语言收;没有语言信息的旧版收简体中文', async () => {
+  // zhou:一台日文、一台没登记语言(旧版);chen:英文
+  await db.doc('users/zhou/devices/tok-zhou-ja').set({
+    token: 'tok-zhou-ja',
+    platform: 'ios',
+    updatedAt: Timestamp.now(),
+    locale: 'ja',
+  });
+  await db.doc('users/chen/devices/tok-chen').set({
+    token: 'tok-chen',
+    platform: 'ios',
+    updatedAt: Timestamp.now(),
+    locale: 'en',
+  });
+  await start('r-early');
+  const body = (token: string) => sentTo().find((s) => s.token === token)!.body;
+  expect(body('tok-zhou-ja')).toBe('小林が「早起组」で運動を始めました!');
+  expect(body('tok-zhou')).toBe('你的「早起组」运动伙伴 小林 开始运动了!');
+  expect(body('tok-chen')).toBe('小林 just started a workout in “早起组”!');
+});

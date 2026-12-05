@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/flags/feature_flags_provider.dart';
+import '../../../core/l10n/app_locale.dart';
 import '../../action/domain/entity/action_session_record.dart';
 import '../../action/provider/action_session_history_providers.dart';
 import '../../auth/provider/auth_state_provider.dart';
@@ -18,6 +19,7 @@ import '../usecase/save_workout_memo_usecase.dart';
 final workoutMemoConfigProvider = Provider<WorkoutMemoConfig>((ref) {
   return WorkoutMemoConfig.parse(
     ref.watch(featureFlagsValueProvider).workoutMemoConfig,
+    languageTag: AppLocale.currentTag(),
   );
 });
 

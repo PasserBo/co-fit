@@ -488,7 +488,7 @@ service cloud.firestore {
       allow create, update: if isSignedIn() &&
         request.auth.uid == userId &&
         request.resource.data.keys().hasAll(['token', 'platform', 'updatedAt']) &&
-        request.resource.data.keys().hasOnly(['token', 'platform', 'updatedAt', 'utcOffsetMinutes']) &&
+        request.resource.data.keys().hasOnly(['token', 'platform', 'updatedAt', 'utcOffsetMinutes', 'locale']) &&
         request.resource.data.token == token &&
         token.size() <= 1024 &&
         request.resource.data.platform in ['ios'] &&
@@ -497,7 +497,12 @@ service cloud.firestore {
         (!request.resource.data.keys().hasAny(['utcOffsetMinutes']) ||
           (request.resource.data.utcOffsetMinutes is int &&
             request.resource.data.utcOffsetMinutes >= -840 &&
-            request.resource.data.utcOffsetMinutes <= 840));
+            request.resource.data.utcOffsetMinutes <= 840)) &&
+        // 设备的界面语言(如 en / ja / zh-Hans / zh-Hant),服务端据此选推送文案的语言
+        (!request.resource.data.keys().hasAny(['locale']) ||
+          (request.resource.data.locale is string &&
+            request.resource.data.locale.size() >= 2 &&
+            request.resource.data.locale.size() <= 16));
       allow delete: if isSignedIn() && request.auth.uid == userId;
     }
 

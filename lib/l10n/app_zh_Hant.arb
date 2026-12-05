@@ -271,6 +271,9 @@
   "dailyGoalChoiceMinutes": "{count} 分鐘",
 
   "@_MEMO": {},
+  "memoFeelEasy": "輕鬆",
+  "memoFeelOk": "剛好",
+  "memoFeelHard": "吃力",
   "memoJustNowLabel": "剛才",
   "memoNotePlaceholder": "寫一句…",
   "memoNoteTitle": "寫一句",

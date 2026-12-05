@@ -1,10 +1,16 @@
 {
   "$schema": "./card_templates.schema.json",
-  "$comment": "默认卡片模板 SSOT(docs/default_card_templates.md)。push main 由 .github/workflows/deploy-card-templates.yml 写入 Firestore card_templates;motionId 缺省 = 按 type 的类型原型动画;order 为牌库排序。",
+  "$comment": "默认卡片模板 SSOT(docs/default_card_templates.md)。push main 由 .github/workflows/deploy-card-templates.yml 写入 Firestore card_templates;name 是简体中文卡名(旧版 App 只认它,保留不动);names 是按语言键(en / ja / zh-Hans / zh-Hant)取的卡名,四个键必填,其中 zh-Hans 与 name 相同;motionId 缺省 = 按 type 的类型原型动画;order 为牌库排序。",
   "templates": [
     {
       "id": "squat",
       "name": "深蹲",
+      "names": {
+        "en": "Squat",
+        "ja": "スクワット",
+        "zh-Hans": "深蹲",
+        "zh-Hant": "深蹲"
+      },
       "type": "strength",
       "ablyActionId": "squat",
       "defaultDurationSec": 60,
@@ -25,6 +31,12 @@
     {
       "id": "lunge",
       "name": "弓步蹲",
+      "names": {
+        "en": "Lunge",
+        "ja": "ランジ",
+        "zh-Hans": "弓步蹲",
+        "zh-Hant": "弓箭步"
+      },
       "type": "strength",
       "ablyActionId": "lunge",
       "defaultDurationSec": 60,
@@ -45,6 +57,12 @@
     {
       "id": "pushup",
       "name": "俯卧撑",
+      "names": {
+        "en": "Push-up",
+        "ja": "腕立て伏せ",
+        "zh-Hans": "俯卧撑",
+        "zh-Hant": "伏地挺身"
+      },
       "type": "strength",
       "ablyActionId": "pushup",
       "defaultDurationSec": 45,
@@ -65,6 +83,12 @@
     {
       "id": "glute_bridge",
       "name": "臀桥",
+      "names": {
+        "en": "Glute bridge",
+        "ja": "ヒップリフト",
+        "zh-Hans": "臀桥",
+        "zh-Hant": "臀橋"
+      },
       "type": "strength",
       "ablyActionId": "glute_bridge",
       "defaultDurationSec": 60,
@@ -84,6 +108,12 @@
     {
       "id": "wall_sit",
       "name": "靠墙静蹲",
+      "names": {
+        "en": "Wall sit",
+        "ja": "空気イス",
+        "zh-Hans": "靠墙静蹲",
+        "zh-Hant": "靠牆深蹲"
+      },
       "type": "strength",
       "ablyActionId": "wall_sit",
       "defaultDurationSec": 45,
@@ -96,6 +126,12 @@
     {
       "id": "biceps_curl",
       "name": "哑铃弯举",
+      "names": {
+        "en": "Dumbbell curl",
+        "ja": "ダンベルカール",
+        "zh-Hans": "哑铃弯举",
+        "zh-Hant": "啞鈴彎舉"
+      },
       "type": "strength",
       "ablyActionId": "biceps_curl",
       "defaultDurationSec": 60,
@@ -120,6 +156,12 @@
     {
       "id": "shoulder_press",
       "name": "肩上推举",
+      "names": {
+        "en": "Shoulder press",
+        "ja": "ショルダープレス",
+        "zh-Hans": "肩上推举",
+        "zh-Hant": "肩推"
+      },
       "type": "strength",
       "ablyActionId": "shoulder_press",
       "defaultDurationSec": 60,
@@ -144,6 +186,12 @@
     {
       "id": "calf_raise",
       "name": "提踵",
+      "names": {
+        "en": "Calf raise",
+        "ja": "カーフレイズ",
+        "zh-Hans": "提踵",
+        "zh-Hant": "提踵"
+      },
       "type": "strength",
       "ablyActionId": "calf_raise",
       "defaultDurationSec": 60,
@@ -163,6 +211,12 @@
     {
       "id": "jumping_jack",
       "name": "开合跳",
+      "names": {
+        "en": "Jumping jack",
+        "ja": "ジャンピングジャック",
+        "zh-Hans": "开合跳",
+        "zh-Hant": "開合跳"
+      },
       "type": "cardio",
       "ablyActionId": "jumping_jack",
       "defaultDurationSec": 45,
@@ -183,6 +237,12 @@
     {
       "id": "run_in_place",
       "name": "原地跑",
+      "names": {
+        "en": "Run in place",
+        "ja": "その場ランニング",
+        "zh-Hans": "原地跑",
+        "zh-Hant": "原地跑"
+      },
       "type": "cardio",
       "ablyActionId": "run_in_place",
       "defaultDurationSec": 60,
@@ -203,6 +263,12 @@
     {
       "id": "high_knees",
       "name": "高抬腿",
+      "names": {
+        "en": "High knees",
+        "ja": "もも上げ",
+        "zh-Hans": "高抬腿",
+        "zh-Hant": "抬腿跑"
+      },
       "type": "cardio",
       "ablyActionId": "high_knees",
       "defaultDurationSec": 30,
@@ -223,6 +289,12 @@
     {
       "id": "burpee",
       "name": "波比跳",
+      "names": {
+        "en": "Burpee",
+        "ja": "バーピー",
+        "zh-Hans": "波比跳",
+        "zh-Hant": "波比跳"
+      },
       "type": "cardio",
       "ablyActionId": "burpee",
       "defaultDurationSec": 30,
@@ -242,6 +314,12 @@
     {
       "id": "mountain_climber",
       "name": "登山跑",
+      "names": {
+        "en": "Mountain climber",
+        "ja": "マウンテンクライマー",
+        "zh-Hans": "登山跑",
+        "zh-Hant": "登山者"
+      },
       "type": "cardio",
       "ablyActionId": "mountain_climber",
       "defaultDurationSec": 30,
@@ -261,6 +339,12 @@
     {
       "id": "jump_rope",
       "name": "跳绳",
+      "names": {
+        "en": "Jump rope",
+        "ja": "縄跳び",
+        "zh-Hans": "跳绳",
+        "zh-Hant": "跳繩"
+      },
       "type": "cardio",
       "ablyActionId": "jump_rope",
       "defaultDurationSec": 60,
@@ -280,6 +364,12 @@
     {
       "id": "skater",
       "name": "滑冰步",
+      "names": {
+        "en": "Skater hop",
+        "ja": "スケータージャンプ",
+        "zh-Hans": "滑冰步",
+        "zh-Hant": "滑冰跳"
+      },
       "type": "cardio",
       "ablyActionId": "skater",
       "defaultDurationSec": 45,
@@ -299,6 +389,12 @@
     {
       "id": "march",
       "name": "原地踏步",
+      "names": {
+        "en": "March in place",
+        "ja": "その場足踏み",
+        "zh-Hans": "原地踏步",
+        "zh-Hant": "原地踏步"
+      },
       "type": "cardio",
       "ablyActionId": "march",
       "defaultDurationSec": 90,
@@ -319,6 +415,12 @@
     {
       "id": "plank",
       "name": "平板支撑",
+      "names": {
+        "en": "Plank",
+        "ja": "プランク",
+        "zh-Hans": "平板支撑",
+        "zh-Hant": "棒式"
+      },
       "type": "core",
       "ablyActionId": "plank",
       "defaultDurationSec": 45,
@@ -332,6 +434,12 @@
     {
       "id": "side_plank",
       "name": "侧平板",
+      "names": {
+        "en": "Side plank",
+        "ja": "サイドプランク",
+        "zh-Hans": "侧平板",
+        "zh-Hant": "側棒式"
+      },
       "type": "core",
       "ablyActionId": "side_plank",
       "defaultDurationSec": 30,
@@ -344,6 +452,12 @@
     {
       "id": "crunch",
       "name": "卷腹",
+      "names": {
+        "en": "Crunch",
+        "ja": "クランチ",
+        "zh-Hans": "卷腹",
+        "zh-Hant": "捲腹"
+      },
       "type": "core",
       "ablyActionId": "crunch",
       "defaultDurationSec": 45,
@@ -364,6 +478,12 @@
     {
       "id": "bicycle_crunch",
       "name": "空中单车",
+      "names": {
+        "en": "Bicycle crunch",
+        "ja": "バイシクルクランチ",
+        "zh-Hans": "空中单车",
+        "zh-Hant": "空中腳踏車"
+      },
       "type": "core",
       "ablyActionId": "bicycle_crunch",
       "defaultDurationSec": 45,
@@ -383,6 +503,12 @@
     {
       "id": "russian_twist",
       "name": "俄罗斯转体",
+      "names": {
+        "en": "Russian twist",
+        "ja": "ロシアンツイスト",
+        "zh-Hans": "俄罗斯转体",
+        "zh-Hant": "俄羅斯轉體"
+      },
       "type": "core",
       "ablyActionId": "russian_twist",
       "defaultDurationSec": 45,
@@ -402,6 +528,12 @@
     {
       "id": "dead_bug",
       "name": "死虫式",
+      "names": {
+        "en": "Dead bug",
+        "ja": "デッドバグ",
+        "zh-Hans": "死虫式",
+        "zh-Hant": "死蟲式"
+      },
       "type": "core",
       "ablyActionId": "dead_bug",
       "defaultDurationSec": 60,
@@ -421,6 +553,12 @@
     {
       "id": "bird_dog",
       "name": "鸟狗式",
+      "names": {
+        "en": "Bird dog",
+        "ja": "バードドッグ",
+        "zh-Hans": "鸟狗式",
+        "zh-Hant": "鳥狗式"
+      },
       "type": "core",
       "ablyActionId": "bird_dog",
       "defaultDurationSec": 60,
@@ -440,6 +578,12 @@
     {
       "id": "leg_raise",
       "name": "仰卧举腿",
+      "names": {
+        "en": "Leg raise",
+        "ja": "レッグレイズ",
+        "zh-Hans": "仰卧举腿",
+        "zh-Hant": "仰臥抬腿"
+      },
       "type": "core",
       "ablyActionId": "leg_raise",
       "defaultDurationSec": 45,
@@ -460,6 +604,12 @@
     {
       "id": "neck_stretch",
       "name": "肩颈拉伸",
+      "names": {
+        "en": "Neck and shoulder stretch",
+        "ja": "首・肩ストレッチ",
+        "zh-Hans": "肩颈拉伸",
+        "zh-Hant": "肩頸伸展"
+      },
       "type": "flexibility",
       "ablyActionId": "neck_stretch",
       "defaultDurationSec": 60,
@@ -472,6 +622,12 @@
     {
       "id": "cat_cow",
       "name": "猫牛式",
+      "names": {
+        "en": "Cat-cow",
+        "ja": "キャット&カウ",
+        "zh-Hans": "猫牛式",
+        "zh-Hant": "貓牛式"
+      },
       "type": "flexibility",
       "ablyActionId": "cat_cow",
       "defaultDurationSec": 60,
@@ -485,6 +641,12 @@
     {
       "id": "downward_dog",
       "name": "下犬式",
+      "names": {
+        "en": "Downward dog",
+        "ja": "ダウンドッグ",
+        "zh-Hans": "下犬式",
+        "zh-Hant": "下犬式"
+      },
       "type": "flexibility",
       "ablyActionId": "downward_dog",
       "defaultDurationSec": 45,
@@ -497,6 +659,12 @@
     {
       "id": "child_pose",
       "name": "婴儿式",
+      "names": {
+        "en": "Child's pose",
+        "ja": "チャイルドポーズ",
+        "zh-Hans": "婴儿式",
+        "zh-Hant": "嬰兒式"
+      },
       "type": "flexibility",
       "ablyActionId": "child_pose",
       "defaultDurationSec": 60,
@@ -509,6 +677,12 @@
     {
       "id": "forward_fold",
       "name": "站立前屈",
+      "names": {
+        "en": "Forward fold",
+        "ja": "立位前屈",
+        "zh-Hans": "站立前屈",
+        "zh-Hant": "站立前彎"
+      },
       "type": "flexibility",
       "ablyActionId": "forward_fold",
       "defaultDurationSec": 45,
@@ -522,6 +696,12 @@
     {
       "id": "hip_stretch",
       "name": "髋部拉伸",
+      "names": {
+        "en": "Hip stretch",
+        "ja": "股関節ストレッチ",
+        "zh-Hans": "髋部拉伸",
+        "zh-Hant": "髖部伸展"
+      },
       "type": "flexibility",
       "ablyActionId": "hip_stretch",
       "defaultDurationSec": 60,
@@ -534,6 +714,12 @@
     {
       "id": "side_bend",
       "name": "站立体侧屈",
+      "names": {
+        "en": "Standing side stretch",
+        "ja": "体側ストレッチ",
+        "zh-Hans": "站立体侧屈",
+        "zh-Hant": "站姿體側伸展"
+      },
       "type": "flexibility",
       "ablyActionId": "side_bend",
       "defaultDurationSec": 45,
@@ -547,6 +733,12 @@
     {
       "id": "breathing",
       "name": "深呼吸放松",
+      "names": {
+        "en": "Deep breathing",
+        "ja": "深呼吸",
+        "zh-Hans": "深呼吸放松",
+        "zh-Hant": "深呼吸放鬆"
+      },
       "type": "flexibility",
       "ablyActionId": "breathing",
       "defaultDurationSec": 90,

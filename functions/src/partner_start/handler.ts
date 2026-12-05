@@ -19,6 +19,7 @@ import {
   chooseRoom,
   isCoolingDown,
   isQuietHours,
+  languageOfDevice,
   isStale,
   parseConfig,
   parseSettings,
@@ -129,21 +130,25 @@ async function notifyRecipient(params: {
 
   const devices = await userRef.collection('devices').get();
   // 夜间的设备不发(spec: 夜间不推送);全部在夜间时不占冷却。
-  const tokens = devices.docs
+  // 每台设备按自己登记的语言发(spec localization: 通知用接收者的语言)。
+  const targets = devices.docs
     .filter(
       (d) =>
         !isQuietHours(now, d.get('utcOffsetMinutes'), config.quietStartHour, config.quietEndHour),
     )
-    .map((d) => d.get('token'))
-    .filter((t): t is string => typeof t === 'string' && t !== '');
+    .map((d) => ({
+      token: d.get('token') as unknown,
+      language: languageOfDevice(d.get('locale'), config.texts),
+    }))
+    .filter((t): t is { token: string; language: string } => typeof t.token === 'string' && t.token !== '');
+  const tokens = targets.map((t) => t.token);
   if (tokens.length === 0) return 'skipped';
 
   if (!(await claimCooldown(recipientId, now, config.cooldownHours))) return 'skipped';
 
-  const text = buildNotificationText(config, room.name, senderNickname);
-  const messages: TokenMessage[] = tokens.map((token) => ({
+  const messages: TokenMessage[] = targets.map(({ token, language }) => ({
     token,
-    notification: text,
+    notification: buildNotificationText(config, room.name, senderNickname, language),
     data: { type: PUSH_TYPE, roomId: room.roomId },
     apns: { payload: { aps: { sound: 'default', threadId: room.roomId } } },
   }));

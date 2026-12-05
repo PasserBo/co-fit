@@ -1,3 +1,4 @@
+import '../../../core/l10n/app_locale.dart';
 import '../domain/entity/push_permission_status.dart';
 import '../domain/push_device_repository.dart';
 import '../domain/push_messaging_gateway.dart';
@@ -6,16 +7,20 @@ import '../domain/push_messaging_gateway.dart';
 /// 拒绝 → 撤掉登记(否则服务端会为看不到的推送消耗冷却)。
 /// 时机:进入 App(bootstrap 后)、回到前台、授权后、token 刷新。
 /// 每次都带上设备当地时差:换时区 / 夏令时切换后回到前台即更新(夜间不推送用)。
+/// 也带上界面语言:服务端按接收者设备的语言发推送(change add-i18n)。
 class SyncPushDeviceUsecase {
   SyncPushDeviceUsecase(
     this._gateway,
     this._devices, {
     DateTime Function()? now,
-  }) : _now = now ?? DateTime.now;
+    String Function()? languageTag,
+  }) : _now = now ?? DateTime.now,
+       _languageTag = languageTag ?? AppLocale.currentTag;
 
   final PushMessagingGateway _gateway;
   final PushDeviceRepository _devices;
   final DateTime Function() _now;
+  final String Function() _languageTag;
 
   /// 返回登记后的权限状态。
   Future<PushPermissionStatus> execute({
@@ -36,6 +41,7 @@ class SyncPushDeviceUsecase {
         userId: userId,
         token: current,
         utcOffsetMinutes: _now().timeZoneOffset.inMinutes,
+        locale: _languageTag(),
       );
     } else {
       await _devices.unregister(userId: userId, token: current);

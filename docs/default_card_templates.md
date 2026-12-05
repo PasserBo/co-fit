@@ -8,7 +8,7 @@
 ## 1. 现状(代码事实)
 
 - 默认卡只存在于 Firestore `card_templates`(rules:登录可读,客户端不可写),**仓库里没有任何副本、没有播种脚本**,目前靠 console 手填。本地无法读到线上到底有几张(firebase CLI 没有读文档命令),**扩充前请把线上现有模板清单贴给我**,或直接以本提案全量覆盖。
-- 文档字段:`name`(string)、`type`(自由字符串,`ActionType.fromRaw` 含 strength/cardio/core/flexibility 或 力量/有氧/核心/柔韧 即可归类)、`ablyActionId`(string)、`defaultDurationSec`(int)、`intensityBaseline{label}`(可选,label 含「慢/轻」→ 慢节奏、含「快/高」→ 快节奏)。
+- 文档字段:`name`(string,简体中文卡名;旧版 App 只认它)、`names`(map,按语言取的卡名,见 §2a;2026-12-05 加)、`type`(自由字符串,`ActionType.fromRaw` 含 strength/cardio/core/flexibility 或 力量/有氧/核心/柔韧 即可归类)、`ablyActionId`(string)、`defaultDurationSec`(int)、`intensityBaseline{label}`(可选,label 含「慢/轻」→ 慢节奏、含「快/高」→ 快节奏)。
 - 首启种子牌组 `SeedDefaultDecksUsecase` 按**下标**取卡(`cards[(i*2+j) % n]`),模板一多就会组出奇怪的牌组,需要改成按 id 指定。
 - 自建卡表单的强度文案是「轻松 / 中等 / 挑战」,默认卡的 `intensityBaseline.label` 建议对齐这三个词(「轻松」命中「轻」→ 慢;「挑战」不含「快/高」→ 标准,见 §3 的 tempo 列)。
 
@@ -21,6 +21,19 @@
 - 工作流:`.github/workflows/deploy-card-templates.yml`,触发条件 `paths: ['firestore/card_templates.json']`,复用 `FIREBASE_SERVICE_ACCOUNT` secret。
 - 客户端不变:仍是 `FirebaseActionTemplateRepository.getTemplateCards()` 一次性拉全表(32 张 ≈ 10KB,无需分页)。
 - 新增可选字段:`motionId`(string,见 avatar 提案)、`equipment`(`none|dumbbell|mat|rope`,仅展示/筛选,不进入 enum)、`order`(int,牌库排序,现状按 Firestore 默认顺序不稳定)。rules `card_templates` 本来就是只读,不用改。
+
+## 2a. 卡名的多语言(`names`,2026-12-05)
+
+首发四种语言(英文 / 日文 / 简体中文 / 繁体中文,change `add-i18n`),官方卡的名字跟界面语言走。
+
+- 每张卡多一个 `names`:`{"en": "...", "ja": "...", "zh-Hans": "...", "zh-Hant": "..."}`。键是 App 里 `AppLocale.tag` 的四种语言键,**只加不改**。
+- 原来的 `name`(简体中文)**保留不动**:已发布的旧版 App 只认它。`names["zh-Hans"]` 必须与 `name` 相同。
+- 种子脚本会检查:每张卡有 `names`、四个键都是非空字符串、`zh-Hans` 与 `name` 相同;不满足直接报错(指出哪张卡哪个键),不写线上。只检查不连线上:`node tool/seed_card_templates.mjs --validate-only`。
+- App 读卡(`FirebaseActionTemplateRepository`)取名字的顺序:`names[当前语言]` → `names["en"]` → `name`。`names` 不存在或形状不对时用 `name`,不报错——线上数据还没更新、或以后新加的卡漏了某种语言,都不会坏。规则在 `lib/features/action/domain/official_card_name.dart`。
+- 房间里别人打出的卡:事件里带的是对方语言的名字,本机按卡的 id 换成自己语言的名字(同一文件的 `localizedOfficialCardName`);找不到 id(对方的自建卡)就显示对方带来的原文。
+- 运动记录存的是完成那一刻显示的卡名,之后换语言不改已有记录。
+- 译名约定:英文用通用英文名,句首大写其余小写(Push-up、Glute bridge);日文用日本健身 App 常见的写法(スクワット、腕立て伏せ);繁中用台湾的说法(伏地挺身、棒式),不是简转繁。与界面文案表里 `motion*` 的动作名是同一个动作时叫法一致。
+- 强度标签(`intensityBaseline.label`)和量的单位(`amounts[].unit`)**数据不变**,仍存简体中文值,App 显示时按语言换(`lib/features/action/presentation/card_prescription_text.dart`)。
 
 ## 3. 首批 32 张默认卡
 
@@ -95,4 +108,4 @@
 1. 以上 32 张是否全量覆盖线上现有模板?还是先贴线上清单给我合并。
 2. 是否接受新增 `motionId / equipment / order` 三个可选字段(rules 不用改)。
 3. 「自习室友好」标签是否值得做成 `tags` 字段供牌库筛选(本期不建议,先用牌组表达)。
-4. 名称是否需要英文/日文副本(`nameEn` 等)——现在 App 无多语言,建议不加。
+4. ~~名称是否需要英文/日文副本(`nameEn` 等)——现在 App 无多语言,建议不加。~~ **2026-12-05 用户确认首发四种语言,推翻原结论**:每张卡加 `names`(英 / 日 / 简 / 繁),`name` 保留给旧版 App,见 §2a。

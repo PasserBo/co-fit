@@ -6,7 +6,7 @@
 | Change | State | Next step | Owner |
 |---|---|---|---|
 | [add-invite-landing](changes/add-invite-landing/proposal.md) | accepted | **上线前必须**(L1)。首发不买域名,用项目自带的托管地址,App 里留好切换点。下一步:写 delta 与 design(T3);用户给 CI 服务账号加托管部署权限(T1b),见 [tasks.md](changes/add-invite-landing/tasks.md) | agent(T3)· me(T1b) |
-| [add-i18n](changes/add-i18n/proposal.md) | in-progress | **上线前必须**(L2:英文、日文、简中;繁中应做)。框架与第一批界面文案已完成(T1、T3–T5):除 room / invite 外的界面都已四语。等用户:过目行为规格(T2)、定用语表、找人校对日文与繁中、回答 tasks「Now」里的几个取舍。agent 下一步:官方卡多语言(T9)、推送与配置文案(T11–T13)、法律文档(T15);room / invite 的文案等 L1、L3 合并,见 [tasks.md](changes/add-i18n/tasks.md) | me(T2、用语、校对)· agent(T9 起) |
+| [add-i18n](changes/add-i18n/proposal.md) | in-progress | **上线前必须**(L2:英文、日文、简中;繁中应做)。已完成:框架、除 room / invite 外的界面文案(已提交)、官方卡名四语、推送按接收者语言、memo 配置文案(都已在本地提交,未推送)。规则 diff 已由用户确认(设备登记多一个 `locale` 键;未推送所以未部署,必须先于新版上线)。等用户过目卡名译名、行为规格、用语表。agent 下一步:room / invite 文案(等 L1、L3)、错误提示、法律文档,见 [tasks.md](changes/add-i18n/tasks.md) | me(译名、用语)· agent |
 | [add-launch-analytics](changes/add-launch-analytics/proposal.md) | accepted | **上线前必须**(L3)。先在事件表登记(T1,事件名上线后不能改,要用户过目),见 [tasks.md](changes/add-launch-analytics/tasks.md) | agent |
 | [add-launch-safety-net](changes/add-launch-safety-net/proposal.md) | accepted | **上线前必须**(L4,更新提示 + 公告 + 崩溃上报全部进首发)。从 delta(T1)与规则(T2)开始,见 [tasks.md](changes/add-launch-safety-net/tasks.md) | agent |
 | [move-realtime-auth-to-server](changes/move-realtime-auth-to-server/proposal.md) | in-progress | **上线前必须**(L5,两步都进首发)。T1 完成:权限清单已写好。**下一步用户做 T2**:Ably 控制台把现有 key 收紧为资源 `room:*`、能力只留 Publish / Subscribe / Presence(十分钟);短期凭证依赖 Functions 的 CI 部署修好,见 [tasks.md](changes/move-realtime-auth-to-server/tasks.md) | me(T2) |

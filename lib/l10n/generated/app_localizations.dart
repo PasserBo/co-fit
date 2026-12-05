@@ -1577,6 +1577,24 @@ abstract class AppLocalizations {
   /// **'{count} min'**
   String dailyGoalChoiceMinutes(int count);
 
+  /// One of the three built-in answers to "how did it feel" after a workout: it felt easy.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy'**
+  String get memoFeelEasy;
+
+  /// Built-in feeling answer: the effort was just right.
+  ///
+  /// In en, this message translates to:
+  /// **'Just right'**
+  String get memoFeelOk;
+
+  /// Built-in feeling answer: it was hard.
+  ///
+  /// In en, this message translates to:
+  /// **'Tough'**
+  String get memoFeelHard;
+
   /// Label before the card name in the memo module shown right after finishing a card ("Just now · Squat").
   ///
   /// In en, this message translates to:

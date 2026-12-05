@@ -1,6 +1,8 @@
+import 'package:cofit/core/l10n/l10n.dart';
 import 'package:cofit/features/workout_memo/data/in_memory_workout_memo_repository.dart';
 import 'package:cofit/features/workout_memo/domain/entity/workout_memo.dart';
 import 'package:cofit/features/workout_memo/domain/entity/workout_memo_config.dart';
+import 'package:cofit/features/workout_memo/presentation/memo_feel_text.dart';
 import 'package:cofit/features/workout_memo/presentation/widget/memo_editor.dart';
 import 'package:cofit/features/workout_memo/usecase/memo_prompt.dart';
 import 'package:cofit/features/workout_memo/usecase/save_workout_memo_usecase.dart';
@@ -9,6 +11,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support.dart';
 
 void main() {
+  final zh = lookupAppLocalizations(AppLocale.zhHans);
+  final en = lookupAppLocalizations(AppLocale.en);
+  final ja = lookupAppLocalizations(AppLocale.ja);
+
   final at = DateTime(2026, 11, 25, 12);
 
   WorkoutMemo memo({String? feel, String? note}) => WorkoutMemo(
@@ -32,8 +38,8 @@ void main() {
         {"feels":[{"key":"a","label":"甲","emoji":"🅰"},{"key":"b","label":"乙"}],
          "promptWindowMinutes":10,"noteMaxLength":40}''');
       expect(config.feels.map((f) => f.key), ['a', 'b']);
-      expect(config.feelText('a'), '🅰 甲');
-      expect(config.feelText('b'), '乙');
+      expect(memoFeelText(zh, config, 'a'), '🅰 甲');
+      expect(memoFeelText(en, config, 'b'), '乙');
       expect(config.promptWindow, const Duration(minutes: 10));
       expect(config.noteMaxLength, 40);
     });
@@ -57,7 +63,44 @@ void main() {
     });
 
     test('配置里已经没有的档位 key 显示 key 本身', () {
-      expect(WorkoutMemoConfig.defaults.feelText('gone'), 'gone');
+      expect(memoFeelText(zh, WorkoutMemoConfig.defaults, 'gone'), 'gone');
+    });
+
+    test('内置三档按语言显示;简体中文保持原文', () {
+      const config = WorkoutMemoConfig.defaults;
+      expect(memoFeelText(zh, config, 'easy'), '😌 轻松');
+      expect(memoFeelText(zh, config, 'ok'), '🙂 刚好');
+      expect(memoFeelText(en, config, 'ok'), '🙂 Just right');
+      expect(memoFeelText(ja, config, 'hard'), '😮‍💨 きつい');
+      expect(
+        memoFeelText(lookupAppLocalizations(AppLocale.zhHant), config, 'easy'),
+        '😌 輕鬆',
+      );
+    });
+
+    test('远程配置改了内置档位的文字:显示配置里的,不再按语言替换', () {
+      final config = WorkoutMemoConfig.parse(
+        '{"feels":[{"key":"easy","label":"毫无压力"}]}',
+      );
+      expect(memoFeelText(en, config, 'easy'), '毫无压力');
+    });
+
+    test('远程配置按语言给文字:取当前语言,没有取英文,再没有取第一个', () {
+      const raw =
+          '{"feels":[{"key":"a","label":{"en":"Light","ja":"かるい","zh-Hans":"轻"}},'
+          '{"key":"b","label":{"zh-Hans":"只有中文"}},'
+          '{"key":"c","label":{}},{"key":"d","label":{"en":""}}]}';
+      String? label(String tag, String key) => WorkoutMemoConfig.parse(
+        raw,
+        languageTag: tag,
+      ).feels.where((f) => f.key == key).map((f) => f.label).firstOrNull;
+      expect(label('ja', 'a'), 'かるい');
+      expect(label('zh-Hans', 'a'), '轻');
+      expect(label('zh-Hant', 'a'), 'Light');
+      expect(label('ja', 'b'), '只有中文');
+      // 一种语言都没写的档位丢掉
+      expect(label('en', 'c'), isNull);
+      expect(label('en', 'd'), isNull);
     });
   });
 
@@ -108,12 +151,12 @@ void main() {
     test('摘要:感受 · 文字', () {
       const config = WorkoutMemoConfig.defaults;
       expect(
-        memoSummaryText(memo(feel: 'hard', note: '腿酸'), config),
+        memoSummaryText(zh, memo(feel: 'hard', note: '腿酸'), config),
         '😮‍💨 吃力 · 腿酸',
       );
-      expect(memoSummaryText(memo(note: '只有文字'), config), '只有文字');
-      expect(memoSummaryText(memo(), config), isNull);
-      expect(memoSummaryText(null, config), isNull);
+      expect(memoSummaryText(zh, memo(note: '只有文字'), config), '只有文字');
+      expect(memoSummaryText(zh, memo(), config), isNull);
+      expect(memoSummaryText(zh, null, config), isNull);
     });
   });
 

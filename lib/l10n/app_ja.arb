@@ -271,6 +271,9 @@
   "dailyGoalChoiceMinutes": "{count}分",
 
   "@_MEMO": {},
+  "memoFeelEasy": "らく",
+  "memoFeelOk": "ちょうどいい",
+  "memoFeelHard": "きつい",
   "memoJustNowLabel": "さっき",
   "memoNotePlaceholder": "ひとことメモ…",
   "memoNoteTitle": "ひとことメモ",

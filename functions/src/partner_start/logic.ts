@@ -9,17 +9,57 @@ export interface PartnerStartConfig {
   cooldownHours: number;
   /** 开始运动的信号晚于开始时间多少分钟到达服务端就不再推送(离线补写)。 */
   staleMinutes: number;
-  /** 占位符:{room}、{nickname}。 */
+  /**
+   * 简体中文的文案(也是没有语言信息的旧版 App 收到的文案)。占位符:{room}、{nickname}。
+   * 其他语言见 [texts]。
+   */
   title: string;
   body: string;
   /** 发起人没有昵称时代替 {nickname}。 */
   fallbackNickname: string;
+  /**
+   * 其他语言的文案(change add-i18n),按接收者设备的语言选。键是语言键
+   * (`en` / `ja` / `zh-Hant`,以后可以加);每种语言里没写的字段用内置默认值。
+   */
+  texts: Record<string, PushText>;
   /** 夜间时段(接收者设备当地时间的整点,[start, end),可跨零点;相等 = 不限制)。 */
   quietStartHour: number;
   quietEndHour: number;
 }
 
+/** 一种语言的推送文案。占位符:{room}、{nickname}。 */
+export interface PushText {
+  title: string;
+  body: string;
+  fallbackNickname: string;
+}
+
 export const CONFIG_PARAM_KEY = 'partner_start_push_config';
+
+/** 没有语言信息的设备(登记时还不带语言的旧版 App)用的语言:旧版只有简体中文。 */
+export const LEGACY_LANGUAGE = 'zh-Hans';
+
+/** 设备报了语言、但服务端没有这种语言的文案时用的语言。 */
+export const FALLBACK_LANGUAGE = 'en';
+
+/** 简体中文以外各语言的内置文案;可被配置里的 `texts` 覆盖。 */
+export const DEFAULT_TEXTS: Record<string, PushText> = {
+  en: {
+    title: '{room}',
+    body: '{nickname} just started a workout in “{room}”!',
+    fallbackNickname: 'A friend',
+  },
+  ja: {
+    title: '{room}',
+    body: '{nickname}が「{room}」で運動を始めました!',
+    fallbackNickname: '友だち',
+  },
+  'zh-Hant': {
+    title: '{room}',
+    body: '你的「{room}」運動夥伴 {nickname} 開始運動了!',
+    fallbackNickname: 'TA',
+  },
+};
 
 export const DEFAULT_CONFIG: PartnerStartConfig = {
   cooldownHours: 3,
@@ -27,6 +67,7 @@ export const DEFAULT_CONFIG: PartnerStartConfig = {
   title: '{room}',
   body: '你的「{room}」运动伙伴 {nickname} 开始运动了!',
   fallbackNickname: 'TA',
+  texts: DEFAULT_TEXTS,
   quietStartHour: 23,
   quietEndHour: 8,
 };
@@ -56,9 +97,49 @@ export function parseConfig(raw: string | undefined | null): PartnerStartConfig 
     title: nonEmpty(obj.title, DEFAULT_CONFIG.title),
     body: nonEmpty(obj.body, DEFAULT_CONFIG.body),
     fallbackNickname: nonEmpty(obj.fallbackNickname, DEFAULT_CONFIG.fallbackNickname),
+    texts: parseTexts(obj.texts),
     quietStartHour: hour(obj.quietStartHour, DEFAULT_CONFIG.quietStartHour),
     quietEndHour: hour(obj.quietEndHour, DEFAULT_CONFIG.quietEndHour),
   };
+}
+
+/**
+ * 配置里的 `texts`:`{ "<语言键>": { title?, body?, fallbackNickname? } }`。
+ * 内置语言里没写的字段用内置默认值;配置里新增的语言,缺的字段用英文的默认值。
+ * 形状不对的条目忽略。
+ */
+function parseTexts(raw: unknown): Record<string, PushText> {
+  const result: Record<string, PushText> = { ...DEFAULT_TEXTS };
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return result;
+  const nonEmpty = (v: unknown, fallback: string) =>
+    typeof v === 'string' && v.trim() !== '' ? v : fallback;
+  for (const [language, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) continue;
+    // 简体中文走顶层的 title / body / fallbackNickname,不在这里配。
+    if (language === LEGACY_LANGUAGE) continue;
+    const entry = value as Record<string, unknown>;
+    const base = DEFAULT_TEXTS[language] ?? DEFAULT_TEXTS[FALLBACK_LANGUAGE];
+    result[language] = {
+      title: nonEmpty(entry.title, base.title),
+      body: nonEmpty(entry.body, base.body),
+      fallbackNickname: nonEmpty(entry.fallbackNickname, base.fallbackNickname),
+    };
+  }
+  return result;
+}
+
+/**
+ * 设备登记里的语言 → 用哪种语言发。没有语言信息(旧版 App)= 简体中文;
+ * 报了语言但没有对应文案 = 英文。
+ */
+export function languageOfDevice(
+  locale: unknown,
+  available: Record<string, PushText> = DEFAULT_TEXTS,
+): string {
+  if (typeof locale !== 'string' || locale.trim() === '') return LEGACY_LANGUAGE;
+  const language = locale.trim();
+  if (language === LEGACY_LANGUAGE) return LEGACY_LANGUAGE;
+  return language in available ? language : FALLBACK_LANGUAGE;
 }
 
 /**
@@ -180,18 +261,30 @@ export function renderTemplate(template: string, vars: { room: string; nickname:
   return template.replace(/\{room\}/g, vars.room).replace(/\{nickname\}/g, vars.nickname);
 }
 
+/** [language](`languageOfDevice` 的结果)对应的文案。 */
+export function textFor(config: PartnerStartConfig, language: string): PushText {
+  if (language !== LEGACY_LANGUAGE) {
+    const text = config.texts[language] ?? config.texts[FALLBACK_LANGUAGE];
+    if (text) return text;
+  }
+  return { title: config.title, body: config.body, fallbackNickname: config.fallbackNickname };
+}
+
+/** 推送的标题与正文。房间名与昵称是用户写的原文,不翻译。 */
 export function buildNotificationText(
   config: PartnerStartConfig,
   roomName: string,
   nickname: string | undefined | null,
+  language: string = LEGACY_LANGUAGE,
 ): { title: string; body: string } {
+  const text = textFor(config, language);
   const vars = {
     room: roomName,
-    nickname: nickname && nickname.trim() !== '' ? nickname.trim() : config.fallbackNickname,
+    nickname: nickname && nickname.trim() !== '' ? nickname.trim() : text.fallbackNickname,
   };
   return {
-    title: renderTemplate(config.title, vars),
-    body: renderTemplate(config.body, vars),
+    title: renderTemplate(text.title, vars),
+    body: renderTemplate(text.body, vars),
   };
 }
 

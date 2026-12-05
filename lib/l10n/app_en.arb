@@ -517,6 +517,12 @@
   "@dailyGoalChoiceMinutes": {"description": "One selectable goal in the daily goal picker, counted in minutes.", "placeholders": {"count": {"type": "int"}}},
 
   "@_MEMO": {},
+  "memoFeelEasy": "Easy",
+  "@memoFeelEasy": {"description": "One of the three built-in answers to \"how did it feel\" after a workout: it felt easy."},
+  "memoFeelOk": "Just right",
+  "@memoFeelOk": {"description": "Built-in feeling answer: the effort was just right."},
+  "memoFeelHard": "Tough",
+  "@memoFeelHard": {"description": "Built-in feeling answer: it was hard."},
   "memoJustNowLabel": "Just now",
   "@memoJustNowLabel": {"description": "Label before the card name in the memo module shown right after finishing a card (\"Just now · Squat\")."},
   "memoNotePlaceholder": "Add a note…",

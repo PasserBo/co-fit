@@ -29,7 +29,7 @@ class WorkoutHistoryPageView extends ConsumerWidget {
     final memoConfig = ref.watch(workoutMemoConfigProvider);
     final memoSummaries = {
       for (final memo in ref.watch(workoutMemoMapProvider).values)
-        memo.sessionId: ?memoSummaryText(memo, memoConfig),
+        memo.sessionId: ?memoSummaryText(context.l10n, memo, memoConfig),
     };
 
     return Scaffold(

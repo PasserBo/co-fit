@@ -859,6 +859,15 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get memoFeelEasy => '轻松';
+
+  @override
+  String get memoFeelOk => '刚好';
+
+  @override
+  String get memoFeelHard => '吃力';
+
+  @override
   String get memoJustNowLabel => '刚才';
 
   @override
@@ -1850,6 +1859,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String dailyGoalChoiceMinutes(int count) {
     return '$count 分鐘';
   }
+
+  @override
+  String get memoFeelEasy => '輕鬆';
+
+  @override
+  String get memoFeelOk => '剛好';
+
+  @override
+  String get memoFeelHard => '吃力';
 
   @override
   String get memoJustNowLabel => '剛才';

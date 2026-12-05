@@ -5,14 +5,19 @@ import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../domain/entity/workout_memo.dart';
 import '../../domain/entity/workout_memo_config.dart';
+import '../memo_feel_text.dart';
 
 /// memo 的一行摘要(「🙂 刚好 · 腿还酸」);没有内容返回 null。
-String? memoSummaryText(WorkoutMemo? memo, WorkoutMemoConfig config) {
+String? memoSummaryText(
+  AppLocalizations l10n,
+  WorkoutMemo? memo,
+  WorkoutMemoConfig config,
+) {
   if (memo == null || memo.isEmpty) {
     return null;
   }
   return [
-    if (memo.feel != null) config.feelText(memo.feel!),
+    if (memo.feel != null) memoFeelText(l10n, config, memo.feel!),
     if (memo.note != null) memo.note!,
   ].join(' · ');
 }
@@ -56,7 +61,7 @@ class MemoEditor extends StatelessWidget {
                 Expanded(
                   child: _FeelChip(
                     key: ValueKey('memo_feel_${option.key}'),
-                    text: config.feelText(option.key),
+                    text: memoFeelText(context.l10n, config, option.key),
                     selected: option.key == feel,
                     onTap: () =>
                         onFeelChanged(option.key == feel ? null : option.key),

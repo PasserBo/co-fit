@@ -3,12 +3,19 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../domain/entity/action_source.dart';
 import '../domain/entity/action_template_card.dart';
 import '../domain/entity/action_type.dart';
+import '../domain/official_card_name.dart';
 import 'action_template_repository.dart';
 
 class FirebaseActionTemplateRepository implements ActionTemplateRepository {
-  FirebaseActionTemplateRepository({FirebaseFirestore? firestore})
-    : _firestore = firestore ?? FirebaseFirestore.instance;
+  /// [languageTag] 给出当前界面语言的语言键(`AppLocale.tag` 的四种之一),
+  /// 每次读卡时取一次,官方卡的名字按它选。
+  FirebaseActionTemplateRepository({
+    required String Function() languageTag,
+    FirebaseFirestore? firestore,
+  }) : _languageTag = languageTag,
+       _firestore = firestore ?? FirebaseFirestore.instance;
 
+  final String Function() _languageTag;
   final FirebaseFirestore _firestore;
 
   @override
@@ -18,27 +25,41 @@ class FirebaseActionTemplateRepository implements ActionTemplateRepository {
       throw StateError('No card templates configured');
     }
 
-    return snapshot.docs.map(_toTemplateCard).toList(growable: false);
+    final languageTag = _languageTag();
+    return snapshot.docs
+        .map(
+          (doc) => cardFromData(doc.id, doc.data(), languageTag: languageTag),
+        )
+        .toList(growable: false);
   }
 
-  ActionTemplateCard _toTemplateCard(
-    QueryDocumentSnapshot<Map<String, dynamic>> doc,
-  ) {
-    final data = doc.data();
+  /// 一份 `card_templates` 文档 → 卡。不碰 Firestore,测试直接喂 map。
+  ///
+  /// 卡名按 [languageTag] 从 `names` 里取,规则见 [pickOfficialCardName];
+  /// `name`(简体中文)仍是必填:旧版 App 只认它,新版在 `names` 缺失时也靠它兜底。
+  static ActionTemplateCard cardFromData(
+    String id,
+    Map<String, dynamic> data, {
+    required String languageTag,
+  }) {
     final defaultDurationSecValue = data['defaultDurationSec'];
-    final rawType = _readRequiredString(data, 'type', doc.id);
+    final rawType = _readRequiredString(data, 'type', id);
 
     return ActionTemplateCard(
-      id: doc.id,
-      name: _readRequiredString(data, 'name', doc.id),
+      id: id,
+      name: pickOfficialCardName(
+        names: data['names'],
+        languageTag: languageTag,
+        legacyName: _readRequiredString(data, 'name', id),
+      ),
       type: ActionType.fromRaw(rawType),
       rawType: rawType,
       source: ActionSource.fromRaw(data['source'] as String?),
-      ablyActionId: _readRequiredString(data, 'ablyActionId', doc.id),
+      ablyActionId: _readRequiredString(data, 'ablyActionId', id),
       defaultDurationSec: _readRequiredInt(
         defaultDurationSecValue,
         fieldName: 'defaultDurationSec',
-        templateId: doc.id,
+        templateId: id,
       ),
       intensityBaseline: _readMap(data['intensityBaseline']),
       motionId: _readOptionalString(data['motionId']),
@@ -46,14 +67,14 @@ class FirebaseActionTemplateRepository implements ActionTemplateRepository {
     );
   }
 
-  String? _readOptionalString(Object? value) {
+  static String? _readOptionalString(Object? value) {
     if (value is String && value.trim().isNotEmpty) {
       return value.trim();
     }
     return null;
   }
 
-  int? _readOptionalInt(Object? value) {
+  static int? _readOptionalInt(Object? value) {
     if (value is int) {
       return value;
     }
@@ -63,7 +84,7 @@ class FirebaseActionTemplateRepository implements ActionTemplateRepository {
     return null;
   }
 
-  String _readRequiredString(
+  static String _readRequiredString(
     Map<String, dynamic> data,
     String fieldName,
     String templateId,
@@ -77,7 +98,7 @@ class FirebaseActionTemplateRepository implements ActionTemplateRepository {
     );
   }
 
-  int _readRequiredInt(
+  static int _readRequiredInt(
     Object? value, {
     required String fieldName,
     required String templateId,
@@ -93,7 +114,7 @@ class FirebaseActionTemplateRepository implements ActionTemplateRepository {
     );
   }
 
-  Map<String, dynamic> _readMap(Object? value) {
+  static Map<String, dynamic> _readMap(Object? value) {
     if (value is Map<String, dynamic>) {
       return value;
     }

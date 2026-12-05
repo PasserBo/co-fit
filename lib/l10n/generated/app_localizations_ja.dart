@@ -863,6 +863,15 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get memoFeelEasy => 'らく';
+
+  @override
+  String get memoFeelOk => 'ちょうどいい';
+
+  @override
+  String get memoFeelHard => 'きつい';
+
+  @override
   String get memoJustNowLabel => 'さっき';
 
   @override

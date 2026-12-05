@@ -271,6 +271,9 @@
   "dailyGoalChoiceMinutes": "{count} 分钟",
 
   "@_MEMO": {},
+  "memoFeelEasy": "轻松",
+  "memoFeelOk": "刚好",
+  "memoFeelHard": "吃力",
   "memoJustNowLabel": "刚才",
   "memoNotePlaceholder": "写一句…",
   "memoNoteTitle": "写一句",

@@ -13,3 +13,11 @@ final appLocalizationsProvider = Provider<AppLocalizations>((ref) {
     AppLocale.resolve(PlatformDispatcher.instance.locales),
   );
 });
+
+/// 没有 `BuildContext` 的地方取「数据里用的语言键」(`en` / `ja` / `zh-Hans` / `zh-Hant`,
+/// 见 [AppLocale.tag])——例如读官方卡时选哪种语言的名字。
+///
+/// 和 [appLocalizationsProvider] 一样,取的是**读取那一刻**的系统语言。
+final appLanguageTagProvider = Provider<String>((ref) {
+  return AppLocale.currentTag();
+});

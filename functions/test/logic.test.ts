@@ -6,6 +6,7 @@ import {
   isCoolingDown,
   isQuietHours,
   isStale,
+  languageOfDevice,
   parseConfig,
   parseSettings,
   sharedRoomsByRecipient,
@@ -136,6 +137,67 @@ describe('buildNotificationText', () => {
   });
   it('没有昵称时用兜底称呼', () => {
     expect(buildNotificationText(DEFAULT_CONFIG, '早起组', '  ').body).toContain('伙伴 TA 开始');
+  });
+});
+
+describe('推送按接收者设备的语言(add-i18n)', () => {
+  it('设备的语言:没有语言信息的旧版 = 简体中文;不认识的语言 = 英文', () => {
+    expect(languageOfDevice(undefined)).toBe('zh-Hans');
+    expect(languageOfDevice('')).toBe('zh-Hans');
+    expect(languageOfDevice(42)).toBe('zh-Hans');
+    expect(languageOfDevice('zh-Hans')).toBe('zh-Hans');
+    expect(languageOfDevice('zh-Hant')).toBe('zh-Hant');
+    expect(languageOfDevice('ja')).toBe('ja');
+    expect(languageOfDevice('en')).toBe('en');
+    expect(languageOfDevice('ko')).toBe('en');
+  });
+
+  it('四种语言的默认文案;房间名与昵称保持原文', () => {
+    const text = (language: string) =>
+      buildNotificationText(DEFAULT_CONFIG, '早起组', '小林', language);
+    expect(text('zh-Hans').body).toBe('你的「早起组」运动伙伴 小林 开始运动了!');
+    expect(text('zh-Hant').body).toBe('你的「早起组」運動夥伴 小林 開始運動了!');
+    expect(text('en').body).toBe('小林 just started a workout in “早起组”!');
+    expect(text('ja').body).toBe('小林が「早起组」で運動を始めました!');
+    for (const language of ['zh-Hans', 'zh-Hant', 'en', 'ja']) {
+      expect(text(language).title).toBe('早起组');
+    }
+  });
+
+  it('没有昵称时各语言用自己的兜底称呼', () => {
+    const body = (language: string) =>
+      buildNotificationText(DEFAULT_CONFIG, 'Morning', null, language).body;
+    expect(body('en')).toBe('A friend just started a workout in “Morning”!');
+    expect(body('ja')).toBe('友だちが「Morning」で運動を始めました!');
+    expect(body('zh-Hant')).toContain('夥伴 TA 開始');
+  });
+
+  it('配置里的 texts 按语言覆盖,没写的字段与没写的语言用内置默认', () => {
+    const config = parseConfig(
+      JSON.stringify({
+        body: '{nickname} 动起来了',
+        texts: { en: { body: '{nickname} is moving in {room}' }, ja: 'oops', ko: { body: '{nickname} 시작' } },
+      }),
+    );
+    // 顶层字段只管简体中文(和没有语言信息的旧版)
+    expect(buildNotificationText(config, 'R', 'N', 'zh-Hans').body).toBe('N 动起来了');
+    expect(buildNotificationText(config, 'R', 'N').body).toBe('N 动起来了');
+    expect(buildNotificationText(config, 'R', 'N', 'en').body).toBe('N is moving in R');
+    expect(buildNotificationText(config, 'R', null, 'en').body).toBe('A friend is moving in R');
+    // 形状不对的条目忽略 → 内置日文
+    expect(buildNotificationText(config, 'R', 'N', 'ja').body).toBe('Nが「R」で運動を始めました!');
+    // 配置里新增的语言:设备报这种语言时用它
+    expect(languageOfDevice('ko', config.texts)).toBe('ko');
+    expect(buildNotificationText(config, 'R', 'N', 'ko').body).toBe('N 시작');
+    expect(buildNotificationText(config, 'R', 'N', 'ko').title).toBe('R');
+  });
+
+  it('只改了简体中文的旧配置:其他语言不受影响', () => {
+    const config = parseConfig(JSON.stringify({ body: '{nickname} 动起来了', fallbackNickname: '有人' }));
+    expect(buildNotificationText(config, 'R', null, 'zh-Hans').body).toBe('有人 动起来了');
+    expect(buildNotificationText(config, 'R', null, 'en').body).toBe(
+      'A friend just started a workout in “R”!',
+    );
   });
 });
 

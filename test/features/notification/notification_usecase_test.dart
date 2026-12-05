@@ -66,6 +66,7 @@ class FakeGateway implements PushMessagingGateway {
 class FakeDevices implements PushDeviceRepository {
   final registered = <String>{};
   final offsets = <String, int>{};
+  final locales = <String, String>{};
   final log = <String>[];
   Object? unregisterError;
 
@@ -77,10 +78,12 @@ class FakeDevices implements PushDeviceRepository {
     required String userId,
     required String token,
     required int utcOffsetMinutes,
+    required String locale,
   }) async {
     log.add('register $userId $token $utcOffsetMinutes');
     registered.add(token);
     offsets[token] = utcOffsetMinutes;
+    locales[token] = locale;
   }
 
   @override
@@ -273,6 +276,29 @@ void main() {
         now: () => now,
       ).execute(userId: 'u');
       expect(devices.offsets['tok-1'], now.timeZoneOffset.inMinutes);
+    });
+
+    test('登记时带上界面语言(服务端按它选推送的语言)', () async {
+      final gateway = FakeGateway(status: PushPermissionStatus.authorized);
+      final devices = FakeDevices();
+      await SyncPushDeviceUsecase(
+        gateway,
+        devices,
+        languageTag: () => 'ja',
+      ).execute(userId: 'u');
+      expect(devices.locales['tok-1'], 'ja');
+    });
+
+    test('不指定时用设备此刻的语言,一定是支持的四种之一', () async {
+      final gateway = FakeGateway(status: PushPermissionStatus.authorized);
+      final devices = FakeDevices();
+      await SyncPushDeviceUsecase(gateway, devices).execute(userId: 'u');
+      expect([
+        'en',
+        'ja',
+        'zh-Hans',
+        'zh-Hant',
+      ], contains(devices.locales['tok-1']));
     });
 
     test('token 刷新时登记新 token', () async {

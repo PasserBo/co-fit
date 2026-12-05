@@ -21,11 +21,13 @@ class FirebasePushDeviceRepository implements PushDeviceRepository {
     required String userId,
     required String token,
     required int utcOffsetMinutes,
+    required String locale,
   }) {
     return _doc(userId, token).set({
       'token': token,
       'platform': 'ios',
       'utcOffsetMinutes': utcOffsetMinutes,
+      'locale': locale,
       'updatedAt': FieldValue.serverTimestamp(),
     });
   }

@@ -51,6 +51,11 @@ abstract final class AppLocale {
     return resolved.languageCode;
   }
 
+  /// 设备此刻的语言键(系统语言偏好按 [resolve] 落到支持的语言后的 [tag])。
+  /// 没有 `BuildContext` 的地方用:设备登记、读官方卡时选名字。
+  static String currentTag() =>
+      tag(resolve(PlatformDispatcher.instance.locales));
+
   static Locale? _match(Locale locale) {
     switch (locale.languageCode) {
       case 'en':

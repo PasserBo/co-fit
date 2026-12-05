@@ -72,6 +72,25 @@ describe('devices', () => {
       setDoc(doc(lin(), `users/lin/devices/${token}`), { ...valid, utcOffsetMinutes: '540' }),
     );
   });
+  it('可以带界面语言,太长或类型不对不行(add-i18n)', async () => {
+    for (const locale of ['en', 'ja', 'zh-Hans', 'zh-Hant']) {
+      await assertSucceeds(
+        setDoc(doc(lin(), `users/lin/devices/${token}`), { ...valid, locale }),
+      );
+    }
+    await assertSucceeds(
+      setDoc(doc(lin(), `users/lin/devices/${token}`), {
+        ...valid,
+        utcOffsetMinutes: 540,
+        locale: 'ja',
+      }),
+    );
+    await assertFails(setDoc(doc(lin(), `users/lin/devices/${token}`), { ...valid, locale: 5 }));
+    await assertFails(setDoc(doc(lin(), `users/lin/devices/${token}`), { ...valid, locale: '' }));
+    await assertFails(
+      setDoc(doc(lin(), `users/lin/devices/${token}`), { ...valid, locale: 'x'.repeat(17) }),
+    );
+  });
   it('token 必须等于文档 id,不能多字段', async () => {
     await assertFails(setDoc(doc(lin(), 'users/lin/devices/other'), valid));
     await assertFails(setDoc(doc(lin(), `users/lin/devices/${token}`), { ...valid, extra: 1 }));

@@ -159,21 +159,16 @@ Feedback we are looking for: whether the demo room explains how the app works, h
 
 **What to Test**(每个 build 可改;只写一个账号就能测完的步骤,Beta 审核员只有演示账号):
 ```
-v1.0.0 (7)
-本次是上线前的修复版:账号删除、离开 / 被移出房间、离线与弱网、App 在后台时完成运动等情况下的问题。AI 教练暂时关闭。
+v1.0.0 (8)
+本次新增:多语言(英文 / 日文 / 简体中文 / 繁体中文,跟随系统语言;房间、邀请相关的部分文字暂时仍是中文)、屏蔽用户、40 张「运动零食」官方卡(每张都有专属动作,卡面是小人的动作定格)、牌库按场景筛选、新用户的默认牌组。AI 教练暂时关闭。
 1. 首次打开:在演示房间里打出一张卡,看小人做动作;倒计时结束后点「登录,把好友叫进来」(也可以右上「跳过」)
-2. 用邮箱或 Apple 登录;新账号会先起名
-3. 「我的 → 发现公开房间」:搜索并加入一个公开房间;进房后会先询问是否打开通知
-4. 「我的 → 新建房间」:分别建一个「公开」和一个「仅邀请」的房间;「仅邀请」的房间不应出现在「发现公开房间」里。在房间「⋯ → 编辑房间信息」里改名,名字最多 30 个字
-5. 房间下半部分「今日面板」:今日进度、今日推荐;点自己的小人收起 / 展开
-6. 上滑一张卡开始运动,倒计时走完后今日进度加一,面板最上方出现「刚才这张」可以记一句感受
-7. 开始一张短卡后锁屏,等倒计时时间过去再打开 App:应立刻记为完成,运动历史里的完成时间是倒计时结束的时间(不是打开 App 的时间)
-8. 开始一张卡后切到「牌库」或「我的」,等它结束再回到房间:完成的庆祝在回来时才播放
-9. 开着飞行模式打开 App:已加入的房间仍然显示;运动结束后今日进度也照常增加,联网后记录同步
-10. 加入多个房间后,在「我的 → 我的房间」退出排在前面的一个:回到房间页,顶部房间名和显示的房间一致
-11. 退出登录再登录另一个账号:不应再收到前一个账号的推送
-12. 「我的」页底部「删除账号」:Apple 账号直接走通;邮箱账号请在刚登录后立即删除(登录超过几分钟会提示先重新登录)。删除后数据清空、回到登录页,不应停在转圈
-有第二台设备的话可以额外试:A 是房主,把 B 移出房间;B 之后再出牌或把 App 切回前台,A 的房间里都不应再出现 B。
+2. 用邮箱或 Apple 登录;新账号会先起名,之后手牌是默认牌组「随手动一动」
+3. 把系统语言切到英文 / 日文 / 繁体中文再打开 App:界面跟着切换,其他语言显示英文;留意文字有没有被截断或溢出
+4. 「牌库」:每张卡的卡面是小人做这个动作的样子,时长显示正确(45 秒的卡不会写成 1 分钟);用顶部的场景标签(安静 / 工位 / 不出汗 / 床上·沙发 / 走动)筛选,多选时只显示同时符合的卡
+5. 上滑一张卡开始运动:小人做的动作和卡面一致;倒计时走完后今日进度加一,面板最上方「刚才这张」可以记一句感受
+6. 「我的 → 发现公开房间」搜索并加入一个房间;「我的 → 新建房间」建一个公开房间
+7. 「我的」页底部「删除账号」:Apple 账号直接走通;邮箱账号请在刚登录后立即删除
+有第二个账号的话可以额外试屏蔽:在同一个房间里,右上「⋯ → 房间成员」点对方 →「屏蔽」。对方的小人、昵称、状态立即消失,人数也不再算上对方;双方不再收到关于对方的推送。「我的 → 已屏蔽的用户」可以解除。
 已知问题:没装 App 的人点邀请链接不会跳 App Store(本期无 Universal Links);形象自定义尚未开放。
 ```
 
@@ -186,10 +181,10 @@ v1.0.0 (7)
 | 演示账号 | `review.cofit@example.com` / 密码见 `keys/review_account.json`(§3.3) |
 | 备注 | 见下 |
 
-> ⚠️ 备注第 6 步里移出成员的路径、第 6a 步(屏蔽)只对包含 `add-block-user` 的 build(预计 1.0.0 (8) 起)成立。`scripts/testflight_external.rb` 会用这段备注覆盖 Beta 审核备注——给更早的 build 再跑脚本之前,先把这两处改回去。
+> ⚠️ 备注第 6 步里移出成员的路径、第 6a 步(屏蔽)只对包含 `add-block-user` 的 build(1.0.0 (8) 起)成立。`scripts/testflight_external.rb` 会用这段备注覆盖 Beta 审核备注——给更早的 build 再跑脚本之前,先把这两处改回去。
 
 ```
-CoFit is a social fitness app: friends appear as avatars in a shared "virtual gym" room and see each other's live workout status. Users start a workout by playing an exercise card from their hand. The UI is in Simplified Chinese.
+CoFit is a social fitness app: friends appear as avatars in a shared "virtual gym" room and see each other's live workout status. Users start a workout by playing an exercise card from their hand. The UI follows the device language (English, Japanese, Simplified Chinese, Traditional Chinese; other languages fall back to English). Some room and invite screens are still in Simplified Chinese only. Below, on-screen labels are given as the Chinese text followed by the English label in parentheses.
 
 How to test:
 1. On first launch a demo room opens before sign-in (no network or account needed). Tap the cards at the bottom, then swipe up the center card to start a short 10-second demo workout. Tap "跳过" (Skip, top right) or the button "登录,把好友叫进来" (Sign in) to continue. The demo is shown only once per install.
@@ -272,7 +267,7 @@ CoFit 是一座「虚拟健身房」。
 
 ### 5.4 审核易踩点自查
 
-- [ ] 1.2 UGC:举报 ✅、移出成员 ✅、隐私政策里有联系方式 ✅;**屏蔽用户**:从包含 `add-block-user` 的 build(预计 1.0.0 (8))起有,路径见 §4.2 备注第 6a 步;更早的 build 仍靠退出房间 / 房主移出。提交前确认:举报 24 小时内有人看(`node scripts/list_safety_records.js`);条款里有零容忍与屏蔽的说明;登录页「登录即表示同意」的被动写法是否要改成明确的同意动作(有被拒先例,未定)。
+- [ ] 1.2 UGC:举报 ✅、移出成员 ✅、隐私政策里有联系方式 ✅;**屏蔽用户**:从包含 `add-block-user` 的 build(1.0.0 (8))起有,路径见 §4.2 备注第 6a 步;更早的 build 仍靠退出房间 / 房主移出。提交前确认:举报 24 小时内有人看(`node scripts/list_safety_records.js`);条款里有零容忍与屏蔽的说明;登录页「登录即表示同意」的被动写法是否要改成明确的同意动作(有被拒先例,未定)。
 - [ ] 2.1 无占位 UI:「形象定制即将上线」已移除;再全局 grep 一遍「即将上线 / coming soon / TODO」文案。
 - [ ] 4.8 第三方登录:有 Google 登录就必须有 Sign in with Apple ✅。
 - [ ] 5.1.1(v) 账号删除 ✅(App 内可直接删,不是只给链接)。

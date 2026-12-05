@@ -1,7 +1,7 @@
 # Tasks: add-card-tags
 
 ## Now
-2026-12-06(第二轮):用户决定这批改动进首发、器械卡不下架。8 张草稿已转正(官方卡 40 张),App 已读取标签,牌库筛选、卡面图标、详情标签、四语文案都已写好并通过测试;**未提交**。下一步在用户:过目 40 张卡的标注与新卡的名字(T6)、看一眼筛选条与卡面(T14)、提交推送(T9)。今日推荐按标签选卡(T12)不在首发范围。
+2026-12-06(第三轮):已提交(`f2eeb09`)并推送 main,线上官方卡已是 40 张(带标签与专属动作)。App 侧的筛选、卡面图标、详情标签在这个提交里,等下一个 TestFlight 包。下一步在用户:过目 40 张卡的标注与新卡的名字(T6,有意见改 JSON 再推)、真机看一眼筛选条与卡面(T14)、母语者校对(T9b);是否清掉线上那张旧文档 `tpl_strength_basic_01` 由用户决定。今日推荐按标签选卡(T12)不在首发范围。
 
 ## M1 · 数据与检查
 - [x] T1 定词表与判定标准(`quiet` / `desk` / `no_sweat` / `bed` / `walk`),写进 `docs/default_card_templates.md` §2b — owner: agent · verify: 文档里每个标签有「算 / 不算」的判断规则和例子 · done 2026-12-06
@@ -16,7 +16,8 @@
   - evidence: 16 条全过(转正前);转正后同一文件随全量测试再跑,见 T13
 - [x] T8 决定新卡是等专属动作做好再上架(默认),还是先用通用动画上架 — owner: me · done 2026-12-06
   - evidence: 用户决定进首发;专属动作当天做好(`complete-motion-clips`),8 张按默认条件转正,单测里的张数改为 40
-- [ ] T9 提交并推送 main;`gh run list --workflow=deploy-card-templates.yml` 确认 success(线上 40 个文档:32 张旧卡各多 `tags`、其中 20 张多 `motionId`,新增 8 张;已发布的 App 不读 `tags`,不认识的动作退回通用动画)— owner: me · after: T6
+- [x] T9 提交并推送 main;`gh run list --workflow=deploy-card-templates.yml` 确认 success — owner: agent(用户 2026-12-06 让提交并推送;T6 的过目没有先做,有不同意见改 JSON 再推一次即可)· done 2026-12-06
+  - evidence: 提交 `f2eeb09`;Deploy Card Templates 成功:`done: 8 created, 32 updated, 0 deleted, 40 in JSON, 33 were online`;Docs 发布成功。线上还留着一张不在清单里的旧文档 `tpl_strength_basic_01`(脚本默认保留,要删需手动触发该工作流并打开 prune)
 - [ ] T9b 日文、繁中、英文的新卡名与标签名请母语者校对(与 `add-i18n` 的校对一起)— owner: me
 
 ## M3 · 用上标签(2026-12-06 起进首发)

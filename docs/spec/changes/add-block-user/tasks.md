@@ -11,10 +11,13 @@
   - evidence: 用户「按推荐开工」;proposal Decisions 2026-12-05 第三条
 - [ ] T2 用户读一遍行为规格 [specs/room-safety/spec.md](specs/room-safety/spec.md) — owner: me · verify: 用户说可以(或指出要改的)
 
+2026-12-05 补(上线规划的会话记):用户说「推送吧」,`006cc43` 已随 main 推送——**规则已部署(T4 完成);条款与隐私政策的改动已随文档发布公开,但 T19 的条款文字用户还没有逐句确认**;`deploy-functions.yml` run 47526236808 仍因缺权限失败,服务端过滤当时没上线,随后用户说「部署吧」,已本机部署(T17 完成)。上面「下一步」里「确认规则 diff」「推送」两步已完成。
+
 ## M1 · 数据与规则
 - [x] T3 `firestore.rules` 加 `users/{uid}/blocks/{blockedUid}` 一段(design §2),`functions/test/rules.emu.test.ts` 加用例 — owner: agent · verify: `cd functions && npm run test:emu`(要 Java)· done 2026-12-05
   - evidence: `rules.emu.test.ts`「blocks(屏蔽名单)」6 条(本人建 / 读 / 列 / 删;带房间与空房间;别人含被屏蔽者不可读写;不能屏蔽自己;字段与文档 id 不一致、多字段、非服务端时间被拒;不可改)+ 账号删除清理列表加了 `blocks`;`NODENV_VERSION=20.12.0 npm run test:emu` 33 条通过
-- [ ] T4 把 T3 的规则 diff 贴给用户确认,确认后才推送 main(CI 自动部署)。`add-i18n` 的 T11 也要改规则(设备登记加语言),两处合成一次确认 — owner: me · after: T3 · verify: 用户说可以;推送后 `gh run list --workflow=deploy-rules.yml` 显示 success
+- [x] T4 把 T3 的规则 diff 贴给用户确认,确认后才推送 main(CI 自动部署)。`add-i18n` 的 T11 也要改规则(设备登记加语言),两处合成一次确认 — owner: me · after: T3 · verify: 用户说可以;推送后 `gh run list --workflow=deploy-rules.yml` 显示 success · done 2026-12-05
+  - evidence: 2026-12-05 在上线规划的会话里把屏蔽名单一段贴给用户,用户回「推送吧」;推送 main(`4508877`)后 `deploy-rules.yml` run 47526236858 success(和 `add-i18n` 的 devices `locale` 一段一起部署)
   - 2026-12-05: diff 就是 design.md §2 那一段(新增 15 行,`rooms`、`reports` 等其余部分一行没动);`git diff firestore.rules` 可看
 - [x] T5 `FirebaseUserDataEraser._subcollections` 加 `'blocks'` — owner: agent · verify: 规则模拟器测试里「本人可以 list 每个子集合并删掉列出的文档」包含 `blocks` · done 2026-12-05
   - evidence: `firebase_user_data_eraser.dart`;`rules.emu.test.ts` 的清理列表;`fvm flutter test test/features/profile` 通过(Dart 侧的清理是假对象,没有列表可测)
@@ -45,7 +48,8 @@
 ## M4 · 服务端
 - [x] T16 `functions/src/partner_start/`:发起人屏蔽的接收者不发;接收者屏蔽了发起人不发,且判断在占用推送间隔之前 — owner: agent · verify: `npm test`;`npm run test:emu` · done 2026-12-05
   - evidence: `logic.test.ts`「withoutBlockedRecipients」2 条(共 24 条通过);`handler.emu.test.ts` 新增 2 条(接收者屏蔽了发起人:不发且不占间隔、别人照发;发起人屏蔽了接收者:不发);`npm run build` 通过
-- [ ] T17 部署 Functions:CI 权限修好了就随 push main 自动部署并看 `gh run list --workflow=deploy-functions.yml`;没修好就照 `add-partner-start-push` T24 的方式本机部署。旧版 App 不受影响(没有名单时过滤是空操作),可以先于客户端上线 — owner: me · after: T16 · verify: Firebase console → Functions 里 `partnerStartPush` 的更新时间是当天
+- [x] T17 部署 Functions:CI 权限修好了就随 push main 自动部署并看 `gh run list --workflow=deploy-functions.yml`;没修好就照 `add-partner-start-push` T24 的方式本机部署。旧版 App 不受影响(没有名单时过滤是空操作),可以先于客户端上线 — owner: me · after: T16 · verify: Firebase console → Functions 里 `partnerStartPush` 的更新时间是当天 · done 2026-12-05
+  - evidence(上线规划的会话记): 2026-12-05 用户说「部署吧」,本机 `firebase deploy --only functions`(源码 = main `4508877`)→ `partnerStartPush(us-central1)` Successful update operation(nodejs22, v2);CI 的 run 47526236808 仍因缺权限失败。没有在 console 里看更新时间,以部署命令的输出为准;屏蔽后不收推送没有在真机上验证(T24)
 
 ## M5 · 合规与文档
 - [x] T18 `scripts/list_safety_records.js`:列出最近 N 天的举报、按被屏蔽者汇总的屏蔽人数(达到 `--min-blockers` 的标出来)— owner: agent · verify: 在模拟器或线上跑一次 · done 2026-12-05

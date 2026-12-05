@@ -147,6 +147,7 @@ describe('账号删除的清理(FirebaseUserDataEraser:逐个子集合 list → 
     'settings',
     'workout_starts',
     'notification_state',
+    'blocks',
   ];
 
   it('本人可以 list 每个子集合并删掉列出的文档', async () => {
@@ -167,6 +168,63 @@ describe('账号删除的清理(FirebaseUserDataEraser:逐个子集合 list → 
   it('别人不能 list 推送设备与开始信号', async () => {
     await assertFails(getDocs(collection(zhou(), 'users/lin/devices')));
     await assertFails(getDocs(collection(zhou(), 'users/lin/workout_starts')));
+  });
+});
+
+describe('blocks(屏蔽名单,change add-block-user)', () => {
+  const valid = { blockedUid: 'zhou', createdAt: serverTimestamp() };
+
+  it('本人可以屏蔽、读取、列出、解除', async () => {
+    await assertSucceeds(setDoc(doc(lin(), 'users/lin/blocks/zhou'), valid));
+    await assertSucceeds(getDoc(doc(lin(), 'users/lin/blocks/zhou')));
+    await assertSucceeds(getDocs(collection(lin(), 'users/lin/blocks')));
+    await assertSucceeds(deleteDoc(doc(lin(), 'users/lin/blocks/zhou')));
+  });
+  it('可以带屏蔽发生的房间,空字符串不行', async () => {
+    await assertSucceeds(
+      setDoc(doc(lin(), 'users/lin/blocks/zhou'), { ...valid, roomId: 'r1' }),
+    );
+    await assertFails(setDoc(doc(lin(), 'users/lin/blocks/chen'), {
+      blockedUid: 'chen',
+      createdAt: serverTimestamp(),
+      roomId: '',
+    }));
+  });
+  it('别人不可读写,包括被屏蔽的人', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'users/lin/blocks/zhou'), { blockedUid: 'zhou' });
+    });
+    await assertFails(getDoc(doc(zhou(), 'users/lin/blocks/zhou')));
+    await assertFails(getDocs(collection(zhou(), 'users/lin/blocks')));
+    await assertFails(deleteDoc(doc(zhou(), 'users/lin/blocks/zhou')));
+    await assertFails(setDoc(doc(zhou(), 'users/lin/blocks/chen'), {
+      blockedUid: 'chen',
+      createdAt: serverTimestamp(),
+    }));
+  });
+  it('不能屏蔽自己', async () => {
+    await assertFails(setDoc(doc(lin(), 'users/lin/blocks/lin'), {
+      blockedUid: 'lin',
+      createdAt: serverTimestamp(),
+    }));
+  });
+  it('字段必须和文档 id 一致,不能多字段,时间必须是服务端时间', async () => {
+    await assertFails(setDoc(doc(lin(), 'users/lin/blocks/zhou'), {
+      blockedUid: 'chen',
+      createdAt: serverTimestamp(),
+    }));
+    await assertFails(setDoc(doc(lin(), 'users/lin/blocks/zhou'), { ...valid, nickname: 'x' }));
+    await assertFails(setDoc(doc(lin(), 'users/lin/blocks/zhou'), {
+      blockedUid: 'zhou',
+      createdAt: Timestamp.fromMillis(0),
+    }));
+    await assertFails(setDoc(doc(lin(), 'users/lin/blocks/zhou'), { blockedUid: 'zhou' }));
+  });
+  it('建了之后不能改', async () => {
+    await assertSucceeds(setDoc(doc(lin(), 'users/lin/blocks/zhou'), valid));
+    await assertFails(
+      setDoc(doc(lin(), 'users/lin/blocks/zhou'), { ...valid, roomId: 'r1' }),
+    );
   });
 });
 

@@ -114,6 +114,23 @@ export function sharedRoomsByRecipient(
 }
 
 /**
+ * 去掉发起人屏蔽了的接收者(change add-block-user):屏蔽是「推送双向断开」,
+ * 我屏蔽了谁,我开始运动也不通知谁。反方向(接收者屏蔽了发起人)在 handler 里
+ * 逐个接收者判断。
+ */
+export function withoutBlockedRecipients<T>(
+  recipients: Map<string, T>,
+  blockedBySender: ReadonlySet<string>,
+): Map<string, T> {
+  if (blockedBySender.size === 0) return recipients;
+  const result = new Map<string, T>();
+  for (const [recipientId, value] of recipients) {
+    if (!blockedBySender.has(recipientId)) result.set(recipientId, value);
+  }
+  return result;
+}
+
+/**
  * 推送里写哪个房间:出牌的房间优先;它不是共同房间或被静音时,
  * 用其余未静音的共同房间里按名称排第一个的。全部静音返回 null(不推)。
  */

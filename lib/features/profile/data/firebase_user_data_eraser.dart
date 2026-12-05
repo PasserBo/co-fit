@@ -21,6 +21,8 @@ class FirebaseUserDataEraser {
     'settings',
     'workout_starts',
     'notification_state',
+    // 屏蔽名单(add-block-user)
+    'blocks',
   ];
 
   Future<void> eraseUserData({required String userId}) async {

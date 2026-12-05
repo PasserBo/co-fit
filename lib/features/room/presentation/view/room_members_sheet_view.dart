@@ -1,24 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../../../core/widget/cofit_confirm_sheet.dart';
 import '../../../../firestore/ably_state_machine.dart';
 import '../../../auth/presentation/user_bootstrap_provider.dart';
 import '../../../avatar/presentation/idle_avatar_figure.dart';
+import '../../../block/domain/block_filter.dart';
+import '../../../block/presentation/view/block_confirm_sheet_view.dart';
+import '../../../block/presentation/view/blocked_users_page_view.dart';
+import '../../../block/provider/block_providers.dart';
+import '../../../block/usecase/block_user_usecase.dart';
 import '../../domain/entity/room_info_entity.dart';
 import '../../domain/entity/room_presence_member.dart';
 import '../../provider/member_nickname_provider.dart';
 import '../../provider/room_info_provider.dart';
 import '../join_room_provider.dart';
 import '../room_browser_provider.dart';
+import '../widget/room_member_actions_sheet.dart';
 import '../widget/room_scene.dart';
+import 'report_sheet_view.dart';
 
 /// 成员管理 sheet(stub 协议:无定稿设计,功能优先;UGC 合规必需)。
 /// 成员列表 = Firestore `members`(memberIds)∪ presence 在线成员;
-/// 所有成员可查看(只读);仅房主可「移出」非房主成员(二次确认);
-/// 被移出者靠懒清理感知。
+/// 点别人的行出操作面板:任何成员都能「屏蔽」「举报」,房主另有「移出」
+/// (二次确认);被移出者靠懒清理感知。
+/// 被自己屏蔽的成员不出现在列表和顶部人数里,末尾用一行说明有几位
+/// (change add-block-user)。
 class RoomMembersSheetView extends ConsumerStatefulWidget {
   const RoomMembersSheetView({
     required this.roomId,
@@ -58,7 +68,71 @@ class _RoomMembersSheetViewState extends ConsumerState<RoomMembersSheetView> {
 
   /// 操作反馈走 sheet 内联(SnackBar 会被本 sheet 挡住)。
   String? _errorMessage;
+  String? _noticeMessage;
   String? _removingUserId;
+
+  /// 点一位成员:屏蔽 / 举报 /(房主)移出。
+  Future<void> _openMemberActions({
+    required String memberUserId,
+    required String displayName,
+    required bool canRemove,
+    required bool memberIsOwner,
+    required bool viewerIsOwner,
+    required String roomName,
+  }) async {
+    final action = await RoomMemberActionsSheet.show(
+      context,
+      memberName: displayName,
+      canRemove: canRemove,
+    );
+    if (action == null || !mounted) {
+      return;
+    }
+    switch (action) {
+      case RoomMemberAction.block:
+        final notDone = await BlockConfirmSheetView.show(
+          context,
+          viewerId: viewerId,
+          targetUserId: memberUserId,
+          targetName: displayName,
+          roomId: roomId,
+          viewerIsRoomOwner: viewerIsOwner,
+          targetIsRoomOwner: memberIsOwner,
+        );
+        if (notDone == null || !mounted) {
+          return;
+        }
+        final l10n = context.l10n;
+        setState(() {
+          // 屏蔽已成功(那一行会自己消失);后续步骤没成的要说清楚。
+          _errorMessage = notDone.contains(BlockFollowUp.removal)
+              ? l10n.blockRemovalFailed
+              : notDone.contains(BlockFollowUp.report)
+              ? l10n.blockReportFailed
+              : null;
+          _noticeMessage = notDone.isEmpty ? l10n.blockDone(displayName) : null;
+        });
+      case RoomMemberAction.report:
+        final submitted = await ReportSheetView.show(
+          context,
+          roomId: roomId,
+          roomName: roomName,
+          reporterId: viewerId,
+          initialTargetUserId: memberUserId,
+        );
+        if (submitted == true && mounted) {
+          setState(() {
+            _errorMessage = null;
+            _noticeMessage = context.l10n.blockReportReceived;
+          });
+        }
+      case RoomMemberAction.remove:
+        await _confirmAndRemove(
+          memberUserId: memberUserId,
+          displayName: displayName,
+        );
+    }
+  }
 
   Future<void> _confirmAndRemove({
     required String memberUserId,
@@ -77,6 +151,7 @@ class _RoomMembersSheetViewState extends ConsumerState<RoomMembersSheetView> {
     }
     setState(() {
       _errorMessage = null;
+      _noticeMessage = null;
       _removingUserId = memberUserId;
     });
     try {
@@ -109,7 +184,29 @@ class _RoomMembersSheetViewState extends ConsumerState<RoomMembersSheetView> {
     final presenceByUid = {for (final m in presence) m.userId: m};
     final isViewerOwner = roomInfo?.ownerId == viewerId;
 
-    final ids = roomMemberIdsOf(roomInfo, presence);
+    // 屏蔽过滤:名单里的人不进列表、不进人数;名单还没读到时只显示自己。
+    final blockedIds = ref.watch(blockedUserIdsProvider);
+    final allIds = roomMemberIdsOf(roomInfo, presence);
+    final split = blockedIds == null
+        ? (
+            visible: [
+              for (final id in allIds)
+                if (id == viewerId) id,
+            ],
+            blocked: const <String>[],
+          )
+        : splitBlocked(allIds, blockedIds, selfUserId: viewerId);
+    final ids = split.visible;
+    final onlineCount = visibleToViewer(
+      presence,
+      blockedIds,
+      (m) => m.userId,
+      selfUserId: viewerId,
+    ).length;
+    final hiddenCount = split.blocked.length;
+    final roomName = roomInfo?.name.isNotEmpty == true
+        ? roomInfo!.name
+        : roomId;
 
     return SafeArea(
       child: Padding(
@@ -127,7 +224,7 @@ class _RoomMembersSheetViewState extends ConsumerState<RoomMembersSheetView> {
             ),
             const SizedBox(height: CoFitDimens.spacingXs),
             Text(
-              '${ids.length} 名成员 · ${presence.length} 人在线',
+              '${ids.length} 名成员 · $onlineCount 人在线',
               textAlign: TextAlign.center,
               style: textTheme.labelSmall?.copyWith(color: colors.textTertiary),
             ),
@@ -141,42 +238,110 @@ class _RoomMembersSheetViewState extends ConsumerState<RoomMembersSheetView> {
               Flexible(
                 child: ListView.separated(
                   shrinkWrap: true,
-                  itemCount: ids.length,
+                  itemCount: ids.length + (hiddenCount > 0 ? 1 : 0),
                   separatorBuilder: (_, _) => Divider(
                     height: CoFitDimens.borderWidthHairline,
                     color: colors.borderSubtle,
                   ),
                   itemBuilder: (context, index) {
+                    if (index >= ids.length) {
+                      return _BlockedMembersRow(
+                        count: hiddenCount,
+                        onTap: () => BlockedUsersPageView.push(
+                          context,
+                          userId: viewerId,
+                        ),
+                      );
+                    }
                     final uid = ids[index];
                     final presenceMember = presenceByUid[uid];
+                    final memberIsOwner = uid == roomInfo?.ownerId;
+                    final canRemove =
+                        isViewerOwner && uid != viewerId && !memberIsOwner;
                     return _MemberRow(
                       uid: uid,
                       isSelf: uid == viewerId,
-                      isOwner: uid == roomInfo?.ownerId,
+                      isOwner: memberIsOwner,
                       presenceMember: presenceMember,
-                      canRemove:
-                          isViewerOwner &&
-                          uid != viewerId &&
-                          uid != roomInfo?.ownerId,
                       isRemoving: _removingUserId == uid,
-                      onRemove: (name) => _confirmAndRemove(
-                        memberUserId: uid,
-                        displayName: name,
-                      ),
+                      onTap: uid == viewerId
+                          ? null
+                          : (name) => _openMemberActions(
+                              memberUserId: uid,
+                              displayName: name,
+                              canRemove: canRemove,
+                              memberIsOwner: memberIsOwner,
+                              viewerIsOwner: isViewerOwner,
+                              roomName: roomName,
+                            ),
                     );
                   },
                 ),
               ),
-            if (_errorMessage != null) ...[
+            if (_errorMessage != null || _noticeMessage != null) ...[
               const SizedBox(height: CoFitDimens.spacingSm),
               Text(
-                _errorMessage!,
+                _errorMessage ?? _noticeMessage!,
                 textAlign: TextAlign.center,
                 style: textTheme.labelSmall?.copyWith(
-                  color: colors.statusDanger,
+                  color: _errorMessage != null
+                      ? colors.statusDanger
+                      : colors.textTertiary,
                 ),
               ),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 成员表末尾的一行:这个房间里有几位已屏蔽的用户(不显示昵称),点了去名单。
+class _BlockedMembersRow extends StatelessWidget {
+  const _BlockedMembersRow({required this.count, required this.onTap});
+
+  final int count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<CoFitColors>()!;
+    final textTheme = Theme.of(context).textTheme;
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          minHeight: CoFitDimens.sizeMinTapTarget,
+        ),
+        child: Row(
+          spacing: CoFitDimens.spacingMd,
+          children: [
+            SizedBox(
+              width: CoFitDimens.sizeDeckStackWidth,
+              child: Icon(
+                Icons.visibility_off_outlined,
+                size: CoFitDimens.sizeCardIcon,
+                color: colors.textTertiary,
+              ),
+            ),
+            Expanded(
+              child: Text(
+                context.l10n.blockMembersHiddenRow(count),
+                style: textTheme.labelMedium?.copyWith(
+                  color: colors.textTertiary,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            Icon(
+              Icons.chevron_right_rounded,
+              size: CoFitDimens.sizeCardIcon,
+              color: colors.textTertiary,
+            ),
           ],
         ),
       ),
@@ -190,18 +355,18 @@ class _MemberRow extends ConsumerWidget {
     required this.isSelf,
     required this.isOwner,
     required this.presenceMember,
-    required this.canRemove,
     required this.isRemoving,
-    required this.onRemove,
+    required this.onTap,
   });
 
   final String uid;
   final bool isSelf;
   final bool isOwner;
   final RoomPresenceMember? presenceMember;
-  final bool canRemove;
   final bool isRemoving;
-  final ValueChanged<String> onRemove;
+
+  /// 点这一行(带上显示出来的名字);自己那一行为 null,不可点。
+  final ValueChanged<String>? onTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -221,7 +386,7 @@ class _MemberRow extends ConsumerWidget {
                 RoomPresenceMember(clientId: uid, userId: uid),
               ));
 
-    return Padding(
+    final row = Padding(
       padding: const EdgeInsets.symmetric(vertical: CoFitDimens.spacingSm),
       child: Row(
         spacing: CoFitDimens.spacingMd,
@@ -273,30 +438,33 @@ class _MemberRow extends ConsumerWidget {
               ],
             ),
           ),
-          if (canRemove)
+          if (isRemoving)
             SizedBox(
-              height: CoFitDimens.sizeMinTapTarget,
-              child: TextButton(
-                onPressed: isRemoving ? null : () => onRemove(name),
-                child: isRemoving
-                    ? SizedBox(
-                        width: CoFitDimens.sizeCardIcon,
-                        height: CoFitDimens.sizeCardIcon,
-                        child: CircularProgressIndicator(
-                          strokeWidth: CoFitDimens.borderWidthFocus,
-                          color: colors.statusDanger,
-                        ),
-                      )
-                    : Text(
-                        '移出',
-                        style: textTheme.labelMedium?.copyWith(
-                          color: colors.statusDanger,
-                        ),
-                      ),
+              width: CoFitDimens.sizeCardIcon,
+              height: CoFitDimens.sizeCardIcon,
+              child: CircularProgressIndicator(
+                strokeWidth: CoFitDimens.borderWidthFocus,
+                color: colors.statusDanger,
               ),
+            )
+          else if (onTap != null)
+            Icon(
+              Icons.more_horiz_rounded,
+              size: CoFitDimens.sizeCardIcon,
+              color: colors.textTertiary,
             ),
         ],
       ),
+    );
+
+    if (onTap == null || isRemoving) {
+      return row;
+    }
+    return GestureDetector(
+      key: ValueKey('member-row-$uid'),
+      behavior: HitTestBehavior.opaque,
+      onTap: () => onTap!(name),
+      child: row,
     );
   }
 }

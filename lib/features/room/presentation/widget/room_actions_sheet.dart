@@ -91,7 +91,7 @@ class RoomActionsSheet extends StatelessWidget {
             ),
             const SizedBox(height: CoFitDimens.spacingMd),
             if (isOwner) ...[
-              _ActionRow(
+              RoomActionRow(
                 icon: Icons.edit_outlined,
                 iconColor: colors.primaryMain,
                 iconBg: colors.primarySubtle,
@@ -105,7 +105,7 @@ class RoomActionsSheet extends StatelessWidget {
                 height: CoFitDimens.borderWidthHairline,
                 color: colors.borderSubtle,
               ),
-              _ActionRow(
+              RoomActionRow(
                 icon: Icons.ios_share_rounded,
                 iconColor: colors.typeFlexibility,
                 iconBg: colors.typeFlexibilitySubtle,
@@ -118,7 +118,7 @@ class RoomActionsSheet extends StatelessWidget {
                 height: CoFitDimens.borderWidthHairline,
                 color: colors.borderSubtle,
               ),
-              _ActionRow(
+              RoomActionRow(
                 icon: Icons.group_outlined,
                 iconColor: colors.statusInfo,
                 iconBg: colors.typeFlexibilitySubtle,
@@ -143,7 +143,7 @@ class RoomActionsSheet extends StatelessWidget {
                 height: CoFitDimens.borderWidthHairline,
                 color: colors.borderSubtle,
               ),
-              _ActionRow(
+              RoomActionRow(
                 icon: Icons.close_rounded,
                 iconColor: colors.statusDanger,
                 iconBg: colors.statusDanger.withValues(
@@ -156,7 +156,7 @@ class RoomActionsSheet extends StatelessWidget {
                     Navigator.of(context).pop(RoomSheetAction.dissolve),
               ),
             ] else ...[
-              _ActionRow(
+              RoomActionRow(
                 icon: Icons.group_outlined,
                 iconColor: colors.statusInfo,
                 iconBg: colors.typeFlexibilitySubtle,
@@ -181,7 +181,7 @@ class RoomActionsSheet extends StatelessWidget {
                 height: CoFitDimens.borderWidthHairline,
                 color: colors.borderSubtle,
               ),
-              _ActionRow(
+              RoomActionRow(
                 icon: Icons.logout_rounded,
                 iconColor: colors.statusDanger,
                 iconBg: colors.statusDanger.withValues(
@@ -209,7 +209,7 @@ class _MuteRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CoFitColors>()!;
-    return _ActionRow(
+    return RoomActionRow(
       icon: isMuted
           ? Icons.notifications_active_outlined
           : Icons.notifications_off_outlined,
@@ -227,7 +227,7 @@ class _ReportRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CoFitColors>()!;
-    return _ActionRow(
+    return RoomActionRow(
       icon: Icons.flag_outlined,
       iconColor: colors.textSecondary,
       iconBg: colors.bgOverlay,
@@ -239,8 +239,9 @@ class _ReportRow extends StatelessWidget {
   }
 }
 
-class _ActionRow extends StatelessWidget {
-  const _ActionRow({
+/// 操作面板里的一行:图标块 + 标题 + 副标题(成员操作面板也用它)。
+class RoomActionRow extends StatelessWidget {
+  const RoomActionRow({
     required this.icon,
     required this.iconColor,
     required this.iconBg,
@@ -249,6 +250,7 @@ class _ActionRow extends StatelessWidget {
     this.titleColor,
     this.showChevron = false,
     this.onTap,
+    super.key,
   });
 
   final IconData icon;

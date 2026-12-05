@@ -1,4 +1,5 @@
 import 'package:cofit/core/theme/cofit_theme.dart';
+import 'package:cofit/features/block/provider/block_providers.dart';
 import 'package:cofit/features/room/domain/entity/room_info_entity.dart';
 import 'package:cofit/features/room/presentation/view/room_create_page_view.dart';
 import 'package:cofit/features/room/presentation/view/room_discover_page_view.dart';
@@ -9,13 +10,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-RoomInfoEntity _room(String id, String name, {int members = 1}) {
+RoomInfoEntity _room(
+  String id,
+  String name, {
+  int members = 1,
+  String ownerId = 'owner',
+}) {
   return RoomInfoEntity(
     roomId: id,
     name: name,
     description: '',
     visibility: RoomVisibility.public,
-    ownerId: 'owner',
+    ownerId: ownerId,
     shareLinkHash: 'h',
     shareSalt: 's',
     memberIds: [for (var i = 0; i < members; i++) 'u$i'],
@@ -49,17 +55,11 @@ void main() {
       );
       expect(submit().onPressed, isNull);
 
-      await tester.enterText(
-        find.byKey(const Key('room-create-name')),
-        '   ',
-      );
+      await tester.enterText(find.byKey(const Key('room-create-name')), '   ');
       await tester.pump();
       expect(submit().onPressed, isNull);
 
-      await tester.enterText(
-        find.byKey(const Key('room-create-name')),
-        '晨练小队',
-      );
+      await tester.enterText(find.byKey(const Key('room-create-name')), '晨练小队');
       await tester.pump();
       expect(submit().onPressed, isNotNull);
 
@@ -113,6 +113,35 @@ void main() {
       await tester.enterText(
         find.byKey(const Key('room-discover-search')),
         '游泳',
+      );
+      await tester.pump();
+      expect(find.text('没有找到匹配的房间'), findsOneWidget);
+    });
+
+    testWidgets('被屏蔽的人建的房间不出现,搜索也搜不到(add-block-user)', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          const RoomDiscoverPageView(userId: 'u1'),
+          overrides: [
+            publicRoomsProvider.overrideWith(
+              (ref) async => [
+                _room('a', '晨练小队'),
+                _room('b', '力量组', ownerId: 'chen'),
+              ],
+            ),
+            blockedUserIdsProvider.overrideWithValue({'chen'}),
+          ],
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byType(PublicRoomTile), findsOneWidget);
+      expect(find.text('力量组'), findsNothing);
+
+      await tester.enterText(
+        find.byKey(const Key('room-discover-search')),
+        '力量',
       );
       await tester.pump();
       expect(find.text('没有找到匹配的房间'), findsOneWidget);

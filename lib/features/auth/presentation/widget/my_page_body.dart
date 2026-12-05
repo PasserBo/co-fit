@@ -32,6 +32,8 @@ class MyPageBody extends StatelessWidget {
     this.partnerStartPushOn,
     this.onPartnerStartPushChanged,
     this.onOpenSystemNotificationSettings,
+    this.blockedUserCount = 0,
+    this.onOpenBlockedUsers,
     super.key,
   });
 
@@ -72,6 +74,11 @@ class MyPageBody extends StatelessWidget {
 
   /// 系统通知权限被拒时非 null:分组里多一行说明,点了去系统设置。
   final VoidCallback? onOpenSystemNotificationSettings;
+
+  /// 「已屏蔽的用户」一行(change add-block-user):行尾显示人数(0 时不显示);
+  /// [onOpenBlockedUsers] 为 null 时不显示这一行。
+  final int blockedUserCount;
+  final VoidCallback? onOpenBlockedUsers;
 
   @override
   Widget build(BuildContext context) {
@@ -232,6 +239,15 @@ class MyPageBody extends StatelessWidget {
               label: l10n.authEmailLabel,
               trailing: email ?? l10n.authMeEmailNotLinked,
             ),
+            if (onOpenBlockedUsers != null)
+              _SettingsRow(
+                iconColor: colors.textSecondary,
+                iconBg: colors.bgOverlay,
+                icon: Icons.block_rounded,
+                label: l10n.blockListTitle,
+                trailing: blockedUserCount > 0 ? '$blockedUserCount' : '',
+                onTap: onOpenBlockedUsers,
+              ),
           ],
         ),
         if (onOpenPrivacyPolicy != null || onOpenTerms != null) ...[

@@ -156,3 +156,19 @@ it('接收者当地夜间:不发,也不占冷却;同一人白天的设备照发'
   const zhouState = await db.doc('users/zhou/notification_state/partner_start').get();
   expect(zhouState.exists).toBe(false);
 });
+
+it('接收者屏蔽了发起人:不发,也不占冷却;别的接收者照发', async () => {
+  await db.doc('users/zhou/blocks/lin').set({ blockedUid: 'lin', createdAt: Timestamp.now() });
+  await start('r-early');
+  expect(sentTo().map((s) => s.token)).toEqual(['tok-chen']);
+  const zhouState = await db.doc('users/zhou/notification_state/partner_start').get();
+  expect(zhouState.exists).toBe(false);
+});
+
+it('发起人屏蔽了接收者:不发给他,也不占他的冷却', async () => {
+  await db.doc('users/lin/blocks/zhou').set({ blockedUid: 'zhou', createdAt: Timestamp.now() });
+  await start('r-noon');
+  expect(sentTo().map((s) => s.token)).toEqual(['tok-chen']);
+  const zhouState = await db.doc('users/zhou/notification_state/partner_start').get();
+  expect(zhouState.exists).toBe(false);
+});

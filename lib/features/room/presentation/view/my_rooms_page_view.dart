@@ -6,6 +6,8 @@ import '../../../../core/theme/cofit_dimens.dart';
 import '../../../../core/widget/app_bar_filled_action.dart';
 import '../../../auth/presentation/user_bootstrap_provider.dart';
 import '../../../avatar/presentation/idle_avatar_figure.dart';
+import '../../../block/domain/block_filter.dart';
+import '../../../block/provider/block_providers.dart';
 import '../../domain/entity/room_presence_member.dart';
 import '../../domain/entity/user_activity_status_entity.dart';
 import '../../provider/room_info_provider.dart';
@@ -134,7 +136,13 @@ class MyRoomsPageView extends ConsumerWidget {
                           roomId: roomId,
                           userId: userId,
                           isCurrent: roomId == focusedRoomId,
-                          members: ref.watch(roomPresenceByIdProvider(roomId)),
+                          // 在线 / 运动人数不计入被屏蔽的人(add-block-user)
+                          members: visibleToViewer(
+                            ref.watch(roomPresenceByIdProvider(roomId)),
+                            ref.watch(blockedUserIdsProvider),
+                            (m) => m.userId,
+                            selfUserId: userId,
+                          ),
                           onEnter: () => _enterRoom(context, ref, roomId),
                           onDissolved: () =>
                               _handleDissolvedRoom(context, ref, roomId),

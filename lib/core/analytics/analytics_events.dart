@@ -28,6 +28,13 @@ abstract final class AnalyticsEvents {
   /// 一张卡做完。参数 [pDurationSec]。
   static const cardCompleted = 'card_completed';
 
+  // ── 屏蔽(add-block-user)────────────────────────────────────────
+  /// 屏蔽成功。参数 [pSource]、[pAlsoReported]、[pAlsoRemoved]、[pTargetIsOwner]。
+  static const userBlocked = 'user_blocked';
+
+  /// 解除屏蔽成功。参数 [pSource]。
+  static const userUnblocked = 'user_unblocked';
+
   // ── 参数 ──────────────────────────────────────────────────────
   /// 询问出现的时机:[triggerJoin] / [triggerCreate] / [triggerExisting]。
   static const pTrigger = 'trigger';
@@ -52,6 +59,16 @@ abstract final class AnalyticsEvents {
   static const resultDenied = 'denied';
 
   static const pDurationSec = 'duration_sec';
+
+  /// 屏蔽 / 解除是从哪里做的([pSource] 的取值):成员表、举报面板、已屏蔽名单。
+  static const sourceMembersSheet = 'members_sheet';
+  static const sourceReportSheet = 'report_sheet';
+  static const sourceBlockedList = 'blocked_list';
+
+  /// 屏蔽时是否同时举报 / 同时移出房间 / 对方是不是这个房间的房主(1 / 0)。
+  static const pAlsoReported = 'also_reported';
+  static const pAlsoRemoved = 'also_removed';
+  static const pTargetIsOwner = 'target_is_owner';
 
   static int flag(bool value) => value ? 1 : 0;
 }

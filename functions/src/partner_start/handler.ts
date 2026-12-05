@@ -23,6 +23,7 @@ import {
   parseConfig,
   parseSettings,
   sharedRoomsByRecipient,
+  withoutBlockedRecipients,
 } from './logic';
 
 const CONFIG_CACHE_MS = 5 * 60_000;
@@ -76,6 +77,12 @@ async function loadSenderRooms(senderId: string): Promise<RoomInfo[]> {
   return rooms;
 }
 
+/** 发起人屏蔽了谁(屏蔽名单的文档 id = 被屏蔽者的 uid)。 */
+async function loadBlockedIds(userId: string): Promise<Set<string>> {
+  const snapshot = await getFirestore().collection('users').doc(userId).collection('blocks').get();
+  return new Set(snapshot.docs.map((d) => d.id));
+}
+
 /** 冷却检查并占位(事务):返回 true 表示可以发。 */
 async function claimCooldown(recipientId: string, now: Date, cooldownHours: number): Promise<boolean> {
   const db = getFirestore();
@@ -94,6 +101,7 @@ async function claimCooldown(recipientId: string, now: Date, cooldownHours: numb
 }
 
 async function notifyRecipient(params: {
+  senderId: string;
   recipientId: string;
   sharedRooms: RoomInfo[];
   startRoomId: string;
@@ -101,11 +109,19 @@ async function notifyRecipient(params: {
   config: PartnerStartConfig;
   now: Date;
 }): Promise<'sent' | 'skipped'> {
-  const { recipientId, sharedRooms, startRoomId, senderNickname, config, now } = params;
+  const { senderId, recipientId, sharedRooms, startRoomId, senderNickname, config, now } = params;
   const db = getFirestore();
   const userRef = db.collection('users').doc(recipientId);
 
-  const settings = parseSettings((await userRef.collection('settings').doc('notifications').get()).data());
+  // 接收者屏蔽了发起人:不发。必须在占用冷却之前判断,否则被屏蔽的人会
+  // 占掉接收者的推送间隔(spec room-safety: 屏蔽后双方不再收到关于对方的通知)。
+  const [blockSnap, settingsSnap] = await Promise.all([
+    userRef.collection('blocks').doc(senderId).get(),
+    userRef.collection('settings').doc('notifications').get(),
+  ]);
+  if (blockSnap.exists) return 'skipped';
+
+  const settings = parseSettings(settingsSnap.data());
   if (!settings.partnerStartEnabled) return 'skipped';
 
   const room = chooseRoom(sharedRooms, settings.mutedRoomIds, startRoomId);
@@ -168,16 +184,21 @@ export async function handlePartnerStart(params: {
   }
 
   const db = getFirestore();
-  const [rooms, senderSnap] = await Promise.all([
+  const [rooms, senderSnap, blockedBySender] = await Promise.all([
     loadSenderRooms(senderId),
     db.collection('users').doc(senderId).get(),
+    loadBlockedIds(senderId),
   ]);
   const nickname = senderSnap.get('nickname');
-  const recipients = sharedRoomsByRecipient(senderId, rooms);
+  const recipients = withoutBlockedRecipients(
+    sharedRoomsByRecipient(senderId, rooms),
+    blockedBySender,
+  );
 
   const results = await Promise.allSettled(
     [...recipients.entries()].map(([recipientId, sharedRooms]) =>
       notifyRecipient({
+        senderId,
         recipientId,
         sharedRooms,
         startRoomId: roomId,

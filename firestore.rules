@@ -543,6 +543,22 @@ service cloud.firestore {
       allow create, update: if false;
     }
 
+    // 屏蔽名单(change add-block-user):仅本人读写,不可改;文档 id = 被屏蔽者 uid。
+    // 服务端(Admin SDK)发推送时读;开发者在后台可查。在账号删除清理列表里。
+    match /users/{userId}/blocks/{blockedUid} {
+      allow read, delete: if isSignedIn() && request.auth.uid == userId;
+      allow create: if isSignedIn() &&
+        request.auth.uid == userId &&
+        blockedUid != userId &&
+        request.resource.data.keys().hasAll(['blockedUid', 'createdAt']) &&
+        request.resource.data.keys().hasOnly(['blockedUid', 'createdAt', 'roomId']) &&
+        request.resource.data.blockedUid == blockedUid &&
+        request.resource.data.createdAt == request.time &&
+        (!request.resource.data.keys().hasAny(['roomId']) ||
+          isNonEmptyString(request.resource.data.roomId));
+      allow update: if false;
+    }
+
     match /card_templates/{templateId} {
       allow read: if isSignedIn();
       allow create, update, delete: if false;

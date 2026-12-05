@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../../../core/widget/app_bar_filled_action.dart';
+import '../../../block/domain/block_filter.dart';
+import '../../../block/provider/block_providers.dart';
 import '../../domain/entity/room_info_entity.dart';
 import '../../provider/public_rooms_provider.dart';
 import '../../usecase/fetch_public_rooms_usecase.dart';
@@ -86,7 +88,13 @@ class _RoomDiscoverPageViewState extends ConsumerState<RoomDiscoverPageView> {
 
   @override
   Widget build(BuildContext context) {
-    final roomsAsync = ref.watch(publicRoomsProvider);
+    // 被屏蔽者建的公开房间不出现(列表与搜索结果都是,add-block-user)。
+    final blockedIds = ref.watch(blockedUserIdsProvider) ?? const <String>{};
+    final roomsAsync = ref
+        .watch(publicRoomsProvider)
+        .whenData(
+          (rooms) => withoutBlocked(rooms, blockedIds, (room) => room.ownerId),
+        );
     final joinedIds = ref
         .watch(roomBrowserProvider.select((s) => s.joinedRoomIds))
         .toSet();

@@ -60,6 +60,7 @@ P0 主题基建 → P1 动作卡片组件 → P2 牌库主页 → P3 悬浮 dock
 | invite(成员预览) | 邀请卡用静态剪影氛围区 | `RoomInfoEntity.memberIds` 已有(2026-10-22,从 members map 派生,rules 不动),预览可改为真实人数——等设计决定是否要 |
 | room(成员数显示) | 我的房间页显示 presence 在线数 | 同上:`memberIds.length` 可直接给「N 名成员」,待设计确认 |
 | room(房主移交) | 未实现 | v2;首版房主只能解散。**踢人已完成**(2026-10-22) |
+| block(屏蔽用户,2026-12-05) | 无设计稿,按 stub 协议做:成员表的行可点 → 操作面板(屏蔽 / 举报 / 房主的移出,沿用房间菜单的行样式)、屏蔽确认面板(版式沿用确认 sheet,多了开关项)、成员表末尾「N 位已屏蔽的用户」、「我的 → 已屏蔽的用户」名单页;只用现有 token,没有新增数值。规格见 [docs/spec/changes/add-block-user](../spec/changes/add-block-user/proposal.md) | 没有在模拟器 / 真机上看过;长按场景里的小人直接屏蔽(第二档)未做;等设计决定这几处的正式样式 |
 | 深链(Universal Links) | 仅 `cofit://` 自定义 scheme | 需域名 + AASA 托管 + Associated Domains entitlement |
 | ai_coach(AI 教练 Beta,2026-11-18) | 无设计稿,按 stub 协议做的简单页:运动历史页标题栏入口 + 同意说明 + 对话列表(A2UI 卡片用协议基础组件,沿用 Material 主题)+ 预置问题/输入框 + 导出日志;规格见 [docs/spec/changes/add-ai-coach-beta](../spec/changes/add-ai-coach-beta/proposal.md) | 试用结论出来后再决定是否出设计;基础组件的视觉未接 CoFit token(由 a2ui 渲染) |
 

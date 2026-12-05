@@ -130,4 +130,51 @@ void main() {
       expect(find.text('系统通知已关闭'), findsNothing);
     });
   });
+
+  group('已屏蔽的用户(add-block-user)', () {
+    Future<void> pumpBlocked(
+      WidgetTester tester, {
+      int count = 0,
+      VoidCallback? onOpen,
+    }) {
+      return tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(
+            brightness: Brightness.dark,
+          ).copyWith(extensions: [CoFitColors.dark]),
+          home: Scaffold(
+            body: MyPageBody(
+              displayName: 'xiaoman',
+              handle: 'a1b2c3',
+              roomCount: 3,
+              deckCount: 4,
+              cardCount: 8,
+              blockedUserCount: count,
+              onOpenBlockedUsers: onOpen,
+            ),
+          ),
+        ),
+      );
+    }
+
+    testWidgets('有人数时行尾显示人数,点了打开名单', (tester) async {
+      var opened = false;
+      await pumpBlocked(tester, count: 2, onOpen: () => opened = true);
+      await tester.scrollUntilVisible(find.text('已屏蔽的用户'), 100);
+      expect(find.text('2'), findsOneWidget);
+      await tester.tap(find.text('已屏蔽的用户'));
+      expect(opened, isTrue);
+    });
+
+    testWidgets('没有屏蔽任何人时不显示数字', (tester) async {
+      await pumpBlocked(tester, onOpen: () {});
+      await tester.scrollUntilVisible(find.text('已屏蔽的用户'), 100);
+      expect(find.text('0'), findsNothing);
+    });
+
+    testWidgets('没有回调时不显示这一行', (tester) async {
+      await pumpBlocked(tester, count: 2);
+      expect(find.text('已屏蔽的用户'), findsNothing);
+    });
+  });
 }

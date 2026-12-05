@@ -9,6 +9,7 @@ import {
   parseConfig,
   parseSettings,
   sharedRoomsByRecipient,
+  withoutBlockedRecipients,
 } from '../src/partner_start/logic';
 
 const early: RoomInfo = { roomId: 'r-early', name: '早起组', memberIds: ['lin', 'zhou', 'chen'] };
@@ -58,6 +59,25 @@ describe('sharedRoomsByRecipient', () => {
   it('发起人已不在成员表里的房间不算', () => {
     const map = sharedRoomsByRecipient('lin', [other]);
     expect(map.size).toBe(0);
+  });
+});
+
+describe('withoutBlockedRecipients', () => {
+  const recipients = new Map([
+    ['zhou', [early, noon]],
+    ['chen', [early]],
+  ]);
+  it('发起人屏蔽了的接收者被去掉,其余不变', () => {
+    const result = withoutBlockedRecipients(recipients, new Set(['zhou']));
+    expect([...result.keys()]).toEqual(['chen']);
+    expect(result.get('chen')).toEqual([early]);
+  });
+  it('没有屏蔽任何人 / 屏蔽的人不在接收者里 → 原样', () => {
+    expect([...withoutBlockedRecipients(recipients, new Set()).keys()]).toEqual(['zhou', 'chen']);
+    expect([...withoutBlockedRecipients(recipients, new Set(['wang'])).keys()]).toEqual([
+      'zhou',
+      'chen',
+    ]);
   });
 });
 

@@ -15,6 +15,8 @@ import '../../../action/presentation/action_template_usecase_provider.dart';
 import '../../../action/provider/action_decks_provider.dart';
 import '../../../action/presentation/view/workout_history_page_view.dart';
 import '../../../action/provider/action_session_history_providers.dart';
+import '../../../block/presentation/view/blocked_users_page_view.dart';
+import '../../../block/provider/block_providers.dart';
 import '../../../profile/domain/entity/user_profile_entity.dart';
 import '../../../profile/provider/user_profile_provider.dart';
 import '../../../profile/provider/delete_account_provider.dart';
@@ -220,6 +222,7 @@ class MyPageView extends ConsumerWidget {
     final totals = ref.watch(sessionTotalsProvider);
     final pushSettings = ref.watch(notificationSettingsProvider).value;
     final pushPermission = ref.watch(pushPermissionStatusProvider).value;
+    final blockedUserCount = ref.watch(blockedUserIdsProvider)?.length ?? 0;
 
     return Scaffold(
       body: SafeArea(
@@ -267,6 +270,9 @@ class MyPageView extends ConsumerWidget {
               pushPermission == PushPermissionStatus.denied
               ? () => _openSystemSettings(context)
               : null,
+          blockedUserCount: blockedUserCount,
+          onOpenBlockedUsers: () =>
+              BlockedUsersPageView.push(context, userId: user.uid),
         ),
       ),
     );

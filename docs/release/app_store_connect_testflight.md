@@ -186,6 +186,8 @@ v1.0.0 (7)
 | 演示账号 | `review.cofit@example.com` / 密码见 `keys/review_account.json`(§3.3) |
 | 备注 | 见下 |
 
+> ⚠️ 备注第 6 步里移出成员的路径、第 6a 步(屏蔽)只对包含 `add-block-user` 的 build(预计 1.0.0 (8) 起)成立。`scripts/testflight_external.rb` 会用这段备注覆盖 Beta 审核备注——给更早的 build 再跑脚本之前,先把这两处改回去。
+
 ```
 CoFit is a social fitness app: friends appear as avatars in a shared "virtual gym" room and see each other's live workout status. Users start a workout by playing an exercise card from their hand. The UI is in Simplified Chinese.
 
@@ -195,7 +197,8 @@ How to test:
 3. The demo account owns a room named "Review Room". Members who are not online stay in the room as dimmed avatars labelled "离线" (Offline); live workout status is shown only for members who are online. The demo room in step 1 shows what a room with several active people looks like. Optionally, sign in on a second device with Sign in with Apple and join via the invite link (⋯ at top right → 邀请好友 / Invite) to see live status.
 4. To create a room: tab "我的" (Me) → "新建房间" (New room), enter a name, choose "公开" (Public) and tap "创建并进入" (Create and enter). To browse rooms: tab "我的" (Me) → "发现公开房间" (Discover public rooms). A few public rooms already exist; search by name or description, tap a room and then "加入并进入" (Join and enter).
 5. When you enter a room, the lower half of the screen is a panel ("今日面板", Today panel) and your own avatar stands on its top edge. Tap your avatar, or tap or drag down the handle at the top of the panel, to collapse it; the hand of cards then appears at the bottom. Tapping "今日推荐" (Today's pick) in the panel also collapses it and opens the hand on the suggested card. Tap your avatar again to reopen the panel. With the panel collapsed, tap the fanned cards and swipe up a card to start a workout; a countdown runs and the workout is logged in Workout History: tab "我的" (Me) → row "累计时长" (Total time) under "运动" (Workout).
-6. Room owner tools (⋯ at top right): invite via link, manage/remove members, mute notifications for this room, report, disband. Members can report a room or member and mute the room.
+6. Room owner tools (⋯ at top right): invite via link, manage members, mute notifications for this room, report, disband. To remove a member: ⋯ → "成员管理" (Members) → tap the member → "移出房间" (Remove from room). Members can report a room or member and mute the room.
+6a. Blocking (available to every member, not only the owner): ⋯ at top right → "房间成员" / "成员管理" (Members) → tap any other member → "屏蔽" (Block) → confirm. The blocked user's avatar, nickname and workout status disappear immediately from every room for the person who blocked them, the member counts no longer include them, public rooms they own are hidden from "发现公开房间" (Discover), and neither side receives notifications about the other. The blocked user is not notified. Optionally "同时举报" (Also report) sends a report in the same step; the report form also offers "同时屏蔽此人" (Also block this person). To unblock: tab "我的" (Me) → "已屏蔽的用户" (Blocked users) → "解除屏蔽" (Unblock). Blocks are recorded on our backend and reviewed by the developer together with reports; reports are reviewed within 24 hours. Blocking needs a second account in the same room; the sample avatars in the pre-sign-in demo room are not users and cannot be blocked.
 7. Push notifications: after joining or creating a room, an in-app sheet ("伙伴开始运动时通知你?", Notify you when a friend starts a workout?) explains the purpose first; the system permission dialog appears only after tapping "打开通知" (Turn on notifications). When a friend in the same room starts a workout, the other members receive one notification (at most one per person every 3 hours). Users can turn this off in tab "我的" (Me) → "通知" (Notifications), or mute a single room from its ⋯ menu. Receiving a notification needs a second account in the same room.
 8. Account deletion: tab "我的" (Me) → "删除账号" (Delete Account) at the bottom removes all user data and revokes the Apple credential. Please test deletion with a Sign in with Apple account if possible, so the demo account stays available for other reviewers. For an email account, deletion works right after signing in; if the last sign-in was more than a few minutes ago, the app asks you to sign out and sign in again first (a Firebase security requirement).
 
@@ -219,7 +222,7 @@ Notes:
 | 联系信息 → 电子邮件地址 | 是 | 是 | 否 | App 功能 | Firebase Auth(邮箱登录 / Apple 中继邮箱) |
 | 标识符 → 用户 ID | 是 | 是 | 否 | App 功能 | Firebase uid + **昵称**(Apple 定义里 screen name / handle 属 User ID,不是 Name),Ably presence 带 userId |
 | 健康与健身 → 健身 | 是 | 是 | 否 | App 功能 | `users/{uid}/sessions` 运动记录 |
-| 用户内容 → 其他用户内容 | 是 | 是 | 否 | App 功能 | 房间名/描述、自建卡、牌组、举报内容 |
+| 用户内容 → 其他用户内容 | 是 | 是 | 否 | App 功能 | 房间名/描述、自建卡、牌组、举报内容、屏蔽名单(add-block-user,2026-12-05;不新增类别) |
 | 使用数据 → 产品交互 | 是 | **否** | 否 | 分析 | Google Analytics for Firebase(通知询问 / 推送点开 / 出牌等事件,不上报用户 id;change add-usage-analytics,2026-11-26) |
 | 标识符 → 设备 ID | 是 | **否** | 否 | 分析 | Firebase Analytics 的应用实例 ID(不收集 IDFA,IDFV 采集已关) |
 | 位置 / 联系人 / 照片 / 诊断 / 广告数据 | 否 | — | — | — | 无 Crashlytics、广告 SDK |
@@ -269,7 +272,7 @@ CoFit 是一座「虚拟健身房」。
 
 ### 5.4 审核易踩点自查
 
-- [ ] 1.2 UGC:举报 ✅、移出成员 ✅、隐私政策里有联系方式 ✅;审核员可能问「如何屏蔽用户」—— 当前靠退出房间/房主踢人,备注里已写明。
+- [ ] 1.2 UGC:举报 ✅、移出成员 ✅、隐私政策里有联系方式 ✅;**屏蔽用户**:从包含 `add-block-user` 的 build(预计 1.0.0 (8))起有,路径见 §4.2 备注第 6a 步;更早的 build 仍靠退出房间 / 房主移出。提交前确认:举报 24 小时内有人看(`node scripts/list_safety_records.js`);条款里有零容忍与屏蔽的说明;登录页「登录即表示同意」的被动写法是否要改成明确的同意动作(有被拒先例,未定)。
 - [ ] 2.1 无占位 UI:「形象定制即将上线」已移除;再全局 grep 一遍「即将上线 / coming soon / TODO」文案。
 - [ ] 4.8 第三方登录:有 Google 登录就必须有 Sign in with Apple ✅。
 - [ ] 5.1.1(v) 账号删除 ✅(App 内可直接删,不是只给链接)。

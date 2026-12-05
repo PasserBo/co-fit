@@ -19,6 +19,8 @@ import '../../../action/provider/action_deck_repository_provider.dart';
 import '../../../action/provider/action_decks_provider.dart';
 import '../../../action/provider/own_action_session_notifier.dart';
 import '../../../auth/presentation/user_bootstrap_provider.dart';
+import '../../../block/domain/block_filter.dart';
+import '../../../block/provider/block_providers.dart';
 import '../../../avatar/presentation/idle_avatar_figure.dart';
 import '../../../avatar/presentation/renderer/avatar_renderer.dart';
 import '../../../avatar/provider/avatar_renderer_provider.dart';
@@ -372,11 +374,19 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
     String roomId,
     DateTime now,
   ) {
-    final members = withSelfPresent(
-      browser.presenceByRoom[roomId] ?? const <RoomPresenceMember>[],
+    // 屏蔽过滤(change add-block-user):名单里的人在这一页的任何地方都不出现
+    // ——场景、人数、运动状态都从这份过滤后的名单往下算。名单还没读到时只留
+    // 自己。build 里 watch 了同一个 provider,名单一变整页重建。
+    final members = visibleToViewer(
+      withSelfPresent(
+        browser.presenceByRoom[roomId] ?? const <RoomPresenceMember>[],
+        selfUserId: widget.userId,
+        nickname: ref.read(ownNicknameProvider),
+        activityStatus: ref.read(ownActivityStatusProvider),
+      ),
+      ref.read(blockedUserIdsProvider),
+      (m) => m.userId,
       selfUserId: widget.userId,
-      nickname: ref.read(ownNicknameProvider),
-      activityStatus: ref.read(ownActivityStatusProvider),
     );
     final snapshot = browser.activityByRoom[roomId];
     if (snapshot == null || snapshot.isEmpty) {
@@ -399,7 +409,13 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
     List<RoomPresenceMember> online,
   ) {
     final roomInfo = ref.watch(roomInfoProvider(roomId)).value;
-    final rosterIds = roomMemberIdsOf(roomInfo, online);
+    // 成员名单里的离线成员同样要过屏蔽过滤([online] 已经过滤过)。
+    final rosterIds = visibleToViewer(
+      roomMemberIdsOf(roomInfo, online),
+      ref.watch(blockedUserIdsProvider),
+      (uid) => uid,
+      selfUserId: widget.userId,
+    );
     final onlineIds = {for (final m in online) m.userId};
     return withOfflineMembers(
       online,
@@ -827,6 +843,8 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
     );
 
     final now = DateTime.now();
+    // 屏蔽名单变了要重建(_mergedMembers 里是 read)。
+    ref.watch(blockedUserIdsProvider);
     final members = _mergedMembers(browser, focusedRoomId, now);
     final activeCount = members
         .where(

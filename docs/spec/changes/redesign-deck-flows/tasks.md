@@ -1,8 +1,8 @@
 # Tasks: redesign-deck-flows
 
 ## Now
-2026-12-06:M1–M3 与埋点(T14)的 agent 任务全部完成(和 `add-official-decks` T12 一起),编辑官方牌组改为「复制并编辑」不再确认(用户);自查 + 独立审查后修了 9 处(见 T11 / T12 / T9 下的记录);`fvm flutter analyze` 无问题、`fvm flutter test` 768 条全部通过、rules 模拟器测试通过;**未提交**。几条 Open questions 由 agent 定下默认(见 proposal Decisions,用户可推翻)。
-下一步在用户:过目 rules diff(T5,design.md §2)并决定提交 / 推送(push main 会由 CI 部署 rules);模拟器 / 真机走一遍(T15);新文案校对(T16);官方牌组场景分组(T17);上线后登记 GA4 维度(T18)。
+2026-12-06:M1–M3 与埋点(T14)的 agent 任务全部完成(和 `add-official-decks` T12 一起),编辑官方牌组改为「复制并编辑」不再确认(用户);自查 + 独立审查后修了 9 处(见 T11 / T12 / T9 下的记录);`fvm flutter analyze` 无问题、`fvm flutter test` 768 条全部通过、rules 模拟器测试通过。2026-12-06 用户确认 rules diff,已提交并推送 main(`bdb75ae`),rules 已由 CI 部署成功。几条 Open questions 由 agent 定下默认(见 proposal Decisions,用户可推翻)。
+下一步在用户:模拟器 / 真机走一遍(T15);新文案校对(T16);官方牌组场景分组(T17);上线后登记 GA4 维度(T18)。
 
 ## M1 · 数据与手牌(和 add-official-decks T12 同一批)
 - [x] T1 delta 与 design — owner: agent · verify: `spec_tool.py check-delta` 通过 · done 2026-12-06
@@ -13,7 +13,8 @@
   - evidence: `deck_display_name_test.dart`(官方名、改过名、编号、来源下架)、`deck_flow_usecases_test.dart` 的 CopyDeckUsecase 5 条 / RenameDeckUsecase 2 条
 - [x] T4 rules 允许 `officialDeckId` / `nameEdited` 两个可选键 + 模拟器测试 — owner: agent · verify: `functions/test/rules.emu.test.ts` 新增用例(要 Java) · done 2026-12-06
   - evidence: `cd functions && npm run test:emu` → 39 passed(新增 decks 4 条:旧形状、带来源与改名标记、空 / 非字符串来源与非布尔被拒、多字段与替别人写被拒)
-- [ ] T5 过目 rules diff(design.md §2),同意后随 push main 由 CI 部署 — owner: me · after: T4
+- [x] T5 过目 rules diff(design.md §2),同意后随 push main 由 CI 部署 — owner: me · after: T4 · done 2026-12-06
+  - evidence: 用户确认后推送 `bdb75ae`;CI「Deploy Firestore Rules」run 47651458065 success
 
 ## M2 · 牌库与详情
 - [x] T6 牌组段:我的(含空状态)+ 官方区(名字、性格一行、张数、使用中)— owner: agent · verify: `deck_list_body_test.dart` · done 2026-12-06

@@ -88,8 +88,9 @@ class _CardLibraryPageState extends ConsumerState<CardLibraryPage> {
         _openDeckDetail(deck);
       }
     } catch (error) {
+      debugPrint('card_library_page.dart: $error');
       if (mounted) {
-        _toast(context.l10n.actionDeckCreateFailed('$error'));
+        _toast(context.l10n.actionDeckCreateFailed);
       }
     }
   }
@@ -118,8 +119,9 @@ class _CardLibraryPageState extends ConsumerState<CardLibraryPage> {
               .execute(deck.copyWith(name: name));
           ref.invalidate(actionDecksProvider);
         } catch (error) {
+          debugPrint('card_library_page.dart: $error');
           if (mounted) {
-            _toast(context.l10n.actionDeckRenameFailed('$error'));
+            _toast(context.l10n.actionDeckRenameFailed);
           }
         }
       case DeckMenuAction.delete:
@@ -170,8 +172,9 @@ class _CardLibraryPageState extends ConsumerState<CardLibraryPage> {
         );
       }
     } catch (error) {
+      debugPrint('card_library_page.dart: $error');
       if (mounted) {
-        _toast(l10n.actionDeckDeleteFailed('$error'));
+        _toast(l10n.actionDeckDeleteFailed);
       }
     }
   }
@@ -228,7 +231,7 @@ class _CardLibraryPageState extends ConsumerState<CardLibraryPage> {
       ),
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, _) => _ErrorRetry(
-        message: '$error',
+        message: context.l10n.actionCardsLoadFailed,
         onRetry: () => ref.invalidate(templateCardsProvider),
       ),
     );
@@ -253,7 +256,7 @@ class _CardLibraryPageState extends ConsumerState<CardLibraryPage> {
       ),
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, _) => _ErrorRetry(
-        message: '$error',
+        message: context.l10n.actionDecksLoadFailed,
         onRetry: () => ref.invalidate(actionDecksProvider),
       ),
     );

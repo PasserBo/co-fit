@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../../action/domain/entity/action_type.dart';
@@ -112,10 +113,10 @@ class _AvatarBubbleState extends State<AvatarBubble> {
     UserActivityState.idle => colors.statusIdle,
   };
 
-  String get _fallbackChip => switch (widget.state) {
-    UserActivityState.active => '运动中',
-    UserActivityState.paused => '暂停中',
-    UserActivityState.idle => '挂机',
+  String _fallbackChip(AppLocalizations l10n) => switch (widget.state) {
+    UserActivityState.active => l10n.roomStateActive,
+    UserActivityState.paused => l10n.roomStatePaused,
+    UserActivityState.idle => l10n.roomStateIdle,
   };
 
   AvatarAppearance _resolveAppearance(CoFitColors colors) {
@@ -202,7 +203,9 @@ class _AvatarBubbleState extends State<AvatarBubble> {
                 overflow: TextOverflow.ellipsis,
               ),
               Text(
-                widget.offline ? '离线' : (widget.chipText ?? _fallbackChip),
+                widget.offline
+                    ? context.l10n.roomMemberOffline
+                    : (widget.chipText ?? _fallbackChip(context.l10n)),
                 style: textTheme.labelSmall?.copyWith(
                   color: widget.offline ? colors.textTertiary : statusColor,
                 ),

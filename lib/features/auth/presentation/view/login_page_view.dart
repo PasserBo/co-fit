@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../auth_error_text.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/flags/feature_flags_provider.dart';
@@ -59,7 +60,9 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
     } on AuthCancelledException {
       // 用户主动取消,静默返回。
     } on FirebaseAuthException catch (error) {
-      _showError(error.message ?? l10n.authAppleSignInFailed);
+      _showError(
+        authErrorText(l10n, error, fallback: l10n.authAppleSignInFailed),
+      );
     } catch (_) {
       _showError(l10n.authAppleSignInFailed);
     } finally {
@@ -81,7 +84,9 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
     } on AuthCancelledException {
       // 用户主动取消,静默返回。
     } on FirebaseAuthException catch (error) {
-      _showError(error.message ?? l10n.authGoogleSignInFailed);
+      _showError(
+        authErrorText(l10n, error, fallback: l10n.authGoogleSignInFailed),
+      );
     } catch (_) {
       _showError(l10n.authGoogleSignInFailed);
     } finally {
@@ -114,7 +119,14 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
             .execute(email: email, password: password);
       }
     } on FirebaseAuthException catch (error) {
-      _showError(error.message ?? l10n.authEmailAuthFailed);
+      _showError(
+        authErrorText(
+          l10n,
+          error,
+          fallback: l10n.authEmailAuthFailed,
+          emailFlow: true,
+        ),
+      );
     } catch (_) {
       _showError(l10n.authUnknownError);
     } finally {
@@ -144,7 +156,14 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
         _infoMessage = l10n.authResetEmailSent(email);
       });
     } on FirebaseAuthException catch (error) {
-      _showError(error.message ?? l10n.authResetEmailFailed);
+      _showError(
+        authErrorText(
+          l10n,
+          error,
+          fallback: l10n.authResetEmailFailed,
+          emailFlow: true,
+        ),
+      );
     } catch (_) {
       _showError(l10n.authResetEmailFailed);
     }
@@ -178,121 +197,124 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
           ),
         ),
         child: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(CoFitDimens.spacing2xl),
-            child: ConstrainedBox(
-              // 大屏(iPad/横屏)下表单不无限拉宽,取 iPhone 视口级宽度。
-              constraints:
-                  const BoxConstraints(maxWidth: CoFitDimens.sizeAuthFormMaxWidth),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // 品牌区(#19a):bob 小人 + 两侧斜插卡牌
-                  const Center(child: LoginBrandBlock()),
-                  const SizedBox(height: CoFitDimens.spacingSm),
-                  Text(
-                    'CoFit',
-                    textAlign: TextAlign.center,
-                    style: textTheme.displaySmall?.copyWith(
-                      color: colors.primaryMain,
-                      fontWeight: CoFitFontWeights.heading,
-                    ),
-                  ),
-                  const SizedBox(height: CoFitDimens.spacingXs),
-                  Text(
-                    l10n.authTagline,
-                    textAlign: TextAlign.center,
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: colors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: CoFitDimens.spacing3xl),
-                  // Apple 登录(#19a:HIG 黑白款,置于最上方)
-                  AuthProviderButton(
-                    apple: true,
-                    icon: Icon(
-                      Icons.apple_rounded,
-                      color: colors.primaryOn,
-                      size: CoFitDimens.sizeBannerIcon,
-                    ),
-                    label: l10n.authSignInWithApple,
-                    isLoading: _isSubmittingApple,
-                    onPressed: _isBusy ? null : _signInWithApple,
-                  ),
-                  // Google 登录由 Remote Config `auth_google_enabled` 控制,默认关
-                  if (ref.watch(featureFlagsValueProvider).authGoogleEnabled) ...[
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(CoFitDimens.spacing2xl),
+              child: ConstrainedBox(
+                // 大屏(iPad/横屏)下表单不无限拉宽,取 iPhone 视口级宽度。
+                constraints: const BoxConstraints(
+                  maxWidth: CoFitDimens.sizeAuthFormMaxWidth,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // 品牌区(#19a):bob 小人 + 两侧斜插卡牌
+                    const Center(child: LoginBrandBlock()),
                     const SizedBox(height: CoFitDimens.spacingSm),
+                    Text(
+                      'CoFit',
+                      textAlign: TextAlign.center,
+                      style: textTheme.displaySmall?.copyWith(
+                        color: colors.primaryMain,
+                        fontWeight: CoFitFontWeights.heading,
+                      ),
+                    ),
+                    const SizedBox(height: CoFitDimens.spacingXs),
+                    Text(
+                      l10n.authTagline,
+                      textAlign: TextAlign.center,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: CoFitDimens.spacing3xl),
+                    // Apple 登录(#19a:HIG 黑白款,置于最上方)
                     AuthProviderButton(
+                      apple: true,
                       icon: Icon(
-                        Icons.g_mobiledata_rounded,
-                        color: colors.textPrimary,
+                        Icons.apple_rounded,
+                        color: colors.primaryOn,
                         size: CoFitDimens.sizeBannerIcon,
                       ),
-                      label: l10n.authSignInWithGoogle,
-                      isLoading: _isSubmittingGoogle,
-                      onPressed: _isBusy ? null : _signInWithGoogle,
+                      label: l10n.authSignInWithApple,
+                      isLoading: _isSubmittingApple,
+                      onPressed: _isBusy ? null : _signInWithApple,
                     ),
-                  ],
-                  const SizedBox(height: CoFitDimens.spacingXl),
-                  Row(
-                    children: [
-                      Expanded(child: Divider(color: colors.borderStrong)),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: CoFitDimens.spacingMd,
+                    // Google 登录由 Remote Config `auth_google_enabled` 控制,默认关
+                    if (ref
+                        .watch(featureFlagsValueProvider)
+                        .authGoogleEnabled) ...[
+                      const SizedBox(height: CoFitDimens.spacingSm),
+                      AuthProviderButton(
+                        icon: Icon(
+                          Icons.g_mobiledata_rounded,
+                          color: colors.textPrimary,
+                          size: CoFitDimens.sizeBannerIcon,
                         ),
-                        child: Text(
-                          l10n.authOrDivider,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: colors.textTertiary,
+                        label: l10n.authSignInWithGoogle,
+                        isLoading: _isSubmittingGoogle,
+                        onPressed: _isBusy ? null : _signInWithGoogle,
+                      ),
+                    ],
+                    const SizedBox(height: CoFitDimens.spacingXl),
+                    Row(
+                      children: [
+                        Expanded(child: Divider(color: colors.borderStrong)),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: CoFitDimens.spacingMd,
+                          ),
+                          child: Text(
+                            l10n.authOrDivider,
+                            style: textTheme.bodySmall?.copyWith(
+                              color: colors.textTertiary,
+                            ),
                           ),
                         ),
-                      ),
-                      Expanded(child: Divider(color: colors.borderStrong)),
-                    ],
-                  ),
-                  const SizedBox(height: CoFitDimens.spacingXl),
-                  if (!_isEmailFormExpanded)
-                    SizedBox(
-                      height: CoFitDimens.sizeMinTapTarget,
-                      child: TextButton(
-                        onPressed: _isBusy
-                            ? null
-                            : () =>
-                                setState(() => _isEmailFormExpanded = true),
-                        child: Text(
-                          l10n.authUseEmail,
-                          style: TextStyle(color: colors.textSecondary),
+                        Expanded(child: Divider(color: colors.borderStrong)),
+                      ],
+                    ),
+                    const SizedBox(height: CoFitDimens.spacingXl),
+                    if (!_isEmailFormExpanded)
+                      SizedBox(
+                        height: CoFitDimens.sizeMinTapTarget,
+                        child: TextButton(
+                          onPressed: _isBusy
+                              ? null
+                              : () =>
+                                    setState(() => _isEmailFormExpanded = true),
+                          child: Text(
+                            l10n.authUseEmail,
+                            style: TextStyle(color: colors.textSecondary),
+                          ),
                         ),
+                      )
+                    else
+                      _buildEmailForm(colors),
+                    if (_errorMessage != null) ...[
+                      const SizedBox(height: CoFitDimens.spacingMd),
+                      Text(
+                        _errorMessage!,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: colors.statusDanger),
                       ),
-                    )
-                  else
-                    _buildEmailForm(colors),
-                  if (_errorMessage != null) ...[
-                    const SizedBox(height: CoFitDimens.spacingMd),
-                    Text(
-                      _errorMessage!,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: colors.statusDanger),
-                    ),
+                    ],
+                    if (_infoMessage != null) ...[
+                      const SizedBox(height: CoFitDimens.spacingMd),
+                      Text(
+                        _infoMessage!,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: colors.statusInfo),
+                      ),
+                    ],
+                    const SizedBox(height: CoFitDimens.spacingXl),
+                    const LegalConsentFooter(),
                   ],
-                  if (_infoMessage != null) ...[
-                    const SizedBox(height: CoFitDimens.spacingMd),
-                    Text(
-                      _infoMessage!,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: colors.statusInfo),
-                    ),
-                  ],
-                  const SizedBox(height: CoFitDimens.spacingXl),
-                  const LegalConsentFooter(),
-                ],
+                ),
               ),
             ),
           ),
-        ),
         ),
       ),
     );

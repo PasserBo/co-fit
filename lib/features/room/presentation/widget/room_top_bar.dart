@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 
@@ -50,9 +51,10 @@ class RoomTopBar extends StatelessWidget {
               ),
               const SizedBox(height: CoFitDimens.spacingXs),
               Text(
-                '$memberCount 人 · $activeCount 人运动中',
-                style:
-                    textTheme.bodySmall?.copyWith(color: colors.textTertiary),
+                context.l10n.roomTopBarCounts(memberCount, activeCount),
+                style: textTheme.bodySmall?.copyWith(
+                  color: colors.textTertiary,
+                ),
               ),
             ],
           ),
@@ -67,9 +69,10 @@ class RoomTopBar extends StatelessWidget {
               children: [
                 Text.rich(
                   TextSpan(
-                    text: '房间 ',
-                    style: textTheme.labelSmall
-                        ?.copyWith(color: colors.textTertiary),
+                    text: context.l10n.roomTopBarIndexLabel,
+                    style: textTheme.labelSmall?.copyWith(
+                      color: colors.textTertiary,
+                    ),
                     children: [
                       TextSpan(
                         text: '$roomIndex',
@@ -122,8 +125,7 @@ class RoomTopBar extends StatelessWidget {
                         : CoFitDimens.sizeRoomDot,
                     height: CoFitDimens.sizeRoomDot,
                     decoration: BoxDecoration(
-                      borderRadius:
-                          BorderRadius.circular(CoFitDimens.radiusXs),
+                      borderRadius: BorderRadius.circular(CoFitDimens.radiusXs),
                       color: i == roomIndex - 1
                           ? colors.primaryMain
                           : colors.textDisabled,

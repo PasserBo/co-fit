@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_shell_index_provider.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
@@ -13,6 +14,8 @@ import '../../../../core/widget/cofit_confirm_sheet.dart';
 import '../../../../core/widget/floating_dock.dart';
 import '../../../action/domain/entity/action_deck.dart';
 import '../../../action/domain/entity/action_template_card.dart';
+import '../../../action/domain/official_card_name.dart';
+import '../../../action/presentation/action_template_usecase_provider.dart';
 import '../../../action/presentation/widget/card_fan.dart';
 import '../../../action/presentation/widget/deck_switcher.dart';
 import '../../../action/provider/action_deck_repository_provider.dart';
@@ -389,16 +392,40 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
       selfUserId: widget.userId,
     );
     final snapshot = browser.activityByRoom[roomId];
-    if (snapshot == null || snapshot.isEmpty) {
-      return members;
+    final withSessions = (snapshot == null || snapshot.isEmpty)
+        ? members
+        : [
+            for (final member in members)
+              switch (snapshot.activityStatusOf(member.userId, now)) {
+                null => member,
+                final status => member.copyWith(activityStatus: status),
+              },
+          ];
+    final cards = ref.read(templateCardsProvider).value;
+    if (cards == null) {
+      return withSessions;
     }
     return [
-      for (final member in members)
-        switch (snapshot.activityStatusOf(member.userId, now)) {
-          null => member,
-          final status => member.copyWith(activityStatus: status),
-        },
+      for (final member in withSessions) _withLocalCardName(member, cards),
     ];
+  }
+
+  /// 别人打出的卡名是对方语言的:官方卡换成本机语言的名字,
+  /// 自建卡(名字是用户写的)和本机找不到的卡保持原样(change add-i18n)。
+  RoomPresenceMember _withLocalCardName(
+    RoomPresenceMember member,
+    List<ActionTemplateCard> cards,
+  ) {
+    final status = member.activityStatus;
+    final name = localizedOfficialCardName(
+      cards: cards,
+      templateId: status.templateId,
+      nameFromSender: status.templateName,
+    );
+    if (name == status.templateName) {
+      return member;
+    }
+    return member.copyWith(activityStatus: status.copyWith(templateName: name));
   }
 
   /// 在线成员 + Firestore 成员名单:离线成员以变暗占位留在场景里。
@@ -487,14 +514,17 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
       _closeOverlays();
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text('已打出「${card.name}」,开始运动!')));
+        ..showSnackBar(
+          SnackBar(content: Text(context.l10n.roomPlayed(card.name))),
+        );
     } catch (error) {
+      debugPrint('play card failed: $error');
       if (!mounted) {
         return;
       }
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text('打出失败:$error')));
+        ..showSnackBar(SnackBar(content: Text(context.l10n.roomPlayFailed)));
     } finally {
       if (mounted) {
         setState(() => _isPlaying = false);
@@ -564,7 +594,9 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
         if (submitted == true && mounted) {
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
-            ..showSnackBar(const SnackBar(content: Text('已收到举报,感谢反馈')));
+            ..showSnackBar(
+              SnackBar(content: Text(context.l10n.blockReportReceived)),
+            );
         }
       case RoomSheetAction.dissolve:
         await _confirmAndDissolveRoom(roomId: roomId, roomName: roomName);
@@ -580,6 +612,7 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
         ref.read(notificationSettingsProvider).value?.isRoomMuted(roomId) ??
         false;
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     try {
       await ref
           .read(setRoomPushMutedUsecaseProvider)
@@ -593,13 +626,17 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text(muted ? '已恢复「$roomName」的通知' : '已静音「$roomName」的通知'),
+            content: Text(
+              muted
+                  ? l10n.roomPushUnmuted(roomName)
+                  : l10n.roomPushMuted(roomName),
+            ),
           ),
         );
     } catch (_) {
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('设置保存失败,请重试')));
+        ..showSnackBar(SnackBar(content: Text(l10n.roomSettingSaveFailed)));
     }
   }
 
@@ -612,9 +649,8 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
       return;
     }
     final link = ref.read(buildInviteLinkUsecaseProvider).execute(room: room);
-    await SharePlus.instance.share(
-      ShareParams(text: '来 CoFit 一起运动!加入我的房间「$roomName」:$link'),
-    );
+    final text = context.l10n.roomShareText(roomName, '$link');
+    await SharePlus.instance.share(ShareParams(text: text));
   }
 
   Future<void> _confirmAndDissolveRoom({
@@ -636,14 +672,19 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
       }
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text('已解散「$roomName」')));
+        ..showSnackBar(
+          SnackBar(content: Text(context.l10n.roomDissolved(roomName))),
+        );
     } catch (error) {
+      debugPrint('dissolve room failed: $error');
       if (!mounted) {
         return;
       }
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text('解散失败:$error')));
+        ..showSnackBar(
+          SnackBar(content: Text(context.l10n.roomDissolveFailed)),
+        );
     }
   }
 
@@ -653,9 +694,9 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
   }) async {
     final confirmed = await showCoFitConfirmSheet(
       context,
-      title: '退出「$roomName」?',
-      message: '退出后需要重新受邀或输入房间 ID 才能回来。',
-      confirmLabel: '退出房间',
+      title: context.l10n.roomLeaveTitle(roomName),
+      message: context.l10n.roomLeaveMessage,
+      confirmLabel: context.l10n.roomActionLeave,
       danger: true,
       icon: Icons.logout_rounded,
     );
@@ -676,14 +717,17 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
       }
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text('已退出「$roomName」')));
+        ..showSnackBar(
+          SnackBar(content: Text(context.l10n.roomLeft(roomName))),
+        );
     } catch (error) {
+      debugPrint('leave room failed: $error');
       if (!mounted) {
         return;
       }
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text('退出失败:$error')));
+        ..showSnackBar(SnackBar(content: Text(context.l10n.roomLeaveFailed)));
     }
   }
 
@@ -717,12 +761,14 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
       return;
     }
     final name = ref.read(roomInfoProvider(roomId)).value?.name;
-    final label = (name == null || name.isEmpty) ? '该房间' : '「$name」';
+    final l10n = context.l10n;
+    final hasName = name != null && name.isNotEmpty;
+    final message = dissolved
+        ? (hasName ? l10n.roomGoneDissolvedNamed(name) : l10n.roomGoneDissolved)
+        : (hasName ? l10n.roomGoneRemovedNamed(name) : l10n.roomGoneRemoved);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(dissolved ? '$label已解散' : '你已被移出$label')),
-      );
+      ..showSnackBar(SnackBar(content: Text(message)));
     final ok = await cleanupRemovedRoom(
       ref,
       roomId: roomId,
@@ -843,8 +889,9 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
     );
 
     final now = DateTime.now();
-    // 屏蔽名单变了要重建(_mergedMembers 里是 read)。
+    // 屏蔽名单、本机的卡变了要重建(_mergedMembers 里是 read)。
     ref.watch(blockedUserIdsProvider);
+    ref.watch(templateCardsProvider);
     final members = _mergedMembers(browser, focusedRoomId, now);
     final activeCount = members
         .where(
@@ -981,7 +1028,7 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
                 onTap: _toggleStage,
                 builder: (context) => AvatarBubble(
                   key: const ValueKey('self'),
-                  name: '你',
+                  name: context.l10n.roomSelfName,
                   state: selfStatus!.activityState,
                   actionType: RoomScene.actionTypeOf(
                     selfMember.copyWith(activityStatus: selfStatus),
@@ -989,6 +1036,7 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
                   motionId: selfStatus.motionId,
                   chipText: RoomScene.chipTextOf(
                     selfMember.copyWith(activityStatus: selfStatus),
+                    context.l10n,
                   ),
                   isSelf: true,
                   renderer: ref.watch(avatarRendererProvider),
@@ -1071,10 +1119,13 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
               right: 0,
               child: Column(
                 children: [
-                  Text('选择下一项', style: Theme.of(context).textTheme.titleMedium),
+                  Text(
+                    context.l10n.roomFanFocusTitle,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                   const SizedBox(height: CoFitDimens.spacingSm),
                   DeckChip(
-                    deckName: activeDeck?.name ?? '未选择牌组',
+                    deckName: activeDeck?.name ?? context.l10n.roomNoDeck,
                     open: _popoverOpen,
                     onTap: () => setState(() => _popoverOpen = !_popoverOpen),
                   ),
@@ -1106,7 +1157,7 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
               bottom: safeBottom + CoFitDimens.sizeDeckChipBottom,
               child: _sinkWithStage(
                 DeckChip(
-                  deckName: activeDeck?.name ?? '未选择牌组',
+                  deckName: activeDeck?.name ?? context.l10n.roomNoDeck,
                   open: _popoverOpen,
                   onTap: () => setState(() => _popoverOpen = !_popoverOpen),
                 ),
@@ -1263,13 +1314,13 @@ class _EmptyRooms extends StatelessWidget {
                     spacing: CoFitDimens.spacingXs,
                     children: [
                       Text(
-                        '你的小人已就位',
+                        context.l10n.roomEmptyTitle,
                         style: textTheme.titleMedium?.copyWith(
                           fontWeight: CoFitFontWeights.heading,
                         ),
                       ),
                       Text(
-                        '建一间房把链接发给朋友,或者加入一间公开房间,一起打出第一张卡',
+                        context.l10n.roomEmptyBody,
                         textAlign: TextAlign.center,
                         style: textTheme.bodySmall?.copyWith(
                           color: colors.textTertiary,
@@ -1283,17 +1334,17 @@ class _EmptyRooms extends StatelessWidget {
                     children: [
                       FilledButton(
                         onPressed: onCreate,
-                        child: const Text('新建房间'),
+                        child: Text(context.l10n.roomCreateAction),
                       ),
                       OutlinedButton.icon(
                         onPressed: onDiscover,
                         icon: const Icon(Icons.explore_rounded),
-                        label: const Text('发现公开房间'),
+                        label: Text(context.l10n.roomDiscoverAction),
                       ),
                       TextButton(
                         onPressed: onBrowse,
                         child: Text(
-                          '有邀请链接或房间 ID?',
+                          context.l10n.roomHaveInvite,
                           style: TextStyle(color: colors.textSecondary),
                         ),
                       ),
@@ -1328,7 +1379,7 @@ class _DeckSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('选择牌组', style: textTheme.titleMedium),
+            Text(context.l10n.roomDeckSheetTitle, style: textTheme.titleMedium),
             const SizedBox(height: CoFitDimens.spacingMd),
             Flexible(
               child: ListView.separated(
@@ -1371,7 +1422,11 @@ class _DeckSheet extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            active ? '使用中 ✓' : '${deck.cardIds.length} 张',
+                            active
+                                ? context.l10n.roomDeckInUse
+                                : context.l10n.actionDeckCardCount(
+                                    deck.cardIds.length,
+                                  ),
                             style: textTheme.labelSmall?.copyWith(
                               color: active
                                   ? colors.primaryMain

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../domain/entity/room_info_entity.dart';
@@ -13,8 +14,10 @@ class RoomEditSheetView extends ConsumerStatefulWidget {
 
   final RoomInfoEntity room;
 
-  static Future<void> show(BuildContext context,
-      {required RoomInfoEntity room}) {
+  static Future<void> show(
+    BuildContext context, {
+    required RoomInfoEntity room,
+  }) {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -34,8 +37,9 @@ class RoomEditSheetView extends ConsumerStatefulWidget {
 }
 
 class _RoomEditSheetViewState extends ConsumerState<RoomEditSheetView> {
-  late final TextEditingController _nameController =
-      TextEditingController(text: widget.room.name);
+  late final TextEditingController _nameController = TextEditingController(
+    text: widget.room.name,
+  );
   late final TextEditingController _descriptionController =
       TextEditingController(text: widget.room.description);
   late String _visibility = widget.room.visibility;
@@ -55,7 +59,9 @@ class _RoomEditSheetViewState extends ConsumerState<RoomEditSheetView> {
       _errorMessage = null;
     });
     try {
-      await ref.read(updateRoomInfoUsecaseProvider).execute(
+      await ref
+          .read(updateRoomInfoUsecaseProvider)
+          .execute(
             roomId: widget.room.roomId,
             name: _nameController.text,
             description: _descriptionController.text,
@@ -67,12 +73,12 @@ class _RoomEditSheetViewState extends ConsumerState<RoomEditSheetView> {
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('已保存')));
+        ..showSnackBar(SnackBar(content: Text(context.l10n.roomEditSaved)));
     } catch (_) {
       if (mounted) {
         setState(() {
           _isSubmitting = false;
-          _errorMessage = '保存失败,请重试。';
+          _errorMessage = context.l10n.roomEditSaveFailed;
         });
       }
     }
@@ -99,7 +105,7 @@ class _RoomEditSheetViewState extends ConsumerState<RoomEditSheetView> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                '编辑房间信息',
+                context.l10n.roomActionEditInfo,
                 textAlign: TextAlign.center,
                 style: textTheme.titleMedium?.copyWith(
                   fontWeight: CoFitFontWeights.heading,
@@ -111,8 +117,8 @@ class _RoomEditSheetViewState extends ConsumerState<RoomEditSheetView> {
                 enabled: !_isSubmitting,
                 maxLength: RoomInfoLimits.nameMaxLength,
                 onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(
-                  labelText: '房间名(必填)',
+                decoration: InputDecoration(
+                  labelText: context.l10n.roomNameLabel,
                 ),
               ),
               const SizedBox(height: CoFitDimens.spacingMd),
@@ -122,8 +128,8 @@ class _RoomEditSheetViewState extends ConsumerState<RoomEditSheetView> {
                 minLines: 2,
                 maxLines: 4,
                 maxLength: RoomInfoLimits.descriptionMaxLength,
-                decoration: const InputDecoration(
-                  labelText: '描述(可空)',
+                decoration: InputDecoration(
+                  labelText: context.l10n.roomEditDescriptionLabel,
                 ),
               ),
               const SizedBox(height: CoFitDimens.spacingMd),
@@ -134,8 +140,8 @@ class _RoomEditSheetViewState extends ConsumerState<RoomEditSheetView> {
                     Expanded(
                       child: _VisibilityChip(
                         label: visibility == RoomVisibility.public
-                            ? '公开'
-                            : '仅邀请',
+                            ? context.l10n.roomVisibilityPublic
+                            : context.l10n.roomVisibilityUnlisted,
                         selected: _visibility == visibility,
                         onTap: _isSubmitting
                             ? null
@@ -150,10 +156,12 @@ class _RoomEditSheetViewState extends ConsumerState<RoomEditSheetView> {
                 child: FilledButton(
                   onPressed: _isSubmitting || !nameValid ? null : _save,
                   style: FilledButton.styleFrom(
-                    disabledBackgroundColor: colors.primaryMain
-                        .withValues(alpha: CoFitOpacities.disabledFill),
-                    disabledForegroundColor: colors.primaryOn
-                        .withValues(alpha: CoFitOpacities.disabledOn),
+                    disabledBackgroundColor: colors.primaryMain.withValues(
+                      alpha: CoFitOpacities.disabledFill,
+                    ),
+                    disabledForegroundColor: colors.primaryOn.withValues(
+                      alpha: CoFitOpacities.disabledOn,
+                    ),
                   ),
                   child: _isSubmitting
                       ? SizedBox(
@@ -164,7 +172,7 @@ class _RoomEditSheetViewState extends ConsumerState<RoomEditSheetView> {
                             color: colors.primaryOn,
                           ),
                         )
-                      : const Text('保存'),
+                      : Text(context.l10n.commonSave),
                 ),
               ),
               if (_errorMessage != null) ...[
@@ -202,8 +210,7 @@ class _VisibilityChip extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
-        padding:
-            const EdgeInsets.symmetric(vertical: CoFitDimens.spacingSm),
+        padding: const EdgeInsets.symmetric(vertical: CoFitDimens.spacingSm),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: selected ? colors.primarySubtle : colors.bgDeep,
@@ -218,11 +225,11 @@ class _VisibilityChip extends StatelessWidget {
         child: Text(
           label,
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: selected ? colors.primaryMain : colors.textSecondary,
-                fontWeight: selected
-                    ? CoFitFontWeights.heading
-                    : CoFitFontWeights.label,
-              ),
+            color: selected ? colors.primaryMain : colors.textSecondary,
+            fontWeight: selected
+                ? CoFitFontWeights.heading
+                : CoFitFontWeights.label,
+          ),
         ),
       ),
     );

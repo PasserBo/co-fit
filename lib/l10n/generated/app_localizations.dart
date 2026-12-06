@@ -833,6 +833,48 @@ abstract class AppLocalizations {
   /// **'Couldn\'t delete your account. Check your connection and try again.'**
   String get authDeleteAccountFailed;
 
+  /// Sign-in error: the email address is malformed.
+  ///
+  /// In en, this message translates to:
+  /// **'That email address doesn\'t look right.'**
+  String get authErrorInvalidEmail;
+
+  /// Sign-in error: no account with this email, or the password is wrong (Firebase does not say which).
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong email or password.'**
+  String get authErrorWrongCredentials;
+
+  /// Sign-up error: the email is already registered.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this email already exists. Try signing in instead.'**
+  String get authErrorEmailInUse;
+
+  /// Sign-up error: the password does not meet the minimum strength (6 characters).
+  ///
+  /// In en, this message translates to:
+  /// **'Password is too weak. Use at least 6 characters.'**
+  String get authErrorWeakPassword;
+
+  /// Sign-in error: the account was disabled by the developer.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has been disabled.'**
+  String get authErrorUserDisabled;
+
+  /// Sign-in error: rate limited by the server.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Please wait a moment and try again.'**
+  String get authErrorTooManyRequests;
+
+  /// Sign-in error: no network.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t connect. Check your connection and try again.'**
+  String get authErrorNetwork;
+
   /// Headline of the first-run page shown after the first sign-in, above the user's new buddy (their character).
   ///
   /// In en, this message translates to:
@@ -1109,11 +1151,11 @@ abstract class AppLocalizations {
   /// **'Added to “{deck}”'**
   String actionCardAddedToDeck(String deck);
 
-  /// Card detail: snackbar when adding the card to a deck failed. {error} is the raw technical error.
+  /// Card detail: snackbar when adding the card to a deck failed.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t add the card: {error}'**
-  String actionCardAddToDeckFailed(String error);
+  /// **'Couldn\'t add the card. Please try again.'**
+  String get actionCardAddToDeckFailed;
 
   /// Card detail: title of the confirmation before deleting a card the user made. {name} is the card name.
   ///
@@ -1145,11 +1187,11 @@ abstract class AppLocalizations {
   /// **'Deleted “{name}”'**
   String actionCardDeleted(String name);
 
-  /// Card detail: snackbar when deleting a card failed. {error} is the raw technical error.
+  /// Card detail: snackbar when deleting a card failed.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t delete the card: {error}'**
-  String actionCardDeleteFailed(String error);
+  /// **'Couldn\'t delete the card. Please try again.'**
+  String get actionCardDeleteFailed;
 
   /// Card detail: caption under the buddy preview when the card has no movement of its own and uses the default movement of its type. {type} is the type name (Strength).
   ///
@@ -1253,11 +1295,11 @@ abstract class AppLocalizations {
   /// **'Create'**
   String get actionDeckCreateConfirm;
 
-  /// Snackbar when creating a deck failed. {error} is the raw technical error.
+  /// Snackbar when creating a deck failed.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t create the deck: {error}'**
-  String actionDeckCreateFailed(String error);
+  /// **'Couldn\'t create the deck. Please try again.'**
+  String get actionDeckCreateFailed;
 
   /// Snackbar after a deck was made the one whose cards are in the hand. {deck} is the deck name.
   ///
@@ -1271,11 +1313,11 @@ abstract class AppLocalizations {
   /// **'Rename deck'**
   String get actionDeckRenameTitle;
 
-  /// Snackbar when renaming a deck failed. {error} is the raw technical error.
+  /// Snackbar when renaming a deck failed.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t rename the deck: {error}'**
-  String actionDeckRenameFailed(String error);
+  /// **'Couldn\'t rename the deck. Please try again.'**
+  String get actionDeckRenameFailed;
 
   /// Title of the confirmation before deleting a deck. {deck} is the deck name.
   ///
@@ -1313,11 +1355,11 @@ abstract class AppLocalizations {
   /// **'Deleted “{deck}” · now using “{next}”'**
   String actionDeckDeletedSwitched(String deck, String next);
 
-  /// Snackbar when deleting a deck failed. {error} is the raw technical error.
+  /// Snackbar when deleting a deck failed.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t delete the deck: {error}'**
-  String actionDeckDeleteFailed(String error);
+  /// **'Couldn\'t delete the deck. Please try again.'**
+  String get actionDeckDeleteFailed;
 
   /// Card form: text of the Movement row when no movement is chosen, so the default movement of the card type is used. {type} is the type name.
   ///
@@ -1439,11 +1481,11 @@ abstract class AppLocalizations {
   /// **'No cards of this type yet'**
   String get actionDeckAddCardsEmpty;
 
-  /// Deck detail: snackbar when saving the card order or the card list failed. {error} is the raw technical error.
+  /// Deck detail: snackbar when saving the card order or the card list failed.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t save: {error}'**
-  String actionDeckSaveFailed(String error);
+  /// **'Couldn\'t save. Please try again.'**
+  String get actionDeckSaveFailed;
 
   /// Badge on the deck whose cards are currently in the hand.
   ///
@@ -1678,6 +1720,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'My deck'**
   String get actionDeckSeedFallback;
+
+  /// Card library: shown instead of the card list when loading failed; a retry button follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the cards. Check your connection and try again.'**
+  String get actionCardsLoadFailed;
+
+  /// Card library, decks tab: shown instead of the deck list when loading failed; a retry button follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your decks. Check your connection and try again.'**
+  String get actionDecksLoadFailed;
 
   /// Accessibility label of the grabber at the top of the Today panel in the room (tap or drag to open and close it).
   ///
@@ -2038,6 +2092,882 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Report received. Thank you.'**
   String get blockReportReceived;
+
+  /// Banner at the top of the room while the live connection is being set up.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to the room…'**
+  String get roomConnecting;
+
+  /// Banner at the top of the room when the device has no network.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline. We\'ll reconnect automatically.'**
+  String get roomConnectionOffline;
+
+  /// Banner at the top of the room when the realtime service is down or not configured.
+  ///
+  /// In en, this message translates to:
+  /// **'Live status isn\'t available right now, so you can\'t see what others are doing'**
+  String get roomConnectionUnavailable;
+
+  /// Name label under the user's own buddy in the room.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get roomSelfName;
+
+  /// Status line under a buddy who is working out: the exercise card's name and the minutes left (rounded up). Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} {minutes} min'**
+  String roomActivityChip(String name, int minutes);
+
+  /// Status line under a buddy who is working out when the exercise name is unknown; also the fallback title in the 'now doing' badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Working out'**
+  String get roomStateActive;
+
+  /// Status line under a buddy whose workout is paused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get roomStatePaused;
+
+  /// Status line under a buddy who is online but not working out.
+  ///
+  /// In en, this message translates to:
+  /// **'Idle'**
+  String get roomStateIdle;
+
+  /// Status line under a dimmed buddy of a member who is not online; also the status in the member list.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get roomMemberOffline;
+
+  /// Status of a member who is online, in the member list.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get roomMemberOnline;
+
+  /// Small caption above the exercise name in the badge that shows the user's own workout in progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Now doing'**
+  String get roomHudTitle;
+
+  /// Line under the room name at the top of the room: how many members, and how many are working out now.
+  ///
+  /// In en, this message translates to:
+  /// **'{memberCount, plural, =1{1 member} other{{memberCount} members}} · {activeCount} working out'**
+  String roomTopBarCounts(int memberCount, int activeCount);
+
+  /// Label before 'n / m' at the top right of the room (which of the user's rooms is shown). Keep the trailing space.
+  ///
+  /// In en, this message translates to:
+  /// **'Room '**
+  String get roomTopBarIndexLabel;
+
+  /// Small badge next to the room owner's name, and on rooms the user owns.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get roomOwnerBadge;
+
+  /// Room menu row (owner only) and title of the sheet for changing the room's name, description and visibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit room info'**
+  String get roomActionEditInfo;
+
+  /// Subtitle of roomActionEditInfo in the room menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Name · description · visibility'**
+  String get roomActionEditInfoSubtitle;
+
+  /// Room menu row that opens the share sheet with the invite link.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite friends'**
+  String get roomActionInvite;
+
+  /// Subtitle of roomActionInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the room link'**
+  String get roomActionInviteSubtitle;
+
+  /// Room menu row (owner) that opens the member list, where members can be removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage members'**
+  String get roomActionManageMembers;
+
+  /// Subtitle of roomActionManageMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'See members · remove members'**
+  String get roomActionManageMembersSubtitle;
+
+  /// Room menu row (owner only) that deletes the room for everyone.
+  ///
+  /// In en, this message translates to:
+  /// **'Disband room'**
+  String get roomActionDissolve;
+
+  /// Subtitle of roomActionDissolve.
+  ///
+  /// In en, this message translates to:
+  /// **'Owners can\'t leave, only disband · can\'t be undone'**
+  String get roomActionDissolveSubtitle;
+
+  /// Room menu row (non-owner) that opens the member list.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get roomActionMembers;
+
+  /// Subtitle of roomActionMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'See members · who\'s online'**
+  String get roomActionMembersSubtitle;
+
+  /// Room menu row (non-owner), and confirm button of the leave confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave room'**
+  String get roomActionLeave;
+
+  /// Subtitle of roomActionLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'To come back you\'ll need a new invite or the room ID'**
+  String get roomActionLeaveSubtitle;
+
+  /// Room menu row that stops notifications about friends starting a workout in this room.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute notifications'**
+  String get roomActionMute;
+
+  /// Subtitle of roomActionMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t notify me when friends start a workout here'**
+  String get roomActionMuteSubtitle;
+
+  /// Room menu row shown instead of roomActionMute when the room is already muted.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute'**
+  String get roomActionUnmute;
+
+  /// Subtitle of roomActionUnmute.
+  ///
+  /// In en, this message translates to:
+  /// **'Get notified again when friends start a workout'**
+  String get roomActionUnmuteSubtitle;
+
+  /// Room menu row that opens the report form.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get roomActionReport;
+
+  /// Subtitle of roomActionReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report room content or a member'**
+  String get roomActionReportSubtitle;
+
+  /// Number of members of a public room, in the room directory and the room preview.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 member} other{{count} members}}'**
+  String roomMemberCount(int count);
+
+  /// Tag on a public room in the directory that the user has already joined.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined'**
+  String get roomTileJoined;
+
+  /// Tag on a public room in the directory that the user has not joined; tapping opens a preview.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get roomTileView;
+
+  /// Message put into the system share sheet when inviting friends. {link} is the invite URL.
+  ///
+  /// In en, this message translates to:
+  /// **'Work out with me on CoFit! Join my room “{roomName}”: {link}'**
+  String roomShareText(String roomName, String link);
+
+  /// Title of the sheet shown right after a room is created.
+  ///
+  /// In en, this message translates to:
+  /// **'“{roomName}” is ready'**
+  String roomCreatedReady(String roomName);
+
+  /// Line under roomCreatedReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the link to friends and they can join in one tap'**
+  String get roomCreatedHint;
+
+  /// Small button next to the invite link that copies it.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get roomLinkCopy;
+
+  /// Snackbar after the invite link was copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get roomLinkCopied;
+
+  /// Main button of the room-created sheet; opens the system share sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Share with friends'**
+  String get roomCreatedShare;
+
+  /// Secondary button of the room-created sheet; closes it.
+  ///
+  /// In en, this message translates to:
+  /// **'Look around the room first'**
+  String get roomCreatedLater;
+
+  /// Title of the dialog that confirms disbanding a room.
+  ///
+  /// In en, this message translates to:
+  /// **'Disband “{roomName}”?'**
+  String roomDissolveTitle(String roomName);
+
+  /// First part of one sentence in the disband dialog; followed by roomDissolveBodyEmphasis (shown in red) and roomDissolveBodyTail.
+  ///
+  /// In en, this message translates to:
+  /// **'The room will be deleted and all members will lose access. This '**
+  String get roomDissolveBodyLead;
+
+  /// Middle part (red, bold) of the sentence in the disband dialog. See roomDissolveBodyLead.
+  ///
+  /// In en, this message translates to:
+  /// **'can\'t be undone'**
+  String get roomDissolveBodyEmphasis;
+
+  /// Last part of the sentence in the disband dialog; a text field for the room name follows. See roomDissolveBodyLead.
+  ///
+  /// In en, this message translates to:
+  /// **'. Type the room name to confirm:'**
+  String get roomDissolveBodyTail;
+
+  /// Red confirm button in the disband dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Disband'**
+  String get roomDissolveConfirm;
+
+  /// Snackbar after the user played an exercise card and the workout started.
+  ///
+  /// In en, this message translates to:
+  /// **'Played “{cardName}”. Let’s go!'**
+  String roomPlayed(String cardName);
+
+  /// Snackbar when starting a workout from a card failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t play the card. Please try again.'**
+  String get roomPlayFailed;
+
+  /// Snackbar after muting the room.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted notifications for “{roomName}”'**
+  String roomPushMuted(String roomName);
+
+  /// Snackbar after unmuting the room.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications for “{roomName}” are back on'**
+  String roomPushUnmuted(String roomName);
+
+  /// Snackbar when muting or unmuting the room failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the setting. Please try again.'**
+  String get roomSettingSaveFailed;
+
+  /// Snackbar after the owner disbanded the room.
+  ///
+  /// In en, this message translates to:
+  /// **'Disbanded “{roomName}”'**
+  String roomDissolved(String roomName);
+
+  /// Snackbar when disbanding failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t disband the room. Please try again.'**
+  String get roomDissolveFailed;
+
+  /// Title of the sheet that confirms leaving a room.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave “{roomName}”?'**
+  String roomLeaveTitle(String roomName);
+
+  /// Body of the leave confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'To come back you\'ll need a new invite or the room ID.'**
+  String get roomLeaveMessage;
+
+  /// Snackbar after leaving a room.
+  ///
+  /// In en, this message translates to:
+  /// **'Left “{roomName}”'**
+  String roomLeft(String roomName);
+
+  /// Snackbar when leaving a room failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t leave the room. Please try again.'**
+  String get roomLeaveFailed;
+
+  /// Snackbar when a room the user is in was disbanded by its owner.
+  ///
+  /// In en, this message translates to:
+  /// **'“{roomName}” was disbanded'**
+  String roomGoneDissolvedNamed(String roomName);
+
+  /// Same as roomGoneDissolvedNamed when the room name is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'This room was disbanded'**
+  String get roomGoneDissolved;
+
+  /// Snackbar when the room owner removed the user from a room.
+  ///
+  /// In en, this message translates to:
+  /// **'You were removed from “{roomName}”'**
+  String roomGoneRemovedNamed(String roomName);
+
+  /// Same as roomGoneRemovedNamed when the room name is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'You were removed from this room'**
+  String get roomGoneRemoved;
+
+  /// Title above the hand of cards when it is opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your next card'**
+  String get roomFanFocusTitle;
+
+  /// Shown in the deck chip when the user has no active deck.
+  ///
+  /// In en, this message translates to:
+  /// **'No deck selected'**
+  String get roomNoDeck;
+
+  /// Title of the sheet listing all decks to switch the hand.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a deck'**
+  String get roomDeckSheetTitle;
+
+  /// Tag on the deck that is currently the hand, in the deck sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'In use ✓'**
+  String get roomDeckInUse;
+
+  /// Title of the room tab when the user hasn't joined any room yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your buddy is ready'**
+  String get roomEmptyTitle;
+
+  /// Body under roomEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a room and send the link to friends, or join a public room, and play your first card together'**
+  String get roomEmptyBody;
+
+  /// Button that opens the create-room page (empty states), and the title of that page.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a room'**
+  String get roomCreateAction;
+
+  /// Button / tooltip that opens the public room directory.
+  ///
+  /// In en, this message translates to:
+  /// **'Find public rooms'**
+  String get roomDiscoverAction;
+
+  /// Text button in the empty room tab that opens My rooms, where a room ID can be entered.
+  ///
+  /// In en, this message translates to:
+  /// **'Have an invite link or room ID?'**
+  String get roomHaveInvite;
+
+  /// Title of the sheet confirming that the owner removes a member. {name} is the nickname.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove “{name}”?'**
+  String roomRemoveMemberTitle(String name);
+
+  /// Body of roomRemoveMemberTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'They\'ll leave this room. They can still rejoin with an invite link or the room ID.'**
+  String get roomRemoveMemberMessage;
+
+  /// Confirm button of roomRemoveMemberTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get roomRemoveMemberConfirm;
+
+  /// Error in the member list when removing a member failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t remove “{name}”. Please try again.'**
+  String roomRemoveMemberFailed(String name);
+
+  /// Title of the member list sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get roomMembersTitle;
+
+  /// Line under roomMembersTitle: number of members and how many are online.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 member} other{{count} members}} · {online} online'**
+  String roomMembersSummary(int count, int online);
+
+  /// The user's own row in the member list.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (me)'**
+  String roomMemberSelf(String name);
+
+  /// Error in the public room preview when joining failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t join. Check your connection and try again.'**
+  String get roomJoinFailedNetwork;
+
+  /// Small heading of the public room preview sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Public room'**
+  String get roomPublicBadge;
+
+  /// Main button of the public room preview sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Join and enter'**
+  String get roomJoinAndEnter;
+
+  /// Secondary button of the public room preview sheet; closes it.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get roomPreviewDismiss;
+
+  /// Title of the report form.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get roomReportTitle;
+
+  /// Line under the report form title.
+  ///
+  /// In en, this message translates to:
+  /// **'From “{roomName}” · We’ll look into it soon. The person you report won’t be told.'**
+  String roomReportFrom(String roomName);
+
+  /// Heading above the choices of what to report (the room or a member).
+  ///
+  /// In en, this message translates to:
+  /// **'What are you reporting?'**
+  String get roomReportTarget;
+
+  /// Choice in the report form: report the room itself (name, description).
+  ///
+  /// In en, this message translates to:
+  /// **'Room content'**
+  String get roomReportTargetRoom;
+
+  /// Label of the text field in the report form.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get roomReportReasonLabel;
+
+  /// Hint inside the reason field of the report form.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened?'**
+  String get roomReportReasonHint;
+
+  /// Error when the report is submitted without a reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Please describe what happened'**
+  String get roomReportReasonRequired;
+
+  /// Submit button of the report form.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit report'**
+  String get roomReportSubmit;
+
+  /// Error when sending the report failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send the report. Please try again.'**
+  String get roomReportFailed;
+
+  /// Snackbar after saving the room info.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get roomEditSaved;
+
+  /// Error in the edit-room sheet when saving failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Please try again.'**
+  String get roomEditSaveFailed;
+
+  /// Label of the room name field when creating or editing a room.
+  ///
+  /// In en, this message translates to:
+  /// **'Room name (required)'**
+  String get roomNameLabel;
+
+  /// Label of the description field in the edit-room sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get roomEditDescriptionLabel;
+
+  /// Room visibility: anyone can find and join it in the directory.
+  ///
+  /// In en, this message translates to:
+  /// **'Public'**
+  String get roomVisibilityPublic;
+
+  /// Room visibility: not listed; only people with the link or room ID can join.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite only'**
+  String get roomVisibilityUnlisted;
+
+  /// Intro at the top of the create-room page.
+  ///
+  /// In en, this message translates to:
+  /// **'A room is where you and your friends work out together. Once it\'s created you\'re the owner and can change these details anytime.'**
+  String get roomCreateIntro;
+
+  /// Example inside the room name field on the create-room page.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Morning stretch crew'**
+  String get roomCreateNameHint;
+
+  /// Label of the description field on the create-room page.
+  ///
+  /// In en, this message translates to:
+  /// **'About (optional)'**
+  String get roomCreateDescriptionLabel;
+
+  /// Hint inside the description field on the create-room page.
+  ///
+  /// In en, this message translates to:
+  /// **'What you\'ll do together, and when'**
+  String get roomCreateDescriptionHint;
+
+  /// Heading above the visibility choices on the create-room page.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can find this room'**
+  String get roomCreateVisibilityTitle;
+
+  /// Explanation under the Public choice. Mentions the directory title roomDiscoverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown in Discover rooms. Anyone can find it and join right away'**
+  String get roomCreatePublicSubtitle;
+
+  /// Explanation under the Invite only choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Not listed. Only people with the invite link or room ID can join'**
+  String get roomCreateUnlistedSubtitle;
+
+  /// Error on the create-room page.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t create the room. Please try again.'**
+  String get roomCreateFailed;
+
+  /// Submit button of the create-room page.
+  ///
+  /// In en, this message translates to:
+  /// **'Create and enter'**
+  String get roomCreateSubmit;
+
+  /// Snackbar after joining a room by room ID.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined the room'**
+  String get roomJoinedToast;
+
+  /// Snackbar after joining a public room.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined “{roomName}”'**
+  String roomJoinedNamed(String roomName);
+
+  /// Title of the page listing the user's rooms.
+  ///
+  /// In en, this message translates to:
+  /// **'My rooms'**
+  String get roomMyRoomsTitle;
+
+  /// Short button in the app bar that opens the create-room page.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get roomNewShort;
+
+  /// Start of a line at the bottom of My rooms; followed by the link roomHaveIdAction. Keep the trailing space.
+  ///
+  /// In en, this message translates to:
+  /// **'Have a room ID? '**
+  String get roomHaveIdLead;
+
+  /// Underlined link after roomHaveIdLead; opens the room ID field.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter it to join'**
+  String get roomHaveIdAction;
+
+  /// Shown instead of the name of a room in My rooms that was disbanded.
+  ///
+  /// In en, this message translates to:
+  /// **'Room disbanded'**
+  String get roomTileDissolved;
+
+  /// Shown instead of the name of a room in My rooms that the user was removed from.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from “{roomName}”'**
+  String roomTileRemoved(String roomName);
+
+  /// Hint on a disbanded / removed room in My rooms: tap to clear it from the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to remove'**
+  String get roomTileTapToRemove;
+
+  /// Line on a room in My rooms when someone is working out.
+  ///
+  /// In en, this message translates to:
+  /// **'{active} working out · {online} online'**
+  String roomTileActive(int active, int online);
+
+  /// Line on a room in My rooms when nobody is online.
+  ///
+  /// In en, this message translates to:
+  /// **'No one online'**
+  String get roomTileNobodyOnline;
+
+  /// Line on a room in My rooms when people are online but nobody is working out.
+  ///
+  /// In en, this message translates to:
+  /// **'No one working out · {online} online'**
+  String roomTileNobodyActive(int online);
+
+  /// Tag on the room in My rooms that is currently shown in the room tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get roomTileCurrent;
+
+  /// Button on a room in My rooms that switches the room tab to it.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter'**
+  String get roomTileEnter;
+
+  /// Empty state of My rooms.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t joined any rooms yet'**
+  String get roomMyRoomsEmptyTitle;
+
+  /// Body of the My rooms empty state.
+  ///
+  /// In en, this message translates to:
+  /// **'Create one, browse public rooms, or open an invite link from a friend'**
+  String get roomMyRoomsEmptyBody;
+
+  /// Text button in the My rooms empty state that opens the room ID field.
+  ///
+  /// In en, this message translates to:
+  /// **'Join with a room ID'**
+  String get roomManualJoinButton;
+
+  /// Title of the sheet for joining a room by its ID.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a room ID'**
+  String get roomManualJoinTitle;
+
+  /// Label of the room ID field.
+  ///
+  /// In en, this message translates to:
+  /// **'Room ID'**
+  String get roomIdLabel;
+
+  /// Error when joining with an empty room ID.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a room ID'**
+  String get roomIdRequired;
+
+  /// Confirm button of the join-by-ID sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get roomJoin;
+
+  /// Error in the join-by-ID sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t join. Check the room ID and try again.'**
+  String get roomJoinFailed;
+
+  /// Title of the public room directory.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover rooms'**
+  String get roomDiscoverTitle;
+
+  /// Hint in the search field of the directory.
+  ///
+  /// In en, this message translates to:
+  /// **'Search room names or descriptions'**
+  String get roomDiscoverSearchHint;
+
+  /// Tooltip of the button that clears the search field.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get roomDiscoverClear;
+
+  /// Title of the directory error state.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load'**
+  String get roomDiscoverLoadFailed;
+
+  /// Body of the directory error state.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again'**
+  String get roomDiscoverLoadFailedBody;
+
+  /// Directory empty state when there are no public rooms.
+  ///
+  /// In en, this message translates to:
+  /// **'No public rooms yet'**
+  String get roomDiscoverEmptyTitle;
+
+  /// Body of roomDiscoverEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a public room and invite everyone to work out together'**
+  String get roomDiscoverEmptyBody;
+
+  /// Directory state when a search has no results.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching rooms'**
+  String get roomDiscoverNoMatchTitle;
+
+  /// Body of roomDiscoverNoMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another keyword, or create your own'**
+  String get roomDiscoverNoMatchBody;
+
+  /// Heading of the sheet shown when the app is opened from an invite link.
+  ///
+  /// In en, this message translates to:
+  /// **'Room invite'**
+  String get inviteTitle;
+
+  /// Shown in the invite sheet when the room in the link no longer exists.
+  ///
+  /// In en, this message translates to:
+  /// **'This room doesn\'t exist or has been disbanded'**
+  String get inviteRoomNotFound;
+
+  /// Shown in the invite sheet when the link does not match the room any more.
+  ///
+  /// In en, this message translates to:
+  /// **'This invite link is invalid or has expired'**
+  String get inviteLinkInvalid;
+
+  /// Shown in the invite sheet when the room could not be loaded (usually no network).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the invite. Check your connection and try again.'**
+  String get inviteResolveFailed;
+
+  /// Shown in the invite sheet when joining the room failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t join. Please try again.'**
+  String get inviteJoinFailed;
+
+  /// Button that closes the invite sheet after an error.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get inviteGotIt;
+
+  /// Main button of the invite sheet when the user is already a member.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter room'**
+  String get inviteEnterRoom;
+
+  /// Main button of the invite sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Join room'**
+  String get inviteJoinRoom;
+
+  /// Secondary button of the invite sheet; closes it.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get inviteNotNow;
 }
 
 class _AppLocalizationsDelegate

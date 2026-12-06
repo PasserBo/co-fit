@@ -1,3 +1,4 @@
+import 'package:cofit/core/l10n/l10n.dart';
 import 'package:cofit/core/theme/cofit_colors.dart';
 import 'package:cofit/features/room/presentation/widget/room_connection_banner.dart';
 import 'package:cofit/features/room/provider/room_connection_status_provider.dart';
@@ -25,7 +26,11 @@ void main() {
 
   testWidgets('each non-live status shows its label', (tester) async {
     for (final status in RoomConnectionStatus.values) {
-      final label = RoomConnectionBanner.labelOf(status);
+      // 没挂多语言代理的树里显示简体中文。
+      final label = RoomConnectionBanner.labelOf(
+        status,
+        lookupAppLocalizations(const Locale('zh')),
+      );
       if (label == null) continue;
       await _pump(tester, status);
       await tester.pump();

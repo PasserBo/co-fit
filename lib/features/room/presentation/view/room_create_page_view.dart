@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../../invite/domain/invite_link_format.dart';
@@ -91,7 +92,7 @@ class _RoomCreatePageViewState extends ConsumerState<RoomCreatePageView> {
     final canSubmit = !busy && state.name.trim().isNotEmpty;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('新建房间')),
+      appBar: AppBar(title: Text(context.l10n.roomCreateAction)),
       body: SafeArea(
         child: Column(
           children: [
@@ -105,7 +106,7 @@ class _RoomCreatePageViewState extends ConsumerState<RoomCreatePageView> {
                 ),
                 children: [
                   Text(
-                    '房间是你和朋友一起运动的地方。建好后你就是房主,可以随时修改这些信息。',
+                    context.l10n.roomCreateIntro,
                     style: textTheme.bodySmall?.copyWith(
                       color: colors.textTertiary,
                     ),
@@ -118,9 +119,9 @@ class _RoomCreatePageViewState extends ConsumerState<RoomCreatePageView> {
                     maxLength: RoomInfoLimits.nameMaxLength,
                     textInputAction: TextInputAction.next,
                     onChanged: notifier.updateName,
-                    decoration: const InputDecoration(
-                      labelText: '房间名(必填)',
-                      hintText: '例如:早起拉伸小队',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.roomNameLabel,
+                      hintText: context.l10n.roomCreateNameHint,
                     ),
                   ),
                   const SizedBox(height: CoFitDimens.spacingSm),
@@ -131,14 +132,14 @@ class _RoomCreatePageViewState extends ConsumerState<RoomCreatePageView> {
                     minLines: 2,
                     maxLines: 4,
                     onChanged: notifier.updateDescription,
-                    decoration: const InputDecoration(
-                      labelText: '简介(可选)',
-                      hintText: '一起练什么、什么时候练',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.roomCreateDescriptionLabel,
+                      hintText: context.l10n.roomCreateDescriptionHint,
                     ),
                   ),
                   const SizedBox(height: CoFitDimens.spacingLg),
                   Text(
-                    '谁能找到这个房间',
+                    context.l10n.roomCreateVisibilityTitle,
                     style: textTheme.labelSmall?.copyWith(
                       color: colors.textTertiary,
                     ),
@@ -146,8 +147,8 @@ class _RoomCreatePageViewState extends ConsumerState<RoomCreatePageView> {
                   const SizedBox(height: CoFitDimens.spacingSm),
                   RoomVisibilityOption(
                     icon: Icons.public_rounded,
-                    title: '公开',
-                    subtitle: '出现在「发现房间」里,任何人都能搜到并直接加入',
+                    title: context.l10n.roomVisibilityPublic,
+                    subtitle: context.l10n.roomCreatePublicSubtitle,
                     selected: state.visibility == RoomVisibility.public,
                     onTap: busy
                         ? null
@@ -157,8 +158,8 @@ class _RoomCreatePageViewState extends ConsumerState<RoomCreatePageView> {
                   const SizedBox(height: CoFitDimens.spacingSm),
                   RoomVisibilityOption(
                     icon: Icons.link_rounded,
-                    title: '仅邀请',
-                    subtitle: '不出现在列表里,只有拿到邀请链接或房间 ID 的人能加入',
+                    title: context.l10n.roomVisibilityUnlisted,
+                    subtitle: context.l10n.roomCreateUnlistedSubtitle,
                     selected: state.visibility == RoomVisibility.unlisted,
                     onTap: busy
                         ? null
@@ -169,7 +170,7 @@ class _RoomCreatePageViewState extends ConsumerState<RoomCreatePageView> {
                   if (state.errorMessage != null) ...[
                     const SizedBox(height: CoFitDimens.spacingLg),
                     Text(
-                      '创建失败:${state.errorMessage}',
+                      context.l10n.roomCreateFailed,
                       textAlign: TextAlign.center,
                       style: textTheme.bodySmall?.copyWith(
                         color: colors.statusDanger,
@@ -201,7 +202,7 @@ class _RoomCreatePageViewState extends ConsumerState<RoomCreatePageView> {
                             color: colors.primaryOn,
                           ),
                         )
-                      : const Text('创建并进入'),
+                      : Text(context.l10n.roomCreateSubmit),
                 ),
               ),
             ),

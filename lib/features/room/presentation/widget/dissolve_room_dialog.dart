@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 
@@ -39,28 +40,27 @@ class _DissolveRoomDialogState extends State<_DissolveRoomDialog> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CoFitColors>()!;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     return AlertDialog(
-      title: Text('解散「${widget.roomName}」?'),
+      title: Text(l10n.roomDissolveTitle(widget.roomName)),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text.rich(
             TextSpan(
-              text: '房间将被删除,全部成员失去访问。此操作',
-              style: textTheme.bodySmall?.copyWith(
-                color: colors.textSecondary,
-              ),
+              text: l10n.roomDissolveBodyLead,
+              style: textTheme.bodySmall?.copyWith(color: colors.textSecondary),
               children: [
                 TextSpan(
-                  text: '不可撤销',
+                  text: l10n.roomDissolveBodyEmphasis,
                   style: TextStyle(
                     color: colors.statusDanger,
                     fontWeight: CoFitFontWeights.heading,
                   ),
                 ),
-                const TextSpan(text: '。输入房间名以确认:'),
+                TextSpan(text: l10n.roomDissolveBodyTail),
               ],
             ),
           ),
@@ -73,8 +73,9 @@ class _DissolveRoomDialogState extends State<_DissolveRoomDialog> {
               hintText: widget.roomName,
               enabledBorder: OutlineInputBorder(
                 borderSide: BorderSide(
-                  color: colors.statusDanger
-                      .withValues(alpha: CoFitOpacities.border),
+                  color: colors.statusDanger.withValues(
+                    alpha: CoFitOpacities.border,
+                  ),
                   width: CoFitDimens.borderWidthHairline,
                 ),
               ),
@@ -85,21 +86,25 @@ class _DissolveRoomDialogState extends State<_DissolveRoomDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: Text('取消', style: TextStyle(color: colors.textSecondary)),
+          child: Text(
+            l10n.commonCancel,
+            style: TextStyle(color: colors.textSecondary),
+          ),
         ),
         TextButton(
           onPressed: _matches ? () => Navigator.of(context).pop(true) : null,
           style: TextButton.styleFrom(
             backgroundColor: _matches
                 ? null
-                : colors.statusDanger
-                    .withValues(alpha: CoFitOpacities.dangerDisabled),
+                : colors.statusDanger.withValues(
+                    alpha: CoFitOpacities.dangerDisabled,
+                  ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(CoFitDimens.radiusSm),
             ),
           ),
           child: Text(
-            '解散',
+            l10n.roomDissolveConfirm,
             style: TextStyle(
               color: _matches ? colors.statusDanger : colors.textDisabled,
               fontWeight: CoFitFontWeights.heading,

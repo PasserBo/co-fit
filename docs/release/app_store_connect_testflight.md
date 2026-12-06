@@ -184,7 +184,7 @@ v1.0.0 (8)
 > ⚠️ 备注第 6 步里移出成员的路径、第 6a 步(屏蔽)只对包含 `add-block-user` 的 build(1.0.0 (8) 起)成立。`scripts/testflight_external.rb` 会用这段备注覆盖 Beta 审核备注——给更早的 build 再跑脚本之前,先把这两处改回去。
 
 ```
-CoFit is a social fitness app: friends appear as avatars in a shared "virtual gym" room and see each other's live workout status. Users start a workout by playing an exercise card from their hand. The UI follows the device language (English, Japanese, Simplified Chinese, Traditional Chinese; other languages fall back to English). Some room and invite screens are still in Simplified Chinese only. Below, on-screen labels are given as the Chinese text followed by the English label in parentheses.
+CoFit is a social fitness app: friends appear as avatars in a shared "virtual gym" room and see each other's live workout status. Users start a workout by playing an exercise card from their hand. The UI follows the device language (English, Japanese, Simplified Chinese, Traditional Chinese; other languages fall back to English). Below, on-screen labels are given as the Chinese text followed by the English label in parentheses.
 
 How to test:
 1. On first launch a demo room opens before sign-in (no network or account needed). Tap the cards at the bottom, then swipe up the center card to start a short 10-second demo workout. Tap "跳过" (Skip, top right) or the button "登录,把好友叫进来" (Sign in) to continue. The demo is shown only once per install.

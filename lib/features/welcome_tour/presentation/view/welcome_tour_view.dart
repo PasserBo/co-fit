@@ -231,7 +231,7 @@ class _WelcomeTourViewState extends ConsumerState<WelcomeTourView> {
                         actionType: RoomScene.actionTypeOf(selfMember),
                         motionId: selfStatus.motionId,
                         chipText:
-                            RoomScene.chipTextOf(selfMember) ??
+                            RoomScene.chipTextOf(selfMember, l10n) ??
                             (selfStatus.activityState == UserActivityState.idle
                                 ? l10n.tourSelfIdleChip
                                 : null),

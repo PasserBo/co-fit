@@ -140,9 +140,9 @@ class _RoomMembersSheetViewState extends ConsumerState<RoomMembersSheetView> {
   }) async {
     final confirmed = await showCoFitConfirmSheet(
       context,
-      title: '移出「$displayName」?',
-      message: '对方将离开本房间;持有邀请链接或房间 ID 仍可重新加入。',
-      confirmLabel: '移出',
+      title: context.l10n.roomRemoveMemberTitle(displayName),
+      message: context.l10n.roomRemoveMemberMessage,
+      confirmLabel: context.l10n.roomRemoveMemberConfirm,
       danger: true,
       icon: Icons.person_remove_outlined,
     );
@@ -164,8 +164,12 @@ class _RoomMembersSheetViewState extends ConsumerState<RoomMembersSheetView> {
           );
       // 成功反馈 = 列表实时少一行(roomInfoProvider 为快照流),无需 toast。
     } catch (error) {
+      debugPrint('remove member failed: $error');
       if (mounted) {
-        setState(() => _errorMessage = '移出「$displayName」失败:$error');
+        setState(
+          () =>
+              _errorMessage = context.l10n.roomRemoveMemberFailed(displayName),
+        );
       }
     } finally {
       if (mounted) {
@@ -216,7 +220,7 @@ class _RoomMembersSheetViewState extends ConsumerState<RoomMembersSheetView> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              '成员',
+              context.l10n.roomMembersTitle,
               textAlign: TextAlign.center,
               style: textTheme.titleMedium?.copyWith(
                 fontWeight: CoFitFontWeights.heading,
@@ -224,7 +228,7 @@ class _RoomMembersSheetViewState extends ConsumerState<RoomMembersSheetView> {
             ),
             const SizedBox(height: CoFitDimens.spacingXs),
             Text(
-              '${ids.length} 名成员 · $onlineCount 人在线',
+              context.l10n.roomMembersSummary(ids.length, onlineCount),
               textAlign: TextAlign.center,
               style: textTheme.labelSmall?.copyWith(color: colors.textTertiary),
             ),
@@ -405,7 +409,7 @@ class _MemberRow extends ConsumerWidget {
                   children: [
                     Flexible(
                       child: Text(
-                        isSelf ? '$name(我)' : name,
+                        isSelf ? context.l10n.roomMemberSelf(name) : name,
                         style: textTheme.bodyMedium?.copyWith(
                           fontWeight: CoFitFontWeights.label,
                         ),
@@ -428,7 +432,9 @@ class _MemberRow extends ConsumerWidget {
                       ),
                     ),
                     Text(
-                      online ? '在线' : '离线',
+                      online
+                          ? context.l10n.roomMemberOnline
+                          : context.l10n.roomMemberOffline,
                       style: textTheme.labelSmall?.copyWith(
                         color: colors.textTertiary,
                       ),
@@ -487,7 +493,7 @@ class _OwnerBadge extends StatelessWidget {
         ),
       ),
       child: Text(
-        '房主',
+        context.l10n.roomOwnerBadge,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
           color: colors.statusPaused,
           fontWeight: CoFitFontWeights.label,

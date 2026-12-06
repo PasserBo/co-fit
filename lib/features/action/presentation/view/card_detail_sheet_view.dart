@@ -92,13 +92,12 @@ class CardDetailSheetView extends ConsumerWidget {
           );
       }
     } catch (error) {
+      debugPrint('card_detail_sheet_view.dart: $error');
       if (context.mounted) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(
-            SnackBar(
-              content: Text(context.l10n.actionCardAddToDeckFailed('$error')),
-            ),
+            SnackBar(content: Text(context.l10n.actionCardAddToDeckFailed)),
           );
       }
     }
@@ -152,12 +151,11 @@ class CardDetailSheetView extends ConsumerWidget {
           );
       }
     } catch (error) {
+      debugPrint('card_detail_sheet_view.dart: $error');
       if (context.mounted) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(content: Text(l10n.actionCardDeleteFailed('$error'))),
-          );
+          ..showSnackBar(SnackBar(content: Text(l10n.actionCardDeleteFailed)));
       }
     }
   }

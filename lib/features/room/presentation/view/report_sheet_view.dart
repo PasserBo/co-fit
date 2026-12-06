@@ -90,7 +90,7 @@ class _ReportSheetViewState extends ConsumerState<ReportSheetView> {
   Future<void> _submit() async {
     final reason = _reasonController.text.trim();
     if (reason.isEmpty) {
-      setState(() => _errorMessage = '请填写举报原因');
+      setState(() => _errorMessage = context.l10n.roomReportReasonRequired);
       return;
     }
     setState(() {
@@ -141,10 +141,11 @@ class _ReportSheetViewState extends ConsumerState<ReportSheetView> {
         Navigator.of(context).pop(true);
       }
     } catch (error) {
+      debugPrint('submit report failed: $error');
       if (mounted) {
         setState(() {
           _isSubmitting = false;
-          _errorMessage = '提交失败:$error';
+          _errorMessage = context.l10n.roomReportFailed;
         });
       }
     }
@@ -180,7 +181,7 @@ class _ReportSheetViewState extends ConsumerState<ReportSheetView> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              '举报',
+              context.l10n.roomReportTitle,
               textAlign: TextAlign.center,
               style: textTheme.titleMedium?.copyWith(
                 fontWeight: CoFitFontWeights.heading,
@@ -188,7 +189,7 @@ class _ReportSheetViewState extends ConsumerState<ReportSheetView> {
             ),
             const SizedBox(height: CoFitDimens.spacingXs),
             Text(
-              '来自「${widget.roomName}」· 我们会尽快处理,举报内容不会告知对方',
+              context.l10n.roomReportFrom(widget.roomName),
               textAlign: TextAlign.center,
               style: textTheme.labelSmall?.copyWith(color: colors.textTertiary),
               maxLines: 2,
@@ -196,7 +197,7 @@ class _ReportSheetViewState extends ConsumerState<ReportSheetView> {
             ),
             const SizedBox(height: CoFitDimens.spacingLg),
             Text(
-              '举报对象',
+              context.l10n.roomReportTarget,
               style: textTheme.labelSmall?.copyWith(color: colors.textDisabled),
             ),
             const SizedBox(height: CoFitDimens.spacingSm),
@@ -205,7 +206,7 @@ class _ReportSheetViewState extends ConsumerState<ReportSheetView> {
               runSpacing: CoFitDimens.spacingSm,
               children: [
                 ChoiceChip(
-                  label: const Text('房间内容'),
+                  label: Text(context.l10n.roomReportTargetRoom),
                   selected: _targetUserId == null,
                   onSelected: _isSubmitting
                       ? null
@@ -229,9 +230,9 @@ class _ReportSheetViewState extends ConsumerState<ReportSheetView> {
               maxLength: SubmitReportUsecase.reasonMaxLength,
               maxLines: 4,
               minLines: 3,
-              decoration: const InputDecoration(
-                labelText: '原因',
-                hintText: '发生了什么?',
+              decoration: InputDecoration(
+                labelText: context.l10n.roomReportReasonLabel,
+                hintText: context.l10n.roomReportReasonHint,
                 alignLabelWithHint: true,
               ),
             ),
@@ -258,7 +259,7 @@ class _ReportSheetViewState extends ConsumerState<ReportSheetView> {
                           color: colors.primaryOn,
                         ),
                       )
-                    : const Text('提交举报'),
+                    : Text(context.l10n.roomReportSubmit),
               ),
             ),
             if (_errorMessage != null) ...[

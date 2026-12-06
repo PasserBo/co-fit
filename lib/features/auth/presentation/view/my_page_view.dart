@@ -260,9 +260,18 @@ class MyPageView extends ConsumerWidget {
             await signOutUsecase.execute();
           },
           onDeleteAccount: () => _deleteAccount(context, ref),
-          onOpenPrivacyPolicy: () =>
-              _openLegal(context, LegalLinks.privacyPolicy),
-          onOpenTerms: () => _openLegal(context, LegalLinks.termsOfService),
+          onOpenPrivacyPolicy: () => _openLegal(
+            context,
+            LegalLinks.privacyPolicyFor(
+              AppLocale.tag(Localizations.localeOf(context)),
+            ),
+          ),
+          onOpenTerms: () => _openLegal(
+            context,
+            LegalLinks.termsOfServiceFor(
+              AppLocale.tag(Localizations.localeOf(context)),
+            ),
+          ),
           partnerStartPushOn: pushSettings?.partnerStartEnabled,
           onPartnerStartPushChanged: (enabled) =>
               _setPartnerStartPush(context, ref, enabled),

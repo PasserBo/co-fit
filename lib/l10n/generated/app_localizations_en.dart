@@ -409,6 +409,31 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t delete your account. Check your connection and try again.';
 
   @override
+  String get authErrorInvalidEmail => 'That email address doesn\'t look right.';
+
+  @override
+  String get authErrorWrongCredentials => 'Wrong email or password.';
+
+  @override
+  String get authErrorEmailInUse =>
+      'An account with this email already exists. Try signing in instead.';
+
+  @override
+  String get authErrorWeakPassword =>
+      'Password is too weak. Use at least 6 characters.';
+
+  @override
+  String get authErrorUserDisabled => 'This account has been disabled.';
+
+  @override
+  String get authErrorTooManyRequests =>
+      'Too many attempts. Please wait a moment and try again.';
+
+  @override
+  String get authErrorNetwork =>
+      'Couldn\'t connect. Check your connection and try again.';
+
+  @override
   String get profileOnboardingTitle => 'Your buddy is ready';
 
   @override
@@ -592,9 +617,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String actionCardAddToDeckFailed(String error) {
-    return 'Couldn\'t add the card: $error';
-  }
+  String get actionCardAddToDeckFailed =>
+      'Couldn\'t add the card. Please try again.';
 
   @override
   String actionCardDeleteTitle(String name) {
@@ -625,9 +649,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String actionCardDeleteFailed(String error) {
-    return 'Couldn\'t delete the card: $error';
-  }
+  String get actionCardDeleteFailed =>
+      'Couldn\'t delete the card. Please try again.';
 
   @override
   String actionCardMotionTypeDefault(String type) {
@@ -702,9 +725,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionDeckCreateConfirm => 'Create';
 
   @override
-  String actionDeckCreateFailed(String error) {
-    return 'Couldn\'t create the deck: $error';
-  }
+  String get actionDeckCreateFailed =>
+      'Couldn\'t create the deck. Please try again.';
 
   @override
   String actionDeckSetActiveDone(String deck) {
@@ -715,9 +737,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionDeckRenameTitle => 'Rename deck';
 
   @override
-  String actionDeckRenameFailed(String error) {
-    return 'Couldn\'t rename the deck: $error';
-  }
+  String get actionDeckRenameFailed =>
+      'Couldn\'t rename the deck. Please try again.';
 
   @override
   String actionDeckDeleteTitle(String deck) {
@@ -747,9 +768,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String actionDeckDeleteFailed(String error) {
-    return 'Couldn\'t delete the deck: $error';
-  }
+  String get actionDeckDeleteFailed =>
+      'Couldn\'t delete the deck. Please try again.';
 
   @override
   String actionCardFormMotionTypeDefault(String type) {
@@ -827,9 +847,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionDeckAddCardsEmpty => 'No cards of this type yet';
 
   @override
-  String actionDeckSaveFailed(String error) {
-    return 'Couldn\'t save: $error';
-  }
+  String get actionDeckSaveFailed => 'Couldn\'t save. Please try again.';
 
   @override
   String get actionDeckActiveBadge => 'In use';
@@ -980,6 +998,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionDeckSeedFallback => 'My deck';
+
+  @override
+  String get actionCardsLoadFailed =>
+      'Couldn\'t load the cards. Check your connection and try again.';
+
+  @override
+  String get actionDecksLoadFailed =>
+      'Couldn\'t load your decks. Check your connection and try again.';
 
   @override
   String get homeSheetHandleLabel => 'Today panel handle';
@@ -1219,4 +1245,530 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get blockReportReceived => 'Report received. Thank you.';
+
+  @override
+  String get roomConnecting => 'Connecting to the room…';
+
+  @override
+  String get roomConnectionOffline =>
+      'You\'re offline. We\'ll reconnect automatically.';
+
+  @override
+  String get roomConnectionUnavailable =>
+      'Live status isn\'t available right now, so you can\'t see what others are doing';
+
+  @override
+  String get roomSelfName => 'You';
+
+  @override
+  String roomActivityChip(String name, int minutes) {
+    return '$name $minutes min';
+  }
+
+  @override
+  String get roomStateActive => 'Working out';
+
+  @override
+  String get roomStatePaused => 'Paused';
+
+  @override
+  String get roomStateIdle => 'Idle';
+
+  @override
+  String get roomMemberOffline => 'Offline';
+
+  @override
+  String get roomMemberOnline => 'Online';
+
+  @override
+  String get roomHudTitle => 'Now doing';
+
+  @override
+  String roomTopBarCounts(int memberCount, int activeCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      memberCount,
+      locale: localeName,
+      other: '$memberCount members',
+      one: '1 member',
+    );
+    return '$_temp0 · $activeCount working out';
+  }
+
+  @override
+  String get roomTopBarIndexLabel => 'Room ';
+
+  @override
+  String get roomOwnerBadge => 'Owner';
+
+  @override
+  String get roomActionEditInfo => 'Edit room info';
+
+  @override
+  String get roomActionEditInfoSubtitle => 'Name · description · visibility';
+
+  @override
+  String get roomActionInvite => 'Invite friends';
+
+  @override
+  String get roomActionInviteSubtitle => 'Share the room link';
+
+  @override
+  String get roomActionManageMembers => 'Manage members';
+
+  @override
+  String get roomActionManageMembersSubtitle => 'See members · remove members';
+
+  @override
+  String get roomActionDissolve => 'Disband room';
+
+  @override
+  String get roomActionDissolveSubtitle =>
+      'Owners can\'t leave, only disband · can\'t be undone';
+
+  @override
+  String get roomActionMembers => 'Members';
+
+  @override
+  String get roomActionMembersSubtitle => 'See members · who\'s online';
+
+  @override
+  String get roomActionLeave => 'Leave room';
+
+  @override
+  String get roomActionLeaveSubtitle =>
+      'To come back you\'ll need a new invite or the room ID';
+
+  @override
+  String get roomActionMute => 'Mute notifications';
+
+  @override
+  String get roomActionMuteSubtitle =>
+      'Don\'t notify me when friends start a workout here';
+
+  @override
+  String get roomActionUnmute => 'Unmute';
+
+  @override
+  String get roomActionUnmuteSubtitle =>
+      'Get notified again when friends start a workout';
+
+  @override
+  String get roomActionReport => 'Report';
+
+  @override
+  String get roomActionReportSubtitle => 'Report room content or a member';
+
+  @override
+  String roomMemberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get roomTileJoined => 'Joined';
+
+  @override
+  String get roomTileView => 'View';
+
+  @override
+  String roomShareText(String roomName, String link) {
+    return 'Work out with me on CoFit! Join my room “$roomName”: $link';
+  }
+
+  @override
+  String roomCreatedReady(String roomName) {
+    return '“$roomName” is ready';
+  }
+
+  @override
+  String get roomCreatedHint =>
+      'Send the link to friends and they can join in one tap';
+
+  @override
+  String get roomLinkCopy => 'Copy';
+
+  @override
+  String get roomLinkCopied => 'Copied';
+
+  @override
+  String get roomCreatedShare => 'Share with friends';
+
+  @override
+  String get roomCreatedLater => 'Look around the room first';
+
+  @override
+  String roomDissolveTitle(String roomName) {
+    return 'Disband “$roomName”?';
+  }
+
+  @override
+  String get roomDissolveBodyLead =>
+      'The room will be deleted and all members will lose access. This ';
+
+  @override
+  String get roomDissolveBodyEmphasis => 'can\'t be undone';
+
+  @override
+  String get roomDissolveBodyTail => '. Type the room name to confirm:';
+
+  @override
+  String get roomDissolveConfirm => 'Disband';
+
+  @override
+  String roomPlayed(String cardName) {
+    return 'Played “$cardName”. Let’s go!';
+  }
+
+  @override
+  String get roomPlayFailed => 'Couldn\'t play the card. Please try again.';
+
+  @override
+  String roomPushMuted(String roomName) {
+    return 'Muted notifications for “$roomName”';
+  }
+
+  @override
+  String roomPushUnmuted(String roomName) {
+    return 'Notifications for “$roomName” are back on';
+  }
+
+  @override
+  String get roomSettingSaveFailed =>
+      'Couldn\'t save the setting. Please try again.';
+
+  @override
+  String roomDissolved(String roomName) {
+    return 'Disbanded “$roomName”';
+  }
+
+  @override
+  String get roomDissolveFailed =>
+      'Couldn\'t disband the room. Please try again.';
+
+  @override
+  String roomLeaveTitle(String roomName) {
+    return 'Leave “$roomName”?';
+  }
+
+  @override
+  String get roomLeaveMessage =>
+      'To come back you\'ll need a new invite or the room ID.';
+
+  @override
+  String roomLeft(String roomName) {
+    return 'Left “$roomName”';
+  }
+
+  @override
+  String get roomLeaveFailed => 'Couldn\'t leave the room. Please try again.';
+
+  @override
+  String roomGoneDissolvedNamed(String roomName) {
+    return '“$roomName” was disbanded';
+  }
+
+  @override
+  String get roomGoneDissolved => 'This room was disbanded';
+
+  @override
+  String roomGoneRemovedNamed(String roomName) {
+    return 'You were removed from “$roomName”';
+  }
+
+  @override
+  String get roomGoneRemoved => 'You were removed from this room';
+
+  @override
+  String get roomFanFocusTitle => 'Choose your next card';
+
+  @override
+  String get roomNoDeck => 'No deck selected';
+
+  @override
+  String get roomDeckSheetTitle => 'Choose a deck';
+
+  @override
+  String get roomDeckInUse => 'In use ✓';
+
+  @override
+  String get roomEmptyTitle => 'Your buddy is ready';
+
+  @override
+  String get roomEmptyBody =>
+      'Create a room and send the link to friends, or join a public room, and play your first card together';
+
+  @override
+  String get roomCreateAction => 'Create a room';
+
+  @override
+  String get roomDiscoverAction => 'Find public rooms';
+
+  @override
+  String get roomHaveInvite => 'Have an invite link or room ID?';
+
+  @override
+  String roomRemoveMemberTitle(String name) {
+    return 'Remove “$name”?';
+  }
+
+  @override
+  String get roomRemoveMemberMessage =>
+      'They\'ll leave this room. They can still rejoin with an invite link or the room ID.';
+
+  @override
+  String get roomRemoveMemberConfirm => 'Remove';
+
+  @override
+  String roomRemoveMemberFailed(String name) {
+    return 'Couldn\'t remove “$name”. Please try again.';
+  }
+
+  @override
+  String get roomMembersTitle => 'Members';
+
+  @override
+  String roomMembersSummary(int count, int online) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0 · $online online';
+  }
+
+  @override
+  String roomMemberSelf(String name) {
+    return '$name (me)';
+  }
+
+  @override
+  String get roomJoinFailedNetwork =>
+      'Couldn\'t join. Check your connection and try again.';
+
+  @override
+  String get roomPublicBadge => 'Public room';
+
+  @override
+  String get roomJoinAndEnter => 'Join and enter';
+
+  @override
+  String get roomPreviewDismiss => 'Not now';
+
+  @override
+  String get roomReportTitle => 'Report';
+
+  @override
+  String roomReportFrom(String roomName) {
+    return 'From “$roomName” · We’ll look into it soon. The person you report won’t be told.';
+  }
+
+  @override
+  String get roomReportTarget => 'What are you reporting?';
+
+  @override
+  String get roomReportTargetRoom => 'Room content';
+
+  @override
+  String get roomReportReasonLabel => 'Reason';
+
+  @override
+  String get roomReportReasonHint => 'What happened?';
+
+  @override
+  String get roomReportReasonRequired => 'Please describe what happened';
+
+  @override
+  String get roomReportSubmit => 'Submit report';
+
+  @override
+  String get roomReportFailed => 'Couldn\'t send the report. Please try again.';
+
+  @override
+  String get roomEditSaved => 'Saved';
+
+  @override
+  String get roomEditSaveFailed => 'Couldn\'t save. Please try again.';
+
+  @override
+  String get roomNameLabel => 'Room name (required)';
+
+  @override
+  String get roomEditDescriptionLabel => 'Description (optional)';
+
+  @override
+  String get roomVisibilityPublic => 'Public';
+
+  @override
+  String get roomVisibilityUnlisted => 'Invite only';
+
+  @override
+  String get roomCreateIntro =>
+      'A room is where you and your friends work out together. Once it\'s created you\'re the owner and can change these details anytime.';
+
+  @override
+  String get roomCreateNameHint => 'e.g. Morning stretch crew';
+
+  @override
+  String get roomCreateDescriptionLabel => 'About (optional)';
+
+  @override
+  String get roomCreateDescriptionHint => 'What you\'ll do together, and when';
+
+  @override
+  String get roomCreateVisibilityTitle => 'Who can find this room';
+
+  @override
+  String get roomCreatePublicSubtitle =>
+      'Shown in Discover rooms. Anyone can find it and join right away';
+
+  @override
+  String get roomCreateUnlistedSubtitle =>
+      'Not listed. Only people with the invite link or room ID can join';
+
+  @override
+  String get roomCreateFailed => 'Couldn\'t create the room. Please try again.';
+
+  @override
+  String get roomCreateSubmit => 'Create and enter';
+
+  @override
+  String get roomJoinedToast => 'Joined the room';
+
+  @override
+  String roomJoinedNamed(String roomName) {
+    return 'Joined “$roomName”';
+  }
+
+  @override
+  String get roomMyRoomsTitle => 'My rooms';
+
+  @override
+  String get roomNewShort => 'New';
+
+  @override
+  String get roomHaveIdLead => 'Have a room ID? ';
+
+  @override
+  String get roomHaveIdAction => 'Enter it to join';
+
+  @override
+  String get roomTileDissolved => 'Room disbanded';
+
+  @override
+  String roomTileRemoved(String roomName) {
+    return 'Removed from “$roomName”';
+  }
+
+  @override
+  String get roomTileTapToRemove => 'Tap to remove';
+
+  @override
+  String roomTileActive(int active, int online) {
+    return '$active working out · $online online';
+  }
+
+  @override
+  String get roomTileNobodyOnline => 'No one online';
+
+  @override
+  String roomTileNobodyActive(int online) {
+    return 'No one working out · $online online';
+  }
+
+  @override
+  String get roomTileCurrent => 'Current';
+
+  @override
+  String get roomTileEnter => 'Enter';
+
+  @override
+  String get roomMyRoomsEmptyTitle => 'You haven\'t joined any rooms yet';
+
+  @override
+  String get roomMyRoomsEmptyBody =>
+      'Create one, browse public rooms, or open an invite link from a friend';
+
+  @override
+  String get roomManualJoinButton => 'Join with a room ID';
+
+  @override
+  String get roomManualJoinTitle => 'Enter a room ID';
+
+  @override
+  String get roomIdLabel => 'Room ID';
+
+  @override
+  String get roomIdRequired => 'Please enter a room ID';
+
+  @override
+  String get roomJoin => 'Join';
+
+  @override
+  String get roomJoinFailed =>
+      'Couldn\'t join. Check the room ID and try again.';
+
+  @override
+  String get roomDiscoverTitle => 'Discover rooms';
+
+  @override
+  String get roomDiscoverSearchHint => 'Search room names or descriptions';
+
+  @override
+  String get roomDiscoverClear => 'Clear';
+
+  @override
+  String get roomDiscoverLoadFailed => 'Couldn\'t load';
+
+  @override
+  String get roomDiscoverLoadFailedBody =>
+      'Check your connection and try again';
+
+  @override
+  String get roomDiscoverEmptyTitle => 'No public rooms yet';
+
+  @override
+  String get roomDiscoverEmptyBody =>
+      'Create a public room and invite everyone to work out together';
+
+  @override
+  String get roomDiscoverNoMatchTitle => 'No matching rooms';
+
+  @override
+  String get roomDiscoverNoMatchBody =>
+      'Try another keyword, or create your own';
+
+  @override
+  String get inviteTitle => 'Room invite';
+
+  @override
+  String get inviteRoomNotFound =>
+      'This room doesn\'t exist or has been disbanded';
+
+  @override
+  String get inviteLinkInvalid => 'This invite link is invalid or has expired';
+
+  @override
+  String get inviteResolveFailed =>
+      'Couldn\'t open the invite. Check your connection and try again.';
+
+  @override
+  String get inviteJoinFailed => 'Couldn\'t join. Please try again.';
+
+  @override
+  String get inviteGotIt => 'Got it';
+
+  @override
+  String get inviteEnterRoom => 'Enter room';
+
+  @override
+  String get inviteJoinRoom => 'Join room';
+
+  @override
+  String get inviteNotNow => 'Not now';
 }

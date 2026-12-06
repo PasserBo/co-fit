@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 
@@ -44,12 +45,11 @@ class RoomCreatedSheet extends StatelessWidget {
   final String roomName;
   final Uri link;
 
-  String get _shareText => '来 CoFit 一起运动!加入我的房间「$roomName」:$link';
-
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CoFitColors>()!;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -57,7 +57,7 @@ class RoomCreatedSheet extends StatelessWidget {
         const Center(child: _BurstBadge()),
         const SizedBox(height: CoFitDimens.spacingSm),
         Text(
-          '「$roomName」已就绪',
+          l10n.roomCreatedReady(roomName),
           textAlign: TextAlign.center,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -67,7 +67,7 @@ class RoomCreatedSheet extends StatelessWidget {
         ),
         const SizedBox(height: CoFitDimens.spacingXs),
         Text(
-          '把链接发给朋友,他们一键即可加入',
+          l10n.roomCreatedHint,
           textAlign: TextAlign.center,
           style: textTheme.bodySmall?.copyWith(color: colors.textTertiary),
         ),
@@ -110,7 +110,9 @@ class RoomCreatedSheet extends StatelessWidget {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context)
                       ..hideCurrentSnackBar()
-                      ..showSnackBar(const SnackBar(content: Text('已复制')));
+                      ..showSnackBar(
+                        SnackBar(content: Text(context.l10n.roomLinkCopied)),
+                      );
                   }
                 },
                 behavior: HitTestBehavior.opaque,
@@ -127,7 +129,7 @@ class RoomCreatedSheet extends StatelessWidget {
                     ),
                   ),
                   child: Text(
-                    '复制',
+                    l10n.roomLinkCopy,
                     style: textTheme.labelSmall?.copyWith(
                       color: colors.textSecondary,
                       fontWeight: CoFitFontWeights.heading,
@@ -143,10 +145,12 @@ class RoomCreatedSheet extends StatelessWidget {
           height: CoFitDimens.sizeMinTapTarget,
           child: FilledButton.icon(
             onPressed: () {
-              SharePlus.instance.share(ShareParams(text: _shareText));
+              SharePlus.instance.share(
+                ShareParams(text: l10n.roomShareText(roomName, '$link')),
+              );
             },
             icon: const Icon(Icons.ios_share_rounded),
-            label: const Text('分享给朋友'),
+            label: Text(l10n.roomCreatedShare),
           ),
         ),
         const SizedBox(height: CoFitDimens.spacingXs),
@@ -154,7 +158,10 @@ class RoomCreatedSheet extends StatelessWidget {
           height: CoFitDimens.sizeMinTapTarget,
           child: TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: Text('先进房间看看', style: TextStyle(color: colors.textTertiary)),
+            child: Text(
+              l10n.roomCreatedLater,
+              style: TextStyle(color: colors.textTertiary),
+            ),
           ),
         ),
       ],

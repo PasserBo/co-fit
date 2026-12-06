@@ -3,7 +3,7 @@
 ## Now
 2026-12-05:提案已确认,未开始。T1(登记事件)可以马上做。
 T5 里「App 被邀请链接打开」要等 `add-invite-landing` 的 T5 / T6;其余不依赖别的 change。
-本 change 会改 `lib/features/room/`、`lib/features/invite/`、`lib/features/welcome_tour/`:和 `add-invite-landing` 改同一批文件时串行做;合进 main 后再让 `add-i18n` 抽这些目录。
+本 change 会改 `lib/features/room/`、`lib/features/invite/`、`lib/features/welcome_tour/`:和 `add-invite-landing` 改同一批文件时串行做;这些目录的文案 `add-i18n` 已于 2026-12-06 先抽完——改动时新增的文字直接进文案表(`context.l10n`),不要再写中文字面量。
 
 ## M1 · 登记与规则
 - [ ] T1 在 `docs/analytics/events.md` 登记新事件与参数:`tour_started`、`tour_card_played`、`sign_up_completed`、`onboarding_completed`、`room_created`、`room_joined`(`source` = invite / discover / id)、`invite_shared`、`invite_link_opened`;`card_completed` 加 `others_active`(0 / 1 / 2 三档,2 表示 2 人及以上)与 `others_exercising`(1 / 0)— owner: agent · verify: 用户过目事件表(事件名上线后不能改)

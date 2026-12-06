@@ -15,9 +15,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// 演示房间用到的别的目录的组件里,还没抽进文案表的字。
 ///
-/// `ActivityHud`(`lib/features/room/`)的小标题要等 room 目录抽文案时才会变。
-/// 那之后本文件的测试会在「还没抽的字应该还在」那一步失败——把这一条删掉即可。
-const _notYetExtracted = {'当前动作'};
+/// 2026-12-06 room 目录抽完后已清空;以后再有暂时豁免的字加在这里,
+/// 抽完时本文件会在「还没抽的字应该还在」那一步失败,提醒删掉。
+const _notYetExtracted = <String>{};
 
 final _ideographs = RegExp(r'[㐀-鿿]');
 final _ideographRuns = RegExp(r'[㐀-鿿]{2,}');

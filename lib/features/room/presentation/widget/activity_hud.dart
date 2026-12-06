@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../domain/entity/user_activity_status_entity.dart';
@@ -18,7 +19,8 @@ class ActivityHud extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CoFitColors>()!;
     final textTheme = Theme.of(context).textTheme;
-    final name = status.templateName ?? status.actionKey ?? '运动中';
+    final name =
+        status.templateName ?? status.actionKey ?? context.l10n.roomStateActive;
     final duration = status.durationSec;
     final remaining = status.remainingSec;
     final progress = (duration != null && duration > 0 && remaining != null)
@@ -56,7 +58,7 @@ class ActivityHud extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '当前动作',
+                context.l10n.roomHudTitle,
                 style: textTheme.labelSmall?.copyWith(
                   color: colors.textTertiary,
                 ),

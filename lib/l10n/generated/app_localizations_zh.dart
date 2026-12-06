@@ -391,6 +391,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authDeleteAccountFailed => '删除失败,请检查网络后重试';
 
   @override
+  String get authErrorInvalidEmail => '邮箱格式不正确';
+
+  @override
+  String get authErrorWrongCredentials => '邮箱或密码错误';
+
+  @override
+  String get authErrorEmailInUse => '该邮箱已注册,请直接登录';
+
+  @override
+  String get authErrorWeakPassword => '密码太弱,请至少使用 6 位';
+
+  @override
+  String get authErrorUserDisabled => '该账号已被停用';
+
+  @override
+  String get authErrorTooManyRequests => '尝试次数过多,请稍后再试';
+
+  @override
+  String get authErrorNetwork => '网络连接失败,请检查网络后重试';
+
+  @override
   String get profileOnboardingTitle => '你的小人已就位';
 
   @override
@@ -554,9 +575,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String actionCardAddToDeckFailed(String error) {
-    return '加入失败:$error';
-  }
+  String get actionCardAddToDeckFailed => '加入失败,请重试';
 
   @override
   String actionCardDeleteTitle(String name) {
@@ -580,9 +599,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String actionCardDeleteFailed(String error) {
-    return '删除失败:$error';
-  }
+  String get actionCardDeleteFailed => '删除失败,请重试';
 
   @override
   String actionCardMotionTypeDefault(String type) {
@@ -644,9 +661,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionDeckCreateConfirm => '创建';
 
   @override
-  String actionDeckCreateFailed(String error) {
-    return '创建失败:$error';
-  }
+  String get actionDeckCreateFailed => '创建失败,请重试';
 
   @override
   String actionDeckSetActiveDone(String deck) {
@@ -657,9 +672,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionDeckRenameTitle => '重命名牌组';
 
   @override
-  String actionDeckRenameFailed(String error) {
-    return '重命名失败:$error';
-  }
+  String get actionDeckRenameFailed => '重命名失败,请重试';
 
   @override
   String actionDeckDeleteTitle(String deck) {
@@ -689,9 +702,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String actionDeckDeleteFailed(String error) {
-    return '删除失败:$error';
-  }
+  String get actionDeckDeleteFailed => '删除失败,请重试';
 
   @override
   String actionCardFormMotionTypeDefault(String type) {
@@ -762,9 +773,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionDeckAddCardsEmpty => '该类型下暂无卡片';
 
   @override
-  String actionDeckSaveFailed(String error) {
-    return '保存失败:$error';
-  }
+  String get actionDeckSaveFailed => '保存失败,请重试';
 
   @override
   String get actionDeckActiveBadge => '使用中';
@@ -894,6 +903,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get actionDeckSeedFallback => '我的牌组';
+
+  @override
+  String get actionCardsLoadFailed => '卡片加载失败,请检查网络后重试';
+
+  @override
+  String get actionDecksLoadFailed => '牌组加载失败,请检查网络后重试';
 
   @override
   String get homeSheetHandleLabel => '今日面板把手';
@@ -1100,6 +1115,490 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get blockReportReceived => '已收到举报,感谢反馈';
+
+  @override
+  String get roomConnecting => '正在连接房间…';
+
+  @override
+  String get roomConnectionOffline => '网络已断开,恢复后自动重连';
+
+  @override
+  String get roomConnectionUnavailable => '实时服务暂不可用,看不到其他人的状态';
+
+  @override
+  String get roomSelfName => '你';
+
+  @override
+  String roomActivityChip(String name, int minutes) {
+    return '$name ${minutes}min';
+  }
+
+  @override
+  String get roomStateActive => '运动中';
+
+  @override
+  String get roomStatePaused => '暂停中';
+
+  @override
+  String get roomStateIdle => '挂机';
+
+  @override
+  String get roomMemberOffline => '离线';
+
+  @override
+  String get roomMemberOnline => '在线';
+
+  @override
+  String get roomHudTitle => '当前动作';
+
+  @override
+  String roomTopBarCounts(int memberCount, int activeCount) {
+    return '$memberCount 人 · $activeCount 人运动中';
+  }
+
+  @override
+  String get roomTopBarIndexLabel => '房间 ';
+
+  @override
+  String get roomOwnerBadge => '房主';
+
+  @override
+  String get roomActionEditInfo => '编辑房间信息';
+
+  @override
+  String get roomActionEditInfoSubtitle => '名称 · 描述 · 可见性';
+
+  @override
+  String get roomActionInvite => '邀请好友';
+
+  @override
+  String get roomActionInviteSubtitle => '分享房间链接';
+
+  @override
+  String get roomActionManageMembers => '成员管理';
+
+  @override
+  String get roomActionManageMembersSubtitle => '查看成员 · 移出成员';
+
+  @override
+  String get roomActionDissolve => '解散房间';
+
+  @override
+  String get roomActionDissolveSubtitle => '房主无法退出,只能解散 · 不可撤销';
+
+  @override
+  String get roomActionMembers => '房间成员';
+
+  @override
+  String get roomActionMembersSubtitle => '查看成员 · 在线状态';
+
+  @override
+  String get roomActionLeave => '退出房间';
+
+  @override
+  String get roomActionLeaveSubtitle => '退出后需重新受邀或输入房间 ID';
+
+  @override
+  String get roomActionMute => '静音通知';
+
+  @override
+  String get roomActionMuteSubtitle => '伙伴在这里开始运动时不通知我';
+
+  @override
+  String get roomActionUnmute => '取消静音';
+
+  @override
+  String get roomActionUnmuteSubtitle => '恢复伙伴开始运动的通知';
+
+  @override
+  String get roomActionReport => '举报';
+
+  @override
+  String get roomActionReportSubtitle => '举报房间内容或成员';
+
+  @override
+  String roomMemberCount(int count) {
+    return '$count 名成员';
+  }
+
+  @override
+  String get roomTileJoined => '已加入';
+
+  @override
+  String get roomTileView => '查看';
+
+  @override
+  String roomShareText(String roomName, String link) {
+    return '来 CoFit 一起运动!加入我的房间「$roomName」:$link';
+  }
+
+  @override
+  String roomCreatedReady(String roomName) {
+    return '「$roomName」已就绪';
+  }
+
+  @override
+  String get roomCreatedHint => '把链接发给朋友,他们一键即可加入';
+
+  @override
+  String get roomLinkCopy => '复制';
+
+  @override
+  String get roomLinkCopied => '已复制';
+
+  @override
+  String get roomCreatedShare => '分享给朋友';
+
+  @override
+  String get roomCreatedLater => '先进房间看看';
+
+  @override
+  String roomDissolveTitle(String roomName) {
+    return '解散「$roomName」?';
+  }
+
+  @override
+  String get roomDissolveBodyLead => '房间将被删除,全部成员失去访问。此操作';
+
+  @override
+  String get roomDissolveBodyEmphasis => '不可撤销';
+
+  @override
+  String get roomDissolveBodyTail => '。输入房间名以确认:';
+
+  @override
+  String get roomDissolveConfirm => '解散';
+
+  @override
+  String roomPlayed(String cardName) {
+    return '已打出「$cardName」,开始运动!';
+  }
+
+  @override
+  String get roomPlayFailed => '打出失败,请重试';
+
+  @override
+  String roomPushMuted(String roomName) {
+    return '已静音「$roomName」的通知';
+  }
+
+  @override
+  String roomPushUnmuted(String roomName) {
+    return '已恢复「$roomName」的通知';
+  }
+
+  @override
+  String get roomSettingSaveFailed => '设置保存失败,请重试';
+
+  @override
+  String roomDissolved(String roomName) {
+    return '已解散「$roomName」';
+  }
+
+  @override
+  String get roomDissolveFailed => '解散失败,请重试';
+
+  @override
+  String roomLeaveTitle(String roomName) {
+    return '退出「$roomName」?';
+  }
+
+  @override
+  String get roomLeaveMessage => '退出后需要重新受邀或输入房间 ID 才能回来。';
+
+  @override
+  String roomLeft(String roomName) {
+    return '已退出「$roomName」';
+  }
+
+  @override
+  String get roomLeaveFailed => '退出失败,请重试';
+
+  @override
+  String roomGoneDissolvedNamed(String roomName) {
+    return '「$roomName」已解散';
+  }
+
+  @override
+  String get roomGoneDissolved => '该房间已解散';
+
+  @override
+  String roomGoneRemovedNamed(String roomName) {
+    return '你已被移出「$roomName」';
+  }
+
+  @override
+  String get roomGoneRemoved => '你已被移出该房间';
+
+  @override
+  String get roomFanFocusTitle => '选择下一项';
+
+  @override
+  String get roomNoDeck => '未选择牌组';
+
+  @override
+  String get roomDeckSheetTitle => '选择牌组';
+
+  @override
+  String get roomDeckInUse => '使用中 ✓';
+
+  @override
+  String get roomEmptyTitle => '你的小人已就位';
+
+  @override
+  String get roomEmptyBody => '建一间房把链接发给朋友,或者加入一间公开房间,一起打出第一张卡';
+
+  @override
+  String get roomCreateAction => '新建房间';
+
+  @override
+  String get roomDiscoverAction => '发现公开房间';
+
+  @override
+  String get roomHaveInvite => '有邀请链接或房间 ID?';
+
+  @override
+  String roomRemoveMemberTitle(String name) {
+    return '移出「$name」?';
+  }
+
+  @override
+  String get roomRemoveMemberMessage => '对方将离开本房间;持有邀请链接或房间 ID 仍可重新加入。';
+
+  @override
+  String get roomRemoveMemberConfirm => '移出';
+
+  @override
+  String roomRemoveMemberFailed(String name) {
+    return '移出「$name」失败,请重试';
+  }
+
+  @override
+  String get roomMembersTitle => '成员';
+
+  @override
+  String roomMembersSummary(int count, int online) {
+    return '$count 名成员 · $online 人在线';
+  }
+
+  @override
+  String roomMemberSelf(String name) {
+    return '$name(我)';
+  }
+
+  @override
+  String get roomJoinFailedNetwork => '加入失败,请检查网络后重试';
+
+  @override
+  String get roomPublicBadge => '公开房间';
+
+  @override
+  String get roomJoinAndEnter => '加入并进入';
+
+  @override
+  String get roomPreviewDismiss => '再看看';
+
+  @override
+  String get roomReportTitle => '举报';
+
+  @override
+  String roomReportFrom(String roomName) {
+    return '来自「$roomName」· 我们会尽快处理,举报内容不会告知对方';
+  }
+
+  @override
+  String get roomReportTarget => '举报对象';
+
+  @override
+  String get roomReportTargetRoom => '房间内容';
+
+  @override
+  String get roomReportReasonLabel => '原因';
+
+  @override
+  String get roomReportReasonHint => '发生了什么?';
+
+  @override
+  String get roomReportReasonRequired => '请填写举报原因';
+
+  @override
+  String get roomReportSubmit => '提交举报';
+
+  @override
+  String get roomReportFailed => '提交失败,请重试';
+
+  @override
+  String get roomEditSaved => '已保存';
+
+  @override
+  String get roomEditSaveFailed => '保存失败,请重试。';
+
+  @override
+  String get roomNameLabel => '房间名(必填)';
+
+  @override
+  String get roomEditDescriptionLabel => '描述(可空)';
+
+  @override
+  String get roomVisibilityPublic => '公开';
+
+  @override
+  String get roomVisibilityUnlisted => '仅邀请';
+
+  @override
+  String get roomCreateIntro => '房间是你和朋友一起运动的地方。建好后你就是房主,可以随时修改这些信息。';
+
+  @override
+  String get roomCreateNameHint => '例如:早起拉伸小队';
+
+  @override
+  String get roomCreateDescriptionLabel => '简介(可选)';
+
+  @override
+  String get roomCreateDescriptionHint => '一起练什么、什么时候练';
+
+  @override
+  String get roomCreateVisibilityTitle => '谁能找到这个房间';
+
+  @override
+  String get roomCreatePublicSubtitle => '出现在「发现房间」里,任何人都能搜到并直接加入';
+
+  @override
+  String get roomCreateUnlistedSubtitle => '不出现在列表里,只有拿到邀请链接或房间 ID 的人能加入';
+
+  @override
+  String get roomCreateFailed => '创建失败,请重试';
+
+  @override
+  String get roomCreateSubmit => '创建并进入';
+
+  @override
+  String get roomJoinedToast => '已加入房间';
+
+  @override
+  String roomJoinedNamed(String roomName) {
+    return '已加入「$roomName」';
+  }
+
+  @override
+  String get roomMyRoomsTitle => '我的房间';
+
+  @override
+  String get roomNewShort => '新建';
+
+  @override
+  String get roomHaveIdLead => '有房间 ID? ';
+
+  @override
+  String get roomHaveIdAction => '手动输入加入';
+
+  @override
+  String get roomTileDissolved => '房间已解散';
+
+  @override
+  String roomTileRemoved(String roomName) {
+    return '已被移出「$roomName」';
+  }
+
+  @override
+  String get roomTileTapToRemove => '点按移除';
+
+  @override
+  String roomTileActive(int active, int online) {
+    return '$active 人正在运动 · $online 人在线';
+  }
+
+  @override
+  String get roomTileNobodyOnline => '暂无人在线';
+
+  @override
+  String roomTileNobodyActive(int online) {
+    return '暂无人运动 · $online 人在线';
+  }
+
+  @override
+  String get roomTileCurrent => '当前';
+
+  @override
+  String get roomTileEnter => '进入';
+
+  @override
+  String get roomMyRoomsEmptyTitle => '还没有加入任何房间';
+
+  @override
+  String get roomMyRoomsEmptyBody => '新建一间,逛逛公开房间,或点开朋友发来的邀请链接';
+
+  @override
+  String get roomManualJoinButton => '手动输入房间 ID 加入';
+
+  @override
+  String get roomManualJoinTitle => '输入房间 ID 加入';
+
+  @override
+  String get roomIdLabel => '房间 ID';
+
+  @override
+  String get roomIdRequired => '请输入房间 ID';
+
+  @override
+  String get roomJoin => '加入';
+
+  @override
+  String get roomJoinFailed => '加入失败,请检查房间 ID 后重试';
+
+  @override
+  String get roomDiscoverTitle => '发现房间';
+
+  @override
+  String get roomDiscoverSearchHint => '搜索房间名或简介';
+
+  @override
+  String get roomDiscoverClear => '清空';
+
+  @override
+  String get roomDiscoverLoadFailed => '加载失败';
+
+  @override
+  String get roomDiscoverLoadFailedBody => '请检查网络后重试';
+
+  @override
+  String get roomDiscoverEmptyTitle => '暂时还没有公开房间';
+
+  @override
+  String get roomDiscoverEmptyBody => '新建一间公开房间,让大家来一起练';
+
+  @override
+  String get roomDiscoverNoMatchTitle => '没有找到匹配的房间';
+
+  @override
+  String get roomDiscoverNoMatchBody => '换个关键词,或者自己建一间';
+
+  @override
+  String get inviteTitle => '收到房间邀请';
+
+  @override
+  String get inviteRoomNotFound => '房间不存在或已解散';
+
+  @override
+  String get inviteLinkInvalid => '邀请链接无效或已过期';
+
+  @override
+  String get inviteResolveFailed => '邀请解析失败,请检查网络后重试。';
+
+  @override
+  String get inviteJoinFailed => '加入失败,请重试';
+
+  @override
+  String get inviteGotIt => '知道了';
+
+  @override
+  String get inviteEnterRoom => '进入房间';
+
+  @override
+  String get inviteJoinRoom => '加入房间';
+
+  @override
+  String get inviteNotNow => '暂不';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1489,6 +1988,27 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get authDeleteAccountFailed => '刪除失敗，請檢查網路後再試一次';
 
   @override
+  String get authErrorInvalidEmail => '電子郵件格式不正確';
+
+  @override
+  String get authErrorWrongCredentials => '電子郵件或密碼錯誤';
+
+  @override
+  String get authErrorEmailInUse => '這個電子郵件已註冊,請直接登入';
+
+  @override
+  String get authErrorWeakPassword => '密碼強度不足,請至少使用 6 個字元';
+
+  @override
+  String get authErrorUserDisabled => '這個帳號已被停用';
+
+  @override
+  String get authErrorTooManyRequests => '嘗試次數過多,請稍後再試';
+
+  @override
+  String get authErrorNetwork => '網路連線失敗,請檢查網路後再試一次';
+
+  @override
   String get profileOnboardingTitle => '你的小人已就位';
 
   @override
@@ -1652,9 +2172,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String actionCardAddToDeckFailed(String error) {
-    return '加入失敗：$error';
-  }
+  String get actionCardAddToDeckFailed => '加入失敗,請再試一次';
 
   @override
   String actionCardDeleteTitle(String name) {
@@ -1678,9 +2196,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String actionCardDeleteFailed(String error) {
-    return '刪除失敗：$error';
-  }
+  String get actionCardDeleteFailed => '刪除失敗,請再試一次';
 
   @override
   String actionCardMotionTypeDefault(String type) {
@@ -1742,9 +2258,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get actionDeckCreateConfirm => '建立';
 
   @override
-  String actionDeckCreateFailed(String error) {
-    return '建立失敗：$error';
-  }
+  String get actionDeckCreateFailed => '建立失敗,請再試一次';
 
   @override
   String actionDeckSetActiveDone(String deck) {
@@ -1755,9 +2269,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get actionDeckRenameTitle => '重新命名牌組';
 
   @override
-  String actionDeckRenameFailed(String error) {
-    return '重新命名失敗：$error';
-  }
+  String get actionDeckRenameFailed => '重新命名失敗,請再試一次';
 
   @override
   String actionDeckDeleteTitle(String deck) {
@@ -1787,9 +2299,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String actionDeckDeleteFailed(String error) {
-    return '刪除失敗：$error';
-  }
+  String get actionDeckDeleteFailed => '刪除失敗,請再試一次';
 
   @override
   String actionCardFormMotionTypeDefault(String type) {
@@ -1860,9 +2370,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get actionDeckAddCardsEmpty => '這個類型還沒有卡片';
 
   @override
-  String actionDeckSaveFailed(String error) {
-    return '儲存失敗：$error';
-  }
+  String get actionDeckSaveFailed => '儲存失敗,請再試一次';
 
   @override
   String get actionDeckActiveBadge => '使用中';
@@ -1992,6 +2500,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get actionDeckSeedFallback => '我的牌組';
+
+  @override
+  String get actionCardsLoadFailed => '卡片載入失敗,請檢查網路後再試一次';
+
+  @override
+  String get actionDecksLoadFailed => '牌組載入失敗,請檢查網路後再試一次';
 
   @override
   String get homeSheetHandleLabel => '今日面板把手';
@@ -2198,4 +2712,488 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get blockReportReceived => '已收到檢舉,感謝回饋';
+
+  @override
+  String get roomConnecting => '正在連線到房間…';
+
+  @override
+  String get roomConnectionOffline => '網路已中斷,恢復後會自動重新連線';
+
+  @override
+  String get roomConnectionUnavailable => '即時服務暫時無法使用,看不到其他人的狀態';
+
+  @override
+  String get roomSelfName => '你';
+
+  @override
+  String roomActivityChip(String name, int minutes) {
+    return '$name ${minutes}min';
+  }
+
+  @override
+  String get roomStateActive => '運動中';
+
+  @override
+  String get roomStatePaused => '暫停中';
+
+  @override
+  String get roomStateIdle => '待機';
+
+  @override
+  String get roomMemberOffline => '離線';
+
+  @override
+  String get roomMemberOnline => '在線';
+
+  @override
+  String get roomHudTitle => '目前動作';
+
+  @override
+  String roomTopBarCounts(int memberCount, int activeCount) {
+    return '$memberCount 人 · $activeCount 人運動中';
+  }
+
+  @override
+  String get roomTopBarIndexLabel => '房間 ';
+
+  @override
+  String get roomOwnerBadge => '房主';
+
+  @override
+  String get roomActionEditInfo => '編輯房間資訊';
+
+  @override
+  String get roomActionEditInfoSubtitle => '名稱 · 描述 · 可見範圍';
+
+  @override
+  String get roomActionInvite => '邀請好友';
+
+  @override
+  String get roomActionInviteSubtitle => '分享房間連結';
+
+  @override
+  String get roomActionManageMembers => '成員管理';
+
+  @override
+  String get roomActionManageMembersSubtitle => '查看成員 · 移出成員';
+
+  @override
+  String get roomActionDissolve => '解散房間';
+
+  @override
+  String get roomActionDissolveSubtitle => '房主無法退出,只能解散 · 無法復原';
+
+  @override
+  String get roomActionMembers => '房間成員';
+
+  @override
+  String get roomActionMembersSubtitle => '查看成員 · 線上狀態';
+
+  @override
+  String get roomActionLeave => '退出房間';
+
+  @override
+  String get roomActionLeaveSubtitle => '退出後需要重新受邀或輸入房間 ID';
+
+  @override
+  String get roomActionMute => '靜音通知';
+
+  @override
+  String get roomActionMuteSubtitle => '夥伴在這裡開始運動時不通知我';
+
+  @override
+  String get roomActionUnmute => '取消靜音';
+
+  @override
+  String get roomActionUnmuteSubtitle => '恢復夥伴開始運動的通知';
+
+  @override
+  String get roomActionReport => '檢舉';
+
+  @override
+  String get roomActionReportSubtitle => '檢舉房間內容或成員';
+
+  @override
+  String roomMemberCount(int count) {
+    return '$count 名成員';
+  }
+
+  @override
+  String get roomTileJoined => '已加入';
+
+  @override
+  String get roomTileView => '查看';
+
+  @override
+  String roomShareText(String roomName, String link) {
+    return '來 CoFit 一起運動!加入我的房間「$roomName」:$link';
+  }
+
+  @override
+  String roomCreatedReady(String roomName) {
+    return '「$roomName」已準備好';
+  }
+
+  @override
+  String get roomCreatedHint => '把連結傳給朋友,他們一鍵就能加入';
+
+  @override
+  String get roomLinkCopy => '複製';
+
+  @override
+  String get roomLinkCopied => '已複製';
+
+  @override
+  String get roomCreatedShare => '分享給朋友';
+
+  @override
+  String get roomCreatedLater => '先進房間看看';
+
+  @override
+  String roomDissolveTitle(String roomName) {
+    return '解散「$roomName」?';
+  }
+
+  @override
+  String get roomDissolveBodyLead => '房間將被刪除,所有成員都無法再進入。此操作';
+
+  @override
+  String get roomDissolveBodyEmphasis => '無法復原';
+
+  @override
+  String get roomDissolveBodyTail => '。請輸入房間名稱以確認:';
+
+  @override
+  String get roomDissolveConfirm => '解散';
+
+  @override
+  String roomPlayed(String cardName) {
+    return '已打出「$cardName」,開始運動!';
+  }
+
+  @override
+  String get roomPlayFailed => '打出失敗,請再試一次';
+
+  @override
+  String roomPushMuted(String roomName) {
+    return '已將「$roomName」的通知靜音';
+  }
+
+  @override
+  String roomPushUnmuted(String roomName) {
+    return '已恢復「$roomName」的通知';
+  }
+
+  @override
+  String get roomSettingSaveFailed => '設定儲存失敗,請再試一次';
+
+  @override
+  String roomDissolved(String roomName) {
+    return '已解散「$roomName」';
+  }
+
+  @override
+  String get roomDissolveFailed => '解散失敗,請再試一次';
+
+  @override
+  String roomLeaveTitle(String roomName) {
+    return '退出「$roomName」?';
+  }
+
+  @override
+  String get roomLeaveMessage => '退出後需要重新受邀或輸入房間 ID 才能回來。';
+
+  @override
+  String roomLeft(String roomName) {
+    return '已退出「$roomName」';
+  }
+
+  @override
+  String get roomLeaveFailed => '退出失敗,請再試一次';
+
+  @override
+  String roomGoneDissolvedNamed(String roomName) {
+    return '「$roomName」已解散';
+  }
+
+  @override
+  String get roomGoneDissolved => '該房間已解散';
+
+  @override
+  String roomGoneRemovedNamed(String roomName) {
+    return '你已被移出「$roomName」';
+  }
+
+  @override
+  String get roomGoneRemoved => '你已被移出該房間';
+
+  @override
+  String get roomFanFocusTitle => '選擇下一項';
+
+  @override
+  String get roomNoDeck => '未選擇牌組';
+
+  @override
+  String get roomDeckSheetTitle => '選擇牌組';
+
+  @override
+  String get roomDeckInUse => '使用中 ✓';
+
+  @override
+  String get roomEmptyTitle => '你的小人已就位';
+
+  @override
+  String get roomEmptyBody => '建立一間房間把連結傳給朋友,或加入一間公開房間,一起打出第一張卡';
+
+  @override
+  String get roomCreateAction => '建立房間';
+
+  @override
+  String get roomDiscoverAction => '探索公開房間';
+
+  @override
+  String get roomHaveInvite => '有邀請連結或房間 ID?';
+
+  @override
+  String roomRemoveMemberTitle(String name) {
+    return '移出「$name」?';
+  }
+
+  @override
+  String get roomRemoveMemberMessage => '對方將離開這個房間;持有邀請連結或房間 ID 仍可重新加入。';
+
+  @override
+  String get roomRemoveMemberConfirm => '移出';
+
+  @override
+  String roomRemoveMemberFailed(String name) {
+    return '移出「$name」失敗,請再試一次';
+  }
+
+  @override
+  String get roomMembersTitle => '成員';
+
+  @override
+  String roomMembersSummary(int count, int online) {
+    return '$count 名成員 · $online 人在線';
+  }
+
+  @override
+  String roomMemberSelf(String name) {
+    return '$name(我)';
+  }
+
+  @override
+  String get roomJoinFailedNetwork => '加入失敗,請檢查網路後再試一次';
+
+  @override
+  String get roomPublicBadge => '公開房間';
+
+  @override
+  String get roomJoinAndEnter => '加入並進入';
+
+  @override
+  String get roomPreviewDismiss => '再看看';
+
+  @override
+  String get roomReportTitle => '檢舉';
+
+  @override
+  String roomReportFrom(String roomName) {
+    return '來自「$roomName」· 我們會盡快處理,檢舉內容不會告知對方';
+  }
+
+  @override
+  String get roomReportTarget => '檢舉對象';
+
+  @override
+  String get roomReportTargetRoom => '房間內容';
+
+  @override
+  String get roomReportReasonLabel => '原因';
+
+  @override
+  String get roomReportReasonHint => '發生了什麼事?';
+
+  @override
+  String get roomReportReasonRequired => '請填寫檢舉原因';
+
+  @override
+  String get roomReportSubmit => '送出檢舉';
+
+  @override
+  String get roomReportFailed => '送出失敗,請再試一次';
+
+  @override
+  String get roomEditSaved => '已儲存';
+
+  @override
+  String get roomEditSaveFailed => '儲存失敗,請再試一次。';
+
+  @override
+  String get roomNameLabel => '房間名稱(必填)';
+
+  @override
+  String get roomEditDescriptionLabel => '描述(可留空)';
+
+  @override
+  String get roomVisibilityPublic => '公開';
+
+  @override
+  String get roomVisibilityUnlisted => '僅限邀請';
+
+  @override
+  String get roomCreateIntro => '房間是你和朋友一起運動的地方。建立後你就是房主,可以隨時修改這些資訊。';
+
+  @override
+  String get roomCreateNameHint => '例如:早起伸展小隊';
+
+  @override
+  String get roomCreateDescriptionLabel => '簡介(選填)';
+
+  @override
+  String get roomCreateDescriptionHint => '一起練什麼、什麼時候練';
+
+  @override
+  String get roomCreateVisibilityTitle => '誰能找到這個房間';
+
+  @override
+  String get roomCreatePublicSubtitle => '會出現在「探索房間」裡,任何人都能搜尋到並直接加入';
+
+  @override
+  String get roomCreateUnlistedSubtitle => '不會出現在列表中,只有拿到邀請連結或房間 ID 的人能加入';
+
+  @override
+  String get roomCreateFailed => '建立失敗,請再試一次';
+
+  @override
+  String get roomCreateSubmit => '建立並進入';
+
+  @override
+  String get roomJoinedToast => '已加入房間';
+
+  @override
+  String roomJoinedNamed(String roomName) {
+    return '已加入「$roomName」';
+  }
+
+  @override
+  String get roomMyRoomsTitle => '我的房間';
+
+  @override
+  String get roomNewShort => '新增';
+
+  @override
+  String get roomHaveIdLead => '有房間 ID? ';
+
+  @override
+  String get roomHaveIdAction => '手動輸入加入';
+
+  @override
+  String get roomTileDissolved => '房間已解散';
+
+  @override
+  String roomTileRemoved(String roomName) {
+    return '已被移出「$roomName」';
+  }
+
+  @override
+  String get roomTileTapToRemove => '點一下移除';
+
+  @override
+  String roomTileActive(int active, int online) {
+    return '$active 人正在運動 · $online 人在線';
+  }
+
+  @override
+  String get roomTileNobodyOnline => '目前沒有人在線';
+
+  @override
+  String roomTileNobodyActive(int online) {
+    return '目前沒有人在運動 · $online 人在線';
+  }
+
+  @override
+  String get roomTileCurrent => '目前';
+
+  @override
+  String get roomTileEnter => '進入';
+
+  @override
+  String get roomMyRoomsEmptyTitle => '還沒有加入任何房間';
+
+  @override
+  String get roomMyRoomsEmptyBody => '建立一間、逛逛公開房間,或點開朋友傳來的邀請連結';
+
+  @override
+  String get roomManualJoinButton => '手動輸入房間 ID 加入';
+
+  @override
+  String get roomManualJoinTitle => '輸入房間 ID 加入';
+
+  @override
+  String get roomIdLabel => '房間 ID';
+
+  @override
+  String get roomIdRequired => '請輸入房間 ID';
+
+  @override
+  String get roomJoin => '加入';
+
+  @override
+  String get roomJoinFailed => '加入失敗,請確認房間 ID 後再試一次';
+
+  @override
+  String get roomDiscoverTitle => '探索房間';
+
+  @override
+  String get roomDiscoverSearchHint => '搜尋房間名稱或簡介';
+
+  @override
+  String get roomDiscoverClear => '清除';
+
+  @override
+  String get roomDiscoverLoadFailed => '載入失敗';
+
+  @override
+  String get roomDiscoverLoadFailedBody => '請檢查網路後再試一次';
+
+  @override
+  String get roomDiscoverEmptyTitle => '目前還沒有公開房間';
+
+  @override
+  String get roomDiscoverEmptyBody => '建立一間公開房間,讓大家一起來練';
+
+  @override
+  String get roomDiscoverNoMatchTitle => '找不到符合的房間';
+
+  @override
+  String get roomDiscoverNoMatchBody => '換個關鍵字,或自己建立一間';
+
+  @override
+  String get inviteTitle => '收到房間邀請';
+
+  @override
+  String get inviteRoomNotFound => '房間不存在或已解散';
+
+  @override
+  String get inviteLinkInvalid => '邀請連結無效或已過期';
+
+  @override
+  String get inviteResolveFailed => '無法讀取邀請,請檢查網路後再試一次。';
+
+  @override
+  String get inviteJoinFailed => '加入失敗,請再試一次';
+
+  @override
+  String get inviteGotIt => '知道了';
+
+  @override
+  String get inviteEnterRoom => '進入房間';
+
+  @override
+  String get inviteJoinRoom => '加入房間';
+
+  @override
+  String get inviteNotNow => '暫不';
 }

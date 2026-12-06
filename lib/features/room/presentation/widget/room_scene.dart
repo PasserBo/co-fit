@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../action/domain/entity/action_type.dart';
 import '../../../avatar/presentation/renderer/avatar_renderer.dart';
 import '../../domain/entity/room_presence_member.dart';
@@ -126,7 +127,7 @@ class RoomScene extends StatelessWidget {
     return id.length <= 6 ? id : id.substring(0, 6);
   }
 
-  static String? chipTextOf(RoomPresenceMember member) {
+  static String? chipTextOf(RoomPresenceMember member, AppLocalizations l10n) {
     final status = member.activityStatus;
     final name = status.templateName ?? status.actionKey;
     if (name == null) {
@@ -137,7 +138,7 @@ class RoomScene extends StatelessWidget {
       return name;
     }
     final minutes = (remaining / 60).ceil();
-    return '$name ${minutes}min';
+    return l10n.roomActivityChip(name, minutes);
   }
 
   /// 运动中的动作类型:actionKey = 卡片 rawType,经 fromRaw 归类。
@@ -187,7 +188,7 @@ class RoomScene extends StatelessWidget {
                         state: friends[i].activityStatus.activityState,
                         actionType: actionTypeOf(friends[i]),
                         motionId: friends[i].activityStatus.motionId,
-                        chipText: chipTextOf(friends[i]),
+                        chipText: chipTextOf(friends[i], context.l10n),
                         renderer: renderer,
                         phaseSeed: phaseSeedOf(friends[i].userId),
                       ),
@@ -197,11 +198,11 @@ class RoomScene extends StatelessWidget {
                 alignment: selfAnchor,
                 child: AvatarBubble(
                   key: const ValueKey('self'),
-                  name: '你',
+                  name: context.l10n.roomSelfName,
                   state: self.activityStatus.activityState,
                   actionType: actionTypeOf(self),
                   motionId: self.activityStatus.motionId,
-                  chipText: chipTextOf(self),
+                  chipText: chipTextOf(self, context.l10n),
                   isSelf: true,
                   renderer: renderer,
                   phaseSeed: phaseSeedOf(self.userId),

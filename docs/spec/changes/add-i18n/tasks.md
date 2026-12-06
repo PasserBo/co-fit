@@ -1,16 +1,15 @@
 # Tasks: add-i18n
 
 ## Now
-2026-12-05(第三次更新):「不在界面里的文案」做了大半(T9–T13 的代码,`4508877`,2026-12-05 已推送 main:规则已部署、官方卡已同步、推送函数已本机部署):官方卡名四语、设备登记带语言、推送按接收者语言发、运动 memo 配置文案按语言。`fvm flutter analyze` 无告警,App 全量 586 个测试通过;Functions 单测 29 条、模拟器测试 35 条通过,`npm run build` 通过。第一批界面文案(T1、T3–T5)在 `a939c12`,已推送。
+2026-12-06(第四次更新):**界面文案抽完了**。room / invite(T6)、错误提示(T7)、法律文档英文 / 日文版(T15)都已完成(未提交前的工作区,见各任务 evidence)。`fvm flutter analyze` 无告警,全量 653 个测试通过。`lib/` 里剩下的中文字面量只有 design.md §5b 列的例外(兼容旧数据的关键词 6 行、存储值 4 行、运动 memo 内置档位 3 行)和不抽的 ai_coach。
+用户决定:**本地化完成之前不推外部测试组**(1.0.0 (8) 只在内部组)。下一步是 T18 模拟器四语走查,之后打新包再推外部。
 **等用户**:
-1. ~~确认 `firestore.rules` 的 diff~~ 已确认并已部署(2026-12-05,`deploy-rules.yml` run 47526236858 success)。
-2. 过目 32 张卡的译名(T10)和行为规格(T2)。
-3. 定用语表(design.md §7,现在是暂定的);找人校对日文与繁中(T22、T16)。
-4. 简中标点是否改全角、「N min」的写法(上一次更新列的取舍,还没回答)。
-**还没做**:room / invite 的文案(T6,等 `add-invite-landing`、`add-launch-analytics` 合并;「别人打出的卡名按本机语言」「当前动作」也在这一批);错误提示统一(T7);法律文档英文 / 日文版(T15——`add-block-user` 对 `docs/legal/` 的改动已在 `006cc43` 提交,可以开始);逐页模拟器走查(T18)。
-**没验证的**:登录后的页面(牌库、手牌、历史、推送)在四种语言下都没有在模拟器或真机上看过;推送没有部署,真机上按语言收推送(T19)没测。
+1. 过目 32 张卡的译名(T10)和行为规格(T2)。
+2. 定用语表(design.md §7,现在是暂定的);找人校对日文与繁中(T22、T16)。
+3. 简中标点是否改全角、「N min」的写法(还没回答)。
+4. 法律文档译本(T15):英文 / 日文是 agent 译的,文首写了「以中文原文为准」——这句是否保留、要不要找人看一遍。
+**没验证的**:四种语言下的登录后页面都没在模拟器或真机上看过(T18);真机按语言收推送(T19)没测。
 **在模拟器上看过的**(iPhone 16e,2026-12-05):登录页的日文和英文。
-**还剩的中文字面量**(都有原因):room 155 行与 invite 8 行(T6);ai_coach 25 行(不抽);兼容旧数据的关键词匹配 6 行;写进数据的存储值 4 行;运动 memo 内置档位的简体原文 3 行。
 ⚠️ 推送函数的 CI 部署仍是坏的(部署用的服务账号缺 Service Account User 角色):`functions/` 再有改动还是要本机部署。
 ⚠️ 四个文案表文件按 feature 分区,加键只加在自己的分区里(design.md §5)。
 
@@ -27,9 +26,11 @@
   - evidence: 这些目录扫描剩余的中文字面量只有 design.md §5b 列的例外(avatar 2 行兼容逻辑、workout_memo 3 行配置默认值留给 T13);全量测试通过。新增测试:`test/features/daily_goal/presentation/daily_goal_texts_test.dart`(四语、单复数)、`test/features/auth/presentation/widget/legal_consent_footer_test.dart`(四语各两个链接)、`test/features/welcome_tour/presentation/welcome_tour_view_l10n_test.dart`(英文 / 日文下演示房间没有中文,豁免 room 里的「当前动作」一处)。domain 里的显示文字改成了键:今日进度的单位(`DailyProgressUnits`)、演示房间的卡与示例成员、启动阶段的说明
 - [x] T5 第二批:action(牌库、自建卡、牌组、运动历史)— owner: agent · after: T1 · verify: 同上;与 T4 改的文件不重叠,可并行 · done 2026-12-05
   - evidence: `lib/features/action/` 扫描剩 8 行,都是例外(4 行兼容关键词、4 行存储值);`test/features/action/presentation/card_prescription_text_test.dart`(四语:次数 15、重量 5 kg、距离 200 m、类型名、单复数、未知种类);`workout_history_body_test.dart` 加了英 / 日 / 繁的断言。API 变化:类型名 `ActionType.labelOf(l10n)`;量与强度的显示文字搬到 `presentation/card_prescription_text.dart`;默认牌组名由调用方按当时系统语言传入(`SeedDefaultDecksUsecase(repo, deckNames:)`);存进数据库的值与形状没变
-- [ ] T6 第三批:room、invite — owner: agent · after: T1,且 `add-invite-landing` 的 M2 与 `add-launch-analytics` 已合进 main · verify: 同上
-  - 2026-12-05: 抽 room 时一并做:好友气泡上「别人打出的卡」的名字要换成本机语言——在 `room_main_view.dart` 给 `RoomScene` 组装好友成员处,用 `localizedOfficialCardName(cards, templateId, nameFromSender)`(`lib/features/action/domain/official_card_name.dart`,已有单测)先换好再传;`activity_hud.dart` 的小标题「当前动作」也在这一批
-- [ ] T7 错误提示:登录 / 网络 / 服务端拒绝等从异常转成的提示文字,统一走文案表,不直接显示英文或中文的原始报错 — owner: agent · after: T4–T6 · verify: 单测(各类异常 → 文案键)
+- [x] T6 第三批:room、invite — owner: agent · after: T1 · verify: 同上 · done 2026-12-06
+  - 2026-12-06:用户要求先把本地化做完,`add-invite-landing`、`add-launch-analytics` 都还没开工,所以不再等它们;两者之后改 room / invite 时直接按文案表写
+  - evidence: 文案表新增 `@_ROOM`(137 个键)与 `@_INVITE`(9 个键)两个分区;`lib/features/room/`、`lib/features/invite/` 扫描剩余中文字面量为 0。别人打出的官方卡名在 `room_main_view.dart` 的 `_mergedMembers` 里按本机语言换(`localizedOfficialCardName`,本机的卡读到后重建);`activity_hud.dart` 的「当前动作」已抽,演示房间测试的豁免清单清空。邀请失效的原因从中文字符串改成枚举 `InviteInvalidReason`。好友小人下的「深蹲 5min」改为 `roomActivityChip`(简中原文不变)。测试:`test/features/room/presentation/room_l10n_test.dart`(英文下房间界面无汉字、日文下无简中原文、邀请失效原因)
+- [x] T7 错误提示:登录 / 网络 / 服务端拒绝等从异常转成的提示文字,统一走文案表,不直接显示英文或中文的原始报错 — owner: agent · after: T4–T6 · verify: 单测(各类异常 → 文案键) · done 2026-12-06
+  - evidence: 登录页不再显示 Firebase 自带的英文 `message`,按错误码换成文案(`lib/features/auth/presentation/auth_error_text.dart`:网络、请求过多、账号停用、邮箱格式、邮箱或密码错误、邮箱已注册、密码太弱;Apple / Google 的 `invalid-credential` 是配置问题,只显示兜底句);牌库、牌组、卡片详情的 6 条失败提示去掉了拼在后面的原始报错,加载失败改为 `actionCardsLoadFailed` / `actionDecksLoadFailed`;room / invite 的失败提示同样不带原始报错。原始报错改为 `debugPrint`。测试:`test/features/auth/presentation/auth_error_text_test.dart`
 - [ ] T8 日期、时长、数字的显示按语言(运动历史的日期分组、倒计时旁的说法、「N 名成员」的单复数)— owner: agent · after: T4–T6 · verify: 单测 + 英文截图
 
 ## M3 · 不在界面里的文案
@@ -50,7 +51,8 @@
 - [x] T13 远程配置里的文案(`workout_memo_config`、`daily_goal_config`、`home_sheet_layout` 的内置默认值与远程值)支持按语言取 — owner: agent · after: T1 · verify: 单测(配置里只有一种语言时不出错) · done 2026-12-05
   - evidence: 有文字的只有 `workout_memo_config` 的感受档位(`daily_goal_config`、`home_sheet_layout` 里没有给人看的字)。内置三档按语言显示(`memoFeelEasy/Ok/Hard`);远程配置的 `label` 可以是一个字符串(所有语言都显示它),也可以按语言键给 `{"en": "...", "ja": "..."}`(取当前语言 → 英文 → 第一个)。`workout_memo_domain_test.dart` 新增 3 条。只有一种语言的旧配置照常工作
 - [ ] T14 演示房间的示例昵称、房间名按语言 — owner: agent · after: T4 · verify: 英文截图
-- [ ] T15 隐私政策与用户协议英文版、日文版;App 内按语言打开对应地址 — owner: agent(初稿)→ me(过目)· verify: 四个新地址可访问;`legal_links.dart` 单测
+- [x] T15 隐私政策与用户协议英文版、日文版;App 内按语言打开对应地址 — owner: agent(初稿)→ me(过目)· verify: 四个新地址可访问;`legal_links.dart` 单测 · done 2026-12-06(初稿;等用户过目)
+  - evidence: `docs/legal/privacy-en.md`、`privacy-ja.md`、`terms-en.md`、`terms-ja.md`(文首注明以中文原文为准);发布后地址 `/co-fit/docs-legal-privacy-en/` 等(GitSpec 规则:`/` 与 `_` 变 `-`,已用线上现有页面核对)。`LegalLinks.privacyPolicyFor` / `termsOfServiceFor` 按 `AppLocale.tag` 选:英 / 日用译本,简繁中文用原文,其他语言用英文(T17 默认改为繁中打开中文原文——原文是正本,繁中用户读简体比读英文顺)。登录页页脚与「我的」页都接了。中文原文补了一处:推送设备登记还存界面语言(T11 起就有,原文漏了)。测试:`test/core/legal/legal_links_test.dart`、`legal_consent_footer_test.dart`。新地址要等推送 main、Docs 工作流发布后才能访问
 
 ## M4 · 日文
 - [ ] T21 日文文案表初稿:界面、错误提示、演示房间的示例昵称与房间名;先定一页用语表(小人的称呼、房间 / 卡 / 牌组 / 出牌怎么说、语气)再铺开 — owner: agent · after: T4–T6 的英文已合并 · verify: 用语表用户过目;脚本检查日文文案表与英文的键一一对应、没有残留的英文或中文

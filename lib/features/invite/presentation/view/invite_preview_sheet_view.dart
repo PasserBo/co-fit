@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_shell_index_provider.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
@@ -46,20 +47,24 @@ class _InvitePreviewSheetViewState
   Future<void> _resolve() async {
     try {
       final joinedRoomIds = ref.read(userBootstrapProvider).joinedRoomIds;
-      final result = await ref.read(resolveInviteUsecaseProvider).execute(
-            link: widget.invite,
-            joinedRoomIds: joinedRoomIds,
-          );
+      final result = await ref
+          .read(resolveInviteUsecaseProvider)
+          .execute(link: widget.invite, joinedRoomIds: joinedRoomIds);
       if (mounted) {
         setState(() => _result = result);
       }
     } on InviteInvalidException catch (error) {
       if (mounted) {
-        setState(() => _errorMessage = error.reason);
+        setState(
+          () => _errorMessage = switch (error.reason) {
+            InviteInvalidReason.roomNotFound => context.l10n.inviteRoomNotFound,
+            InviteInvalidReason.linkMismatch => context.l10n.inviteLinkInvalid,
+          },
+        );
       }
     } catch (_) {
       if (mounted) {
-        setState(() => _errorMessage = '邀请解析失败,请检查网络后重试。');
+        setState(() => _errorMessage = context.l10n.inviteResolveFailed);
       }
     }
   }
@@ -71,29 +76,27 @@ class _InvitePreviewSheetViewState
     setState(() => _isJoining = true);
     try {
       if (!result.alreadyJoined) {
-        await ref.read(joinRoomUsecaseProvider).execute(
-              roomId: result.room.roomId,
-              userId: widget.userId,
-            );
+        await ref
+            .read(joinRoomUsecaseProvider)
+            .execute(roomId: result.room.roomId, userId: widget.userId);
         await ref.read(userBootstrapProvider.notifier).refreshJoinedRooms();
         // 加入后询问通知(spec: 首次请求通知权限)
         ref
             .read(pushOfferRequestProvider.notifier)
             .requestAfterJoin(result.room.name);
       }
-      ref
-          .read(roomBrowserProvider.notifier)
-          .setFocusedRoom(result.room.roomId);
+      ref.read(roomBrowserProvider.notifier).setFocusedRoom(result.room.roomId);
       ref.read(appShellIndexProvider.notifier).set(0);
       if (!mounted) {
         return;
       }
       Navigator.of(context).pop();
     } catch (error) {
+      debugPrint('join from invite failed: $error');
       if (mounted) {
         setState(() {
           _isJoining = false;
-          _errorMessage = '加入失败:$error';
+          _errorMessage = context.l10n.inviteJoinFailed;
         });
       }
     }
@@ -113,7 +116,7 @@ class _InvitePreviewSheetViewState
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              '收到房间邀请',
+              context.l10n.inviteTitle,
               textAlign: TextAlign.center,
               style: textTheme.labelMedium?.copyWith(
                 color: colors.primaryMain,
@@ -155,7 +158,7 @@ class _InvitePreviewSheetViewState
                 height: CoFitDimens.sizeMinTapTarget,
                 child: FilledButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('知道了'),
+                  child: Text(context.l10n.inviteGotIt),
                 ),
               ),
             ] else if (result == null)
@@ -182,7 +185,11 @@ class _InvitePreviewSheetViewState
                             color: colors.primaryOn,
                           ),
                         )
-                      : Text(result.alreadyJoined ? '进入房间' : '加入房间'),
+                      : Text(
+                          result.alreadyJoined
+                              ? context.l10n.inviteEnterRoom
+                              : context.l10n.inviteJoinRoom,
+                        ),
                 ),
               ),
             ],
@@ -191,10 +198,11 @@ class _InvitePreviewSheetViewState
               SizedBox(
                 height: CoFitDimens.sizeMinTapTarget,
                 child: TextButton(
-                  onPressed:
-                      _isJoining ? null : () => Navigator.of(context).pop(),
+                  onPressed: _isJoining
+                      ? null
+                      : () => Navigator.of(context).pop(),
                   child: Text(
-                    '暂不',
+                    context.l10n.inviteNotNow,
                     style: TextStyle(color: colors.textTertiary),
                   ),
                 ),
@@ -242,8 +250,7 @@ class _RoomInviteCard extends StatelessWidget {
                   center: const Alignment(0, 0.6),
                   radius: 1,
                   colors: [
-                    colors.primaryMain
-                        .withValues(alpha: CoFitOpacities.subtle),
+                    colors.primaryMain.withValues(alpha: CoFitOpacities.subtle),
                     Colors.transparent,
                   ],
                 ),

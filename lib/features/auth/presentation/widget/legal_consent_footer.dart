@@ -46,11 +46,16 @@ class LegalConsentFooter extends StatefulWidget {
 
 class _LegalConsentFooterState extends State<LegalConsentFooter> {
   late final _termsTap = TapGestureRecognizer()
-    ..onTap = () =>
-        (widget.onOpen ?? LegalLinks.open)(LegalLinks.termsOfService);
+    ..onTap = () => (widget.onOpen ?? LegalLinks.open)(
+      LegalLinks.termsOfServiceFor(_languageTag),
+    );
   late final _privacyTap = TapGestureRecognizer()
-    ..onTap = () =>
-        (widget.onOpen ?? LegalLinks.open)(LegalLinks.privacyPolicy);
+    ..onTap = () => (widget.onOpen ?? LegalLinks.open)(
+      LegalLinks.privacyPolicyFor(_languageTag),
+    );
+
+  /// 按界面语言打开对应语言的文档(change add-i18n,T15)。
+  String get _languageTag => AppLocale.tag(Localizations.localeOf(context));
 
   @override
   void dispose() {

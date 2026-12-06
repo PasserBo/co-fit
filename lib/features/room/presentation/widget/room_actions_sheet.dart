@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 
@@ -80,7 +81,7 @@ class RoomActionsSheet extends StatelessWidget {
                       ),
                     ),
                     child: Text(
-                      '房主',
+                      context.l10n.roomOwnerBadge,
                       style: textTheme.labelSmall?.copyWith(
                         color: colors.statusPaused,
                         fontWeight: CoFitFontWeights.label,
@@ -95,8 +96,8 @@ class RoomActionsSheet extends StatelessWidget {
                 icon: Icons.edit_outlined,
                 iconColor: colors.primaryMain,
                 iconBg: colors.primarySubtle,
-                title: '编辑房间信息',
-                subtitle: '名称 · 描述 · 可见性',
+                title: context.l10n.roomActionEditInfo,
+                subtitle: context.l10n.roomActionEditInfoSubtitle,
                 showChevron: true,
                 onTap: () =>
                     Navigator.of(context).pop(RoomSheetAction.editInfo),
@@ -109,8 +110,8 @@ class RoomActionsSheet extends StatelessWidget {
                 icon: Icons.ios_share_rounded,
                 iconColor: colors.typeFlexibility,
                 iconBg: colors.typeFlexibilitySubtle,
-                title: '邀请好友',
-                subtitle: '分享房间链接',
+                title: context.l10n.roomActionInvite,
+                subtitle: context.l10n.roomActionInviteSubtitle,
                 showChevron: true,
                 onTap: () => Navigator.of(context).pop(RoomSheetAction.invite),
               ),
@@ -122,8 +123,8 @@ class RoomActionsSheet extends StatelessWidget {
                 icon: Icons.group_outlined,
                 iconColor: colors.statusInfo,
                 iconBg: colors.typeFlexibilitySubtle,
-                title: '成员管理',
-                subtitle: '查看成员 · 移出成员',
+                title: context.l10n.roomActionManageMembers,
+                subtitle: context.l10n.roomActionManageMembersSubtitle,
                 showChevron: true,
                 onTap: () => Navigator.of(context).pop(RoomSheetAction.members),
               ),
@@ -149,9 +150,9 @@ class RoomActionsSheet extends StatelessWidget {
                 iconBg: colors.statusDanger.withValues(
                   alpha: CoFitOpacities.dangerFaint,
                 ),
-                title: '解散房间',
+                title: context.l10n.roomActionDissolve,
                 titleColor: colors.statusDanger,
-                subtitle: '房主无法退出,只能解散 · 不可撤销',
+                subtitle: context.l10n.roomActionDissolveSubtitle,
                 onTap: () =>
                     Navigator.of(context).pop(RoomSheetAction.dissolve),
               ),
@@ -160,8 +161,8 @@ class RoomActionsSheet extends StatelessWidget {
                 icon: Icons.group_outlined,
                 iconColor: colors.statusInfo,
                 iconBg: colors.typeFlexibilitySubtle,
-                title: '房间成员',
-                subtitle: '查看成员 · 在线状态',
+                title: context.l10n.roomActionMembers,
+                subtitle: context.l10n.roomActionMembersSubtitle,
                 showChevron: true,
                 onTap: () => Navigator.of(context).pop(RoomSheetAction.members),
               ),
@@ -187,9 +188,9 @@ class RoomActionsSheet extends StatelessWidget {
                 iconBg: colors.statusDanger.withValues(
                   alpha: CoFitOpacities.dangerFaint,
                 ),
-                title: '退出房间',
+                title: context.l10n.roomActionLeave,
                 titleColor: colors.statusDanger,
-                subtitle: '退出后需重新受邀或输入房间 ID',
+                subtitle: context.l10n.roomActionLeaveSubtitle,
                 onTap: () => Navigator.of(context).pop(RoomSheetAction.leave),
               ),
             ],
@@ -215,8 +216,12 @@ class _MuteRow extends StatelessWidget {
           : Icons.notifications_off_outlined,
       iconColor: colors.statusPaused,
       iconBg: colors.typeCoreSubtle,
-      title: isMuted ? '取消静音' : '静音通知',
-      subtitle: isMuted ? '恢复伙伴开始运动的通知' : '伙伴在这里开始运动时不通知我',
+      title: isMuted
+          ? context.l10n.roomActionUnmute
+          : context.l10n.roomActionMute,
+      subtitle: isMuted
+          ? context.l10n.roomActionUnmuteSubtitle
+          : context.l10n.roomActionMuteSubtitle,
       onTap: () => Navigator.of(context).pop(RoomSheetAction.toggleMute),
     );
   }
@@ -231,8 +236,8 @@ class _ReportRow extends StatelessWidget {
       icon: Icons.flag_outlined,
       iconColor: colors.textSecondary,
       iconBg: colors.bgOverlay,
-      title: '举报',
-      subtitle: '举报房间内容或成员',
+      title: context.l10n.roomActionReport,
+      subtitle: context.l10n.roomActionReportSubtitle,
       showChevron: true,
       onTap: () => Navigator.of(context).pop(RoomSheetAction.report),
     );

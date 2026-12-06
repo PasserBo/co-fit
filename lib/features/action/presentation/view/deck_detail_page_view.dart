@@ -35,13 +35,12 @@ class DeckDetailPageView extends ConsumerWidget {
           .execute(deck.copyWith(cardIds: nextCardIds));
       ref.invalidate(actionDecksProvider);
     } catch (error) {
+      debugPrint('deck_detail_page_view.dart: $error');
       if (context.mounted) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(
-            SnackBar(
-              content: Text(context.l10n.actionDeckSaveFailed('$error')),
-            ),
+            SnackBar(content: Text(context.l10n.actionDeckSaveFailed)),
           );
       }
     }
@@ -67,13 +66,12 @@ class DeckDetailPageView extends ConsumerWidget {
           .execute(deck.copyWith(name: name));
       ref.invalidate(actionDecksProvider);
     } catch (error) {
+      debugPrint('deck_detail_page_view.dart: $error');
       if (context.mounted) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(
-            SnackBar(
-              content: Text(context.l10n.actionDeckRenameFailed('$error')),
-            ),
+            SnackBar(content: Text(context.l10n.actionDeckRenameFailed)),
           );
       }
     }

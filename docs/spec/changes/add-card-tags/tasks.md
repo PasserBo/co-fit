@@ -1,7 +1,7 @@
 # Tasks: add-card-tags
 
 ## Now
-2026-12-06(第三轮):已提交(`f2eeb09`)并推送 main,线上官方卡已是 40 张(带标签与专属动作)。App 侧的筛选、卡面图标、详情标签在这个提交里,等下一个 TestFlight 包。下一步在用户:过目 40 张卡的标注与新卡的名字(T6,有意见改 JSON 再推)、真机看一眼筛选条与卡面(T14)、母语者校对(T9b);是否清掉线上那张旧文档 `tpl_strength_basic_01` 由用户决定。今日推荐按标签选卡(T12)不在首发范围。
+2026-12-06(第三轮):已提交(`f2eeb09`)并推送 main,线上官方卡已是 40 张(带标签与专属动作)。App 侧的筛选、卡面图标、详情标签在这个提交里,等下一个 TestFlight 包。下一步在用户:过目 40 张卡的标注与新卡的名字(T6,有意见改 JSON 再推)、真机看一眼筛选条与卡面(T14)、母语者校对(T9b);线上那张旧文档 `tpl_strength_basic_01`(不符合现在的数据形状)已按用户要求于 2026-12-06 删除(本机 `firebase firestore:delete`,工作流 dispatch 需要仓库 admin 权限;删后线上 40 张,与 JSON 一致)。今日推荐按标签选卡(T12)不在首发范围。
 
 ## M1 · 数据与检查
 - [x] T1 定词表与判定标准(`quiet` / `desk` / `no_sweat` / `bed` / `walk`),写进 `docs/default_card_templates.md` §2b — owner: agent · verify: 文档里每个标签有「算 / 不算」的判断规则和例子 · done 2026-12-06

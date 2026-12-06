@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../../../core/widget/app_bar_filled_action.dart';
@@ -78,7 +79,9 @@ class _RoomDiscoverPageViewState extends ConsumerState<RoomDiscoverPageView> {
     if (navigator.mounted) {
       ScaffoldMessenger.of(navigator.context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text('已加入「${room.name}」')));
+        ..showSnackBar(
+          SnackBar(content: Text(context.l10n.roomJoinedNamed(room.name))),
+        );
     }
   }
 
@@ -101,9 +104,13 @@ class _RoomDiscoverPageViewState extends ConsumerState<RoomDiscoverPageView> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('发现房间'),
+        title: Text(context.l10n.roomDiscoverTitle),
         actions: [
-          AppBarFilledAction(icon: Icons.add, label: '新建', onPressed: _create),
+          AppBarFilledAction(
+            icon: Icons.add,
+            label: context.l10n.roomNewShort,
+            onPressed: _create,
+          ),
         ],
       ),
       body: SafeArea(
@@ -122,12 +129,12 @@ class _RoomDiscoverPageViewState extends ConsumerState<RoomDiscoverPageView> {
                 textInputAction: TextInputAction.search,
                 onChanged: (value) => setState(() => _query = value),
                 decoration: InputDecoration(
-                  hintText: '搜索房间名或简介',
+                  hintText: context.l10n.roomDiscoverSearchHint,
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: _query.isEmpty
                       ? null
                       : IconButton(
-                          tooltip: '清空',
+                          tooltip: context.l10n.roomDiscoverClear,
                           icon: const Icon(Icons.close_rounded),
                           onPressed: () {
                             _searchController.clear();
@@ -142,9 +149,9 @@ class _RoomDiscoverPageViewState extends ConsumerState<RoomDiscoverPageView> {
                 skipLoadingOnRefresh: true,
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (_, _) => _MessageState(
-                  title: '加载失败',
-                  body: '请检查网络后重试',
-                  actionLabel: '重试',
+                  title: context.l10n.roomDiscoverLoadFailed,
+                  body: context.l10n.roomDiscoverLoadFailedBody,
+                  actionLabel: context.l10n.commonRetry,
                   onAction: () => ref.invalidate(publicRoomsProvider),
                 ),
                 data: (rooms) {
@@ -152,9 +159,9 @@ class _RoomDiscoverPageViewState extends ConsumerState<RoomDiscoverPageView> {
                     return _RefreshableMessage(
                       onRefresh: _refresh,
                       child: _MessageState(
-                        title: '暂时还没有公开房间',
-                        body: '新建一间公开房间,让大家来一起练',
-                        actionLabel: '新建房间',
+                        title: context.l10n.roomDiscoverEmptyTitle,
+                        body: context.l10n.roomDiscoverEmptyBody,
+                        actionLabel: context.l10n.roomCreateAction,
                         onAction: _create,
                       ),
                     );
@@ -164,9 +171,9 @@ class _RoomDiscoverPageViewState extends ConsumerState<RoomDiscoverPageView> {
                     return _RefreshableMessage(
                       onRefresh: _refresh,
                       child: _MessageState(
-                        title: '没有找到匹配的房间',
-                        body: '换个关键词,或者自己建一间',
-                        actionLabel: '新建房间',
+                        title: context.l10n.roomDiscoverNoMatchTitle,
+                        body: context.l10n.roomDiscoverNoMatchBody,
+                        actionLabel: context.l10n.roomCreateAction,
                         onAction: _create,
                       ),
                     );

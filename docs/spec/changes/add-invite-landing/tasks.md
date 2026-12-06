@@ -3,7 +3,7 @@
 ## Now
 2026-12-05:提案已确认,未开始。用户决定首发不买域名,用项目自带的托管地址 `cofit-lmdyd.web.app`;没有被卡住的任务,从 T3 开始。
 开始前先写 delta(`invite` 能力第一次立规格)与 design.md(链接格式、关联域名、落地页与接口的契约)。
-`lib/features/room/`、`lib/features/invite/` 在本 change 合进 main 之前不要让 `add-i18n` 动。
+`lib/features/room/`、`lib/features/invite/` 的文案已由 `add-i18n` 于 2026-12-06 先抽完(用户要求本地化先做完):本 change 新增的文字直接进文案表(`@_ROOM` / `@_INVITE` 分区),不要再写中文字面量。
 
 ## M1 · 域名与托管
 - [x] ~~T1 买域名,并在 Firebase console → Hosting 里把它接到项目 `cofit-lmdyd`~~ dropped: 2026-12-05 用户决定首发不买域名,用自带托管地址;以后换域名见 M5

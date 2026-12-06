@@ -393,6 +393,27 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authDeleteAccountFailed => '削除できませんでした。通信環境を確認して、もう一度お試しください。';
 
   @override
+  String get authErrorInvalidEmail => 'メールアドレスの形式が正しくありません。';
+
+  @override
+  String get authErrorWrongCredentials => 'メールアドレスまたはパスワードが違います。';
+
+  @override
+  String get authErrorEmailInUse => 'このメールアドレスのアカウントはすでにあります。ログインしてください。';
+
+  @override
+  String get authErrorWeakPassword => 'パスワードが弱すぎます。6文字以上にしてください。';
+
+  @override
+  String get authErrorUserDisabled => 'このアカウントは無効になっています。';
+
+  @override
+  String get authErrorTooManyRequests => '試行回数が多すぎます。しばらくしてからもう一度お試しください。';
+
+  @override
+  String get authErrorNetwork => '接続できませんでした。通信環境を確認して、もう一度お試しください。';
+
+  @override
   String get profileOnboardingTitle => 'あなたのバディの準備ができました';
 
   @override
@@ -556,9 +577,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String actionCardAddToDeckFailed(String error) {
-    return '追加できませんでした：$error';
-  }
+  String get actionCardAddToDeckFailed => '追加できませんでした。もう一度お試しください。';
 
   @override
   String actionCardDeleteTitle(String name) {
@@ -583,9 +602,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String actionCardDeleteFailed(String error) {
-    return '削除できませんでした：$error';
-  }
+  String get actionCardDeleteFailed => '削除できませんでした。もう一度お試しください。';
 
   @override
   String actionCardMotionTypeDefault(String type) {
@@ -647,9 +664,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get actionDeckCreateConfirm => '作成';
 
   @override
-  String actionDeckCreateFailed(String error) {
-    return '作成できませんでした：$error';
-  }
+  String get actionDeckCreateFailed => '作成できませんでした。もう一度お試しください。';
 
   @override
   String actionDeckSetActiveDone(String deck) {
@@ -660,9 +675,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get actionDeckRenameTitle => 'デッキ名を変更';
 
   @override
-  String actionDeckRenameFailed(String error) {
-    return '名前を変更できませんでした：$error';
-  }
+  String get actionDeckRenameFailed => '名前を変更できませんでした。もう一度お試しください。';
 
   @override
   String actionDeckDeleteTitle(String deck) {
@@ -692,9 +705,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String actionDeckDeleteFailed(String error) {
-    return '削除できませんでした：$error';
-  }
+  String get actionDeckDeleteFailed => '削除できませんでした。もう一度お試しください。';
 
   @override
   String actionCardFormMotionTypeDefault(String type) {
@@ -765,9 +776,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get actionDeckAddCardsEmpty => 'このタイプのカードはまだありません';
 
   @override
-  String actionDeckSaveFailed(String error) {
-    return '保存できませんでした：$error';
-  }
+  String get actionDeckSaveFailed => '保存できませんでした。もう一度お試しください。';
 
   @override
   String get actionDeckActiveBadge => '使用中';
@@ -898,6 +907,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get actionDeckSeedFallback => 'マイデッキ';
+
+  @override
+  String get actionCardsLoadFailed => 'カードを読み込めませんでした。通信環境を確認して、もう一度お試しください。';
+
+  @override
+  String get actionDecksLoadFailed => 'デッキを読み込めませんでした。通信環境を確認して、もう一度お試しください。';
 
   @override
   String get homeSheetHandleLabel => '今日のパネルのハンドル';
@@ -1108,4 +1123,490 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get blockReportReceived => '通報を受け付けました。ありがとうございます。';
+
+  @override
+  String get roomConnecting => 'ルームに接続しています…';
+
+  @override
+  String get roomConnectionOffline => 'オフラインです。回復すると自動で再接続します。';
+
+  @override
+  String get roomConnectionUnavailable => 'リアルタイム機能が使えないため、ほかの人の状態が見えません';
+
+  @override
+  String get roomSelfName => 'あなた';
+
+  @override
+  String roomActivityChip(String name, int minutes) {
+    return '$name $minutes分';
+  }
+
+  @override
+  String get roomStateActive => '運動中';
+
+  @override
+  String get roomStatePaused => '一時停止中';
+
+  @override
+  String get roomStateIdle => '待機中';
+
+  @override
+  String get roomMemberOffline => 'オフライン';
+
+  @override
+  String get roomMemberOnline => 'オンライン';
+
+  @override
+  String get roomHudTitle => 'いまの動き';
+
+  @override
+  String roomTopBarCounts(int memberCount, int activeCount) {
+    return 'メンバー $memberCount人 · 運動中 $activeCount人';
+  }
+
+  @override
+  String get roomTopBarIndexLabel => 'ルーム ';
+
+  @override
+  String get roomOwnerBadge => 'オーナー';
+
+  @override
+  String get roomActionEditInfo => 'ルーム情報を編集';
+
+  @override
+  String get roomActionEditInfoSubtitle => '名前・説明・公開設定';
+
+  @override
+  String get roomActionInvite => '友だちを招待';
+
+  @override
+  String get roomActionInviteSubtitle => 'ルームのリンクを共有';
+
+  @override
+  String get roomActionManageMembers => 'メンバー管理';
+
+  @override
+  String get roomActionManageMembersSubtitle => 'メンバーを見る・外す';
+
+  @override
+  String get roomActionDissolve => 'ルームを解散';
+
+  @override
+  String get roomActionDissolveSubtitle => 'オーナーは退出できず、解散のみ・取り消せません';
+
+  @override
+  String get roomActionMembers => 'メンバー';
+
+  @override
+  String get roomActionMembersSubtitle => 'メンバー・オンライン状況';
+
+  @override
+  String get roomActionLeave => 'ルームを退出';
+
+  @override
+  String get roomActionLeaveSubtitle => '戻るには、もう一度招待を受けるかルームIDが必要です';
+
+  @override
+  String get roomActionMute => '通知をミュート';
+
+  @override
+  String get roomActionMuteSubtitle => 'ここで仲間が運動を始めても通知しない';
+
+  @override
+  String get roomActionUnmute => 'ミュートを解除';
+
+  @override
+  String get roomActionUnmuteSubtitle => '仲間が運動を始めたときの通知を再開';
+
+  @override
+  String get roomActionReport => '通報';
+
+  @override
+  String get roomActionReportSubtitle => 'ルームの内容やメンバーを通報';
+
+  @override
+  String roomMemberCount(int count) {
+    return 'メンバー $count人';
+  }
+
+  @override
+  String get roomTileJoined => '参加中';
+
+  @override
+  String get roomTileView => '見る';
+
+  @override
+  String roomShareText(String roomName, String link) {
+    return 'CoFitで一緒に運動しよう！ルーム「$roomName」に参加してね：$link';
+  }
+
+  @override
+  String roomCreatedReady(String roomName) {
+    return '「$roomName」の準備ができました';
+  }
+
+  @override
+  String get roomCreatedHint => 'リンクを友だちに送れば、タップひとつで参加できます';
+
+  @override
+  String get roomLinkCopy => 'コピー';
+
+  @override
+  String get roomLinkCopied => 'コピーしました';
+
+  @override
+  String get roomCreatedShare => '友だちに送る';
+
+  @override
+  String get roomCreatedLater => 'まずルームを見てみる';
+
+  @override
+  String roomDissolveTitle(String roomName) {
+    return '「$roomName」を解散しますか？';
+  }
+
+  @override
+  String get roomDissolveBodyLead => 'ルームは削除され、メンバー全員が入れなくなります。この操作は';
+
+  @override
+  String get roomDissolveBodyEmphasis => '取り消せません';
+
+  @override
+  String get roomDissolveBodyTail => '。確認のためルーム名を入力してください：';
+
+  @override
+  String get roomDissolveConfirm => '解散';
+
+  @override
+  String roomPlayed(String cardName) {
+    return '「$cardName」を出しました。スタート！';
+  }
+
+  @override
+  String get roomPlayFailed => 'カードを出せませんでした。もう一度お試しください。';
+
+  @override
+  String roomPushMuted(String roomName) {
+    return '「$roomName」の通知をミュートしました';
+  }
+
+  @override
+  String roomPushUnmuted(String roomName) {
+    return '「$roomName」の通知を再開しました';
+  }
+
+  @override
+  String get roomSettingSaveFailed => '設定を保存できませんでした。もう一度お試しください。';
+
+  @override
+  String roomDissolved(String roomName) {
+    return '「$roomName」を解散しました';
+  }
+
+  @override
+  String get roomDissolveFailed => '解散できませんでした。もう一度お試しください。';
+
+  @override
+  String roomLeaveTitle(String roomName) {
+    return '「$roomName」から退出しますか？';
+  }
+
+  @override
+  String get roomLeaveMessage => '戻るには、もう一度招待を受けるかルームIDを入力する必要があります。';
+
+  @override
+  String roomLeft(String roomName) {
+    return '「$roomName」から退出しました';
+  }
+
+  @override
+  String get roomLeaveFailed => '退出できませんでした。もう一度お試しください。';
+
+  @override
+  String roomGoneDissolvedNamed(String roomName) {
+    return '「$roomName」は解散されました';
+  }
+
+  @override
+  String get roomGoneDissolved => 'このルームは解散されました';
+
+  @override
+  String roomGoneRemovedNamed(String roomName) {
+    return '「$roomName」から外されました';
+  }
+
+  @override
+  String get roomGoneRemoved => 'このルームから外されました';
+
+  @override
+  String get roomFanFocusTitle => '次のカードを選ぶ';
+
+  @override
+  String get roomNoDeck => 'デッキ未選択';
+
+  @override
+  String get roomDeckSheetTitle => 'デッキを選ぶ';
+
+  @override
+  String get roomDeckInUse => '使用中 ✓';
+
+  @override
+  String get roomEmptyTitle => 'バディの準備ができました';
+
+  @override
+  String get roomEmptyBody => 'ルームを作ってリンクを友だちに送るか、公開ルームに参加して、一緒に最初のカードを出しましょう';
+
+  @override
+  String get roomCreateAction => 'ルームを作成';
+
+  @override
+  String get roomDiscoverAction => '公開ルームを探す';
+
+  @override
+  String get roomHaveInvite => '招待リンクやルームIDをお持ちですか？';
+
+  @override
+  String roomRemoveMemberTitle(String name) {
+    return '「$name」さんをルームから外しますか？';
+  }
+
+  @override
+  String get roomRemoveMemberMessage => 'このルームから外れます。招待リンクやルームIDがあれば、また参加できます。';
+
+  @override
+  String get roomRemoveMemberConfirm => '外す';
+
+  @override
+  String roomRemoveMemberFailed(String name) {
+    return '「$name」さんを外せませんでした。もう一度お試しください。';
+  }
+
+  @override
+  String get roomMembersTitle => 'メンバー';
+
+  @override
+  String roomMembersSummary(int count, int online) {
+    return 'メンバー $count人 · オンライン $online人';
+  }
+
+  @override
+  String roomMemberSelf(String name) {
+    return '$name（自分）';
+  }
+
+  @override
+  String get roomJoinFailedNetwork => '参加できませんでした。通信環境を確認して、もう一度お試しください。';
+
+  @override
+  String get roomPublicBadge => '公開ルーム';
+
+  @override
+  String get roomJoinAndEnter => '参加して入る';
+
+  @override
+  String get roomPreviewDismiss => 'やめておく';
+
+  @override
+  String get roomReportTitle => '通報';
+
+  @override
+  String roomReportFrom(String roomName) {
+    return '「$roomName」より · できるだけ早く対応します。通報したことは相手に知らされません';
+  }
+
+  @override
+  String get roomReportTarget => '通報の対象';
+
+  @override
+  String get roomReportTargetRoom => 'ルームの内容';
+
+  @override
+  String get roomReportReasonLabel => '理由';
+
+  @override
+  String get roomReportReasonHint => '何がありましたか？';
+
+  @override
+  String get roomReportReasonRequired => '通報の理由を入力してください';
+
+  @override
+  String get roomReportSubmit => '通報する';
+
+  @override
+  String get roomReportFailed => '通報を送信できませんでした。もう一度お試しください。';
+
+  @override
+  String get roomEditSaved => '保存しました';
+
+  @override
+  String get roomEditSaveFailed => '保存できませんでした。もう一度お試しください。';
+
+  @override
+  String get roomNameLabel => 'ルーム名（必須）';
+
+  @override
+  String get roomEditDescriptionLabel => '説明（任意）';
+
+  @override
+  String get roomVisibilityPublic => '公開';
+
+  @override
+  String get roomVisibilityUnlisted => '招待のみ';
+
+  @override
+  String get roomCreateIntro =>
+      'ルームは友だちと一緒に運動する場所です。作成するとあなたがオーナーになり、これらの情報はいつでも変更できます。';
+
+  @override
+  String get roomCreateNameHint => '例：朝ストレッチ部';
+
+  @override
+  String get roomCreateDescriptionLabel => '紹介（任意）';
+
+  @override
+  String get roomCreateDescriptionHint => '何を、いつ一緒にやるか';
+
+  @override
+  String get roomCreateVisibilityTitle => 'このルームを見つけられる人';
+
+  @override
+  String get roomCreatePublicSubtitle => '「ルームを探す」に表示され、誰でも検索してすぐ参加できます';
+
+  @override
+  String get roomCreateUnlistedSubtitle => '一覧には表示されず、招待リンクかルームIDを持つ人だけが参加できます';
+
+  @override
+  String get roomCreateFailed => 'ルームを作成できませんでした。もう一度お試しください。';
+
+  @override
+  String get roomCreateSubmit => '作成して入る';
+
+  @override
+  String get roomJoinedToast => 'ルームに参加しました';
+
+  @override
+  String roomJoinedNamed(String roomName) {
+    return '「$roomName」に参加しました';
+  }
+
+  @override
+  String get roomMyRoomsTitle => 'マイルーム';
+
+  @override
+  String get roomNewShort => '作成';
+
+  @override
+  String get roomHaveIdLead => 'ルームIDをお持ちですか？ ';
+
+  @override
+  String get roomHaveIdAction => '入力して参加';
+
+  @override
+  String get roomTileDissolved => 'ルームは解散されました';
+
+  @override
+  String roomTileRemoved(String roomName) {
+    return '「$roomName」から外されました';
+  }
+
+  @override
+  String get roomTileTapToRemove => 'タップで削除';
+
+  @override
+  String roomTileActive(int active, int online) {
+    return '運動中 $active人 · オンライン $online人';
+  }
+
+  @override
+  String get roomTileNobodyOnline => 'オンラインの人はいません';
+
+  @override
+  String roomTileNobodyActive(int online) {
+    return '運動中の人なし · オンライン $online人';
+  }
+
+  @override
+  String get roomTileCurrent => '表示中';
+
+  @override
+  String get roomTileEnter => '入る';
+
+  @override
+  String get roomMyRoomsEmptyTitle => 'まだどのルームにも参加していません';
+
+  @override
+  String get roomMyRoomsEmptyBody =>
+      'ルームを作るか、公開ルームを見てみるか、友だちから届いた招待リンクを開いてください';
+
+  @override
+  String get roomManualJoinButton => 'ルームIDを入力して参加';
+
+  @override
+  String get roomManualJoinTitle => 'ルームIDで参加';
+
+  @override
+  String get roomIdLabel => 'ルームID';
+
+  @override
+  String get roomIdRequired => 'ルームIDを入力してください';
+
+  @override
+  String get roomJoin => '参加';
+
+  @override
+  String get roomJoinFailed => '参加できませんでした。ルームIDを確認して、もう一度お試しください。';
+
+  @override
+  String get roomDiscoverTitle => 'ルームを探す';
+
+  @override
+  String get roomDiscoverSearchHint => 'ルーム名や紹介で検索';
+
+  @override
+  String get roomDiscoverClear => 'クリア';
+
+  @override
+  String get roomDiscoverLoadFailed => '読み込めませんでした';
+
+  @override
+  String get roomDiscoverLoadFailedBody => '通信環境を確認して、もう一度お試しください';
+
+  @override
+  String get roomDiscoverEmptyTitle => '公開ルームはまだありません';
+
+  @override
+  String get roomDiscoverEmptyBody => '公開ルームを作って、みんなで一緒に運動しましょう';
+
+  @override
+  String get roomDiscoverNoMatchTitle => '一致するルームが見つかりません';
+
+  @override
+  String get roomDiscoverNoMatchBody => '別のキーワードを試すか、自分で作ってみましょう';
+
+  @override
+  String get inviteTitle => 'ルームへの招待';
+
+  @override
+  String get inviteRoomNotFound => 'ルームが存在しないか、解散されています';
+
+  @override
+  String get inviteLinkInvalid => '招待リンクが無効か、期限が切れています';
+
+  @override
+  String get inviteResolveFailed => '招待を読み込めませんでした。通信環境を確認して、もう一度お試しください。';
+
+  @override
+  String get inviteJoinFailed => '参加できませんでした。もう一度お試しください。';
+
+  @override
+  String get inviteGotIt => 'OK';
+
+  @override
+  String get inviteEnterRoom => 'ルームに入る';
+
+  @override
+  String get inviteJoinRoom => 'ルームに参加';
+
+  @override
+  String get inviteNotNow => '今はしない';
 }

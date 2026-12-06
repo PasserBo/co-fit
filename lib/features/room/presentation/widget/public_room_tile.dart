@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 
@@ -78,7 +79,7 @@ class PublicRoomTile extends StatelessWidget {
                         ),
                         Flexible(
                           child: Text(
-                            '$memberCount 名成员',
+                            context.l10n.roomMemberCount(memberCount),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: textTheme.labelSmall?.copyWith(
@@ -104,7 +105,9 @@ class PublicRoomTile extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  joined ? '已加入' : '查看',
+                  joined
+                      ? context.l10n.roomTileJoined
+                      : context.l10n.roomTileView,
                   style: textTheme.labelSmall?.copyWith(
                     color: joined ? colors.primaryMain : colors.textSecondary,
                     fontWeight: CoFitFontWeights.heading,

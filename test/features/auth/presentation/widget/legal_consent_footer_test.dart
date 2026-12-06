@@ -101,6 +101,7 @@ void main() {
 
     links['《用户协议》']!();
     links['《隐私政策》']!();
+    // 简体中文打开中文原文。
     expect(opened, [LegalLinks.termsOfService, LegalLinks.privacyPolicy]);
   });
 
@@ -129,10 +130,13 @@ void main() {
       final links = _links(tester);
       links[entry.value.terms]!();
       links[entry.value.privacy]!();
+      // 日文、英文打开各自语言的译本。
+      final tag = AppLocale.tag(entry.key);
       expect(opened, [
-        LegalLinks.termsOfService,
-        LegalLinks.privacyPolicy,
+        LegalLinks.termsOfServiceFor(tag),
+        LegalLinks.privacyPolicyFor(tag),
       ], reason: '${entry.key}');
+      expect(opened.first.path, endsWith('-$tag/'), reason: '${entry.key}');
       await tester.pumpWidget(const SizedBox());
     }
   });

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../../../core/widget/app_bar_filled_action.dart';
@@ -43,7 +44,7 @@ class MyRoomsPageView extends ConsumerWidget {
     if (joined == true && context.mounted) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('已加入房间')));
+        ..showSnackBar(SnackBar(content: Text(context.l10n.roomJoinedToast)));
     }
   }
 
@@ -68,7 +69,7 @@ class MyRoomsPageView extends ConsumerWidget {
   ) async {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('你已被移出该房间')));
+      ..showSnackBar(SnackBar(content: Text(context.l10n.roomGoneRemoved)));
     await cleanupRemovedRoom(ref, roomId: roomId, userId: userId);
   }
 
@@ -79,7 +80,7 @@ class MyRoomsPageView extends ConsumerWidget {
   ) async {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('该房间已解散')));
+      ..showSnackBar(SnackBar(content: Text(context.l10n.roomGoneDissolved)));
     // 懒清理:移除残留 membership(leaveRoom 容忍房间不存在)+ Ably 离场。
     await cleanupRemovedRoom(ref, roomId: roomId, userId: userId);
   }
@@ -94,10 +95,10 @@ class MyRoomsPageView extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('我的房间'),
+        title: Text(context.l10n.roomMyRoomsTitle),
         actions: [
           IconButton(
-            tooltip: '发现公开房间',
+            tooltip: context.l10n.roomDiscoverAction,
             onPressed: () => _discoverRooms(context),
             icon: const Icon(Icons.explore_rounded),
           ),
@@ -105,7 +106,7 @@ class MyRoomsPageView extends ConsumerWidget {
           if (joinedRoomIds.isNotEmpty)
             AppBarFilledAction(
               icon: Icons.add,
-              label: '新建',
+              label: context.l10n.roomNewShort,
               onPressed: () => _createRoom(context),
             ),
         ],
@@ -158,13 +159,13 @@ class MyRoomsPageView extends ConsumerWidget {
                       onPressed: () => _manualJoin(context, ref),
                       child: Text.rich(
                         TextSpan(
-                          text: '有房间 ID? ',
+                          text: context.l10n.roomHaveIdLead,
                           style: textTheme.labelSmall?.copyWith(
                             color: colors.textDisabled,
                           ),
                           children: [
                             TextSpan(
-                              text: '手动输入加入',
+                              text: context.l10n.roomHaveIdAction,
                               style: textTheme.labelSmall?.copyWith(
                                 color: colors.textSecondary,
                                 fontWeight: CoFitFontWeights.label,
@@ -252,9 +253,9 @@ class _RoomRow extends ConsumerWidget {
                       Flexible(
                         child: Text(
                           isDissolved
-                              ? '房间已解散'
+                              ? context.l10n.roomTileDissolved
                               : isRemoved
-                              ? '已被移出「${roomInfo!.name}」'
+                              ? context.l10n.roomTileRemoved(roomInfo!.name)
                               : (roomInfo?.name.isNotEmpty == true
                                     ? roomInfo!.name
                                     : roomId),
@@ -288,7 +289,7 @@ class _RoomRow extends ConsumerWidget {
                             ),
                           ),
                           child: Text(
-                            '房主',
+                            context.l10n.roomOwnerBadge,
                             style: textTheme.labelSmall?.copyWith(
                               color: colors.statusPaused,
                               fontWeight: CoFitFontWeights.label,
@@ -301,7 +302,7 @@ class _RoomRow extends ConsumerWidget {
                   const SizedBox(height: CoFitDimens.spacingXs / 2),
                   if (isGone)
                     Text(
-                      '点按移除',
+                      context.l10n.roomTileTapToRemove,
                       style: textTheme.labelSmall?.copyWith(
                         color: colors.textDisabled,
                       ),
@@ -315,10 +316,15 @@ class _RoomRow extends ConsumerWidget {
                         Flexible(
                           child: Text(
                             activeCount > 0
-                                ? '$activeCount 人正在运动 · ${members.length} 人在线'
+                                ? context.l10n.roomTileActive(
+                                    activeCount,
+                                    members.length,
+                                  )
                                 : (members.isEmpty
-                                      ? '暂无人在线'
-                                      : '暂无人运动 · ${members.length} 人在线'),
+                                      ? context.l10n.roomTileNobodyOnline
+                                      : context.l10n.roomTileNobodyActive(
+                                          members.length,
+                                        )),
                             style: textTheme.labelSmall?.copyWith(
                               color: activeCount > 0
                                   ? colors.primaryMain
@@ -352,7 +358,9 @@ class _RoomRow extends ConsumerWidget {
                   ),
                 ),
                 child: Text(
-                  isCurrent ? '当前' : '进入',
+                  isCurrent
+                      ? context.l10n.roomTileCurrent
+                      : context.l10n.roomTileEnter,
                   style: textTheme.labelSmall?.copyWith(
                     color: isCurrent
                         ? colors.primaryMain
@@ -435,13 +443,13 @@ class _EmptyRooms extends StatelessWidget {
               spacing: CoFitDimens.spacingXs,
               children: [
                 Text(
-                  '还没有加入任何房间',
+                  context.l10n.roomMyRoomsEmptyTitle,
                   style: textTheme.titleMedium?.copyWith(
                     fontWeight: CoFitFontWeights.heading,
                   ),
                 ),
                 Text(
-                  '新建一间,逛逛公开房间,或点开朋友发来的邀请链接',
+                  context.l10n.roomMyRoomsEmptyBody,
                   textAlign: TextAlign.center,
                   style: textTheme.bodySmall?.copyWith(
                     color: colors.textTertiary,
@@ -453,16 +461,19 @@ class _EmptyRooms extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: CoFitDimens.spacingSm,
               children: [
-                FilledButton(onPressed: onCreate, child: const Text('新建房间')),
+                FilledButton(
+                  onPressed: onCreate,
+                  child: Text(context.l10n.roomCreateAction),
+                ),
                 OutlinedButton.icon(
                   onPressed: onDiscover,
                   icon: const Icon(Icons.explore_rounded),
-                  label: const Text('发现公开房间'),
+                  label: Text(context.l10n.roomDiscoverAction),
                 ),
                 TextButton(
                   onPressed: onManualJoin,
                   child: Text(
-                    '手动输入房间 ID 加入',
+                    context.l10n.roomManualJoinButton,
                     style: TextStyle(color: colors.textSecondary),
                   ),
                 ),
@@ -498,7 +509,7 @@ class _ManualJoinSheetState extends ConsumerState<_ManualJoinSheet> {
   Future<void> _join() async {
     final roomId = _controller.text.trim();
     if (roomId.isEmpty) {
-      setState(() => _errorMessage = '请输入房间 ID');
+      setState(() => _errorMessage = context.l10n.roomIdRequired);
       return;
     }
     setState(() {
@@ -520,10 +531,11 @@ class _ManualJoinSheetState extends ConsumerState<_ManualJoinSheet> {
         Navigator.of(context).pop(true);
       }
     } catch (error) {
+      debugPrint('join room by id failed: $error');
       if (mounted) {
         setState(() {
           _isJoining = false;
-          _errorMessage = '加入失败:$error';
+          _errorMessage = context.l10n.roomJoinFailed;
         });
       }
     }
@@ -547,7 +559,7 @@ class _ManualJoinSheetState extends ConsumerState<_ManualJoinSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              '输入房间 ID 加入',
+              context.l10n.roomManualJoinTitle,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: CoFitFontWeights.heading,
@@ -558,7 +570,7 @@ class _ManualJoinSheetState extends ConsumerState<_ManualJoinSheet> {
               controller: _controller,
               enabled: !_isJoining,
               autofocus: true,
-              decoration: const InputDecoration(labelText: '房间 ID'),
+              decoration: InputDecoration(labelText: context.l10n.roomIdLabel),
             ),
             const SizedBox(height: CoFitDimens.spacingLg),
             SizedBox(
@@ -574,7 +586,7 @@ class _ManualJoinSheetState extends ConsumerState<_ManualJoinSheet> {
                           color: colors.primaryOn,
                         ),
                       )
-                    : const Text('加入'),
+                    : Text(context.l10n.roomJoin),
               ),
             ),
             if (_errorMessage != null) ...[

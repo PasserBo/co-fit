@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../domain/entity/room_info_entity.dart';
@@ -71,7 +72,7 @@ class _PublicRoomPreviewSheetViewState
       if (mounted) {
         setState(() {
           _isJoining = false;
-          _errorMessage = '加入失败,请检查网络后重试';
+          _errorMessage = context.l10n.roomJoinFailedNetwork;
         });
       }
     }
@@ -93,7 +94,7 @@ class _PublicRoomPreviewSheetViewState
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                '公开房间',
+                context.l10n.roomPublicBadge,
                 textAlign: TextAlign.center,
                 style: textTheme.labelSmall?.copyWith(
                   color: colors.primaryMain,
@@ -113,7 +114,7 @@ class _PublicRoomPreviewSheetViewState
               ),
               const SizedBox(height: CoFitDimens.spacingXs),
               Text(
-                '${room.memberIds.length} 名成员',
+                context.l10n.roomMemberCount(room.memberIds.length),
                 textAlign: TextAlign.center,
                 style: textTheme.labelSmall?.copyWith(
                   color: colors.textTertiary,
@@ -154,7 +155,7 @@ class _PublicRoomPreviewSheetViewState
                             color: colors.primaryOn,
                           ),
                         )
-                      : const Text('加入并进入'),
+                      : Text(context.l10n.roomJoinAndEnter),
                 ),
               ),
               const SizedBox(height: CoFitDimens.spacingXs),
@@ -165,7 +166,7 @@ class _PublicRoomPreviewSheetViewState
                       ? null
                       : () => Navigator.of(context).pop(false),
                   child: Text(
-                    '再看看',
+                    context.l10n.roomPreviewDismiss,
                     style: TextStyle(color: colors.textTertiary),
                   ),
                 ),

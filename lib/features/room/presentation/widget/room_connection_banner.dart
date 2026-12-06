@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../provider/room_connection_status_provider.dart';
@@ -12,22 +13,22 @@ class RoomConnectionBanner extends StatelessWidget {
 
   final RoomConnectionStatus status;
 
-  static String? labelOf(RoomConnectionStatus status) {
+  static String? labelOf(RoomConnectionStatus status, AppLocalizations l10n) {
     switch (status) {
       case RoomConnectionStatus.live:
         return null;
       case RoomConnectionStatus.connecting:
-        return '正在连接房间…';
+        return l10n.roomConnecting;
       case RoomConnectionStatus.offline:
-        return '网络已断开,恢复后自动重连';
+        return l10n.roomConnectionOffline;
       case RoomConnectionStatus.unavailable:
-        return '实时服务暂不可用,看不到其他人的状态';
+        return l10n.roomConnectionUnavailable;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final label = labelOf(status);
+    final label = labelOf(status, context.l10n);
     if (label == null) {
       return const SizedBox.shrink();
     }

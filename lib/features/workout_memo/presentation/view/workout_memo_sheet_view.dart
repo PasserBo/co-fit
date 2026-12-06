@@ -6,6 +6,8 @@ import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../../../core/widget/cofit_confirm_sheet.dart';
 import '../../../action/domain/entity/action_session_record.dart';
+import '../../../action/domain/official_card_name.dart';
+import '../../../action/presentation/action_template_usecase_provider.dart';
 import '../../../action/presentation/card_prescription_text.dart';
 import '../../provider/workout_memo_providers.dart';
 import 'memo_editor_view.dart';
@@ -52,9 +54,10 @@ class WorkoutMemoSheetView extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              record.templateName.isEmpty
-                  ? record.actionKey
-                  : record.templateName,
+              sessionCardName(
+                cards: ref.watch(templateCardsProvider).value ?? const [],
+                record: record,
+              ),
               style: textTheme.titleMedium?.copyWith(
                 fontWeight: CoFitFontWeights.heading,
               ),

@@ -34,6 +34,8 @@
 - [ ] T8 日期、时长、数字的显示按语言(运动历史的日期分组、倒计时旁的说法、「N 名成员」的单复数)— owner: agent · after: T4–T6 · verify: 单测 + 英文截图
 
 - [x] T23 「卡组」统一为「牌组」:简中两处「我的卡组」(牌库第二个 tab、没有牌组时的提示)改为「我的牌组」,文案表与生成的文案代码一起改;繁中 / 英文 / 日文核对后本来就一致(牌組 / deck / デッキ);用语表 §7 标为已定 — owner: agent · verify: `grep -rn 卡组 lib` 无结果 · done 2026-12-06
+- [x] T24 运动历史里的官方卡名按现在的语言显示(1.0.0 (9) 用户反馈:记录里存的是完成时的语言,换语言后历史还是旧语言)— owner: agent · verify: 单测 + widget test · done 2026-12-07
+  - evidence: `sessionCardName`(`action/domain/official_card_name.dart`)用于运动历史行、今日面板「刚才这张」、memo 详情;自建卡、已下架的卡、卡还没读到时用记录里的名字。`official_card_name_test.dart`「sessionCardName」4 条、`workout_history_body_test.dart`「官方卡的名字按现在的语言显示」。AI 教练的上下文仍用记录里的名字(不抽)
 
 ## M3 · 不在界面里的文案
 - [x] T9 官方卡多语言:`firestore/card_templates.json` 的名字、强度标签、量的单位改为按语言取值,schema 与种子脚本同步;App 读卡时按当前语言取,取不到退回英文;旧版 App 仍能读到名字 — owner: agent · after: T1 · verify: schema 校验通过;单测(三种语言、缺译回退、旧形状仍可读);`deploy-card-templates.yml` success · done 2026-12-05

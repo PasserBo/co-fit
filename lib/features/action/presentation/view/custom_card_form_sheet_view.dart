@@ -39,6 +39,9 @@ class CustomCardFormSheetView extends ConsumerStatefulWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      // 表单长到占满屏幕时,上方遮罩点不到、表单里的下滑被滚动吃掉:
+      // 留一个能拖的把手,标题旁再放关闭按钮。
+      showDragHandle: true,
       backgroundColor: Theme.of(context).extension<CoFitColors>()!.bgSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
@@ -237,21 +240,42 @@ class _CustomCardFormSheetViewState
         padding: EdgeInsets.only(
           left: CoFitDimens.spacingLg,
           right: CoFitDimens.spacingLg,
-          top: CoFitDimens.spacingLg,
           bottom:
               CoFitDimens.spacingLg + MediaQuery.viewInsetsOf(context).bottom,
         ),
         child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                isEditing ? l10n.actionCardEdit : l10n.actionCardCreate,
-                textAlign: TextAlign.center,
-                style: textTheme.titleMedium?.copyWith(
-                  fontWeight: CoFitFontWeights.heading,
-                ),
+              Row(
+                children: [
+                  // 和右边的关闭按钮同宽,标题保持居中。
+                  const SizedBox(width: CoFitDimens.sizeMinTapTarget),
+                  Expanded(
+                    child: Text(
+                      isEditing ? l10n.actionCardEdit : l10n.actionCardCreate,
+                      textAlign: TextAlign.center,
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: CoFitFontWeights.heading,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    key: const ValueKey('custom_card_form_close'),
+                    tooltip: l10n.commonClose,
+                    constraints: const BoxConstraints.tightFor(
+                      width: CoFitDimens.sizeMinTapTarget,
+                      height: CoFitDimens.sizeMinTapTarget,
+                    ),
+                    padding: EdgeInsets.zero,
+                    onPressed: _isSubmitting
+                        ? null
+                        : () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                ],
               ),
               const SizedBox(height: CoFitDimens.spacingMd),
               Center(

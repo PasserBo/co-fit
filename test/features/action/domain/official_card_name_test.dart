@@ -1,4 +1,5 @@
 import 'package:cofit/core/l10n/app_locale.dart';
+import 'package:cofit/features/action/domain/entity/action_session_record.dart';
 import 'package:cofit/features/action/domain/entity/action_source.dart';
 import 'package:cofit/features/action/domain/entity/action_template_card.dart';
 import 'package:cofit/features/action/domain/entity/action_type.dart';
@@ -179,6 +180,54 @@ void main() {
           nameFromSender: null,
         ),
         isNull,
+      );
+    });
+  });
+
+  group('sessionCardName(自己的运动记录)', () {
+    ActionSessionRecord record({
+      String templateId = 'pushup',
+      String templateName = '俯卧撑',
+    }) => ActionSessionRecord(
+      sessionId: 's1',
+      roomId: 'r1',
+      userId: 'u1',
+      templateId: templateId,
+      templateName: templateName,
+      actionKey: 'strength',
+      durationSec: 60,
+      startedAt: DateTime(2026, 12, 6, 8),
+      completedAt: DateTime(2026, 12, 6, 8, 1),
+    );
+
+    test('官方卡:记录里是完成时的语言,显示现在的语言', () {
+      expect(
+        sessionCardName(cards: [_card('pushup', '腕立て伏せ')], record: record()),
+        '腕立て伏せ',
+      );
+    });
+
+    test('自建卡:名字是用户写的,用记录里的', () {
+      expect(
+        sessionCardName(
+          cards: [_card('pushup', '我的俯卧撑', source: ActionSource.custom)],
+          record: record(),
+        ),
+        '俯卧撑',
+      );
+    });
+
+    test('卡已经不在 / 还没读到 → 用记录里的名字', () {
+      expect(sessionCardName(cards: const [], record: record()), '俯卧撑');
+    });
+
+    test('记录里的名字是空的(很旧的数据)→ 动作键', () {
+      expect(
+        sessionCardName(
+          cards: const [],
+          record: record(templateName: ''),
+        ),
+        'strength',
       );
     });
   });

@@ -1,3 +1,4 @@
+import 'entity/action_session_record.dart';
 import 'entity/action_source.dart';
 import 'entity/action_template_card.dart';
 
@@ -50,6 +51,26 @@ String? localizedOfficialCardName({
     }
   }
   return nameFromSender;
+}
+
+/// 自己的一条运动记录显示哪个卡名。
+///
+/// 记录里的名字是完成那一刻界面语言的名字。官方卡按 [cards] 里当前语言的
+/// 名字显示,换了语言之后历史跟着换;自建卡、已经下架的卡、卡还没读到时
+/// 用记录里的名字;记录里的名字也是空的(很旧的数据)退回动作键。
+String sessionCardName({
+  required Iterable<ActionTemplateCard> cards,
+  required ActionSessionRecord record,
+}) {
+  final stored = record.templateName.isEmpty
+      ? record.actionKey
+      : record.templateName;
+  return localizedOfficialCardName(
+        cards: cards,
+        templateId: record.templateId,
+        nameFromSender: stored,
+      ) ??
+      stored;
 }
 
 String? _readName(Object? value) {

@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
+import '../../../action/domain/official_card_name.dart';
+import '../../../action/presentation/action_template_usecase_provider.dart';
 import '../../../home_sheet/presentation/widget/home_sheet_panel.dart';
 import '../../provider/workout_memo_providers.dart';
 import 'memo_editor_view.dart';
@@ -21,9 +23,10 @@ class LastSessionMemoModuleView extends ConsumerWidget {
     }
     final colors = Theme.of(context).extension<CoFitColors>()!;
     final textTheme = Theme.of(context).textTheme;
-    final name = record.templateName.isEmpty
-        ? record.actionKey
-        : record.templateName;
+    final name = sessionCardName(
+      cards: ref.watch(templateCardsProvider).value ?? const [],
+      record: record,
+    );
 
     return HomeSheetModuleFrame(
       key: const ValueKey('home_sheet_last_session_memo'),

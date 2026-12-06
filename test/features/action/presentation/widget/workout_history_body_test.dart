@@ -1,6 +1,9 @@
 import 'package:cofit/core/l10n/l10n.dart';
 import 'package:cofit/core/theme/cofit_colors.dart';
 import 'package:cofit/features/action/domain/entity/action_session_record.dart';
+import 'package:cofit/features/action/domain/entity/action_source.dart';
+import 'package:cofit/features/action/domain/entity/action_template_card.dart';
+import 'package:cofit/features/action/domain/entity/action_type.dart';
 import 'package:cofit/features/action/presentation/widget/workout_history_body.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -135,5 +138,37 @@ void main() {
     expect(find.text('8月1日'), findsOneWidget);
     expect(find.text('本週'), findsOneWidget);
     expect(find.text('肌力 · 10 min'), findsOneWidget);
+  });
+
+  testWidgets('官方卡的名字按现在的语言显示,不用记录里完成时的语言', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(
+          brightness: Brightness.dark,
+        ).copyWith(extensions: [CoFitColors.dark]),
+        home: Scaffold(
+          body: WorkoutHistoryBody(
+            records: [
+              _record(name: '开合跳', completedAt: DateTime(2026, 8, 12, 8)),
+            ],
+            now: now,
+            cards: const [
+              ActionTemplateCard(
+                id: 't1',
+                name: 'ジャンピングジャック',
+                type: ActionType.cardio,
+                rawType: 'cardio',
+                source: ActionSource.official,
+                ablyActionId: 't1',
+                defaultDurationSec: 60,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('ジャンピングジャック'), findsOneWidget);
+    expect(find.text('开合跳'), findsNothing);
   });
 }

@@ -4,7 +4,9 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../domain/entity/action_session_record.dart';
+import '../../domain/entity/action_template_card.dart';
 import '../../domain/entity/action_type.dart';
+import '../../domain/official_card_name.dart';
 import '../card_prescription_text.dart';
 import 'action_type_style.dart';
 
@@ -17,6 +19,7 @@ class WorkoutHistoryBody extends StatelessWidget {
     required this.now,
     this.header,
     this.memoSummaries = const {},
+    this.cards = const [],
     this.onRecordTap,
     super.key,
   });
@@ -30,6 +33,9 @@ class WorkoutHistoryBody extends StatelessWidget {
 
   /// 记录 id → memo 的一行摘要(感受 · 文字);没有 memo 的记录不在表里。
   final Map<String, String> memoSummaries;
+
+  /// 现在可用的卡:官方卡的名字按当前语言显示(记录里存的是完成时的语言)。
+  final List<ActionTemplateCard> cards;
 
   /// 点一条记录(打开 memo 详情)。null = 行不可点。
   final ValueChanged<ActionSessionRecord>? onRecordTap;
@@ -100,6 +106,7 @@ class WorkoutHistoryBody extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: CoFitDimens.spacingSm),
               child: _RecordRow(
                 record: record,
+                name: sessionCardName(cards: cards, record: record),
                 timeLabel: _timeLabel(record.completedAt),
                 memoSummary: memoSummaries[record.sessionId],
                 onTap: onRecordTap == null ? null : () => onRecordTap!(record),
@@ -262,12 +269,14 @@ List<TextSpan> _emphasizeNumber(
 class _RecordRow extends StatelessWidget {
   const _RecordRow({
     required this.record,
+    required this.name,
     required this.timeLabel,
     this.memoSummary,
     this.onTap,
   });
 
   final ActionSessionRecord record;
+  final String name;
   final String timeLabel;
   final String? memoSummary;
   final VoidCallback? onTap;
@@ -311,9 +320,7 @@ class _RecordRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  record.templateName.isEmpty
-                      ? record.actionKey
-                      : record.templateName,
+                  name,
                   style: textTheme.labelLarge?.copyWith(
                     fontWeight: CoFitFontWeights.heading,
                   ),

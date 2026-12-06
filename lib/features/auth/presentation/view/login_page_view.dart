@@ -185,132 +185,140 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
     return Scaffold(
       backgroundColor: colors.bgApp,
       // 顶部 lime 径向环境光(#19a)
-      body: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: RadialGradient(
-            center: const Alignment(0, -0.6),
-            radius: 1,
-            colors: [
-              colors.primaryMain.withValues(alpha: CoFitOpacities.faint),
-              Colors.transparent,
-            ],
+      // 点输入框以外的地方收起键盘(iOS 的数字 / 邮箱键盘没有收起键)。
+      body: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: const Alignment(0, -0.6),
+              radius: 1,
+              colors: [
+                colors.primaryMain.withValues(alpha: CoFitOpacities.faint),
+                Colors.transparent,
+              ],
+            ),
           ),
-        ),
-        child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(CoFitDimens.spacing2xl),
-              child: ConstrainedBox(
-                // 大屏(iPad/横屏)下表单不无限拉宽,取 iPhone 视口级宽度。
-                constraints: const BoxConstraints(
-                  maxWidth: CoFitDimens.sizeAuthFormMaxWidth,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // 品牌区(#19a):bob 小人 + 两侧斜插卡牌
-                    const Center(child: LoginBrandBlock()),
-                    const SizedBox(height: CoFitDimens.spacingSm),
-                    Text(
-                      'CoFit',
-                      textAlign: TextAlign.center,
-                      style: textTheme.displaySmall?.copyWith(
-                        color: colors.primaryMain,
-                        fontWeight: CoFitFontWeights.heading,
-                      ),
-                    ),
-                    const SizedBox(height: CoFitDimens.spacingXs),
-                    Text(
-                      l10n.authTagline,
-                      textAlign: TextAlign.center,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: colors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: CoFitDimens.spacing3xl),
-                    // Apple 登录(#19a:HIG 黑白款,置于最上方)
-                    AuthProviderButton(
-                      apple: true,
-                      icon: Icon(
-                        Icons.apple_rounded,
-                        color: colors.primaryOn,
-                        size: CoFitDimens.sizeBannerIcon,
-                      ),
-                      label: l10n.authSignInWithApple,
-                      isLoading: _isSubmittingApple,
-                      onPressed: _isBusy ? null : _signInWithApple,
-                    ),
-                    // Google 登录由 Remote Config `auth_google_enabled` 控制,默认关
-                    if (ref
-                        .watch(featureFlagsValueProvider)
-                        .authGoogleEnabled) ...[
+          child: SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: const EdgeInsets.all(CoFitDimens.spacing2xl),
+                child: ConstrainedBox(
+                  // 大屏(iPad/横屏)下表单不无限拉宽,取 iPhone 视口级宽度。
+                  constraints: const BoxConstraints(
+                    maxWidth: CoFitDimens.sizeAuthFormMaxWidth,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // 品牌区(#19a):bob 小人 + 两侧斜插卡牌
+                      const Center(child: LoginBrandBlock()),
                       const SizedBox(height: CoFitDimens.spacingSm),
+                      Text(
+                        'CoFit',
+                        textAlign: TextAlign.center,
+                        style: textTheme.displaySmall?.copyWith(
+                          color: colors.primaryMain,
+                          fontWeight: CoFitFontWeights.heading,
+                        ),
+                      ),
+                      const SizedBox(height: CoFitDimens.spacingXs),
+                      Text(
+                        l10n.authTagline,
+                        textAlign: TextAlign.center,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: CoFitDimens.spacing3xl),
+                      // Apple 登录(#19a:HIG 黑白款,置于最上方)
                       AuthProviderButton(
+                        apple: true,
                         icon: Icon(
-                          Icons.g_mobiledata_rounded,
-                          color: colors.textPrimary,
+                          Icons.apple_rounded,
+                          color: colors.primaryOn,
                           size: CoFitDimens.sizeBannerIcon,
                         ),
-                        label: l10n.authSignInWithGoogle,
-                        isLoading: _isSubmittingGoogle,
-                        onPressed: _isBusy ? null : _signInWithGoogle,
+                        label: l10n.authSignInWithApple,
+                        isLoading: _isSubmittingApple,
+                        onPressed: _isBusy ? null : _signInWithApple,
                       ),
-                    ],
-                    const SizedBox(height: CoFitDimens.spacingXl),
-                    Row(
-                      children: [
-                        Expanded(child: Divider(color: colors.borderStrong)),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: CoFitDimens.spacingMd,
+                      // Google 登录由 Remote Config `auth_google_enabled` 控制,默认关
+                      if (ref
+                          .watch(featureFlagsValueProvider)
+                          .authGoogleEnabled) ...[
+                        const SizedBox(height: CoFitDimens.spacingSm),
+                        AuthProviderButton(
+                          icon: Icon(
+                            Icons.g_mobiledata_rounded,
+                            color: colors.textPrimary,
+                            size: CoFitDimens.sizeBannerIcon,
                           ),
-                          child: Text(
-                            l10n.authOrDivider,
-                            style: textTheme.bodySmall?.copyWith(
-                              color: colors.textTertiary,
+                          label: l10n.authSignInWithGoogle,
+                          isLoading: _isSubmittingGoogle,
+                          onPressed: _isBusy ? null : _signInWithGoogle,
+                        ),
+                      ],
+                      const SizedBox(height: CoFitDimens.spacingXl),
+                      Row(
+                        children: [
+                          Expanded(child: Divider(color: colors.borderStrong)),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: CoFitDimens.spacingMd,
+                            ),
+                            child: Text(
+                              l10n.authOrDivider,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: colors.textTertiary,
+                              ),
                             ),
                           ),
-                        ),
-                        Expanded(child: Divider(color: colors.borderStrong)),
-                      ],
-                    ),
-                    const SizedBox(height: CoFitDimens.spacingXl),
-                    if (!_isEmailFormExpanded)
-                      SizedBox(
-                        height: CoFitDimens.sizeMinTapTarget,
-                        child: TextButton(
-                          onPressed: _isBusy
-                              ? null
-                              : () =>
-                                    setState(() => _isEmailFormExpanded = true),
-                          child: Text(
-                            l10n.authUseEmail,
-                            style: TextStyle(color: colors.textSecondary),
+                          Expanded(child: Divider(color: colors.borderStrong)),
+                        ],
+                      ),
+                      const SizedBox(height: CoFitDimens.spacingXl),
+                      if (!_isEmailFormExpanded)
+                        SizedBox(
+                          height: CoFitDimens.sizeMinTapTarget,
+                          child: TextButton(
+                            onPressed: _isBusy
+                                ? null
+                                : () => setState(
+                                    () => _isEmailFormExpanded = true,
+                                  ),
+                            child: Text(
+                              l10n.authUseEmail,
+                              style: TextStyle(color: colors.textSecondary),
+                            ),
                           ),
+                        )
+                      else
+                        _buildEmailForm(colors),
+                      if (_errorMessage != null) ...[
+                        const SizedBox(height: CoFitDimens.spacingMd),
+                        Text(
+                          _errorMessage!,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: colors.statusDanger),
                         ),
-                      )
-                    else
-                      _buildEmailForm(colors),
-                    if (_errorMessage != null) ...[
-                      const SizedBox(height: CoFitDimens.spacingMd),
-                      Text(
-                        _errorMessage!,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: colors.statusDanger),
-                      ),
+                      ],
+                      if (_infoMessage != null) ...[
+                        const SizedBox(height: CoFitDimens.spacingMd),
+                        Text(
+                          _infoMessage!,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: colors.statusInfo),
+                        ),
+                      ],
+                      const SizedBox(height: CoFitDimens.spacingXl),
+                      const LegalConsentFooter(),
                     ],
-                    if (_infoMessage != null) ...[
-                      const SizedBox(height: CoFitDimens.spacingMd),
-                      Text(
-                        _infoMessage!,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: colors.statusInfo),
-                      ),
-                    ],
-                    const SizedBox(height: CoFitDimens.spacingXl),
-                    const LegalConsentFooter(),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -331,6 +339,7 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
             controller: _emailController,
             enabled: !_isBusy,
             keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
             decoration: InputDecoration(labelText: l10n.authEmailLabel),
             validator: (value) {
               final text = (value ?? '').trim();
@@ -348,6 +357,12 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
             controller: _passwordController,
             enabled: !_isBusy,
             obscureText: true,
+            textInputAction: TextInputAction.done,
+            onFieldSubmitted: (_) {
+              if (!_isBusy) {
+                _submitEmailForm();
+              }
+            },
             decoration: InputDecoration(labelText: l10n.authPasswordLabel),
             validator: (value) {
               final text = (value ?? '').trim();
@@ -377,8 +392,10 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
                   : Text(_isRegisterMode ? l10n.authRegister : l10n.authSignIn),
             ),
           ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          // 一行放得下就左右分开;放不下(日文、小屏、大字号)就上下排、居中。
+          OverflowBar(
+            alignment: MainAxisAlignment.spaceBetween,
+            overflowAlignment: OverflowBarAlignment.center,
             children: [
               TextButton(
                 onPressed: _isBusy
@@ -394,6 +411,7 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
                   _isRegisterMode
                       ? l10n.authSwitchToSignIn
                       : l10n.authSwitchToRegister,
+                  textAlign: TextAlign.center,
                   style: TextStyle(color: colors.textSecondary),
                 ),
               ),
@@ -402,6 +420,7 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
                   onPressed: _isBusy ? null : _sendPasswordReset,
                   child: Text(
                     l10n.authForgotPassword,
+                    textAlign: TextAlign.center,
                     style: TextStyle(color: colors.textTertiary),
                   ),
                 ),

@@ -33,6 +33,8 @@
   - evidence: 登录页不再显示 Firebase 自带的英文 `message`,按错误码换成文案(`lib/features/auth/presentation/auth_error_text.dart`:网络、请求过多、账号停用、邮箱格式、邮箱或密码错误、邮箱已注册、密码太弱;Apple / Google 的 `invalid-credential` 是配置问题,只显示兜底句);牌库、牌组、卡片详情的 6 条失败提示去掉了拼在后面的原始报错,加载失败改为 `actionCardsLoadFailed` / `actionDecksLoadFailed`;room / invite 的失败提示同样不带原始报错。原始报错改为 `debugPrint`。测试:`test/features/auth/presentation/auth_error_text_test.dart`
 - [ ] T8 日期、时长、数字的显示按语言(运动历史的日期分组、倒计时旁的说法、「N 名成员」的单复数)— owner: agent · after: T4–T6 · verify: 单测 + 英文截图
 
+- [x] T23 「卡组」统一为「牌组」:简中两处「我的卡组」(牌库第二个 tab、没有牌组时的提示)改为「我的牌组」,文案表与生成的文案代码一起改;繁中 / 英文 / 日文核对后本来就一致(牌組 / deck / デッキ);用语表 §7 标为已定 — owner: agent · verify: `grep -rn 卡组 lib` 无结果 · done 2026-12-06
+
 ## M3 · 不在界面里的文案
 - [x] T9 官方卡多语言:`firestore/card_templates.json` 的名字、强度标签、量的单位改为按语言取值,schema 与种子脚本同步;App 读卡时按当前语言取,取不到退回英文;旧版 App 仍能读到名字 — owner: agent · after: T1 · verify: schema 校验通过;单测(三种语言、缺译回退、旧形状仍可读);`deploy-card-templates.yml` success · done 2026-12-05
   - 2026-12-05: **卡名已完成**。`firestore/card_templates.json` 每张卡加了 `names`(四语),原 `name` 保留给旧版;App 读卡时按语言取(当前语言 → 英文 → `name`),`names` 不存在时照旧;种子脚本校验四语齐全(`node tool/seed_card_templates.mjs --validate-only` 通过)。测试:`official_card_name_test.dart`、`firebase_action_template_repository_test.dart`、`card_templates_json_test.dart`(读真实数据:32 张四语齐全、英文名无中日文)

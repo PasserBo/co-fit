@@ -13,7 +13,7 @@ import 'action_type_style.dart';
 /// 牌组行 ⋯ 菜单动作(#15a popover)。
 enum DeckMenuAction { setActive, rename, delete }
 
-/// 「我的卡组」tab(#15a 定稿):
+/// 「我的牌组」tab(#15a 定稿):
 /// 行 = 叠牌缩略 + 名称(+「使用中」徽章)+ 「N 张 · 约 X min」+ 行尾 ⋯ 菜单;
 /// 空组行展示 amber 引导;底部虚线「新建牌组」;0 组 = 空态引导。
 /// 纯展示:点行进详情、菜单动作、新建 全部经回调交给外部。

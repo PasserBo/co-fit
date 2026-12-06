@@ -567,7 +567,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionCardFormAmountInvalid => '请输入大于 0 的数字';
 
   @override
-  String get actionCardNoDecksYet => '还没有牌组,先去「我的卡组」新建一组';
+  String get actionCardNoDecksYet => '还没有牌组,先去「我的牌组」新建一组';
 
   @override
   String actionCardAddedToDeck(String deck) {
@@ -646,7 +646,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionLibraryTabCards => '牌库';
 
   @override
-  String get actionLibraryTabDecks => '我的卡组';
+  String get actionLibraryTabDecks => '我的牌组';
 
   @override
   String get actionLibraryCreateCardHint => '按你的运动习惯自定义 · 可分享给好友';

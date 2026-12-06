@@ -123,7 +123,7 @@ class CoFitWidgetbook extends StatelessWidget {
             WidgetbookComponent(
               name: 'DeckListBody',
               useCases: [
-                WidgetbookUseCase(name: '我的卡组 tab', builder: _deckList),
+                WidgetbookUseCase(name: '我的牌组 tab', builder: _deckList),
               ],
             ),
             WidgetbookComponent(

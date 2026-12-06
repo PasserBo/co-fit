@@ -315,6 +315,8 @@
 | C9 | 成长 2.0 / 换装 / 付费 | 养成 | 按 `avatar_system_design.md` P3–P4 | L | C7 | Q2 |
 | C10 | 分享牌组(复制) | 小团体 | 快照分享、收下一份 | M | C4 | Q2 |
 
+> 2026-12-06 现状:C1、C2、C5、C6 已随 1.0.0 (8) 上 TestFlight(`complete-motion-clips`、`add-card-tags`、`redesign-card-face`;新卡并入 `add-card-tags`)。C4 的数据部分是 `add-official-decks`,剩余部分(首次进入的问题、今日推荐按时段)立为 `add-scene-recommendations`。C3、C7、C8、C9、C10 立为 idea:`add-follow-card`、`add-character-growth`(小人页仍是 `add-character-page`)、`add-room-weekly-goal`、`add-avatar-customization`、`add-deck-sharing`(并入「浏览官方牌组」)。
+
 **和 1 月已排的 P1 怎么放在一起**(调研报告 §5.2:共练时刻、「加油」、周连胜、单人提醒、分享卡):
 
 - 「加油」和 C3「跟一张」是同一批房间互动,一起设计、一起发。

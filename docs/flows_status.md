@@ -98,11 +98,13 @@ AppShell[房间]
 
 ### F4 牌库:浏览 → 自建卡 → 牌组
 
+> 2026-12-06:官方牌组目前没有入口;动线将按 [deck_flows.md](deck_flows.md) 重做(change `redesign-deck-flows`,新卡包另见 `add-card-packs`)。
+
 ```
 AppShell[牌库]
   ├─ 牌库 tab:按类型分组 ──► 卡片 tap ──► CardDetailSheetView(加入牌组 / 编辑 / 删除)
   │                       └─ ＋ 新建自建卡 ──► CustomCardFormSheetView
-  └─ 我的卡组 tab:DeckListBody ──► DeckDetailPageView(改名 / 排序 / 移除)
+  └─ 我的牌组 tab:DeckListBody ──► DeckDetailPageView(改名 / 排序 / 移除)
                                 └─ 加卡 ──► DeckAddCardsSheetView
 ```
 

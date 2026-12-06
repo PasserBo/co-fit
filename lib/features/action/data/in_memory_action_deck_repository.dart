@@ -1,4 +1,5 @@
 import '../domain/action_deck_repository.dart';
+import '../domain/deck_ref.dart';
 import '../domain/entity/action_deck.dart';
 import '../domain/entity/action_template_card.dart';
 
@@ -43,7 +44,6 @@ class InMemoryActionDeckRepository implements ActionDeckRepository {
   Future<void> createDeck(ActionDeck deck) async {
     _decks.removeWhere((existing) => existing.id == deck.id);
     _decks.add(deck);
-    _activeDeckId ??= deck.id;
   }
 
   @override
@@ -72,7 +72,8 @@ class InMemoryActionDeckRepository implements ActionDeckRepository {
       _activeDeckId = null;
       return;
     }
-    if (_decks.any((deck) => deck.id == deckId)) {
+    if (officialDeckIdOfRef(deckId) != null ||
+        _decks.any((deck) => deck.id == deckId)) {
       _activeDeckId = deckId;
     }
   }

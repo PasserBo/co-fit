@@ -39,13 +39,31 @@
 | `user_blocked` | 屏蔽一个人成功(不带对方或房间的任何标识) | `source`、`also_reported`、`also_removed`、`target_is_owner` | `block/presentation/view/block_confirm_sheet_view.dart`(source=members_sheet);`room/presentation/view/report_sheet_view.dart`(source=report_sheet) | 1.0.0 (8)(预计) |
 | `user_unblocked` | 解除屏蔽成功 | `source` | `block/presentation/view/blocked_users_page_view.dart` | 1.0.0 (8)(预计) |
 
+### 牌组(redesign-deck-flows + add-official-decks)
+
+> 2026-12-06 用户过目后全部接上(必要 + 可选)。「必要」= 回答提案里「怎么知道有效」的四个问题;「可选」= 看动线哪一步卡住。
+> 记录集中在 `action/presentation/deck_flows.dart`(`DeckFlows.log`);`source` 由调用处传入。
+
+| 事件 | 优先 | 什么时候发 | 参数 | 代码位置(计划) | 加入版本 |
+|---|---|---|---|---|---|
+| `deck_set_as_hand` | 必要 | 用户主动换了手牌并成功(「用这副」「设为手牌」、房间弹层里点一副)。复制后副本接替、删除后顺移这类**自动**换手牌不算 | `deck_kind`、`official_deck_id`、`source` | `action/presentation/deck_flows.dart` `use`(调用方传 source) | 1.0.0 (9)(预计) |
+| `deck_created` | 必要 | 我的牌组多了一副(新建、复制、卡片详情里「新建一副并加入」都算;兜底牌组不算) | `start`、`source`、`official_deck_id`、`my_deck_count` | `deck_flows.dart` `copy` / `_createDeck` | 同上 |
+| `deck_builder_opened` | 必要 | 进入组牌页 | `source` | `deck_flows.dart` `openBuilder` | 同上 |
+| `deck_builder_closed` | 必要 | 离开组牌页(点「完成」或返回都算),一次组牌只发一条汇总,不按每次点击发 | `added_count`、`removed_count`、`moved_count`、`undo_count`、`card_count` | `action/presentation/view/deck_builder_page_view.dart` `dispose` | 同上 |
+| `card_started`(加参数) | 必要 | 已有事件,**只加一个参数**:开始时手牌是官方牌组还是我的 | 加 `hand_kind` | `own_action_session_notifier.dart` `play` | 同上(参数) |
+| `deck_card_toggled` | 可选 | 卡片详情里勾 / 取消勾一副我的牌组,或从手牌打开时「从这副牌组拿掉」(组牌页里的改动不发这条,算在 `deck_builder_closed` 里) | `source`、`added` | `action/presentation/view/card_detail_sheet_view.dart` | 同上 |
+| `deck_switcher_opened` | 可选 | 房间里点牌组名打开换牌组弹层 | (无) | `room/presentation/view/room_main_view.dart` | 同上 |
+| `deck_deleted` | 可选 | 删掉一副我的牌组 | `was_hand`、`my_deck_count` | `deck_flows.dart` `delete` | 同上 |
+| `card_detail_opened` | 可选 | 打开卡片详情(看长按手牌有没有人发现) | `source` | `action/presentation/view/card_detail_sheet_view.dart` `show`(调用处传 source) | 同上 |
+| `library_source_filtered` | 可选 | 牌库卡牌段切换来源筛选(选的就是当前项不发;组牌页里的筛选不发) | `filter` | `action/presentation/view/card_library_page.dart` | 同上 |
+
 ## 参数
 
 | 参数 | 类型 | 取值 | 含义 | 需登记维度 |
 |---|---|---|---|---|
 | `trigger` | 字符串 | `join` / `create` / `existing_member` | 通知提示出现的时机:加入房间后 / 新建房间后 / 更新前就在有人房间里的用户打开 App | 是 |
 | `accepted` | 数字 | 1 / 0 | 在提示里点了「打开通知」/「以后再说」(或关掉) | 是 |
-| `source` | 字符串 | `offer` / `settings`;屏蔽相关:`members_sheet` / `report_sheet` / `blocked_list` | 系统权限请求来自 App 内提示 / 「我的」里的开关;屏蔽是从成员表 / 举报面板做的,解除是在已屏蔽名单里做的 | 是 |
+| `source` | 字符串 | `offer` / `settings`;屏蔽相关:`members_sheet` / `report_sheet` / `blocked_list`;牌组相关:`library` / `deck_detail` / `room_recent` / `room_all_decks` / `room` / `new_deck_sheet` / `deck_detail_copy` / `card_detail` / `hand` / `builder` | 系统权限请求来自 App 内提示 / 「我的」里的开关;屏蔽是从成员表 / 举报面板做的,解除是在已屏蔽名单里做的;牌组事件见下方「牌组的 source」 | 是 |
 | `result` | 字符串 | `granted` / `denied` | 系统权限结果(临时授权算 granted) | 是 |
 | `entered_room` | 数字 | 1 / 0 | 点开推送后是否切进了那个房间(0 = 已不在该房间) | 否 |
 | `enabled` | 数字 | 1 / 0 | 总开关打开 / 关闭 | 否 |
@@ -54,6 +72,26 @@
 | `also_reported` | 数字 | 1 / 0 | 屏蔽时同时提交了举报(举报没提交成功记 0) | 否 |
 | `also_removed` | 数字 | 1 / 0 | 房主屏蔽时同时把对方移出了房间(没移成功记 0) | 否 |
 | `target_is_owner` | 数字 | 1 / 0 | 被屏蔽的人是当时那个房间的房主 | 否 |
+| `deck_kind` | 字符串 | `official` / `mine` | 这副牌组是官方的还是用户自己的 | 是 |
+| `official_deck_id` | 字符串 | `firestore/deck_templates.json` 里的 id(`anytime`、`desk_3min`…) | 官方牌组本身;或我的牌组是从哪副官方牌组复制来的(没有来源就不带这个参数)。这是我们写的内容 id,不是用户内容 | 是 |
+| `start` | 字符串 | `official` / `blank` / `hand` / `single_card` | 新牌组从什么开始:一副官方牌组 / 空白 / 复制当时的手牌 / 卡片详情里带着这一张卡 | 是 |
+| `my_deck_count` | 数字 | 0 起 | 这次操作之后用户自己有几副牌组 | 否(数值指标) |
+| `card_count` | 数字 | 0 起 | 离开组牌页时这副牌组有几张卡 | 否(数值指标) |
+| `added_count` / `removed_count` / `moved_count` / `undo_count` | 数字 | 0 起 | 这一次组牌里加了几次卡 / 拿掉几次 / 拖动排序几次 / 撤销几次 | 否(数值指标) |
+| `hand_kind` | 字符串 | `official` / `mine` | 开始这张卡时,手牌是官方牌组还是用户自己的牌组(兜底牌组算 `mine`) | 是 |
+| `added` | 数字 | 1 / 0 | 卡片详情里这一下是把卡加进牌组(1)还是拿出来(0) | 否 |
+| `was_hand` | 数字 | 1 / 0 | 删掉的是不是正在用的那一副 | 否 |
+| `filter` | 字符串 | `all` / `official` / `mine` | 牌库来源筛选切到了哪一项 | 否 |
+
+**牌组的 `source`**——同一个参数,各事件用到的取值:
+
+| 事件 | 取值与含义 |
+|---|---|
+| `deck_set_as_hand` | `library`(牌库牌组段 ⋯ 菜单)/ `deck_detail`(牌组详情底部按钮)/ `room_recent`(房间弹层「最近用过」)/ `room_all_decks`(房间「全部牌组」) |
+| `deck_created` | `new_deck_sheet`(牌库「新建牌组」选起点)/ `deck_detail`(官方牌组详情「复制并编辑」)/ `room`(房间弹层里正在用的官方牌组「复制并编辑」)/ `card_detail`(卡片详情「新建一副并加入」) |
+| `deck_builder_opened` | `room`(房间弹层「编辑」,正在用官方牌组时是「复制并编辑」)/ `deck_detail`(我的牌组详情「组牌」)/ `deck_detail_copy`(官方牌组详情「复制并编辑」)/ `new_deck_sheet`(新建牌组选完起点) |
+| `deck_card_toggled` | `card_detail` / `hand`(从手牌打开时「从这副牌组拿掉」) |
+| `card_detail_opened` | `library` / `deck_detail` / `builder` / `hand` |
 
 ## 屏幕 ID
 
@@ -74,8 +112,16 @@
 - **推送带动出牌**:漏斗 `push_opened` → `card_started`,时间窗 30 分钟。
 - **关掉通知的比例**:`push_setting_changed`(enabled=0)与 `room_push_muted`(muted=1)。
 - **屏蔽用了多少**:`user_blocked` 的次数与人数;`also_reported`=1 的占比(是「不想看到」还是「有问题」);`user_unblocked` / `user_blocked`(误屏蔽或和好的比例)。
+- **官方牌组用了多少(牌组,必要)**:`deck_set_as_hand` 按 `deck_kind` 与 `official_deck_id` 拆分;`card_started` 按 `hand_kind` 拆分(多少出牌发生在官方牌组上)。
+- **从房间进组牌(牌组,必要)**:`deck_builder_opened`(source=room)的次数与人数。
+- **每人自己组的牌组数(牌组,必要)**:每个用户最近一条 `deck_created` / `deck_deleted` 的 `my_deck_count`;`deck_created` 按 `start` 看大家从哪儿起步。
+- **改过手牌之后出牌多不多(牌组,必要)**:漏斗 `deck_set_as_hand` → `card_started`,时间窗 1 天,与没换过手牌的用户比。
+- **组牌页是不是在用(牌组)**:`deck_builder_closed` 里 `added_count + removed_count + moved_count` = 0 的占比(进去什么都没改);`undo_count` 高说明误触多。
+- **房间两步换牌组(牌组,可选)**:`deck_switcher_opened` → `deck_set_as_hand`(source=room_*)的转化。
 
 ## 变更记录
 
 - 2026-11-26:建表;通知询问与权限 6 个事件、运动 2 个事件(add-usage-analytics M1,预计随 1.0.0 (7) 上线)。
 - 2026-12-05:屏蔽 2 个事件、3 个新参数,`source` 多 3 个取值(add-block-user;**事件名还没给用户过目**,上线前可改,上线后不能改)。
+- 2026-12-06:牌组事件草案(必要 4 个 + `card_started` 加 `hand_kind`,可选 5 个;编辑官方牌组不再确认,原来的 `deck_copy_prompt_result` 已从草案去掉)、10 个新参数,`source` 多一组牌组取值(redesign-deck-flows T14)。
+- 2026-12-06:用户过目通过,全部接上代码(预计随 1.0.0 (9) 上线)。上线后到 console 登记「需登记维度」为「是」的新参数:`deck_kind`、`official_deck_id`、`start`、`hand_kind`。

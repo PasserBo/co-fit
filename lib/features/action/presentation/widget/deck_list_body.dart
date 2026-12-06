@@ -6,95 +6,144 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../../../core/widget/dashed_border.dart';
-import '../../domain/entity/action_deck.dart';
-import '../../domain/entity/action_template_card.dart';
+import '../../domain/entity/action_type.dart';
 import 'action_type_style.dart';
 
-/// 牌组行 ⋯ 菜单动作(#15a popover)。
+/// 牌组行 ⋯ 菜单动作(#15a popover;只有我的牌组有)。
 enum DeckMenuAction { setActive, rename, delete }
 
-/// 「我的牌组」tab(#15a 定稿):
-/// 行 = 叠牌缩略 + 名称(+「使用中」徽章)+ 「N 张 · 约 X min」+ 行尾 ⋯ 菜单;
-/// 空组行展示 amber 引导;底部虚线「新建牌组」;0 组 = 空态引导。
-/// 纯展示:点行进详情、菜单动作、新建 全部经回调交给外部。
+/// 牌组段的一行(纯数据,由页面按牌组与卡算好)。
+class DeckListEntry {
+  const DeckListEntry({
+    required this.ref,
+    required this.name,
+    required this.cardCount,
+    this.traits = '',
+    this.accentType,
+  });
+
+  /// 我的牌组 id,或 `official:<id>`(点行、菜单回调都回传它)。
+  final String ref;
+  final String name;
+
+  /// 能关联到的卡的张数。
+  final int cardCount;
+
+  /// 性格一行(共有场景 · 约几分钟);空串 = 不显示。
+  final String traits;
+
+  /// 叠牌缩略的牌面颜色(第一张卡的类型);null = 空组。
+  final ActionType? accentType;
+}
+
+/// 牌库「牌组」段(redesign-deck-flows):上面是我的牌组(⋯ 菜单、新建),
+/// 我的牌组为空时给出起点说明;下面是官方牌组(只读,点进详情)。
+/// 正在用的那一副(我的或官方)带「使用中」。
+/// 纯展示:点行、菜单、新建全部经回调交给外部。
 class DeckListBody extends StatelessWidget {
   const DeckListBody({
-    required this.decks,
-    required this.cardsById,
-    this.activeDeckId,
+    required this.mine,
+    this.official = const <DeckListEntry>[],
+    this.activeRef,
     this.onDeckTap,
-    this.onDeckMenuAction,
+    this.onMyDeckMenuAction,
     this.onCreateDeck,
+    this.showCreate = true,
+    this.padding = const EdgeInsets.all(CoFitDimens.spacingLg),
     super.key,
   });
 
-  final List<ActionDeck> decks;
-
-  /// 用于把 deck.cardIds 关联成卡片;缺失的 id 跳过(时长按可关联卡估算)。
-  final Map<String, ActionTemplateCard> cardsById;
-  final String? activeDeckId;
-  final ValueChanged<ActionDeck>? onDeckTap;
-  final void Function(ActionDeck deck, DeckMenuAction action)? onDeckMenuAction;
+  final List<DeckListEntry> mine;
+  final List<DeckListEntry> official;
+  final String? activeRef;
+  final ValueChanged<String>? onDeckTap;
+  final void Function(String ref, DeckMenuAction action)? onMyDeckMenuAction;
   final VoidCallback? onCreateDeck;
+
+  /// false = 不显示「新建牌组」(房间的「全部牌组」只用来选)。
+  final bool showCreate;
+  final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CoFitColors>()!;
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
-    if (decks.isEmpty) {
-      return ListView(
-        padding: const EdgeInsets.all(CoFitDimens.spacingLg),
-        children: [
-          _CreateDeckRow(onTap: onCreateDeck),
-          const SizedBox(height: CoFitDimens.spacingMd),
-          Text(
-            context.l10n.actionDeckListEmpty,
-            textAlign: TextAlign.center,
-            style: textTheme.bodySmall?.copyWith(color: colors.textTertiary),
-          ),
-        ],
+    Widget row(DeckListEntry entry, {required bool isOfficial}) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: CoFitDimens.spacingSm),
+        child: _DeckRow(
+          key: ValueKey('deck_row_${entry.ref}'),
+          entry: entry,
+          isActive: entry.ref == activeRef,
+          onTap: onDeckTap == null ? null : () => onDeckTap!(entry.ref),
+          onMenuAction: isOfficial || onMyDeckMenuAction == null
+              ? null
+              : (action) => onMyDeckMenuAction!(entry.ref, action),
+          showMenu: !isOfficial && onMyDeckMenuAction != null,
+        ),
       );
     }
 
-    return ListView.separated(
-      padding: const EdgeInsets.all(CoFitDimens.spacingLg),
-      itemCount: decks.length + 1,
-      separatorBuilder: (_, _) => const SizedBox(height: CoFitDimens.spacingSm),
-      itemBuilder: (context, index) {
-        if (index == decks.length) {
-          return _CreateDeckRow(onTap: onCreateDeck);
-        }
-        final deck = decks[index];
-        return _DeckRow(
-          deck: deck,
-          cards: [
-            for (final id in deck.cardIds)
-              if (cardsById[id] != null) cardsById[id]!,
-          ],
-          isActive: deck.id == activeDeckId,
-          onTap: onDeckTap == null ? null : () => onDeckTap!(deck),
-          onMenuAction: onDeckMenuAction == null
-              ? null
-              : (action) => onDeckMenuAction!(deck, action),
-        );
-      },
+    return ListView(
+      padding: padding,
+      children: [
+        _SectionTitle(l10n.actionDeckSectionMine),
+        if (mine.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: CoFitDimens.spacingMd),
+            child: Text(
+              l10n.actionDeckMineEmptyHint,
+              key: const ValueKey('deck_mine_empty'),
+              style: textTheme.bodySmall?.copyWith(color: colors.textTertiary),
+            ),
+          ),
+        for (final entry in mine) row(entry, isOfficial: false),
+        if (showCreate) _CreateDeckRow(onTap: onCreateDeck),
+        if (official.isNotEmpty) ...[
+          const SizedBox(height: CoFitDimens.spacingXl),
+          _SectionTitle(l10n.actionDeckSectionOfficial),
+          for (final entry in official) row(entry, isOfficial: true),
+        ],
+      ],
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<CoFitColors>()!;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: CoFitDimens.spacingSm),
+      child: Text(
+        text,
+        style: Theme.of(
+          context,
+        ).textTheme.titleSmall?.copyWith(color: colors.textSecondary),
+      ),
     );
   }
 }
 
 class _DeckRow extends StatelessWidget {
   const _DeckRow({
-    required this.deck,
-    required this.cards,
+    required this.entry,
     required this.isActive,
+    required this.showMenu,
     this.onTap,
     this.onMenuAction,
+    super.key,
   });
 
-  final ActionDeck deck;
-  final List<ActionTemplateCard> cards;
+  final DeckListEntry entry;
   final bool isActive;
+  final bool showMenu;
   final VoidCallback? onTap;
   final ValueChanged<DeckMenuAction>? onMenuAction;
 
@@ -102,12 +151,14 @@ class _DeckRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CoFitColors>()!;
     final textTheme = Theme.of(context).textTheme;
-
-    final totalMinutes = cards.fold<int>(
-      0,
-      (sum, card) => sum + (card.defaultDurationSec / 60).round(),
-    );
-    final isEmptyDeck = deck.cardIds.isEmpty;
+    final l10n = context.l10n;
+    final isEmptyDeck = entry.cardCount == 0;
+    final meta = isEmptyDeck
+        ? l10n.actionDeckRowEmpty
+        : [
+            l10n.actionDeckCardCount(entry.cardCount),
+            if (entry.traits.isNotEmpty) entry.traits,
+          ].join(l10n.actionDeckTraitSeparator);
 
     return GestureDetector(
       onTap: onTap,
@@ -129,9 +180,7 @@ class _DeckRow extends StatelessWidget {
           spacing: CoFitDimens.spacingMd,
           children: [
             _DeckStack(
-              accent: cards.isEmpty
-                  ? colors.statusIdle
-                  : cards.first.type.mainOf(colors),
+              accent: entry.accentType?.mainOf(colors) ?? colors.statusIdle,
               isEmpty: isEmptyDeck,
             ),
             Expanded(
@@ -142,7 +191,7 @@ class _DeckRow extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          deck.name,
+                          entry.name,
                           style: textTheme.titleMedium?.copyWith(
                             fontWeight: CoFitFontWeights.heading,
                           ),
@@ -158,12 +207,7 @@ class _DeckRow extends StatelessWidget {
                   ),
                   const SizedBox(height: CoFitDimens.spacingXs / 2),
                   Text(
-                    isEmptyDeck
-                        ? context.l10n.actionDeckRowEmpty
-                        : context.l10n.actionDeckSummary(
-                            deck.cardIds.length,
-                            totalMinutes,
-                          ),
+                    meta,
                     style: textTheme.bodySmall?.copyWith(
                       color: isEmptyDeck
                           ? colors.statusPaused
@@ -175,7 +219,17 @@ class _DeckRow extends StatelessWidget {
                 ],
               ),
             ),
-            _DeckMenuButton(onMenuAction: onMenuAction),
+            if (showMenu)
+              _DeckMenuButton(onMenuAction: onMenuAction)
+            else
+              SizedBox(
+                width: CoFitDimens.sizeMinTapTarget,
+                height: CoFitDimens.sizeMinTapTarget,
+                child: Icon(
+                  Icons.chevron_right_rounded,
+                  color: colors.textTertiary,
+                ),
+              ),
           ],
         ),
       ),

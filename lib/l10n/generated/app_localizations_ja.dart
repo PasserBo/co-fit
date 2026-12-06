@@ -569,15 +569,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get actionCardFormAmountInvalid => '0より大きい数字を入力してください';
 
   @override
-  String get actionCardNoDecksYet => 'デッキがまだありません。先に「マイデッキ」で作成してください。';
-
-  @override
   String actionCardAddedToDeck(String deck) {
     return '「$deck」に追加しました';
   }
-
-  @override
-  String get actionCardAddToDeckFailed => '追加できませんでした。もう一度お試しください。';
 
   @override
   String actionCardDeleteTitle(String name) {
@@ -610,29 +604,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get actionCardNotInAnyDeck => 'まだどのデッキにも入っていません';
-
-  @override
-  String actionCardInDecks(int count, String decks) {
-    return '$count個のデッキに入っています：$decks';
-  }
-
-  @override
-  String get actionCardAddToDeck => 'デッキに追加';
-
-  @override
   String get actionCardEdit => 'カードを編集';
 
   @override
   String get actionCardDelete => 'このカードを削除';
-
-  @override
-  String get actionCardPickDeckTitle => 'どのデッキに追加しますか？';
-
-  @override
-  String actionCardPickDeckAlreadyIn(int count) {
-    return 'すでに×$count · もう1枚追加';
-  }
 
   @override
   String actionDeckCardCount(int count) {
@@ -649,7 +624,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get actionLibraryTabCards => 'カード';
 
   @override
-  String get actionLibraryTabDecks => 'マイデッキ';
+  String get actionLibraryTabDecks => 'デッキ';
 
   @override
   String get actionLibraryCreateCardHint => '自分の運動に合わせて作成 · 友だちとシェアも';
@@ -661,14 +636,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get actionDeckNew => '新しいデッキ';
 
   @override
-  String get actionDeckCreateConfirm => '作成';
-
-  @override
   String get actionDeckCreateFailed => '作成できませんでした。もう一度お試しください。';
 
   @override
   String actionDeckSetActiveDone(String deck) {
-    return '「$deck」を使用中にしました';
+    return '「$deck」を手札にしました';
   }
 
   @override
@@ -689,10 +661,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String actionDeckDeleteMessageActiveNext(String next) {
     return 'このデッキは使用中です。削除すると「$next」に切り替わります。この操作は取り消せません。';
   }
-
-  @override
-  String get actionDeckDeleteMessageActiveNone =>
-      'このデッキは使用中です。削除すると使用中のデッキがなくなります。この操作は取り消せません。';
 
   @override
   String actionDeckDeleted(String deck) {
@@ -756,60 +724,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get actionCardFormSaveChanges => '変更を保存';
 
   @override
-  String get actionDeckAddCardsTitle => 'カードを追加';
-
-  @override
-  String get actionDeckAddCardsHint => '同じカードを何枚でも追加できます';
-
-  @override
-  String get actionDeckAddCardsFilterAll => 'すべて';
-
-  @override
-  String get actionDeckAddCardsPick => 'カードを選択';
-
-  @override
-  String actionDeckAddCardsConfirm(int count) {
-    return '$count枚を追加';
-  }
-
-  @override
-  String get actionDeckAddCardsEmpty => 'このタイプのカードはまだありません';
-
-  @override
   String get actionDeckSaveFailed => '保存できませんでした。もう一度お試しください。';
 
   @override
   String get actionDeckActiveBadge => '使用中';
 
   @override
-  String actionDeckDetailSummary(int count, int minutes) {
-    return '$count枚 · 約$minutes分 · 長押しで並べ替え';
-  }
-
-  @override
   String get actionDeckCardDeleted => '削除されたカード';
-
-  @override
-  String actionDeckCardOccurrence(int n) {
-    return '$n回目';
-  }
-
-  @override
-  String get actionDeckAddCard => 'カードを追加';
-
-  @override
-  String get actionDeckListEmpty => 'デッキがまだありません。よくやる運動をまとめてみましょう';
 
   @override
   String get actionDeckRowEmpty => '空のデッキ · 最初のカードを追加 ›';
 
   @override
-  String actionDeckSummary(int count, int minutes) {
-    return '$count枚 · 約$minutes分';
-  }
-
-  @override
-  String get actionDeckMenuSetActive => 'このデッキを使う';
+  String get actionDeckMenuSetActive => '手札にする';
 
   @override
   String get actionDeckMenuRename => '名前を変更';
@@ -913,6 +840,151 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get actionDecksLoadFailed => 'デッキを読み込めませんでした。通信環境を確認して、もう一度お試しください。';
+
+  @override
+  String get actionDeckSectionMine => 'マイデッキ';
+
+  @override
+  String get actionDeckSectionOfficial => '公式デッキ';
+
+  @override
+  String get actionDeckMineEmptyHint => '公式デッキを選んで自分用にするか、白紙から作れます。';
+
+  @override
+  String actionDeckTraitMinutes(int minutes) {
+    return '約$minutes分';
+  }
+
+  @override
+  String get actionDeckTraitSeparator => ' · ';
+
+  @override
+  String actionDeckCopyNumbered(String name, int number) {
+    return '$name $number';
+  }
+
+  @override
+  String actionDeckDefaultNumbered(int number) {
+    return 'マイデッキ $number';
+  }
+
+  @override
+  String get actionLibrarySourceAll => 'すべて';
+
+  @override
+  String get actionLibrarySourceOfficial => '公式';
+
+  @override
+  String get actionLibrarySourceMine => '自分で作った';
+
+  @override
+  String get actionDeckUse => 'このデッキを使う';
+
+  @override
+  String get actionDeckSetAsHand => '手札にする';
+
+  @override
+  String get actionDeckBuild => 'デッキを組む';
+
+  @override
+  String actionDeckBasedOnOfficial(String deck) {
+    return '公式デッキ「$deck」がもと';
+  }
+
+  @override
+  String get actionDeckCopiesOfThis => 'このデッキをもとにしたマイデッキ';
+
+  @override
+  String get actionDeckDetailEmpty => 'このデッキにはまだカードがありません';
+
+  @override
+  String actionDeckDeleteMessageActiveOfficial(String next) {
+    return 'このデッキは使用中です。削除すると公式デッキ「$next」に切り替わります。この操作は取り消せません。';
+  }
+
+  @override
+  String get actionDeckCopyAndEdit => 'コピーして編集';
+
+  @override
+  String get actionDeckCopyFailed => 'デッキをコピーできませんでした。もう一度お試しください。';
+
+  @override
+  String get actionDeckStartTitle => 'どこから始めますか?';
+
+  @override
+  String get actionDeckStartOfficial => '公式デッキから';
+
+  @override
+  String get actionDeckStartOfficialHint => '1つ選んで、好きに変えられます';
+
+  @override
+  String get actionDeckStartBlank => '白紙から';
+
+  @override
+  String get actionDeckStartBlankHint => 'カードなしで始めます';
+
+  @override
+  String get actionDeckStartCopyHand => '今の手札をコピー';
+
+  @override
+  String get actionDeckStartPickOfficial => '公式デッキを選ぶ';
+
+  @override
+  String get actionCardInMyDecksTitle => 'マイデッキに入れる';
+
+  @override
+  String get actionCardNewDeckWithCard => 'このカードで新しいデッキ';
+
+  @override
+  String get actionCardInOfficialDecks => '収録されている公式デッキ';
+
+  @override
+  String get actionCardRemoveFromHand => 'このデッキから外す';
+
+  @override
+  String actionCardRemovedFromDeck(String deck) {
+    return '「$deck」から外しました';
+  }
+
+  @override
+  String get actionDeckBuilderEmpty => '下のカードをタップして追加';
+
+  @override
+  String get actionDeckBuilderSlotsHint => 'ドラッグで並べ替え · タップで外す';
+
+  @override
+  String get actionDeckBuilderLibraryHint => 'タップで追加・外す · 長押しで詳細';
+
+  @override
+  String actionDeckBuilderAdded(String card) {
+    return '「$card」を追加しました';
+  }
+
+  @override
+  String actionDeckBuilderRemoved(String card) {
+    return '「$card」を外しました';
+  }
+
+  @override
+  String get actionDeckBuilderMoved => '並び順を変えました';
+
+  @override
+  String get actionDeckBuilderUndo => '元に戻す';
+
+  @override
+  String get actionDeckTypeMix => 'カードの種類';
+
+  @override
+  String get roomDeckInUseLabel => '使用中';
+
+  @override
+  String get roomDeckRecentLabel => '最近使ったデッキ';
+
+  @override
+  String get roomDeckEdit => '編集';
+
+  @override
+  String get roomDeckDetail => '詳細';
 
   @override
   String get homeSheetHandleLabel => '今日のパネルのハンドル';
@@ -1346,9 +1418,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get roomDeckSheetTitle => 'デッキを選ぶ';
-
-  @override
-  String get roomDeckInUse => '使用中 ✓';
 
   @override
   String get roomEmptyTitle => 'バディの準備ができました';

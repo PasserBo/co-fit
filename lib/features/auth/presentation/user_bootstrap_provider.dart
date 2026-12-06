@@ -10,6 +10,7 @@ import '../../../core/flags/feature_flags_provider.dart';
 import '../../../firestore/ably_state_machine.dart';
 import '../../action/domain/entity/action_template_card.dart';
 import '../../action/presentation/action_template_usecase_provider.dart';
+import '../../action/provider/action_deck_repository_provider.dart';
 import '../../action/provider/action_decks_provider.dart';
 import '../../action/provider/own_action_session_notifier.dart';
 
@@ -186,6 +187,7 @@ class UserBootstrapNotifier extends Notifier<UserBootstrapState> {
         warmedCards = await ref.read(templateCardsProvider.future);
         await ref.read(actionDecksProvider.future);
         await ref.read(activeDeckIdProvider.future);
+        await ref.read(officialDecksProvider.future);
       } catch (error) {
         debugPrint('bootstrap card warm-up failed: $error');
       }

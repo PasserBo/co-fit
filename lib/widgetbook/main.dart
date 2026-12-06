@@ -11,7 +11,6 @@ import '../core/theme/cofit_theme.dart';
 import '../core/widget/brand_splash.dart';
 import '../core/widget/cofit_confirm_sheet.dart';
 import '../core/widget/floating_dock.dart';
-import '../features/action/domain/entity/action_deck.dart';
 import '../features/action/domain/entity/action_source.dart';
 import '../features/action/domain/entity/action_template_card.dart';
 import '../features/action/domain/entity/action_type.dart';
@@ -150,6 +149,19 @@ class CoFitWidgetbook extends StatelessWidget {
             WidgetbookComponent(
               name: 'RoomTopBar + DeckChip',
               useCases: [WidgetbookUseCase(name: '默认', builder: _roomChrome)],
+            ),
+            WidgetbookComponent(
+              name: 'DeckPopover(换牌组弹层)',
+              useCases: [
+                WidgetbookUseCase(
+                  name: '手牌是我的牌组',
+                  builder: (context) => _deckPopover(official: false),
+                ),
+                WidgetbookUseCase(
+                  name: '手牌是官方牌组(复制并编辑)',
+                  builder: (context) => _deckPopover(official: true),
+                ),
+              ],
             ),
             WidgetbookComponent(
               name: 'RoomActionsSheet',
@@ -828,6 +840,43 @@ Widget _roomChrome(BuildContext context) {
   );
 }
 
+Widget _deckPopover({required bool official}) {
+  return Scaffold(
+    body: Padding(
+      padding: const EdgeInsets.all(CoFitDimens.spacingLg),
+      child: Align(
+        alignment: Alignment.bottomLeft,
+        child: DeckPopover(
+          current: official
+              ? const DeckSwitcherEntry(
+                  ref: 'official:anytime',
+                  name: '随手动一动',
+                  cardCount: 5,
+                  isOfficial: true,
+                )
+              : const DeckSwitcherEntry(
+                  ref: 'deck_1',
+                  name: '考研自习室',
+                  cardCount: 5,
+                ),
+          recent: const [
+            DeckSwitcherEntry(
+              ref: 'official:desk_3min',
+              name: '工位 3 分钟',
+              cardCount: 4,
+            ),
+            DeckSwitcherEntry(ref: 'deck_2', name: '晨间唤醒', cardCount: 4),
+          ],
+          onSelect: (_) {},
+          onEditCurrent: () {},
+          onDetailCurrent: () {},
+          onSeeAll: () {},
+        ),
+      ),
+    ),
+  );
+}
+
 List<ActionTemplateCard> _sampleLibrary() => [
   _sample(),
   _sample(
@@ -854,26 +903,36 @@ Widget _libraryTab(BuildContext context) {
 }
 
 Widget _deckList(BuildContext context) {
-  final cards = _sampleLibrary();
-  final decks = [
-    ActionDeck(
-      id: 'deck_1',
-      name: '考研自习室',
-      cardIds: cards.take(5).map((c) => c.id).toList(),
-    ),
-    ActionDeck(
-      id: 'deck_2',
-      name: '晨间唤醒',
-      cardIds: cards.skip(3).take(4).map((c) => c.id).toList(),
-    ),
-  ];
   return Scaffold(
     body: DeckListBody(
-      decks: decks,
-      cardsById: {for (final c in cards) c.id: c},
-      activeDeckId: 'deck_1',
+      mine: const [
+        DeckListEntry(
+          ref: 'deck_1',
+          name: '考研自习室',
+          cardCount: 5,
+          traits: '约 4 分钟 · 安静',
+          accentType: ActionType.strength,
+        ),
+        DeckListEntry(
+          ref: 'deck_2',
+          name: '晨间唤醒',
+          cardCount: 4,
+          traits: '约 3 分钟',
+          accentType: ActionType.cardio,
+        ),
+      ],
+      official: const [
+        DeckListEntry(
+          ref: 'official:move_a_little',
+          name: '随手动一动',
+          cardCount: 6,
+          traits: '约 5 分钟 · 不出汗',
+          accentType: ActionType.flexibility,
+        ),
+      ],
+      activeRef: 'deck_1',
       onDeckTap: (_) {},
-      onDeckMenuAction: (_, _) {},
+      onMyDeckMenuAction: (_, _) {},
       onCreateDeck: () {},
     ),
   );

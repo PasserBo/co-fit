@@ -35,6 +35,37 @@ abstract final class AnalyticsEvents {
   /// 解除屏蔽成功。参数 [pSource]。
   static const userUnblocked = 'user_unblocked';
 
+  // ── 牌组(redesign-deck-flows)────────────────────────────────────
+  /// 用户主动换手牌成功(自动接替 / 顺移不算)。
+  /// 参数 [pDeckKind]、[pOfficialDeckId](有才带)、[pSource]。
+  static const deckSetAsHand = 'deck_set_as_hand';
+
+  /// 我的牌组多了一副(兜底牌组不算)。
+  /// 参数 [pStart]、[pSource]、[pOfficialDeckId](有才带)、[pMyDeckCount]。
+  static const deckCreated = 'deck_created';
+
+  /// 进入组牌页。参数 [pSource]。
+  static const deckBuilderOpened = 'deck_builder_opened';
+
+  /// 离开组牌页(一次组牌一条汇总)。参数 [pAddedCount]、[pRemovedCount]、
+  /// [pMovedCount]、[pUndoCount]、[pCardCount]。
+  static const deckBuilderClosed = 'deck_builder_closed';
+
+  /// 卡片详情里勾 / 取消勾一副牌组,或从手牌拿掉。参数 [pSource]、[pAdded]。
+  static const deckCardToggled = 'deck_card_toggled';
+
+  /// 房间里打开换牌组弹层。无参数。
+  static const deckSwitcherOpened = 'deck_switcher_opened';
+
+  /// 删掉一副我的牌组。参数 [pWasHand]、[pMyDeckCount]。
+  static const deckDeleted = 'deck_deleted';
+
+  /// 打开卡片详情。参数 [pSource]。
+  static const cardDetailOpened = 'card_detail_opened';
+
+  /// 牌库卡牌段切换来源筛选。参数 [pFilter]。
+  static const librarySourceFiltered = 'library_source_filtered';
+
   // ── 参数 ──────────────────────────────────────────────────────
   /// 询问出现的时机:[triggerJoin] / [triggerCreate] / [triggerExisting]。
   static const pTrigger = 'trigger';
@@ -69,6 +100,51 @@ abstract final class AnalyticsEvents {
   static const pAlsoReported = 'also_reported';
   static const pAlsoRemoved = 'also_removed';
   static const pTargetIsOwner = 'target_is_owner';
+
+  /// 牌组是官方的还是用户自己的:[kindOfficial] / [kindMine]。
+  /// [pHandKind] 是 `card_started` 开始时的手牌,取值相同。
+  static const pDeckKind = 'deck_kind';
+  static const pHandKind = 'hand_kind';
+  static const kindOfficial = 'official';
+  static const kindMine = 'mine';
+
+  /// 官方牌组 id(`firestore/deck_templates.json` 里的,是内容 id 不是用户内容)。
+  static const pOfficialDeckId = 'official_deck_id';
+
+  /// 新牌组从什么开始。
+  static const pStart = 'start';
+  static const startOfficial = 'official';
+  static const startBlank = 'blank';
+  static const startHand = 'hand';
+  static const startSingleCard = 'single_card';
+
+  static const pMyDeckCount = 'my_deck_count';
+  static const pCardCount = 'card_count';
+  static const pAddedCount = 'added_count';
+  static const pRemovedCount = 'removed_count';
+  static const pMovedCount = 'moved_count';
+  static const pUndoCount = 'undo_count';
+
+  /// 1 = 加进牌组,0 = 拿出来。
+  static const pAdded = 'added';
+
+  /// 1 = 删掉的是正在用的那一副。
+  static const pWasHand = 'was_hand';
+
+  /// 来源筛选:`all` / `official` / `mine`(= `CardSourceFilter.name`)。
+  static const pFilter = 'filter';
+
+  /// 牌组事件的 [pSource] 取值(每个事件用哪些见 docs/analytics/events.md)。
+  static const sourceLibrary = 'library';
+  static const sourceDeckDetail = 'deck_detail';
+  static const sourceDeckDetailCopy = 'deck_detail_copy';
+  static const sourceRoom = 'room';
+  static const sourceRoomRecent = 'room_recent';
+  static const sourceRoomAllDecks = 'room_all_decks';
+  static const sourceNewDeckSheet = 'new_deck_sheet';
+  static const sourceCardDetail = 'card_detail';
+  static const sourceHand = 'hand';
+  static const sourceBuilder = 'builder';
 
   static int flag(bool value) => value ? 1 : 0;
 }

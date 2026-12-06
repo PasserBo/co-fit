@@ -265,3 +265,49 @@ describe('rooms 列表', () => {
     await assertSucceeds(getDoc(doc(lin(), 'rooms/hidden')));
   });
 });
+
+describe('decks(复制官方牌组记下来源,change redesign-deck-flows)', () => {
+  const base = {
+    deckId: 'd1',
+    name: '随手动一动',
+    cardTemplateIds: ['a', 'b'],
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+
+  it('旧形状仍然可以', async () => {
+    await assertSucceeds(setDoc(doc(lin(), 'users/lin/decks/d1'), base));
+  });
+  it('可以带来源与是否改过名', async () => {
+    await assertSucceeds(
+      setDoc(doc(lin(), 'users/lin/decks/d1'), {
+        ...base,
+        officialDeckId: 'move_a_little',
+        nameEdited: false,
+      }),
+    );
+    await assertSucceeds(
+      setDoc(doc(lin(), 'users/lin/decks/d2'), {
+        ...base,
+        deckId: 'd2',
+        officialDeckId: 'move_a_little',
+        nameEdited: true,
+      }),
+    );
+  });
+  it('来源不能是空字符串或非字符串,改过名必须是布尔', async () => {
+    await assertFails(
+      setDoc(doc(lin(), 'users/lin/decks/d1'), { ...base, officialDeckId: '' }),
+    );
+    await assertFails(
+      setDoc(doc(lin(), 'users/lin/decks/d1'), { ...base, officialDeckId: 3 }),
+    );
+    await assertFails(
+      setDoc(doc(lin(), 'users/lin/decks/d1'), { ...base, nameEdited: 'yes' }),
+    );
+  });
+  it('仍然不能多别的字段,不能替别人写', async () => {
+    await assertFails(setDoc(doc(lin(), 'users/lin/decks/d1'), { ...base, extra: 1 }));
+    await assertFails(setDoc(doc(zhou(), 'users/lin/decks/d1'), base));
+  });
+});

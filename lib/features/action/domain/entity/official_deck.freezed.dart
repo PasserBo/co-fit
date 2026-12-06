@@ -16,7 +16,7 @@ mixin _$OfficialDeck {
 
  String get id;/// 已按当前语言取好的名字。
  String get name;/// 官方卡 id,有序,允许重复。
- List<String> get cardIds;/// true = 播种给新用户(按清单顺序,第一副是默认手牌)。
+ List<String> get cardIds;/// true = 推给新用户(清单里第一副为 true 的是新用户的默认手牌)。
  bool get seed;
 /// Create a copy of OfficialDeck
 /// with the given fields replaced by the non-null parameter values.
@@ -227,7 +227,7 @@ class _OfficialDeck implements OfficialDeck {
   return EqualUnmodifiableListView(_cardIds);
 }
 
-/// true = 播种给新用户(按清单顺序,第一副是默认手牌)。
+/// true = 推给新用户(清单里第一副为 true 的是新用户的默认手牌)。
 @override final  bool seed;
 
 /// Create a copy of OfficialDeck

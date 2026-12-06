@@ -1139,23 +1139,11 @@ abstract class AppLocalizations {
   /// **'Enter a number greater than 0'**
   String get actionCardFormAmountInvalid;
 
-  /// Card detail: snackbar when the user taps Add to deck but has no decks. "My decks" is the second tab of the card library.
-  ///
-  /// In en, this message translates to:
-  /// **'No decks yet. Create one under My decks first.'**
-  String get actionCardNoDecksYet;
-
   /// Card detail: snackbar after the card was added to a deck. {deck} is the deck name typed by the user.
   ///
   /// In en, this message translates to:
   /// **'Added to “{deck}”'**
   String actionCardAddedToDeck(String deck);
-
-  /// Card detail: snackbar when adding the card to a deck failed.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t add the card. Please try again.'**
-  String get actionCardAddToDeckFailed;
 
   /// Card detail: title of the confirmation before deleting a card the user made. {name} is the card name.
   ///
@@ -1199,24 +1187,6 @@ abstract class AppLocalizations {
   /// **'Default for {type}'**
   String actionCardMotionTypeDefault(String type);
 
-  /// Card detail: line under the preview when the card is in no deck.
-  ///
-  /// In en, this message translates to:
-  /// **'Not in any deck yet'**
-  String get actionCardNotInAnyDeck;
-
-  /// Card detail: line under the preview listing the decks that contain the card. {count} is how many, {decks} their names joined by " · ".
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{In 1 deck: {decks}} other{In {count} decks: {decks}}}'**
-  String actionCardInDecks(int count, String decks);
-
-  /// Card detail: main button, opens the deck picker.
-  ///
-  /// In en, this message translates to:
-  /// **'Add to deck'**
-  String get actionCardAddToDeck;
-
   /// Button on the card detail that opens the edit form for a card the user made; also the title of that form.
   ///
   /// In en, this message translates to:
@@ -1228,18 +1198,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete card'**
   String get actionCardDelete;
-
-  /// Deck picker opened from the card detail: title.
-  ///
-  /// In en, this message translates to:
-  /// **'Add to which deck?'**
-  String get actionCardPickDeckTitle;
-
-  /// Deck picker: note on a deck that already contains this card {count} times; tapping adds one more copy.
-  ///
-  /// In en, this message translates to:
-  /// **'Already ×{count} · add another'**
-  String actionCardPickDeckAlreadyIn(int count);
 
   /// Number of cards in a deck, shown at the end of a deck row in pickers.
   ///
@@ -1268,7 +1226,7 @@ abstract class AppLocalizations {
   /// Card library: second tab, the decks the user put together.
   ///
   /// In en, this message translates to:
-  /// **'My decks'**
+  /// **'Decks'**
   String get actionLibraryTabDecks;
 
   /// Card library: one line under the Create card banner title.
@@ -1288,12 +1246,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New deck'**
   String get actionDeckNew;
-
-  /// New deck dialog: confirm button.
-  ///
-  /// In en, this message translates to:
-  /// **'Create'**
-  String get actionDeckCreateConfirm;
 
   /// Snackbar when creating a deck failed.
   ///
@@ -1336,12 +1288,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This deck is in use. After deleting it you\'ll be using “{next}”. This can\'t be undone.'**
   String actionDeckDeleteMessageActiveNext(String next);
-
-  /// Body of the delete-deck confirmation when the deck is the one in use and it is the last deck, so no deck will be in use afterwards.
-  ///
-  /// In en, this message translates to:
-  /// **'This deck is in use. After deleting it no deck will be in use. This can\'t be undone.'**
-  String get actionDeckDeleteMessageActiveNone;
 
   /// Snackbar after a deck was deleted. {deck} is the deck name.
   ///
@@ -1445,42 +1391,6 @@ abstract class AppLocalizations {
   /// **'Save changes'**
   String get actionCardFormSaveChanges;
 
-  /// Sheet for adding cards to a deck: title.
-  ///
-  /// In en, this message translates to:
-  /// **'Add cards'**
-  String get actionDeckAddCardsTitle;
-
-  /// Sheet for adding cards to a deck: note next to the title.
-  ///
-  /// In en, this message translates to:
-  /// **'The same card can be added more than once'**
-  String get actionDeckAddCardsHint;
-
-  /// Sheet for adding cards to a deck: filter chip that shows every type.
-  ///
-  /// In en, this message translates to:
-  /// **'All'**
-  String get actionDeckAddCardsFilterAll;
-
-  /// Sheet for adding cards to a deck: disabled submit button while nothing is selected.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick cards'**
-  String get actionDeckAddCardsPick;
-
-  /// Sheet for adding cards to a deck: submit button. {count} is how many cards are selected.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{Add 1 card} other{Add {count} cards}}'**
-  String actionDeckAddCardsConfirm(int count);
-
-  /// Sheet for adding cards to a deck: shown when the chosen type has no cards.
-  ///
-  /// In en, this message translates to:
-  /// **'No cards of this type yet'**
-  String get actionDeckAddCardsEmpty;
-
   /// Deck detail: snackbar when saving the card order or the card list failed.
   ///
   /// In en, this message translates to:
@@ -1493,35 +1403,11 @@ abstract class AppLocalizations {
   /// **'In use'**
   String get actionDeckActiveBadge;
 
-  /// Deck detail: line under the title. {count} cards, about {minutes} minutes in total, then a hint that rows can be reordered by pressing and holding.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 card} other{{count} cards}} · about {minutes} min · press and hold to reorder'**
-  String actionDeckDetailSummary(int count, int minutes);
-
   /// Deck detail: name shown for a row whose card no longer exists.
   ///
   /// In en, this message translates to:
   /// **'Deleted card'**
   String get actionDeckCardDeleted;
-
-  /// Deck detail: small badge on a card that appears more than once in the deck; {n} says this row is its n-th appearance (2 or more).
-  ///
-  /// In en, this message translates to:
-  /// **'No. {n}'**
-  String actionDeckCardOccurrence(int n);
-
-  /// Deck detail: dashed row at the end of the list that opens the add-cards sheet.
-  ///
-  /// In en, this message translates to:
-  /// **'Add cards'**
-  String get actionDeckAddCard;
-
-  /// My decks tab: guidance when the user has no decks.
-  ///
-  /// In en, this message translates to:
-  /// **'No decks yet — create one to keep your go-to exercises together'**
-  String get actionDeckListEmpty;
 
   /// My decks tab: second line of a deck that has no cards; tapping the row opens it.
   ///
@@ -1529,16 +1415,10 @@ abstract class AppLocalizations {
   /// **'Empty · add your first card ›'**
   String get actionDeckRowEmpty;
 
-  /// My decks tab: second line of a deck row. {count} cards, about {minutes} minutes in total.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 card} other{{count} cards}} · about {minutes} min'**
-  String actionDeckSummary(int count, int minutes);
-
   /// Deck row menu: make this the deck whose cards are in the hand.
   ///
   /// In en, this message translates to:
-  /// **'Use this deck'**
+  /// **'Use as hand'**
   String get actionDeckMenuSetActive;
 
   /// Deck row menu: rename the deck.
@@ -1732,6 +1612,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t load your decks. Check your connection and try again.'**
   String get actionDecksLoadFailed;
+
+  /// Heading of the user's own decks in the Decks tab of the card library.
+  ///
+  /// In en, this message translates to:
+  /// **'My decks'**
+  String get actionDeckSectionMine;
+
+  /// Heading of the official decks in the Decks tab of the card library.
+  ///
+  /// In en, this message translates to:
+  /// **'Official decks'**
+  String get actionDeckSectionOfficial;
+
+  /// Shown in place of the user's decks when they have none yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an official deck and make it your own, or start from scratch.'**
+  String get actionDeckMineEmptyHint;
+
+  /// Approximate total length of a deck, part of its one-line summary.
+  ///
+  /// In en, this message translates to:
+  /// **'about {minutes} min'**
+  String actionDeckTraitMinutes(int minutes);
+
+  /// Separator between the parts of a deck's one-line summary (scenes and length).
+  ///
+  /// In en, this message translates to:
+  /// **' · '**
+  String get actionDeckTraitSeparator;
+
+  /// Name of the second (third…) unrenamed copy of the same official deck. {name} is the official deck name, {number} counts from 2.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} {number}'**
+  String actionDeckCopyNumbered(String name, int number);
+
+  /// Default name of a new deck when “My deck” is already taken. {number} starts at 2.
+  ///
+  /// In en, this message translates to:
+  /// **'My deck {number}'**
+  String actionDeckDefaultNumbered(int number);
+
+  /// Card library source filter: show every card.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get actionLibrarySourceAll;
+
+  /// Card library source filter: only official cards.
+  ///
+  /// In en, this message translates to:
+  /// **'Official'**
+  String get actionLibrarySourceOfficial;
+
+  /// Card library source filter: only cards the user created.
+  ///
+  /// In en, this message translates to:
+  /// **'Made by me'**
+  String get actionLibrarySourceMine;
+
+  /// Button on an official deck that makes it the hand without copying it.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this deck'**
+  String get actionDeckUse;
+
+  /// Button on the user's own deck that makes it the hand.
+  ///
+  /// In en, this message translates to:
+  /// **'Use as hand'**
+  String get actionDeckSetAsHand;
+
+  /// Button that opens the deck builder for one of the user's decks.
+  ///
+  /// In en, this message translates to:
+  /// **'Build'**
+  String get actionDeckBuild;
+
+  /// Shown on a copy of an official deck. {deck} is the official deck name.
+  ///
+  /// In en, this message translates to:
+  /// **'Based on the official deck “{deck}”'**
+  String actionDeckBasedOnOfficial(String deck);
+
+  /// Heading on an official deck listing the user's copies of it.
+  ///
+  /// In en, this message translates to:
+  /// **'My decks based on this one'**
+  String get actionDeckCopiesOfThis;
+
+  /// Shown on a deck's page when it has no cards.
+  ///
+  /// In en, this message translates to:
+  /// **'No cards in this deck yet'**
+  String get actionDeckDetailEmpty;
+
+  /// Confirmation before deleting the deck in use when the user has no other deck. {next} is the official deck that becomes the hand.
+  ///
+  /// In en, this message translates to:
+  /// **'This deck is in use. After deleting it you\'ll be using the official deck “{next}”. This can\'t be undone.'**
+  String actionDeckDeleteMessageActiveOfficial(String next);
+
+  /// Button on an official deck (its deck page, and the room's deck switcher when it is the deck in use). Official decks can't be edited directly, so this copies it into the user's decks and opens the copy in the deck builder, without asking again.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy and edit'**
+  String get actionDeckCopyAndEdit;
+
+  /// Snackbar when copying a deck failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t copy the deck. Please try again.'**
+  String get actionDeckCopyFailed;
+
+  /// Title of the sheet that asks how to start a new deck.
+  ///
+  /// In en, this message translates to:
+  /// **'Where do you want to start?'**
+  String get actionDeckStartTitle;
+
+  /// New deck option: copy an official deck.
+  ///
+  /// In en, this message translates to:
+  /// **'From an official deck'**
+  String get actionDeckStartOfficial;
+
+  /// Explanation under the “From an official deck” option.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one and change it as you like'**
+  String get actionDeckStartOfficialHint;
+
+  /// New deck option: start with no cards.
+  ///
+  /// In en, this message translates to:
+  /// **'Blank'**
+  String get actionDeckStartBlank;
+
+  /// Explanation under the “Blank” option.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with no cards'**
+  String get actionDeckStartBlankHint;
+
+  /// New deck option: copy the deck that is the hand right now.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy my current hand'**
+  String get actionDeckStartCopyHand;
+
+  /// Title of the list of official decks when starting a new deck from one.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an official deck'**
+  String get actionDeckStartPickOfficial;
+
+  /// Heading of the checklist of the user's decks on a card's details.
+  ///
+  /// In en, this message translates to:
+  /// **'In my decks'**
+  String get actionCardInMyDecksTitle;
+
+  /// Row on a card's details that creates a new deck holding just this card.
+  ///
+  /// In en, this message translates to:
+  /// **'New deck with this card'**
+  String get actionCardNewDeckWithCard;
+
+  /// Heading of the official decks that contain this card.
+  ///
+  /// In en, this message translates to:
+  /// **'In official decks'**
+  String get actionCardInOfficialDecks;
+
+  /// Button on a card opened from the hand: removes it from the deck in use.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from this deck'**
+  String get actionCardRemoveFromHand;
+
+  /// Snackbar after a card was taken out of a deck. {deck} is the deck name.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from “{deck}”'**
+  String actionCardRemovedFromDeck(String deck);
+
+  /// Shown in the deck builder when the deck has no cards.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a card below to add it'**
+  String get actionDeckBuilderEmpty;
+
+  /// Hint above the cards of the deck in the deck builder.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to reorder · tap to remove'**
+  String get actionDeckBuilderSlotsHint;
+
+  /// Hint above the card library in the deck builder.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to add or remove · long-press for details'**
+  String get actionDeckBuilderLibraryHint;
+
+  /// Snackbar in the deck builder after a card was added. {card} is the card name.
+  ///
+  /// In en, this message translates to:
+  /// **'Added “{card}”'**
+  String actionDeckBuilderAdded(String card);
+
+  /// Snackbar in the deck builder after a card was removed. {card} is the card name.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed “{card}”'**
+  String actionDeckBuilderRemoved(String card);
+
+  /// Snackbar in the deck builder after a card was moved.
+  ///
+  /// In en, this message translates to:
+  /// **'Order changed'**
+  String get actionDeckBuilderMoved;
+
+  /// Snackbar action that undoes the last change in the deck builder.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get actionDeckBuilderUndo;
+
+  /// Accessibility label of the bar showing the share of each card type in a deck.
+  ///
+  /// In en, this message translates to:
+  /// **'Card types'**
+  String get actionDeckTypeMix;
+
+  /// Label of the deck in use at the top of the room's deck switcher.
+  ///
+  /// In en, this message translates to:
+  /// **'In use'**
+  String get roomDeckInUseLabel;
+
+  /// Heading of the recently used decks in the room's deck switcher.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently used'**
+  String get roomDeckRecentLabel;
+
+  /// Small button in the room's deck switcher: open the deck in use in the builder.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get roomDeckEdit;
+
+  /// Small button in the room's deck switcher: open the deck in use.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get roomDeckDetail;
 
   /// Accessibility label of the grabber at the top of the Today panel in the room (tap or drag to open and close it).
   ///
@@ -2482,12 +2620,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a deck'**
   String get roomDeckSheetTitle;
-
-  /// Tag on the deck that is currently the hand, in the deck sheet.
-  ///
-  /// In en, this message translates to:
-  /// **'In use ✓'**
-  String get roomDeckInUse;
 
   /// Title of the room tab when the user hasn't joined any room yet.
   ///

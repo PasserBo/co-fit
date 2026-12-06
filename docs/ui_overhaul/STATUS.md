@@ -16,8 +16,8 @@ P0 主题基建 → P1 动作卡片组件 → P2 牌库主页 → P3 悬浮 dock
 | 动作卡片组件(全 App 复用) | #12b 卡片解剖 | ✅ 完成 | P1:`action/presentation/widget/action_card.dart`(selected/editing/onShare/onRemove 四态)+ `action_type_style.dart`(类型→文案/图标/色);G1/G2 已落地 entity + firebase repository;widget/单元测试已补 |
 | 房间主界面(漂浮气泡 + 扇形手牌) | #6b, #5d, #4a | ✅ 完成 | P4:`room/presentation/view/room_main_view.dart` + `widget/room_scene.dart`/`avatar_bubble.dart`/`room_top_bar.dart` + `action/presentation/widget/card_fan.dart`/`deck_switcher.dart`;PageView 左右滑切房间(复用 roomBrowserProvider 多房间流);dock「浏览」槽位已回收,浏览房间从右上「+」压栈进入。**未做的润色**:能量爆发粒子、打出飞卡动画、HUD 倒计时本地滴答 |
 | 悬浮 dock(全局导航) | #t9 / #12b 左上 | ✅ 完成 | P3:`core/widget/floating_dock.dart`(9a 固定槽位 + 5s 自动收起)+ `core/navigation/app_shell.dart`;登录后 AuthGatePage → AppShell,旧 `AuthHomePage`(Material 底部导航)已删除;牌库页已接入真实导航 |
-| 牌库主页(牌库/我的卡组 tab) | #12b | ✅ 完成 | P2:`action/presentation/view/card_library_page.dart` + `widget/library_tab_body.dart`/`deck_list_body.dart`/`library_segmented_control.dart`;**导航入口待 P3 dock 接线**;创建/详情/分享/加卡为 stub |
-| 牌组管理(列表/详情/加卡) | #15a/b/c | ✅ 完成 | 阶段三(2026-08-12):`deck_list_body.dart` 重写(使用中徽章/空组引导/⋯菜单/虚线新建)+ `deck_detail_page_view.dart`(改名/拖动排序/按索引移除/第N次)+ `deck_add_cards_sheet_view.dart`(筛选+多选×N,小屏 3→2 列)+ 共用命名 dialog |
+| 牌库主页(牌库/我的卡组 tab) | #12b | ✅ 完成 | P2:`action/presentation/view/card_library_page.dart` + `widget/library_tab_body.dart`/`deck_list_body.dart`/`library_segmented_control.dart`;**导航入口待 P3 dock 接线**;创建/详情/分享/加卡为 stub | · 2026-12-06(redesign-deck-flows):两段改名「卡牌 / 牌组」,卡牌段加来源筛选(全部 / 官方 / 我做的),牌组段分「我的牌组 / 官方牌组」
+| 牌组管理(列表/详情/加卡) | #15a/b/c | ✅ 完成 | 阶段三(2026-08-12):`deck_list_body.dart` 重写(使用中徽章/空组引导/⋯菜单/虚线新建)+ `deck_detail_page_view.dart`(改名/拖动排序/按索引移除/第N次)+ `deck_add_cards_sheet_view.dart`(筛选+多选×N,小屏 3→2 列)+ 共用命名 dialog | · 2026-12-06(redesign-deck-flows):详情分我的 / 官方两种状态(`deck_detail_page_view.dart`),加卡弹层由组牌页 `deck_builder_page_view.dart` 取代(已删除),新建先选起点 `new_deck_sheet_view.dart`,卡片详情勾选进哪副;共用动线 `action/presentation/deck_flows.dart`。没有设计稿,按 [deck_flows.md](../deck_flows.md) 的线框用现有 token 实现
 | 创建/删除自建卡 | #16a/b | ✅ 完成 | `custom_card_form_sheet_view.dart`(实时预览/类型四选/时长档位+自定义/强度 chips;创建与编辑共用)+ `card_detail_sheet_view.dart`(大预览/已加入N组/加入牌组/编辑/删除,官方卡无编辑删除区)。**未做润色**:创建成功后滚动定位到新卡 + 1.2s 外发光(现为 toast「已创建」) |
 | 房间管理·房主侧 | #17a/b | ✅ 完成 | `room_actions_sheet.dart` 房主版(房主徽章/编辑/邀请/解散红字)+ `room_edit_sheet_view.dart` + `dissolve_room_dialog.dart`(输入房间名解锁);成员端进入已解散房间 → toast+懒清理(在我的房间页) |
 | 运动历史 | #18a/b | ✅ 完成 | `workout_history_page_view.dart` + `workout_history_body.dart`(本周小结+7日微柱现算/日期分组/100条尾注)+ bob 小人空态;我的页运动行点击进入 |
@@ -63,7 +63,7 @@ P0 主题基建 → P1 动作卡片组件 → P2 牌库主页 → P3 悬浮 dock
 | room(房主移交) | 未实现 | v2;首版房主只能解散。**踢人已完成**(2026-10-22) |
 | block(屏蔽用户,2026-12-05) | 无设计稿,按 stub 协议做:成员表的行可点 → 操作面板(屏蔽 / 举报 / 房主的移出,沿用房间菜单的行样式)、屏蔽确认面板(版式沿用确认 sheet,多了开关项)、成员表末尾「N 位已屏蔽的用户」、「我的 → 已屏蔽的用户」名单页;只用现有 token,没有新增数值。规格见 [docs/spec/changes/add-block-user](../spec/changes/add-block-user/proposal.md) | 没有在模拟器 / 真机上看过;长按场景里的小人直接屏蔽(第二档)未做;等设计决定这几处的正式样式 |
 | action(卡面 v2 的花色与场景图标,2026-12-06) | 无设计稿的种子版本:四个类型的花色是代码画的几何图形(菱形 / 三角 / 圆 / 叶形),场景图标借用 Material 图标(静音 / 椅子 / 衣架 / 沙发 / 行走) | 等设计出图后只换 `ActionSuitMark` 的路径与 `card_scene_tag_style.dart` 的图标;「不出汗」用衣架是否看得懂待走查 |
-| action(官方牌组,2026-12-06) | 只有数据(`firestore/deck_templates.json`,随 App 打包)与新用户播种;没有标为播种的牌组在 App 里没有入口 | 浏览 / 使用 / 复制官方牌组的界面,等牌组管理与浏览方式的调整(用户 2026-12-06) |
+| action(官方牌组,2026-12-06) | ~~只有数据,没有入口~~ 2026-12-06 已由 `redesign-deck-flows` 补上:牌库牌组段下半部分、房间「全部牌组」、官方牌组详情(用这副 / 复制并编辑) | 官方区按场景分组(tasks T17,用户决定) |
 | 深链(Universal Links) | 仅 `cofit://` 自定义 scheme | 需域名 + AASA 托管 + Associated Domains entitlement |
 | ai_coach(AI 教练 Beta,2026-11-18) | 无设计稿,按 stub 协议做的简单页:运动历史页标题栏入口 + 同意说明 + 对话列表(A2UI 卡片用协议基础组件,沿用 Material 主题)+ 预置问题/输入框 + 导出日志;规格见 [docs/spec/changes/add-ai-coach-beta](../spec/changes/add-ai-coach-beta/proposal.md) | 试用结论出来后再决定是否出设计;基础组件的视觉未接 CoFit token(由 a2ui 渲染) |
 
@@ -116,3 +116,4 @@ P0 主题基建 → P1 动作卡片组件 → P2 牌库主页 → P3 悬浮 dock
 | 2026-12-06 | 卡面 v2 没有设计稿,怎么做 | 按方向文档的线框做种子版本,进首发(用户决定这批改动进首发);新增 token `size.cardSuit`(10px)、`size.cardSceneIcon`(12px),`size.cardPreviewLg` 从 120 改为 160(详情里旁边的动作预览并进了卡面,大卡加宽),其余尺寸复用现有 token(牌库 / 手牌的小人 = `sizeFigureFriend`,详情 = `sizeFigureHero`) |
 | 2026-12-06 | 小卡上类型名放不下(英文 Strength / Flexibility 被截断) | 小卡只画花色(读屏读类型名),大卡写类型名并在放不下时整体缩小 |
 | 2026-12-06 | 官方牌组做到哪一步 | 只加数据,不做浏览入口;牌组的管理与浏览方式之后调整(用户) |
+| 2026-12-06 | 牌组动线重做(`redesign-deck-flows` + `add-official-decks` T12) | 官方牌组**不改就直接当手牌用、要改才复制**(用户);新用户不再播种,手牌直接是默认官方牌组。手牌引用 `activeDeckId` 可以是 `official:<id>`;复制出来的牌组带 `officialDeckId` / `nameEdited` 两个可选键(rules 改动待用户过目后随 push main 部署)。组牌页取代加卡弹层;房间换牌组弹层 = 正在用(编辑 / 详情)+ 最近用过 3 副(只存本机)+ 全部牌组;长按手牌看卡片详情。没有新增 token |

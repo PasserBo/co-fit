@@ -16,6 +16,7 @@ import '../presentation/action_template_usecase_provider.dart';
 import '../usecase/recover_pending_session_usecase.dart';
 import 'action_session_history_providers.dart';
 import 'pending_session_providers.dart';
+import 'action_decks_provider.dart';
 
 /// 自己的运动会话生命周期(实测问题 1 的修复):
 /// play → 发布 started 事件 + **写 presence.activity(active)**(晚进房者的快照来源)
@@ -84,6 +85,7 @@ class OwnActionSessionNotifier extends Notifier<TemplateCardSession?> {
     unawaited(
       ref.read(analyticsTrackerProvider).log(AnalyticsEvents.cardStarted, {
         AnalyticsEvents.pDurationSec: card.defaultDurationSec,
+        AnalyticsEvents.pHandKind: ?_handKind(),
       }),
     );
 
@@ -112,6 +114,21 @@ class OwnActionSessionNotifier extends Notifier<TemplateCardSession?> {
             debugPrint('pendingSession save failed: $error');
           }),
     );
+  }
+
+  /// 开始这张卡时手牌是官方牌组还是我的(埋点 `hand_kind`);还没读到为 null。
+  String? _handKind() {
+    try {
+      final hand = ref.read(activePlayableDeckProvider);
+      if (hand == null) {
+        return null;
+      }
+      return hand.isOfficial
+          ? AnalyticsEvents.kindOfficial
+          : AnalyticsEvents.kindMine;
+    } catch (_) {
+      return null;
+    }
   }
 
   void _armTimer(Duration remaining) {

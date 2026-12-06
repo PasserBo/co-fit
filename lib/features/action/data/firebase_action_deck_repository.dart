@@ -4,14 +4,16 @@ import '../domain/action_deck_repository.dart';
 import '../domain/entity/action_deck.dart';
 
 /// 牌组云端仓库(A2):
-/// - 牌组:users/{uid}/decks/{deckId} `{deckId, name, cardTemplateIds, createdAt, updatedAt}`
-/// - activeDeckId:users/{uid} profile 文档的可选键(跨设备同步)
+/// - 牌组:users/{uid}/decks/{deckId} `{deckId, name, cardTemplateIds, createdAt, updatedAt}`,
+///   从官方牌组复制来的再多 `officialDeckId`、`nameEdited` 两个可选键(redesign-deck-flows)
+/// - activeDeckId:users/{uid} profile 文档的可选键(跨设备同步);
+///   `official:<id>` 表示直接用官方牌组(见 `deck_ref.dart`)
 class FirebaseActionDeckRepository implements ActionDeckRepository {
   FirebaseActionDeckRepository({
     required String userId,
     FirebaseFirestore? firestore,
-  })  : _userId = userId,
-        _firestore = firestore ?? FirebaseFirestore.instance;
+  }) : _userId = userId,
+       _firestore = firestore ?? FirebaseFirestore.instance;
 
   final String _userId;
   final FirebaseFirestore _firestore;
@@ -27,17 +29,25 @@ class FirebaseActionDeckRepository implements ActionDeckRepository {
   @override
   Future<List<ActionDeck>> getDecks() async {
     final snapshot = await _decksRef.orderBy('createdAt').get();
-    return snapshot.docs.map((doc) {
-      final data = doc.data();
-      final rawCardIds = data['cardTemplateIds'];
-      return ActionDeck(
-        id: doc.id,
-        name: (data['name'] ?? '').toString(),
-        cardIds: rawCardIds is List
-            ? rawCardIds.map((id) => id.toString()).toList(growable: false)
-            : const <String>[],
-      );
-    }).toList(growable: false);
+    return snapshot.docs
+        .map((doc) {
+          final data = doc.data();
+          final rawCardIds = data['cardTemplateIds'];
+          final officialDeckId = data['officialDeckId'];
+          return ActionDeck(
+            id: doc.id,
+            name: (data['name'] ?? '').toString(),
+            cardIds: rawCardIds is List
+                ? rawCardIds.map((id) => id.toString()).toList(growable: false)
+                : const <String>[],
+            officialDeckId:
+                officialDeckId is String && officialDeckId.isNotEmpty
+                ? officialDeckId
+                : null,
+            nameEdited: data['nameEdited'] == true,
+          );
+        })
+        .toList(growable: false);
   }
 
   @override
@@ -46,9 +56,19 @@ class FirebaseActionDeckRepository implements ActionDeckRepository {
       'deckId': deck.id,
       'name': deck.name,
       'cardTemplateIds': deck.cardIds,
+      ..._sourceFields(deck),
       'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
     });
+  }
+
+  /// 只有带来源的牌组才写这两个键:旧牌组的写入与以前完全一样。
+  static Map<String, Object> _sourceFields(ActionDeck deck) {
+    final officialDeckId = deck.officialDeckId;
+    if (officialDeckId == null) {
+      return const {};
+    }
+    return {'officialDeckId': officialDeckId, 'nameEdited': deck.nameEdited};
   }
 
   @override
@@ -57,6 +77,7 @@ class FirebaseActionDeckRepository implements ActionDeckRepository {
     return _decksRef.doc(deck.id).update({
       'name': deck.name,
       'cardTemplateIds': deck.cardIds,
+      ..._sourceFields(deck),
       'updatedAt': FieldValue.serverTimestamp(),
     });
   }

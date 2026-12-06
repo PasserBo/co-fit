@@ -98,21 +98,27 @@ AppShell[房间]
 
 ### F4 牌库:浏览 → 自建卡 → 牌组
 
-> 2026-12-06:官方牌组目前没有入口;动线将按 [deck_flows.md](deck_flows.md) 重做(change `redesign-deck-flows`,新卡包另见 `add-card-packs`)。
+> 2026-12-06:动线按 [deck_flows.md](deck_flows.md) 重做(change `redesign-deck-flows`,与 `add-official-decks` 一起做;新卡包另见 `add-card-packs`)。共用动线在 `action/presentation/deck_flows.dart`。
 
 ```
 AppShell[牌库]
-  ├─ 牌库 tab:按类型分组 ──► 卡片 tap ──► CardDetailSheetView(加入牌组 / 编辑 / 删除)
+  ├─ 卡牌段:来源筛选(全部/官方/我做的)+ 场景筛选 ──► 卡片 tap ──► CardDetailSheetView
+  │         (勾选在我的哪些牌组里 / 新建一副并加入 / 收录在哪些官方牌组 / 编辑 / 删除)
   │                       └─ ＋ 新建自建卡 ──► CustomCardFormSheetView
-  └─ 我的牌组 tab:DeckListBody ──► DeckDetailPageView(改名 / 排序 / 移除)
-                                └─ 加卡 ──► DeckAddCardsSheetView
+  └─ 牌组段:DeckListBody(我的牌组在上,官方牌组在下)
+        ├─ 行 tap ──► DeckDetailPageView(我的:设为手牌 / 组牌 / 改名 / 删除;
+        │                               官方:用这副 / 复制并编辑 / 基于它的我的牌组)
+        │             └─ 组牌 ──► DeckBuilderPageView(点加点掉、拖动排序、撤销,自动保存)
+        └─ 新建牌组 ──► NewDeckSheetView(从官方牌组 / 空白 / 复制当前手牌)──► 组牌页
+房间:牌组 chip ──► DeckPopover(正在用的 + 编辑/详情、最近用过、全部牌组 ──► AllDecksSheetView)
+      长按手牌 ──► CardDetailSheetView(fromHand:从这副牌组拿掉)
 ```
 
 | 步骤 | 状态 | 备注 |
 |---|---|---|
 | 官方卡 + 自建卡合并展示 | ✅ | 自建卡读取失败不阻塞官方 |
 | 自建卡增删改 | ✅ | 删卡自动从牌组摘除 |
-| 牌组增删改、排序、设为使用中 | ✅ | 首启幂等播种 3 组 |
+| 牌组增删改、排序、设为手牌 | ✅ | 新用户不再播种:手牌直接是默认官方牌组;改官方牌组先复制 |
 | 卡片「分享给好友」↗ | 🟡→✅ | 原 SnackBar「开发中」,本次隐藏入口(social v2) |
 | 类型行「查看全部」 | 🟡→✅ | 原 SnackBar「开发中」,本次隐藏入口 |
 | 创建后滚动定位 + 外发光 | ⬜ | 润色项 |

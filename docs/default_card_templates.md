@@ -181,11 +181,11 @@
 
 官方牌组是按场景组好的牌,用来主推运动零食(器械卡、垫子卡不下架,但默认手牌里没有它们)。
 
-- 文件:`firestore/deck_templates.json`,**随 App 打包**(`pubspec.yaml` 的 assets),现在不写进 Firestore:App 里还没有浏览官方牌组的入口,牌组的管理与浏览方式之后调整时再决定是否搬到线上。
-- 字段:`id`(只加不改)、`name`(简体中文)、`names`(四种语言,规则同卡名 §2a)、`cardIds`(只能用正式的官方卡,有序、可重复)、`seed`(true = 播种给新用户)。
-- 播种:新用户第一次读到卡片、且没有任何牌组时,按清单顺序把 `seed` 为 true 的牌组写成用户自己的牌组(`deck_1`、`deck_2`…),第一副是默认手牌;名字取那一刻系统语言的名字,之后不随语言变。线上缺的卡跳过,整副都缺就不播这副,一副都播不出来时给一副「我的牌组」(牌库最前面的 5 张)。已有牌组的用户不受影响。代码:`SeedDefaultDecksUsecase`、`AssetOfficialDeckRepository`。
+- 文件:`firestore/deck_templates.json`,**随 App 打包**(`pubspec.yaml` 的 assets),不写进 Firestore。牌库「牌组」段的官方牌组、房间换牌组都读它(change `redesign-deck-flows`)。
+- 字段:`id`(只加不改)、`name`(简体中文)、`names`(四种语言,规则同卡名 §2a)、`cardIds`(只能用正式的官方卡,有序、可重复)、`seed`(true = 推给新用户;第一副为 true 的是默认手牌)。
+- 新用户(2026-12-06 改,change `redesign-deck-flows`):**不再复制任何牌组**。没选过手牌、自己也没有牌组时,手牌直接是第一副 `seed` 为 true 的官方牌组(用户资料里什么都不写),名字随系统语言。只有当这副官方牌组一张卡都对不上线上的卡时,才建一副「我的牌组」(牌库最前面的 5 张)兜底。已有牌组的用户不受影响。代码:`resolveActiveDeck`(`action/domain/playable_deck.dart`)、`EnsureFallbackDeckUsecase`、`AssetOfficialDeckRepository`。
 - 检查:`node tool/seed_card_templates.mjs --validate-only`(部署官方卡之前也会查,免得删卡把牌组弄坏)与 `test/features/action/data/deck_templates_json_test.dart`——卡 id 存在、不放要哑铃 / 跳绳的卡、四语名字齐全不重名、至少一副播种、默认手牌全是不用垫子且安静的卡。
-- 改内容:直接改 JSON(名字、组成、播种哪几副都是内容),跑上面的检查,发版后对**之后注册**的用户生效。
+- 改内容:直接改 JSON(名字、组成、推哪几副都是内容),跑上面的检查,发版后对所有正在用这副官方牌组的人生效(官方牌组不复制,改了就是改了;复制成自己的那份不变)。删一副官方牌组时,正在用它的人退回自己的第一副牌组,没有就退回默认官方牌组。
 
 | id | 牌组(简中 / 英 / 日) | 卡(按顺序) | 约 | 播种 |
 |---|---|---|---|---|
@@ -199,7 +199,7 @@
 | `ad_break` | 广告时间 / Ad break / CMのあいだに | 坐姿转体、扩胸夹背、臀桥、深呼吸放松 | 4 分 |  |
 | `one_minute_breathless` | 一分钟喘起来 / Out of breath in a minute / 1分で息が上がる | 快速踏步、无跳开合、高抬腿 | 2 分 15 秒 |  |
 
-原来的三副(考研自习室 / 晨间唤醒 / 碎片时间)不再播种;已经拿到它们的用户保留原样。
+原来的三副(考研自习室 / 晨间唤醒 / 碎片时间)不再播种;已经拿到它们的用户保留原样。`add-official-decks` 期间短暂播种过的官方牌组副本也保留原样(它们是用户自己的牌组,不带来源,显示存下来的名字)。
 
 ## 5. 待决议
 

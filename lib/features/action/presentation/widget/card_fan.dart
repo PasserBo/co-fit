@@ -17,6 +17,7 @@ import 'action_type_style.dart';
 /// - 聚焦:卡片放大上浮(scrim 由外部绘制);点侧牌或**左右滑动**扇形
 ///   → [onFocusCard](滑动时整扇跟手,松手按最近一张吸附,快速甩动至少切一张);
 ///   中间卡上滑超过阈值 → [onPlay]。
+/// - 两种形态下长按任意一张 → [onLongPressCard](外部打开卡片详情)。
 ///
 /// 几何:卡片沿「屏下方 fanPivotRadius 处轴心」的圆弧排布,相邻夹角
 /// fanSpreadDeg。位置用真实坐标计算(sin/cos),旋转只绕卡片自身中心
@@ -29,6 +30,7 @@ class CardFan extends StatefulWidget {
     this.onTapCollapsed,
     this.onFocusCard,
     this.onPlay,
+    this.onLongPressCard,
     super.key,
   });
 
@@ -40,6 +42,7 @@ class CardFan extends StatefulWidget {
   final VoidCallback? onTapCollapsed;
   final ValueChanged<int>? onFocusCard;
   final ValueChanged<ActionTemplateCard>? onPlay;
+  final ValueChanged<ActionTemplateCard>? onLongPressCard;
 
   /// 组件总高:按聚焦态的最大占位恒定,保证聚焦卡片仍在布局盒内(可命中)。
   static const totalHeight =
@@ -257,6 +260,9 @@ class _CardFanState extends State<CardFan> {
               widget.onFocusCard?.call(index);
             }
           },
+          onLongPress: widget.onLongPressCard == null
+              ? null
+              : () => widget.onLongPressCard!(card),
           onVerticalDragUpdate: isCenter && widget.focused
               ? _onDragUpdate
               : null,

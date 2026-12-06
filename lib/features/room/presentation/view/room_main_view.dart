@@ -12,10 +12,17 @@ import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../../../core/widget/cofit_confirm_sheet.dart';
 import '../../../../core/widget/floating_dock.dart';
+import '../../../action/domain/deck_traits.dart';
 import '../../../action/domain/entity/action_deck.dart';
 import '../../../action/domain/entity/action_template_card.dart';
+import '../../../action/domain/entity/official_deck.dart';
 import '../../../action/domain/official_card_name.dart';
+import '../../../action/domain/playable_deck.dart';
 import '../../../action/presentation/action_template_usecase_provider.dart';
+import '../../../action/presentation/deck_flows.dart';
+import '../../../action/presentation/deck_texts.dart';
+import '../../../action/presentation/view/all_decks_sheet_view.dart';
+import '../../../action/presentation/view/card_detail_sheet_view.dart';
 import '../../../action/presentation/widget/card_fan.dart';
 import '../../../action/presentation/widget/deck_switcher.dart';
 import '../../../action/provider/action_deck_repository_provider.dart';
@@ -471,32 +478,98 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
     }
   }
 
-  Future<void> _switchDeck(ActionDeck deck) async {
-    await ref.read(actionDeckRepositoryProvider).setActiveDeckId(deck.id);
-    ref.invalidate(activeDeckIdProvider);
-    if (mounted) {
-      setState(() {
-        _popoverOpen = false;
-        _fanCenterIndex = 0;
-      });
+  /// 点牌组名:开 / 关换牌组弹层;打开时记一条使用数据。
+  void _togglePopover() {
+    final opening = !_popoverOpen;
+    setState(() => _popoverOpen = opening);
+    if (opening) {
+      DeckFlows.log(context, AnalyticsEvents.deckSwitcherOpened);
     }
   }
 
-  Future<void> _openDeckSheet(List<ActionDeck> decks, String? activeId) async {
+  /// 换手牌(我的或官方牌组的引用),重新发牌。[from] 是埋点的 `source`。
+  Future<void> _switchDeck(String deckRef, {required String from}) async {
     setState(() => _popoverOpen = false);
-    final selected = await showModalBottomSheet<ActionDeck>(
-      context: context,
-      backgroundColor: Theme.of(context).extension<CoFitColors>()!.bgSurface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(CoFitDimens.radiusLg),
-        ),
-      ),
-      builder: (context) => _DeckSheet(decks: decks, activeDeckId: activeId),
+    final deck = playableDeckOfRef(
+      ref: deckRef,
+      myDecks: ref.read(actionDecksProvider).value ?? const <ActionDeck>[],
+      officialDecks:
+          ref.read(officialDecksProvider).value ?? const <OfficialDeck>[],
     );
-    if (selected != null) {
-      await _switchDeck(selected);
+    if (deck == null) {
+      return;
     }
+    final ok = await DeckFlows.use(
+      context,
+      deck,
+      from: from,
+      announce: false,
+    );
+    if (ok && mounted) {
+      setState(() => _fanCenterIndex = 0);
+    }
+  }
+
+  Future<void> _openAllDecks() async {
+    setState(() => _popoverOpen = false);
+    final selected = await AllDecksSheetView.show(context);
+    if (selected != null && mounted) {
+      await _switchDeck(selected, from: AnalyticsEvents.sourceRoomAllDecks);
+    }
+  }
+
+  /// 换牌组弹层的「编辑」/「复制并编辑」:进组牌页(官方牌组先复制),回来后重新发牌。
+  Future<void> _editDeck(PlayableDeck deck) async {
+    setState(() => _popoverOpen = false);
+    await DeckFlows.edit(context, deck, from: AnalyticsEvents.sourceRoom);
+    if (mounted) {
+      setState(() => _fanCenterIndex = 0);
+    }
+  }
+
+  void _openDeckDetail(PlayableDeck deck) {
+    setState(() => _popoverOpen = false);
+    unawaited(DeckFlows.openDetail(context, deck.ref));
+  }
+
+  /// 弹层里的「最近用过」:去掉正在用的、找不到的,最多 3 副。
+  List<DeckSwitcherEntry> _recentDeckEntries(PlayableDeck? active) {
+    final l10n = context.l10n;
+    final myDecks =
+        ref.watch(actionDecksProvider).value ?? const <ActionDeck>[];
+    final officialDecks =
+        ref.watch(officialDecksProvider).value ?? const <OfficialDeck>[];
+    final myNames = ref.watch(myDeckDisplayNamesProvider);
+    final cards =
+        ref.watch(templateCardsProvider).value ?? const <ActionTemplateCard>[];
+    final cardsById = {for (final card in cards) card.id: card};
+    final entries = <DeckSwitcherEntry>[];
+    for (final deckRef
+        in ref.watch(recentDeckRefsProvider).value ?? const <String>[]) {
+      if (deckRef == active?.ref) {
+        continue;
+      }
+      final deck = playableDeckOfRef(
+        ref: deckRef,
+        myDecks: myDecks,
+        officialDecks: officialDecks,
+      );
+      if (deck == null) {
+        continue;
+      }
+      entries.add(
+        DeckSwitcherEntry(
+          ref: deck.ref,
+          name: playableDeckNameText(l10n, deck, myNames),
+          cardCount: cardsOfDeck(deck.cardIds, cardsById).length,
+          isOfficial: deck.isOfficial,
+        ),
+      );
+      if (entries.length == 3) {
+        break;
+      }
+    }
+    return entries;
   }
 
   Future<void> _playCard(ActionTemplateCard card, String roomId) async {
@@ -903,8 +976,14 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
     final hasBanner = connection != RoomConnectionStatus.live;
     _watchGoneRooms(joinedRoomIds);
 
-    final decks = ref.watch(actionDecksProvider).value ?? const <ActionDeck>[];
-    final activeDeck = ref.watch(activeDeckProvider);
+    final activeDeck = ref.watch(activePlayableDeckProvider);
+    final activeDeckName = activeDeck == null
+        ? null
+        : playableDeckNameText(
+            context.l10n,
+            activeDeck,
+            ref.watch(myDeckDisplayNamesProvider),
+          );
     final fanCards = ref.watch(activeHandProvider);
 
     RoomPresenceMember? self;
@@ -1125,9 +1204,9 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
                   ),
                   const SizedBox(height: CoFitDimens.spacingSm),
                   DeckChip(
-                    deckName: activeDeck?.name ?? context.l10n.roomNoDeck,
+                    deckName: activeDeckName ?? context.l10n.roomNoDeck,
                     open: _popoverOpen,
-                    onTap: () => setState(() => _popoverOpen = !_popoverOpen),
+                    onTap: _togglePopover,
                   ),
                 ],
               ),
@@ -1146,6 +1225,14 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
                 onTapCollapsed: () => setState(() => _fanFocused = true),
                 onFocusCard: (index) => setState(() => _fanCenterIndex = index),
                 onPlay: (card) => unawaited(_playCard(card, focusedRoomId)),
+                onLongPressCard: (card) => unawaited(
+                  CardDetailSheetView.show(
+                    context,
+                    card: card,
+                    from: AnalyticsEvents.sourceHand,
+                    fromHand: true,
+                  ),
+                ),
               ),
             ),
           ),
@@ -1157,9 +1244,9 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
               bottom: safeBottom + CoFitDimens.sizeDeckChipBottom,
               child: _sinkWithStage(
                 DeckChip(
-                  deckName: activeDeck?.name ?? context.l10n.roomNoDeck,
+                  deckName: activeDeckName ?? context.l10n.roomNoDeck,
                   open: _popoverOpen,
-                  onTap: () => setState(() => _popoverOpen = !_popoverOpen),
+                  onTap: _togglePopover,
                 ),
               ),
             ),
@@ -1229,11 +1316,29 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
                     ? Alignment.topCenter
                     : Alignment.bottomLeft,
                 child: DeckPopover(
-                  decks: decks,
-                  activeDeckId: activeDeck?.id,
-                  onSelect: (deck) => unawaited(_switchDeck(deck)),
-                  onSeeAll: () =>
-                      unawaited(_openDeckSheet(decks, activeDeck?.id)),
+                  current: activeDeck == null
+                      ? null
+                      : DeckSwitcherEntry(
+                          ref: activeDeck.ref,
+                          name: activeDeckName!,
+                          cardCount: fanCards.length,
+                          isOfficial: activeDeck.isOfficial,
+                        ),
+                  recent: _recentDeckEntries(activeDeck),
+                  onSelect: (deckRef) => unawaited(
+                    _switchDeck(deckRef, from: AnalyticsEvents.sourceRoomRecent),
+                  ),
+                  onEditCurrent: () {
+                    if (activeDeck != null) {
+                      unawaited(_editDeck(activeDeck));
+                    }
+                  },
+                  onDetailCurrent: () {
+                    if (activeDeck != null) {
+                      _openDeckDetail(activeDeck);
+                    }
+                  },
+                  onSeeAll: () => unawaited(_openAllDecks()),
                 ),
               ),
             ),
@@ -1354,93 +1459,6 @@ class _EmptyRooms extends StatelessWidget {
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// #4a「查看全部牌组」底部抽屉。
-class _DeckSheet extends StatelessWidget {
-  const _DeckSheet({required this.decks, required this.activeDeckId});
-
-  final List<ActionDeck> decks;
-  final String? activeDeckId;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).extension<CoFitColors>()!;
-    final textTheme = Theme.of(context).textTheme;
-
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(CoFitDimens.spacingLg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(context.l10n.roomDeckSheetTitle, style: textTheme.titleMedium),
-            const SizedBox(height: CoFitDimens.spacingMd),
-            Flexible(
-              child: ListView.separated(
-                shrinkWrap: true,
-                itemCount: decks.length,
-                separatorBuilder: (_, _) =>
-                    const SizedBox(height: CoFitDimens.spacingSm),
-                itemBuilder: (context, index) {
-                  final deck = decks[index];
-                  final active = deck.id == activeDeckId;
-                  return GestureDetector(
-                    onTap: () => Navigator.of(context).pop(deck),
-                    behavior: HitTestBehavior.opaque,
-                    child: Container(
-                      padding: const EdgeInsets.all(CoFitDimens.spacingMd),
-                      decoration: BoxDecoration(
-                        color: active ? colors.primarySubtle : colors.bgDeep,
-                        borderRadius: BorderRadius.circular(
-                          CoFitDimens.radiusMd,
-                        ),
-                        border: Border.all(
-                          color: active
-                              ? colors.primaryBorder
-                              : colors.borderSubtle,
-                          width: CoFitDimens.borderWidthHairline,
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              deck.name,
-                              style: textTheme.labelLarge?.copyWith(
-                                color: active
-                                    ? colors.primaryMain
-                                    : colors.textPrimary,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          Text(
-                            active
-                                ? context.l10n.roomDeckInUse
-                                : context.l10n.actionDeckCardCount(
-                                    deck.cardIds.length,
-                                  ),
-                            style: textTheme.labelSmall?.copyWith(
-                              color: active
-                                  ? colors.primaryMain
-                                  : colors.textTertiary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
         ),
       ),
     );

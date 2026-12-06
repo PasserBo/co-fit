@@ -119,6 +119,7 @@ room:{roomId}:events
 9. `dart format` 只跑在自己改的文件上——仓库历史文件未全量格式化,整目录 format 会产生大量无关 diff。
 10. **AppBar `actions` 里不能直接放 `FilledButton`**:全局 `filledButtonTheme.minimumSize` 是 `Size.fromHeight`(宽 = 无穷),在无界宽度里布局断言失败,release 下整条工具栏(含返回键)失去点击。用 `core/widget/app_bar_filled_action.dart`。2026-11-19「我的房间」返回键无反应即此因。
 11. **「仅邀请」不是访问控制**:rules 的成员自助加入分支不校验 shareLinkHash,知道房间 ID 就能加入;「仅邀请」只是不出现在「发现房间」列表里。
+12. **Riverpod 3 `invalidate` 之后、重读完之前,`.value` 还是旧列表。** 刚建完东西就推进它的页面(组牌页)时,旧列表里没有它——「列表里找不到 = 被删了」只能在 `!isLoading` 时判断;要按最新数据整份写回时先 `await provider.future`。离开「找不到」的页面用 `DeckFlows.leaveMissingDeckPage`(页面已经在退出时不再 pop,免得连下面的页面一起关)。2026-12-06 牌组动线自查:内存仓库太快测不出,测试里要用慢仓库(`deck_flows_test.dart`「读写像真机一样慢」)。
 
 ## 8. 上架前仍缺(非代码)
 

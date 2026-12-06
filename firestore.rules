@@ -328,6 +328,8 @@ service cloud.firestore {
     }
 
     // users/{uid}/decks 牌组(A2 云端化):仅本人读写。
+    // officialDeckId / nameEdited:从官方牌组复制出来的牌组记下来源与是否改过名
+    // (change redesign-deck-flows),都是可选键,旧牌组没有。
     function hasValidDeckShape(data) {
       return data.keys().hasAll([
           'deckId',
@@ -342,7 +344,11 @@ service cloud.firestore {
           'cardTemplateIds',
           'createdAt',
           'updatedAt',
-        ]);
+          'officialDeckId',
+          'nameEdited',
+        ]) &&
+        (!data.keys().hasAny(['officialDeckId']) || isNonEmptyString(data.officialDeckId)) &&
+        (!data.keys().hasAny(['nameEdited']) || data.nameEdited is bool);
     }
 
     match /users/{userId}/decks/{deckId} {

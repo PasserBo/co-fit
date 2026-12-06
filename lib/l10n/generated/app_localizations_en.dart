@@ -608,17 +608,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionCardFormAmountInvalid => 'Enter a number greater than 0';
 
   @override
-  String get actionCardNoDecksYet =>
-      'No decks yet. Create one under My decks first.';
-
-  @override
   String actionCardAddedToDeck(String deck) {
     return 'Added to “$deck”';
   }
-
-  @override
-  String get actionCardAddToDeckFailed =>
-      'Couldn\'t add the card. Please try again.';
 
   @override
   String actionCardDeleteTitle(String name) {
@@ -658,35 +650,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get actionCardNotInAnyDeck => 'Not in any deck yet';
-
-  @override
-  String actionCardInDecks(int count, String decks) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'In $count decks: $decks',
-      one: 'In 1 deck: $decks',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get actionCardAddToDeck => 'Add to deck';
-
-  @override
   String get actionCardEdit => 'Edit card';
 
   @override
   String get actionCardDelete => 'Delete card';
-
-  @override
-  String get actionCardPickDeckTitle => 'Add to which deck?';
-
-  @override
-  String actionCardPickDeckAlreadyIn(int count) {
-    return 'Already ×$count · add another';
-  }
 
   @override
   String actionDeckCardCount(int count) {
@@ -709,7 +676,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionLibraryTabCards => 'Cards';
 
   @override
-  String get actionLibraryTabDecks => 'My decks';
+  String get actionLibraryTabDecks => 'Decks';
 
   @override
   String get actionLibraryCreateCardHint =>
@@ -720,9 +687,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionDeckNew => 'New deck';
-
-  @override
-  String get actionDeckCreateConfirm => 'Create';
 
   @override
   String get actionDeckCreateFailed =>
@@ -752,10 +716,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String actionDeckDeleteMessageActiveNext(String next) {
     return 'This deck is in use. After deleting it you\'ll be using “$next”. This can\'t be undone.';
   }
-
-  @override
-  String get actionDeckDeleteMessageActiveNone =>
-      'This deck is in use. After deleting it no deck will be in use. This can\'t be undone.';
 
   @override
   String actionDeckDeleted(String deck) {
@@ -820,80 +780,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionCardFormSaveChanges => 'Save changes';
 
   @override
-  String get actionDeckAddCardsTitle => 'Add cards';
-
-  @override
-  String get actionDeckAddCardsHint =>
-      'The same card can be added more than once';
-
-  @override
-  String get actionDeckAddCardsFilterAll => 'All';
-
-  @override
-  String get actionDeckAddCardsPick => 'Pick cards';
-
-  @override
-  String actionDeckAddCardsConfirm(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Add $count cards',
-      one: 'Add 1 card',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get actionDeckAddCardsEmpty => 'No cards of this type yet';
-
-  @override
   String get actionDeckSaveFailed => 'Couldn\'t save. Please try again.';
 
   @override
   String get actionDeckActiveBadge => 'In use';
 
   @override
-  String actionDeckDetailSummary(int count, int minutes) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count cards',
-      one: '1 card',
-    );
-    return '$_temp0 · about $minutes min · press and hold to reorder';
-  }
-
-  @override
   String get actionDeckCardDeleted => 'Deleted card';
-
-  @override
-  String actionDeckCardOccurrence(int n) {
-    return 'No. $n';
-  }
-
-  @override
-  String get actionDeckAddCard => 'Add cards';
-
-  @override
-  String get actionDeckListEmpty =>
-      'No decks yet — create one to keep your go-to exercises together';
 
   @override
   String get actionDeckRowEmpty => 'Empty · add your first card ›';
 
   @override
-  String actionDeckSummary(int count, int minutes) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count cards',
-      one: '1 card',
-    );
-    return '$_temp0 · about $minutes min';
-  }
-
-  @override
-  String get actionDeckMenuSetActive => 'Use this deck';
+  String get actionDeckMenuSetActive => 'Use as hand';
 
   @override
   String get actionDeckMenuRename => 'Rename';
@@ -1006,6 +905,155 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get actionDecksLoadFailed =>
       'Couldn\'t load your decks. Check your connection and try again.';
+
+  @override
+  String get actionDeckSectionMine => 'My decks';
+
+  @override
+  String get actionDeckSectionOfficial => 'Official decks';
+
+  @override
+  String get actionDeckMineEmptyHint =>
+      'Pick an official deck and make it your own, or start from scratch.';
+
+  @override
+  String actionDeckTraitMinutes(int minutes) {
+    return 'about $minutes min';
+  }
+
+  @override
+  String get actionDeckTraitSeparator => ' · ';
+
+  @override
+  String actionDeckCopyNumbered(String name, int number) {
+    return '$name $number';
+  }
+
+  @override
+  String actionDeckDefaultNumbered(int number) {
+    return 'My deck $number';
+  }
+
+  @override
+  String get actionLibrarySourceAll => 'All';
+
+  @override
+  String get actionLibrarySourceOfficial => 'Official';
+
+  @override
+  String get actionLibrarySourceMine => 'Made by me';
+
+  @override
+  String get actionDeckUse => 'Use this deck';
+
+  @override
+  String get actionDeckSetAsHand => 'Use as hand';
+
+  @override
+  String get actionDeckBuild => 'Build';
+
+  @override
+  String actionDeckBasedOnOfficial(String deck) {
+    return 'Based on the official deck “$deck”';
+  }
+
+  @override
+  String get actionDeckCopiesOfThis => 'My decks based on this one';
+
+  @override
+  String get actionDeckDetailEmpty => 'No cards in this deck yet';
+
+  @override
+  String actionDeckDeleteMessageActiveOfficial(String next) {
+    return 'This deck is in use. After deleting it you\'ll be using the official deck “$next”. This can\'t be undone.';
+  }
+
+  @override
+  String get actionDeckCopyAndEdit => 'Copy and edit';
+
+  @override
+  String get actionDeckCopyFailed =>
+      'Couldn\'t copy the deck. Please try again.';
+
+  @override
+  String get actionDeckStartTitle => 'Where do you want to start?';
+
+  @override
+  String get actionDeckStartOfficial => 'From an official deck';
+
+  @override
+  String get actionDeckStartOfficialHint =>
+      'Pick one and change it as you like';
+
+  @override
+  String get actionDeckStartBlank => 'Blank';
+
+  @override
+  String get actionDeckStartBlankHint => 'Start with no cards';
+
+  @override
+  String get actionDeckStartCopyHand => 'Copy my current hand';
+
+  @override
+  String get actionDeckStartPickOfficial => 'Pick an official deck';
+
+  @override
+  String get actionCardInMyDecksTitle => 'In my decks';
+
+  @override
+  String get actionCardNewDeckWithCard => 'New deck with this card';
+
+  @override
+  String get actionCardInOfficialDecks => 'In official decks';
+
+  @override
+  String get actionCardRemoveFromHand => 'Remove from this deck';
+
+  @override
+  String actionCardRemovedFromDeck(String deck) {
+    return 'Removed from “$deck”';
+  }
+
+  @override
+  String get actionDeckBuilderEmpty => 'Tap a card below to add it';
+
+  @override
+  String get actionDeckBuilderSlotsHint => 'Drag to reorder · tap to remove';
+
+  @override
+  String get actionDeckBuilderLibraryHint =>
+      'Tap to add or remove · long-press for details';
+
+  @override
+  String actionDeckBuilderAdded(String card) {
+    return 'Added “$card”';
+  }
+
+  @override
+  String actionDeckBuilderRemoved(String card) {
+    return 'Removed “$card”';
+  }
+
+  @override
+  String get actionDeckBuilderMoved => 'Order changed';
+
+  @override
+  String get actionDeckBuilderUndo => 'Undo';
+
+  @override
+  String get actionDeckTypeMix => 'Card types';
+
+  @override
+  String get roomDeckInUseLabel => 'In use';
+
+  @override
+  String get roomDeckRecentLabel => 'Recently used';
+
+  @override
+  String get roomDeckEdit => 'Edit';
+
+  @override
+  String get roomDeckDetail => 'Details';
 
   @override
   String get homeSheetHandleLabel => 'Today panel handle';
@@ -1491,9 +1539,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get roomDeckSheetTitle => 'Choose a deck';
-
-  @override
-  String get roomDeckInUse => 'In use ✓';
 
   @override
   String get roomEmptyTitle => 'Your buddy is ready';

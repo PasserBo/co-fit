@@ -567,15 +567,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionCardFormAmountInvalid => '请输入大于 0 的数字';
 
   @override
-  String get actionCardNoDecksYet => '还没有牌组,先去「我的牌组」新建一组';
-
-  @override
   String actionCardAddedToDeck(String deck) {
     return '已加入「$deck」';
   }
-
-  @override
-  String get actionCardAddToDeckFailed => '加入失败,请重试';
 
   @override
   String actionCardDeleteTitle(String name) {
@@ -607,29 +601,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get actionCardNotInAnyDeck => '尚未加入任何牌组';
-
-  @override
-  String actionCardInDecks(int count, String decks) {
-    return '已加入 $count 个牌组:$decks';
-  }
-
-  @override
-  String get actionCardAddToDeck => '加入牌组';
-
-  @override
   String get actionCardEdit => '编辑卡片';
 
   @override
   String get actionCardDelete => '删除该卡';
-
-  @override
-  String get actionCardPickDeckTitle => '加入哪个牌组?';
-
-  @override
-  String actionCardPickDeckAlreadyIn(int count) {
-    return '已有 ×$count · 再加一张';
-  }
 
   @override
   String actionDeckCardCount(int count) {
@@ -643,10 +618,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionCardCreated => '已创建';
 
   @override
-  String get actionLibraryTabCards => '牌库';
+  String get actionLibraryTabCards => '卡牌';
 
   @override
-  String get actionLibraryTabDecks => '我的牌组';
+  String get actionLibraryTabDecks => '牌组';
 
   @override
   String get actionLibraryCreateCardHint => '按你的运动习惯自定义 · 可分享给好友';
@@ -658,14 +633,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionDeckNew => '新建牌组';
 
   @override
-  String get actionDeckCreateConfirm => '创建';
-
-  @override
   String get actionDeckCreateFailed => '创建失败,请重试';
 
   @override
   String actionDeckSetActiveDone(String deck) {
-    return '「$deck」已设为当前使用';
+    return '已换上「$deck」';
   }
 
   @override
@@ -686,10 +658,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String actionDeckDeleteMessageActiveNext(String next) {
     return '该组正在使用中,删除后当前使用将切换为「$next」。此操作不可撤销。';
   }
-
-  @override
-  String get actionDeckDeleteMessageActiveNone =>
-      '该组正在使用中,删除后当前使用将切换为空。此操作不可撤销。';
 
   @override
   String actionDeckDeleted(String deck) {
@@ -753,60 +721,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionCardFormSaveChanges => '保存修改';
 
   @override
-  String get actionDeckAddCardsTitle => '加入卡片';
-
-  @override
-  String get actionDeckAddCardsHint => '同一张卡可多次加入';
-
-  @override
-  String get actionDeckAddCardsFilterAll => '全部';
-
-  @override
-  String get actionDeckAddCardsPick => '选择卡片';
-
-  @override
-  String actionDeckAddCardsConfirm(int count) {
-    return '加入 $count 张';
-  }
-
-  @override
-  String get actionDeckAddCardsEmpty => '该类型下暂无卡片';
-
-  @override
   String get actionDeckSaveFailed => '保存失败,请重试';
 
   @override
   String get actionDeckActiveBadge => '使用中';
 
   @override
-  String actionDeckDetailSummary(int count, int minutes) {
-    return '$count 张 · 约 $minutes min · 长按拖动排序';
-  }
-
-  @override
   String get actionDeckCardDeleted => '已删除的卡片';
-
-  @override
-  String actionDeckCardOccurrence(int n) {
-    return '第 $n 次';
-  }
-
-  @override
-  String get actionDeckAddCard => '加卡';
-
-  @override
-  String get actionDeckListEmpty => '还没有牌组 — 新建一组,把常练的动作放在一起';
 
   @override
   String get actionDeckRowEmpty => '空组 · 去加第一张卡 ›';
 
   @override
-  String actionDeckSummary(int count, int minutes) {
-    return '$count 张 · 约 $minutes min';
-  }
-
-  @override
-  String get actionDeckMenuSetActive => '设为当前使用';
+  String get actionDeckMenuSetActive => '设为手牌';
 
   @override
   String get actionDeckMenuRename => '重命名';
@@ -909,6 +836,151 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get actionDecksLoadFailed => '牌组加载失败,请检查网络后重试';
+
+  @override
+  String get actionDeckSectionMine => '我的牌组';
+
+  @override
+  String get actionDeckSectionOfficial => '官方牌组';
+
+  @override
+  String get actionDeckMineEmptyHint => '挑一副官方牌组改成自己的,或者从空白开始';
+
+  @override
+  String actionDeckTraitMinutes(int minutes) {
+    return '约 $minutes 分钟';
+  }
+
+  @override
+  String get actionDeckTraitSeparator => ' · ';
+
+  @override
+  String actionDeckCopyNumbered(String name, int number) {
+    return '$name $number';
+  }
+
+  @override
+  String actionDeckDefaultNumbered(int number) {
+    return '我的牌组 $number';
+  }
+
+  @override
+  String get actionLibrarySourceAll => '全部';
+
+  @override
+  String get actionLibrarySourceOfficial => '官方';
+
+  @override
+  String get actionLibrarySourceMine => '我做的';
+
+  @override
+  String get actionDeckUse => '用这副';
+
+  @override
+  String get actionDeckSetAsHand => '设为手牌';
+
+  @override
+  String get actionDeckBuild => '组牌';
+
+  @override
+  String actionDeckBasedOnOfficial(String deck) {
+    return '基于官方「$deck」';
+  }
+
+  @override
+  String get actionDeckCopiesOfThis => '基于这副的我的牌组';
+
+  @override
+  String get actionDeckDetailEmpty => '这副牌组还没有卡';
+
+  @override
+  String actionDeckDeleteMessageActiveOfficial(String next) {
+    return '该组正在使用中,删除后手牌换成官方牌组「$next」。此操作不可撤销。';
+  }
+
+  @override
+  String get actionDeckCopyAndEdit => '复制并编辑';
+
+  @override
+  String get actionDeckCopyFailed => '复制失败,请重试';
+
+  @override
+  String get actionDeckStartTitle => '从哪儿开始?';
+
+  @override
+  String get actionDeckStartOfficial => '从官方牌组';
+
+  @override
+  String get actionDeckStartOfficialHint => '选一副,复制后随意改';
+
+  @override
+  String get actionDeckStartBlank => '空白';
+
+  @override
+  String get actionDeckStartBlankHint => '从一张卡都没有开始';
+
+  @override
+  String get actionDeckStartCopyHand => '复制当前手牌';
+
+  @override
+  String get actionDeckStartPickOfficial => '选一副官方牌组';
+
+  @override
+  String get actionCardInMyDecksTitle => '在我的哪些牌组里';
+
+  @override
+  String get actionCardNewDeckWithCard => '新建一副并加入';
+
+  @override
+  String get actionCardInOfficialDecks => '收录在官方牌组';
+
+  @override
+  String get actionCardRemoveFromHand => '从这副牌组拿掉';
+
+  @override
+  String actionCardRemovedFromDeck(String deck) {
+    return '已从「$deck」拿掉';
+  }
+
+  @override
+  String get actionDeckBuilderEmpty => '点下面的卡加进这副牌组';
+
+  @override
+  String get actionDeckBuilderSlotsHint => '拖动排序 · 点一下拿掉';
+
+  @override
+  String get actionDeckBuilderLibraryHint => '点一下加进或拿掉 · 长按看详情';
+
+  @override
+  String actionDeckBuilderAdded(String card) {
+    return '已加入「$card」';
+  }
+
+  @override
+  String actionDeckBuilderRemoved(String card) {
+    return '已拿掉「$card」';
+  }
+
+  @override
+  String get actionDeckBuilderMoved => '已调整顺序';
+
+  @override
+  String get actionDeckBuilderUndo => '撤销';
+
+  @override
+  String get actionDeckTypeMix => '类型比例';
+
+  @override
+  String get roomDeckInUseLabel => '正在用';
+
+  @override
+  String get roomDeckRecentLabel => '最近用过';
+
+  @override
+  String get roomDeckEdit => '编辑';
+
+  @override
+  String get roomDeckDetail => '详情';
 
   @override
   String get homeSheetHandleLabel => '今日面板把手';
@@ -1338,9 +1410,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get roomDeckSheetTitle => '选择牌组';
-
-  @override
-  String get roomDeckInUse => '使用中 ✓';
 
   @override
   String get roomEmptyTitle => '你的小人已就位';
@@ -2164,15 +2233,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get actionCardFormAmountInvalid => '請輸入大於 0 的數字';
 
   @override
-  String get actionCardNoDecksYet => '還沒有牌組，先到「我的牌組」新增一組';
-
-  @override
   String actionCardAddedToDeck(String deck) {
     return '已加入「$deck」';
   }
-
-  @override
-  String get actionCardAddToDeckFailed => '加入失敗,請再試一次';
 
   @override
   String actionCardDeleteTitle(String name) {
@@ -2204,29 +2267,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get actionCardNotInAnyDeck => '尚未加入任何牌組';
-
-  @override
-  String actionCardInDecks(int count, String decks) {
-    return '已加入 $count 個牌組：$decks';
-  }
-
-  @override
-  String get actionCardAddToDeck => '加入牌組';
-
-  @override
   String get actionCardEdit => '編輯卡片';
 
   @override
   String get actionCardDelete => '刪除這張卡';
-
-  @override
-  String get actionCardPickDeckTitle => '要加入哪個牌組？';
-
-  @override
-  String actionCardPickDeckAlreadyIn(int count) {
-    return '已有 ×$count · 再加一張';
-  }
 
   @override
   String actionDeckCardCount(int count) {
@@ -2240,10 +2284,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get actionCardCreated => '已建立';
 
   @override
-  String get actionLibraryTabCards => '牌庫';
+  String get actionLibraryTabCards => '卡牌';
 
   @override
-  String get actionLibraryTabDecks => '我的牌組';
+  String get actionLibraryTabDecks => '牌組';
 
   @override
   String get actionLibraryCreateCardHint => '依你的運動習慣自訂 · 可分享給好友';
@@ -2255,14 +2299,11 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get actionDeckNew => '新增牌組';
 
   @override
-  String get actionDeckCreateConfirm => '建立';
-
-  @override
   String get actionDeckCreateFailed => '建立失敗,請再試一次';
 
   @override
   String actionDeckSetActiveDone(String deck) {
-    return '「$deck」已設為目前使用';
+    return '已換上「$deck」';
   }
 
   @override
@@ -2283,10 +2324,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String actionDeckDeleteMessageActiveNext(String next) {
     return '這個牌組正在使用中，刪除後會改用「$next」。此操作無法復原。';
   }
-
-  @override
-  String get actionDeckDeleteMessageActiveNone =>
-      '這個牌組正在使用中，刪除後將沒有使用中的牌組。此操作無法復原。';
 
   @override
   String actionDeckDeleted(String deck) {
@@ -2350,60 +2387,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get actionCardFormSaveChanges => '儲存變更';
 
   @override
-  String get actionDeckAddCardsTitle => '加入卡片';
-
-  @override
-  String get actionDeckAddCardsHint => '同一張卡可以加入多次';
-
-  @override
-  String get actionDeckAddCardsFilterAll => '全部';
-
-  @override
-  String get actionDeckAddCardsPick => '選擇卡片';
-
-  @override
-  String actionDeckAddCardsConfirm(int count) {
-    return '加入 $count 張';
-  }
-
-  @override
-  String get actionDeckAddCardsEmpty => '這個類型還沒有卡片';
-
-  @override
   String get actionDeckSaveFailed => '儲存失敗,請再試一次';
 
   @override
   String get actionDeckActiveBadge => '使用中';
 
   @override
-  String actionDeckDetailSummary(int count, int minutes) {
-    return '$count 張 · 約 $minutes min · 長按拖曳排序';
-  }
-
-  @override
   String get actionDeckCardDeleted => '已刪除的卡片';
-
-  @override
-  String actionDeckCardOccurrence(int n) {
-    return '第 $n 次';
-  }
-
-  @override
-  String get actionDeckAddCard => '加卡';
-
-  @override
-  String get actionDeckListEmpty => '還沒有牌組 — 新增一組，把常練的動作放在一起';
 
   @override
   String get actionDeckRowEmpty => '空牌組 · 去加第一張卡 ›';
 
   @override
-  String actionDeckSummary(int count, int minutes) {
-    return '$count 張 · 約 $minutes min';
-  }
-
-  @override
-  String get actionDeckMenuSetActive => '設為目前使用';
+  String get actionDeckMenuSetActive => '設為手牌';
 
   @override
   String get actionDeckMenuRename => '重新命名';
@@ -2506,6 +2502,151 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get actionDecksLoadFailed => '牌組載入失敗,請檢查網路後再試一次';
+
+  @override
+  String get actionDeckSectionMine => '我的牌組';
+
+  @override
+  String get actionDeckSectionOfficial => '官方牌組';
+
+  @override
+  String get actionDeckMineEmptyHint => '挑一副官方牌組改成自己的,或者從空白開始';
+
+  @override
+  String actionDeckTraitMinutes(int minutes) {
+    return '約 $minutes 分鐘';
+  }
+
+  @override
+  String get actionDeckTraitSeparator => ' · ';
+
+  @override
+  String actionDeckCopyNumbered(String name, int number) {
+    return '$name $number';
+  }
+
+  @override
+  String actionDeckDefaultNumbered(int number) {
+    return '我的牌組 $number';
+  }
+
+  @override
+  String get actionLibrarySourceAll => '全部';
+
+  @override
+  String get actionLibrarySourceOfficial => '官方';
+
+  @override
+  String get actionLibrarySourceMine => '我做的';
+
+  @override
+  String get actionDeckUse => '用這副';
+
+  @override
+  String get actionDeckSetAsHand => '設為手牌';
+
+  @override
+  String get actionDeckBuild => '組牌';
+
+  @override
+  String actionDeckBasedOnOfficial(String deck) {
+    return '基於官方「$deck」';
+  }
+
+  @override
+  String get actionDeckCopiesOfThis => '基於這副的我的牌組';
+
+  @override
+  String get actionDeckDetailEmpty => '這副牌組還沒有卡';
+
+  @override
+  String actionDeckDeleteMessageActiveOfficial(String next) {
+    return '這個牌組正在使用中,刪除後手牌會換成官方牌組「$next」。此操作無法復原。';
+  }
+
+  @override
+  String get actionDeckCopyAndEdit => '複製並編輯';
+
+  @override
+  String get actionDeckCopyFailed => '複製失敗,請再試一次';
+
+  @override
+  String get actionDeckStartTitle => '從哪裡開始?';
+
+  @override
+  String get actionDeckStartOfficial => '從官方牌組';
+
+  @override
+  String get actionDeckStartOfficialHint => '選一副,複製後隨意改';
+
+  @override
+  String get actionDeckStartBlank => '空白';
+
+  @override
+  String get actionDeckStartBlankHint => '從一張卡都沒有開始';
+
+  @override
+  String get actionDeckStartCopyHand => '複製目前手牌';
+
+  @override
+  String get actionDeckStartPickOfficial => '選一副官方牌組';
+
+  @override
+  String get actionCardInMyDecksTitle => '在我的哪些牌組裡';
+
+  @override
+  String get actionCardNewDeckWithCard => '新建一副並加入';
+
+  @override
+  String get actionCardInOfficialDecks => '收錄在官方牌組';
+
+  @override
+  String get actionCardRemoveFromHand => '從這副牌組拿掉';
+
+  @override
+  String actionCardRemovedFromDeck(String deck) {
+    return '已從「$deck」拿掉';
+  }
+
+  @override
+  String get actionDeckBuilderEmpty => '點下面的卡加進這副牌組';
+
+  @override
+  String get actionDeckBuilderSlotsHint => '拖動排序 · 點一下拿掉';
+
+  @override
+  String get actionDeckBuilderLibraryHint => '點一下加進或拿掉 · 長按看詳情';
+
+  @override
+  String actionDeckBuilderAdded(String card) {
+    return '已加入「$card」';
+  }
+
+  @override
+  String actionDeckBuilderRemoved(String card) {
+    return '已拿掉「$card」';
+  }
+
+  @override
+  String get actionDeckBuilderMoved => '已調整順序';
+
+  @override
+  String get actionDeckBuilderUndo => '復原';
+
+  @override
+  String get actionDeckTypeMix => '類型比例';
+
+  @override
+  String get roomDeckInUseLabel => '正在用';
+
+  @override
+  String get roomDeckRecentLabel => '最近用過';
+
+  @override
+  String get roomDeckEdit => '編輯';
+
+  @override
+  String get roomDeckDetail => '詳情';
 
   @override
   String get homeSheetHandleLabel => '今日面板把手';
@@ -2935,9 +3076,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get roomDeckSheetTitle => '選擇牌組';
-
-  @override
-  String get roomDeckInUse => '使用中 ✓';
 
   @override
   String get roomEmptyTitle => '你的小人已就位';

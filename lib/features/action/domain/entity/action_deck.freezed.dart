@@ -14,8 +14,13 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ActionDeck {
 
- String get id; String get name;/// 引用 card_templates 文档 id。有序(= 扇形手牌展开顺序、拖动排序结果),允许重复。
- List<String> get cardIds;
+ String get id;/// 存下来的名字:用户写的,或复制官方牌组那一刻的官方名。
+/// 给人看的名字用 `deckDisplayNames` 算([officialDeckId] 存在且没改过名时显示官方名)。
+ String get name;/// 引用 card_templates 文档 id。有序(= 扇形手牌展开顺序、拖动排序结果),允许重复。
+ List<String> get cardIds;/// 从哪副官方牌组复制来的(redesign-deck-flows);自己从空白建的为 null。
+ String? get officialDeckId;/// 用户改过名没有。只对带 [officialDeckId] 的牌组有意义:
+/// 没改过名就按当前语言显示官方名,改过就原样显示 [name]。
+ bool get nameEdited;
 /// Create a copy of ActionDeck
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -26,16 +31,16 @@ $ActionDeckCopyWith<ActionDeck> get copyWith => _$ActionDeckCopyWithImpl<ActionD
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ActionDeck&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.cardIds, cardIds));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ActionDeck&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.cardIds, cardIds)&&(identical(other.officialDeckId, officialDeckId) || other.officialDeckId == officialDeckId)&&(identical(other.nameEdited, nameEdited) || other.nameEdited == nameEdited));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,name,const DeepCollectionEquality().hash(cardIds));
+int get hashCode => Object.hash(runtimeType,id,name,const DeepCollectionEquality().hash(cardIds),officialDeckId,nameEdited);
 
 @override
 String toString() {
-  return 'ActionDeck(id: $id, name: $name, cardIds: $cardIds)';
+  return 'ActionDeck(id: $id, name: $name, cardIds: $cardIds, officialDeckId: $officialDeckId, nameEdited: $nameEdited)';
 }
 
 
@@ -46,7 +51,7 @@ abstract mixin class $ActionDeckCopyWith<$Res>  {
   factory $ActionDeckCopyWith(ActionDeck value, $Res Function(ActionDeck) _then) = _$ActionDeckCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, List<String> cardIds
+ String id, String name, List<String> cardIds, String? officialDeckId, bool nameEdited
 });
 
 
@@ -63,12 +68,14 @@ class _$ActionDeckCopyWithImpl<$Res>
 
 /// Create a copy of ActionDeck
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? cardIds = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? cardIds = null,Object? officialDeckId = freezed,Object? nameEdited = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,cardIds: null == cardIds ? _self.cardIds : cardIds // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as List<String>,officialDeckId: freezed == officialDeckId ? _self.officialDeckId : officialDeckId // ignore: cast_nullable_to_non_nullable
+as String?,nameEdited: null == nameEdited ? _self.nameEdited : nameEdited // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -153,10 +160,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  List<String> cardIds)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  List<String> cardIds,  String? officialDeckId,  bool nameEdited)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ActionDeck() when $default != null:
-return $default(_that.id,_that.name,_that.cardIds);case _:
+return $default(_that.id,_that.name,_that.cardIds,_that.officialDeckId,_that.nameEdited);case _:
   return orElse();
 
 }
@@ -174,10 +181,10 @@ return $default(_that.id,_that.name,_that.cardIds);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  List<String> cardIds)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  List<String> cardIds,  String? officialDeckId,  bool nameEdited)  $default,) {final _that = this;
 switch (_that) {
 case _ActionDeck():
-return $default(_that.id,_that.name,_that.cardIds);case _:
+return $default(_that.id,_that.name,_that.cardIds,_that.officialDeckId,_that.nameEdited);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -194,10 +201,10 @@ return $default(_that.id,_that.name,_that.cardIds);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  List<String> cardIds)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  List<String> cardIds,  String? officialDeckId,  bool nameEdited)?  $default,) {final _that = this;
 switch (_that) {
 case _ActionDeck() when $default != null:
-return $default(_that.id,_that.name,_that.cardIds);case _:
+return $default(_that.id,_that.name,_that.cardIds,_that.officialDeckId,_that.nameEdited);case _:
   return null;
 
 }
@@ -209,10 +216,12 @@ return $default(_that.id,_that.name,_that.cardIds);case _:
 
 
 class _ActionDeck implements ActionDeck {
-  const _ActionDeck({required this.id, required this.name, required final  List<String> cardIds}): _cardIds = cardIds;
+  const _ActionDeck({required this.id, required this.name, required final  List<String> cardIds, this.officialDeckId, this.nameEdited = false}): _cardIds = cardIds;
   
 
 @override final  String id;
+/// 存下来的名字:用户写的,或复制官方牌组那一刻的官方名。
+/// 给人看的名字用 `deckDisplayNames` 算([officialDeckId] 存在且没改过名时显示官方名)。
 @override final  String name;
 /// 引用 card_templates 文档 id。有序(= 扇形手牌展开顺序、拖动排序结果),允许重复。
  final  List<String> _cardIds;
@@ -223,6 +232,11 @@ class _ActionDeck implements ActionDeck {
   return EqualUnmodifiableListView(_cardIds);
 }
 
+/// 从哪副官方牌组复制来的(redesign-deck-flows);自己从空白建的为 null。
+@override final  String? officialDeckId;
+/// 用户改过名没有。只对带 [officialDeckId] 的牌组有意义:
+/// 没改过名就按当前语言显示官方名,改过就原样显示 [name]。
+@override@JsonKey() final  bool nameEdited;
 
 /// Create a copy of ActionDeck
 /// with the given fields replaced by the non-null parameter values.
@@ -234,16 +248,16 @@ _$ActionDeckCopyWith<_ActionDeck> get copyWith => __$ActionDeckCopyWithImpl<_Act
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ActionDeck&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other._cardIds, _cardIds));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ActionDeck&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other._cardIds, _cardIds)&&(identical(other.officialDeckId, officialDeckId) || other.officialDeckId == officialDeckId)&&(identical(other.nameEdited, nameEdited) || other.nameEdited == nameEdited));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,name,const DeepCollectionEquality().hash(_cardIds));
+int get hashCode => Object.hash(runtimeType,id,name,const DeepCollectionEquality().hash(_cardIds),officialDeckId,nameEdited);
 
 @override
 String toString() {
-  return 'ActionDeck(id: $id, name: $name, cardIds: $cardIds)';
+  return 'ActionDeck(id: $id, name: $name, cardIds: $cardIds, officialDeckId: $officialDeckId, nameEdited: $nameEdited)';
 }
 
 
@@ -254,7 +268,7 @@ abstract mixin class _$ActionDeckCopyWith<$Res> implements $ActionDeckCopyWith<$
   factory _$ActionDeckCopyWith(_ActionDeck value, $Res Function(_ActionDeck) _then) = __$ActionDeckCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, List<String> cardIds
+ String id, String name, List<String> cardIds, String? officialDeckId, bool nameEdited
 });
 
 
@@ -271,12 +285,14 @@ class __$ActionDeckCopyWithImpl<$Res>
 
 /// Create a copy of ActionDeck
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? cardIds = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? cardIds = null,Object? officialDeckId = freezed,Object? nameEdited = null,}) {
   return _then(_ActionDeck(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,cardIds: null == cardIds ? _self._cardIds : cardIds // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as List<String>,officialDeckId: freezed == officialDeckId ? _self.officialDeckId : officialDeckId // ignore: cast_nullable_to_non_nullable
+as String?,nameEdited: null == nameEdited ? _self.nameEdited : nameEdited // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

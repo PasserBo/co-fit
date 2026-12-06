@@ -22,6 +22,7 @@
 - [ ] T8 日文、繁中、英文牌组名请母语者校对 — owner: me
 
 ## M3 · 之后
-- [ ] T9 官方牌组的浏览 / 使用 / 复制入口 — owner: agent · 2026-12-06 转到 [`redesign-deck-flows`](../redesign-deck-flows/proposal.md)(官方牌组放在牌库「牌组」段下半部分;不改就直接用、要改才复制;进首发 — 用户)
+- [x] T9 官方牌组的浏览 / 使用 / 复制入口 — owner: agent · 2026-12-06 转到 [`redesign-deck-flows`](../redesign-deck-flows/proposal.md)(官方牌组放在牌库「牌组」段下半部分;不改就直接用、要改才复制;进首发 — 用户) · done 2026-12-06
+  - evidence: 由 `redesign-deck-flows` M2–M3 完成,推送 `bdb75ae`;`deck_list_body_test.dart`、`deck_flows_test.dart`
 - [ ] T10 清单是否搬到线上(不发版就能改)— owner: me 决定 · after: T9 的方案
 - [ ] T11 首次进入按场景提问后发牌组;今日推荐按时段 — 各自另立 change

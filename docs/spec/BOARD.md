@@ -1,6 +1,7 @@
 # Board
 
-> **上线前的顺序、日程与取舍线:[docs/release/launch_plan.md](../release/launch_plan.md)**(2026-12-05)。下表前五行是上线前要做的新 change(已确认),第六行屏蔽用户单独做设计;其余进行中的 change 上线前只剩对账、真机走查与归档。
+> **上线前的顺序、日程与取舍线:[docs/release/launch_plan.md](../release/launch_plan.md)**(2026-12-05)。下表前五行是上线前要做的新 change(已确认),第六行屏蔽用户(2026-12-05 用户决定进首发);其余进行中的 change 上线前只剩真机走查与归档。
+> **整体现状(哪些完成、哪些没完成)见 launch_plan.md §0,2026-12-06 更新。**
 > ⚠️ 2026-12-05 核对:下面几行原先写的「代码完成未提交」「等确认规则 diff」已过时——代码都在 main 上,`firestore.rules` 已随 11/25–11/29 的推送部署成功,功能在 1.0.0 (6) / (7) 里。各 change 的 tasks.md 已于 2026-12-05 逐条对账(总计划 L0)。
 
 | Change | State | Next step | Owner |
@@ -11,7 +12,7 @@
 | [add-launch-safety-net](changes/add-launch-safety-net/proposal.md) | accepted | **上线前必须**(L4,更新提示 + 公告 + 崩溃上报全部进首发)。从 delta(T1)与规则(T2)开始,见 [tasks.md](changes/add-launch-safety-net/tasks.md) | agent |
 | [move-realtime-auth-to-server](changes/move-realtime-auth-to-server/proposal.md) | in-progress | **上线前必须**(L5,两步都进首发)。T1 完成:权限清单已写好。**下一步用户做 T2**:Ably 控制台把现有 key 收紧为资源 `room:*`、能力只留 Publish / Subscribe / Presence(十分钟);短期凭证依赖 Functions 的 CI 部署修好,见 [tasks.md](changes/move-realtime-auth-to-server/tasks.md) | me(T2) |
 | [add-block-user](changes/add-block-user/proposal.md) | in-progress | **进首发(2026-12-05 用户决定),第一档代码已写完,2026-12-05 已推送 main、规则与服务端推送过滤都已部署;未走查**:单向隐藏 + 推送双向断开。全量测试通过(App 552 条,服务端单测 24 + 模拟器 33 条);没在模拟器 / 真机上跑过,房间主页面的过滤接线没有自动化测试。下一步在用户:读规格(T2)、事件名(T15)、条款文字(T19——改动已随推送公开,文字还没逐句确认)→ 双账号走查(T23、T24)。房间页的几个文件 `add-i18n` 后面还要抽文案。见 [tasks.md](changes/add-block-user/tasks.md) | me |
-| [add-card-tags](changes/add-card-tags/proposal.md) | in-progress | **进首发(2026-12-06 用户决定)**。标签词表、40 张卡的标注、8 张新运动零食卡(已转正)、App 读取标签、牌库场景筛选、卡面图标与详情标签、四语文案都已写好,测试通过,**2026-12-06 已推送 main(`f2eeb09`),线上官方卡已是 40 张**;App 侧等下一个 TestFlight 包。下一步在用户:过目标注与新卡(T6)、真机看一眼筛选条(T14)、译名校对(T9b);今日推荐按标签选卡(T12)不在首发,见 [tasks.md](changes/add-card-tags/tasks.md) | me |
+| [add-card-tags](changes/add-card-tags/proposal.md) | in-progress | **进首发(2026-12-06 用户决定)**。标签词表、40 张卡的标注、8 张新运动零食卡(已转正)、App 读取标签、牌库场景筛选、卡面图标与详情标签、四语文案都已写好,测试通过,**2026-12-06 已推送 main(`f2eeb09`),线上官方卡已是 40 张**;App 侧已在 1.0.0 (8) 里。下一步在用户:过目标注与新卡(T6)、真机看一眼筛选条(T14)、译名校对(T9b);今日推荐按标签选卡(T12)不在首发,见 [tasks.md](changes/add-card-tags/tasks.md) | me |
 | [complete-motion-clips](changes/complete-motion-clips/proposal.md) | in-progress | **进首发**。40 张官方卡都有专属动作(新做 27 个)+ 椅子 / 桌子 / 墙道具;「官方卡必须有专属动作」由单测守住。代码写完、测试通过,2026-12-06 已推送 main。下一步在用户:真机在房间里看一遍(T9),决定偏弱的几个动作重做还是保留(T10),见 [tasks.md](changes/complete-motion-clips/tasks.md) | me |
 | [redesign-card-face](changes/redesign-card-face/proposal.md) | in-progress | **进首发**。卡面改成小人姿势卡(牌库 / 详情 / 创建预览 / 手牌)+ 类型花色 + 时长如实显示;无设计稿,按方向文档线框做的种子版本。代码写完、测试通过,2026-12-06 已推送 main,**未在真机看过**。下一步在用户:真机四种语言各看一眼(T8)、花色与图标要不要设计出图(T9)、商店截图重拍(T10);卡背与翻牌没做,见 [tasks.md](changes/redesign-card-face/tasks.md) | me |
 | [add-official-decks](changes/add-official-decks/proposal.md) | in-progress | **进首发**。官方牌组清单 9 副(随 App 打包),新用户播种其中 5 副,默认手牌「随手动一动」;只做数据,浏览入口等牌组管理方式调整(用户 2026-12-06)。代码写完、测试通过,2026-12-06 已推送 main。下一步在用户:过目牌组名字与组成(T6)、新账号走一遍(T7),见 [tasks.md](changes/add-official-decks/tasks.md)。2026-12-06 改:官方牌组不改就直接用,新用户不再播种副本,默认手牌直接是官方「随手动一动」(T13 取消);**T12 已完成**(和 `redesign-deck-flows` 同一批,2026-12-06 已推送 main `bdb75ae`)。 | me |

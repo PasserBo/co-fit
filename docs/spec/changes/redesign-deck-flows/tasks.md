@@ -1,7 +1,7 @@
 # Tasks: redesign-deck-flows
 
 ## Now
-2026-12-06:M1–M3 与埋点(T14)的 agent 任务全部完成(和 `add-official-decks` T12 一起),编辑官方牌组改为「复制并编辑」不再确认(用户);自查 + 独立审查后修了 9 处(见 T11 / T12 / T9 下的记录);`fvm flutter analyze` 无问题、`fvm flutter test` 768 条全部通过、rules 模拟器测试通过。2026-12-06 用户确认 rules diff,已提交并推送 main(`bdb75ae`),rules 已由 CI 部署成功。几条 Open questions 由 agent 定下默认(见 proposal Decisions,用户可推翻)。
+2026-12-06:M1–M3 与埋点(T14)的 agent 任务全部完成(和 `add-official-decks` T12 一起),编辑官方牌组改为「复制并编辑」不再确认(用户);自查 + 独立审查后修了 9 处(见 T11 / T12 / T9 下的记录);`fvm flutter analyze` 无问题、`fvm flutter test` 768 条全部通过、rules 模拟器测试通过。2026-12-06 用户确认 rules diff,已提交并推送 main(`bdb75ae`),rules 已由 CI 部署成功;1.0.0 (9) 已上传 TestFlight(内部组,`0cae7ce`)。几条 Open questions 由 agent 定下默认(见 proposal Decisions,用户可推翻)。
 下一步在用户:模拟器 / 真机走一遍(T15);新文案校对(T16);官方牌组场景分组(T17);上线后登记 GA4 维度(T18)。
 
 ## M1 · 数据与手牌(和 add-official-decks T12 同一批)

@@ -1,7 +1,7 @@
 # Tasks: add-launch-safety-net
 
 ## Now
-2026-12-07(实现):T2–T6、T8 完成(代码在 `lib/features/app_update/`、`lib/core/crash/`;app_update 57 个测试、全量 840 个测试通过;iOS release 构建通过;模拟器演练截图过);T9 隐私政策文字用户已确认。之后:用户做 T7(console 建参数 + TestFlight 演练)、T10(ASC 隐私表加两项)、T11(测试崩溃);T12 文档在 T7 之后。代码已提交到 main(未推送)。
+2026-12-07(实现):T2–T6、T8 完成(代码在 `lib/features/app_update/`、`lib/core/crash/`;app_update 57 个测试、全量 840 个测试通过;iOS release 构建通过;模拟器演练截图过);T9 隐私政策文字用户已确认。之后:用户做 T7(console 建参数 + TestFlight 演练)、T10(ASC 隐私表加两项)、T11(测试崩溃);T12 文档在 T7 之后。代码已推送 main,**2026-12-07 打进 1.0.0 (11) 上传 TestFlight**(dSYM 已上传),T7 / T11 可以用这个包做。
 2026-12-07:T1 的 delta 已写([specs/app-update-and-notice/spec.md](specs/app-update-and-notice/spec.md),5 条要求),`check-delta` 通过,**用户同日确认**;agent 接着做 T2–T6、T8。三条 agent 默认见 proposal Decisions 2026-12-07(回到前台也检查、运动中不打断、登录前不提示 / 不显示公告、公告缺语言退回英文)。
 2026-12-05:提案已确认,M1、M2 都进首发。两个里程碑互不依赖,可以并行。
 新写的界面文案直接进文案表(等 `add-i18n` 的 T1 落地;如果它还没落地,先做 T1–T2 的纯规则部分)。

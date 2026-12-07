@@ -1,7 +1,7 @@
 # Tasks: add-launch-analytics
 
 ## Now
-2026-12-07(实现):T2–T4、T6、T7、T8 完成,已提交到 main(未推送)。T3 / T4 由两个子代理并行做,T2 / T6 / T7 在主会话做;相关测试与全量测试见各任务下。**下一步**:T5 等 `add-invite-landing` 的 T5 / T6;用户侧 T9(真机 / TestFlight 上 DebugView 走一遍)要等下一个 TestFlight 包(1.0.0 (11))。
+2026-12-07(实现):T2–T4、T6、T7、T8 完成,已推送 main,**2026-12-07 打进 1.0.0 (11) 上传 TestFlight**。T3 / T4 由两个子代理并行做,T2 / T6 / T7 在主会话做;相关测试与全量测试见各任务下。**下一步**:T5 等 `add-invite-landing` 的 T5 / T6;用户侧 T9(真机 / TestFlight 上 DebugView 走一遍)可以用 1.0.0 (11) 做(邀请两条要等 T5)。
 2026-12-07:T1 已登记,**用户同日按默认确认**;下一步 T2–T4、T6、T7(T5 等 `add-invite-landing`)。原记录:T1 已登记,等用户过目事件表([docs/analytics/events.md](../../../analytics/events.md)「上线漏斗」一节与参数表里标「待过目」的行)。事件名上线后不能改,过目前不写代码。
 过目后可以接着做 T2、T3、T4、T6、T7;T5 里「App 被邀请链接打开」要等 `add-invite-landing` 的 T5 / T6(`link_kind` 的取值也等它的 T3 定下链接格式)。
 本 change 会改 `lib/features/room/`、`lib/features/invite/`、`lib/features/welcome_tour/`:和 `add-invite-landing` 改同一批文件时串行做;这些目录的文案 `add-i18n` 已于 2026-12-06 先抽完——改动时新增的文字直接进文案表(`context.l10n`),不要再写中文字面量。

@@ -11,6 +11,7 @@
     "test:emu": "firebase emulators:exec --only firestore --project demo-cofit \"jest --config jest.emu.config.js\""
   },
   "dependencies": {
+    "ably": "^2.30.0",
     "firebase-admin": "^13.10.0",
     "firebase-functions": "^6.6.0"
   },

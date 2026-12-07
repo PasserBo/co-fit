@@ -1,6 +1,9 @@
 # Tasks: move-realtime-auth-to-server
 
 ## Now
+2026-12-08(实现):T4 完成。**T5 完成(单测 + 真服务冒烟 7 项全过),未提交、未部署**:`functions/src/realtime_token/`(签发逻辑 + callable `issueRealtimeToken`)、`functions/test/realtime_token.test.ts`、真服务冒烟脚本 `functions/scripts/smoke_realtime_token.js`。**剩**:提交推送后看 CI 部署(第一次用密钥,可能还要补 Secret Manager 权限)。之后 agent 做 T6。
+2026-12-08:**T3 用户确认,两条都照建议**——读侧按 clientId 核对身份并进 T6;作废旧 key 提前到首次提交审核前(M3 已改写)。下一步:用户做 T4(design.md §5);agent 的 T5 / T6 代码可以先写、先在本机测,**T4 完成前不推送 `functions/`**(CI 部署会因缺密钥失败)。⚠️ 提前作废的前提是 T6 赶在首次提交审核前进包,赶不上就退回原计划(见 T9)。
+2026-12-08:T3 design 写完,交用户过目([design.md](design.md))。要点:服务端用一把只给服务端的 key 向 Ably 换凭证,只把字符串交给 App(`ably_flutter` 1.2.43 在 iOS 上解错凭证对象的到期时间、签名请求有浮点换算,都绕开);callable `issueRealtimeToken`,clientId 固定 `cofit-<uid>`,权限同 T2,1 小时;续期交给 SDK、App 不缓存;领不到 = 断网。**要用户定两件**:§4 读侧按 clientId 核对身份(建议和 T6 一起做);§6 作废旧 key 提前到上架前(建议,前提是 T6 赶在首次提交审核前进包)。用户过目后:T4(你,步骤见 design §5)→ T5 → T6。
 2026-12-07:T2 完成——现有 key 已收紧为 `room:*` + publish / subscribe / presence,App 里实测正常(见 T2 evidence)。Functions 的 CI 部署也已修好(`add-partner-start-push` T19 B,run 47671894814 success),M2 不再被卡。**下一步 agent 写 T3 design**(签发接口契约、续期、旧凭证作废)。⚠️ T4 把 Ably 服务端 key 存成 Functions 的密钥时,CI 服务账号大概还要补 Secret Manager 的角色(权限设置会话的提醒)。
 2026-12-05:T1 完成(清单写在 T1 下面)。
 
@@ -12,12 +15,20 @@
   - evidence(权限设置会话): 改之前,用 `.env` 的 key 申请一个不指定权限的临时 token(会继承 key 的全部权限),读出来是 `{"[*]*": ["history","presence","publish","subscribe"]}`(所有频道含 `[meta]`;本来就没有 stats / channel-metadata / push)。用户在控制台改完后再读一次,是 `{"room:*": ["presence","publish","subscribe"]}`。本机 REST 探测:发消息到 `room:capcheck:events` → 201(说明 `room:*` 能匹配 `room:<id>:events` 这种两段冒号的频道名);发到非 `room:` 频道 → 401 / 40160;读 `room:capcheck:events` 的历史 → 401 / 40160。用户把 App 划掉重开后进有人的房间,回复「正常」(看得到别人、能出牌)。在线名单与订阅只在 App 里验证过,命令测不了
 
 ## M2 · 短期凭证
-- [ ] T3 design.md:签发接口的契约(谁能调、返回什么、有效期、绑定的身份)、续期与失败时客户端的状态、旧凭证的作废步骤 — owner: agent · verify: 用户过目
-- [ ] T4 Ably 控制台新建一把只给服务端用的 key(权限同 T2),存成 Functions 的密钥:`NODENV_VERSION=20.12.0 firebase functions:secrets:set ABLY_SERVER_KEY --project cofit-lmdyd`(按提示粘贴,不要写进任何文件)— owner: me · after: T3 · verify: 命令成功;告诉 agent 一声
-- [ ] T5 服务端签发接口:只有登录用户能调,凭证绑定该用户、权限同 T2、有效期一小时 — owner: agent · after: T3, T4 · verify: `cd functions && npm test`(未登录被拒、身份绑定正确、权限范围)+ 模拟器测试
-- [ ] T6 客户端改为用签发接口取凭证并自动续;取不到时进入现有的「未连接」状态;安装包与 `.env` 里不再需要长期凭证(`scripts/build_ipa.sh`、`.vscode/launch.json`、`CLAUDE.md` 的启动命令同步)— owner: agent · after: T5 · verify: 单测(取凭证失败 → 未连接、续期);全量 `fvm flutter test`
-- [ ] T7 模拟器双账号走查:进房、互相看到、出牌同步、切后台回来、断网重连、退出登录换账号 — owner: agent · after: T6 · verify: 录屏或截图
+- [x] T3 design.md:签发接口的契约(谁能调、返回什么、有效期、绑定的身份)、续期与失败时客户端的状态、旧凭证的作废步骤 — owner: agent · verify: 用户过目 · done 2026-12-08(用户确认,§9 两条照建议)
+  - 2026-12-08 写完 [design.md](design.md),用户同日确认。依据:读了 `ably_flutter` 1.2.43 的 iOS 桥接(`AblyFlutterReader.m` 的 TokenDetails / TokenRequest 解码、`AblyFlutter.m` 的认证回调)与 Pods 里 ably-cocoa 1.2.53 的 `ARTAuth.m` / `ARTRealtime.m` / `ARTRealtimePresence.m`(RTP8c:不知道 clientId 时拒绝 enter);`fvm flutter pub add cloud_functions --dry-run` 解析出 6.5.1,与 `firebase_core` 4.15.2 兼容
+- [x] T4 Ably 控制台新建一把只给服务端用的 key(权限同 T2;Revocable tokens 不勾),CI 服务账号加 Secret Manager Viewer(完整步骤见 design.md §5),存成 Functions 的密钥:`NODENV_VERSION=20.12.0 firebase functions:secrets:set ABLY_SERVER_KEY --project cofit-lmdyd`(按提示粘贴,不要写进任何文件)— owner: me · after: T3 · verify: 命令成功;告诉 agent 一声 · done 2026-12-08
+  - 2026-12-08:服务端 key 已建(权限同 T2,Revocable tokens 不勾);`firebase functions:secrets:set ABLY_SERVER_KEY` 由用户在本机运行,`functions:secrets:get` 显示 Version 1 ENABLED。CI 服务账号 `firebase-adminsdk-fbsvc@cofit-lmdyd.iam.gserviceaccount.com` 加 Secret Manager Viewer:用户在 console 加好并确认(本机 gcloud 登录已过期,未能用命令核对;T5 第一次 CI 部署时会验证)
+- [x] T5 服务端签发接口 `issueRealtimeToken`(callable):只有登录用户能调,凭证绑定该用户、权限同 T2、有效期一小时;只返回凭证字符串(契约见 design.md §2);`functions/.secret.local` 加进 `.gitignore` — owner: agent · after: T3;代码可先写,推送等 T4 · verify: `cd functions && npm test`(未登录被拒、身份绑定正确、权限范围、失败时日志里没有凭证)+ 本机用服务端 key 做一次真 Ably 冒烟(design §7) · done 2026-12-08
+  - 2026-12-08 代码完成:`src/realtime_token/logic.ts`(clientId `cofit-<uid>`、权限 `room:*` 三项、1 小时)、`handler.ts`(未登录 → unauthenticated;App 传的参数不看;实时服务失败 / 空凭证 / 身份对不上 → unavailable;日志只写错误码;`ably` 只在第一次签发时加载,不拖慢 partnerStartPush 冷启动)、`index.ts` 接线(`defineSecret('ABLY_SERVER_KEY')` 只绑在这个函数上)。依赖加 `ably` ^2.30.0。`.gitignore` 加 `functions/.secret.local`。
+    - `npm run build` 通过;`npx jest` 40 个通过(新增 11 个:身份绑定、权限、有效期、未登录、忽略输入、失败日志不含报错原文、身份对不上不交凭证)。编译后的 `lib/index.js` 导出 `partnerStartPush, issueRealtimeToken`;用假 key 走真实网络,实时服务返回 40400(说明动态加载 `ably` 与请求路径通)。
+    - ⚠️ 本机网络 HTTPS 有中间证书,Node 直接访问外网报 `self-signed certificate in certificate chain`;加 `--use-system-ca` 即可(Node 22.17 支持)。
+    - 冒烟脚本(只打印检查结果,不打印 key 与凭证;空 key、假 key 都试过会正确失败):`cd functions && npm run build && ABLY_SERVER_KEY="$(NODENV_VERSION=20.12.0 firebase functions:secrets:access ABLY_SERVER_KEY --project cofit-lmdyd 2>/dev/null)" node --use-system-ca scripts/smoke_realtime_token.js`。
+    - 2026-12-08 用户本机运行,**7 项全部通过**:签发、身份 `cofit-smoke-<时间戳>`、有效期 60 分钟、房间频道发消息成功、读历史被拒(40160)、非 `room:` 频道被拒(40160)、进 presence 并读到自己。另有两条 Ably 警告 40171(脚本直接拿凭证字符串、没有续期手段)是脚本本身的预期,App 里有认证回调不会出现。
+- [ ] T6 客户端改为用签发接口取凭证并自动续(加 `cloud_functions` 6.x);取不到时进入现有的「未连接」状态;**读侧按 clientId 核对在线成员与房间事件**(design §4,2026-12-08 定);安装包与 `.env` 里不再需要长期凭证(`scripts/build_ipa.sh`、`.vscode/launch.json`、`CLAUDE.md` 的启动命令同步;删掉 `ABLY_CLIENT_ID_PREFIX`)— owner: agent · after: T5 · verify: 单测(回调失败抛异常不返回 null、clientId 格式、身份过滤);全量 `fvm flutter test`;Release 构建里搜不到旧 key 的密钥部分
+- [ ] T7 模拟器双账号走查:进房、互相看到、出牌同步、切后台回来、断网重连、退出登录换账号;**领取失败不崩**;接本机 Functions 模拟器把有效期调到 2 分钟看续期;记首次连上的耗时(design §7)— owner: agent · after: T6 · verify: 录屏或截图 + 日志
 - [ ] T8 真机双设备走查(同 T7),尤其是冷启动后第一次连上要多久 — owner: me · after: T7,TestFlight 包 · verify: 用户确认;明显变慢或不稳就告诉 agent,再决定怎么办
 
-## M3 · 作废旧凭证(上线后)
-- [ ] T9 确认还在用旧凭证的版本都已过期或已被最低版本提示挡住(`add-launch-safety-net` T7),然后在 Ably 控制台作废 T2 那把 key — owner: me · after: T8,新版本上架满两周 · verify: 新版本仍能连上;告诉 agent 更新文档
+## M3 · 作废旧凭证(首次提交审核前,2026-12-08 定)
+- [ ] T9 用短期凭证的构建进外部组后:Remote Config 的 `min_supported_build` 设成这个构建号(`add-launch-safety-net`);确认旧构建打开只能去更新;然后在 Ably 控制台作废(revoke)T2 那把 key,本机 `.env` 删掉 `ABLY_API_KEY`;**之后再提交审核**(步骤见 design.md §6)— owner: me · after: T8,外部组已是新构建 · verify: 新构建仍能连上;旧构建打开只能去更新;告诉 agent 更新文档
+  - 退路:T6 赶不上首次提交审核的话,按原计划——新版本上架满两周、旧版本都被最低版本挡住后再作废

@@ -54,4 +54,6 @@ app.*.map.json
 
 # 签名密钥 / 机密文件(Apple Sign in .p8、service account 等,永不入库)
 /keys/
+# Functions 本机模拟器读的密钥(ABLY_SERVER_KEY 等)
+functions/.secret.local
 tool/node_modules/

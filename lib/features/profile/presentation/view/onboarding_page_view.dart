@@ -10,6 +10,7 @@ import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../../avatar/presentation/idle_avatar_figure.dart';
 import '../../domain/entity/user_profile_entity.dart';
+import '../../provider/just_onboarded_provider.dart';
 import '../../provider/user_profile_repository_provider.dart';
 
 /// 首登 onboarding(stub 协议:无定稿设计,功能优先)。
@@ -43,10 +44,13 @@ class _OnboardingPageViewState extends ConsumerState<OnboardingPageView> {
     final l10n = context.l10n;
     // await 之前取:保存成功后 AuthGate 可能已经把本页换掉,之后不能再用 ref。
     final analytics = ref.read(analyticsTrackerProvider);
+    final justOnboarded = ref.read(justOnboardedProvider.notifier);
     setState(() {
       _isSubmitting = true;
       _errorMessage = null;
     });
+    // 写入之前记下:主界面可能在 await 返回之前就出现(见 JustOnboardedNotifier.mark)。
+    justOnboarded.mark(widget.userId);
     try {
       await ref
           .read(completeOnboardingUsecaseProvider)
@@ -54,6 +58,7 @@ class _OnboardingPageViewState extends ConsumerState<OnboardingPageView> {
       unawaited(analytics.log(AnalyticsEvents.onboardingCompleted));
       // 成功后无需导航:AuthGate watch userProfileProvider,流出新 profile 即切主壳。
     } catch (_) {
+      justOnboarded.unmark(widget.userId);
       if (mounted) {
         setState(() {
           _errorMessage = l10n.profileSaveFailed;

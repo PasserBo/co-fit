@@ -2888,13 +2888,13 @@ abstract class AppLocalizations {
   /// Start of a line at the bottom of My rooms; followed by the link roomHaveIdAction. Keep the trailing space.
   ///
   /// In en, this message translates to:
-  /// **'Have a room ID? '**
+  /// **'Have an invite link or room ID? '**
   String get roomHaveIdLead;
 
-  /// Underlined link after roomHaveIdLead; opens the room ID field.
+  /// Underlined link after roomHaveIdLead; opens the field for an invite link or room ID.
   ///
   /// In en, this message translates to:
-  /// **'Enter it to join'**
+  /// **'Paste or enter it to join'**
   String get roomHaveIdAction;
 
   /// Shown instead of the name of a room in My rooms that was disbanded.
@@ -2957,28 +2957,28 @@ abstract class AppLocalizations {
   /// **'Create one, browse public rooms, or open an invite link from a friend'**
   String get roomMyRoomsEmptyBody;
 
-  /// Text button in the My rooms empty state that opens the room ID field.
+  /// Text button in the My rooms empty state that opens the field for an invite link or room ID.
   ///
   /// In en, this message translates to:
-  /// **'Join with a room ID'**
+  /// **'Join with an invite link or room ID'**
   String get roomManualJoinButton;
 
-  /// Title of the sheet for joining a room by its ID.
+  /// Title of the sheet for joining a room with an invite link or its ID.
   ///
   /// In en, this message translates to:
-  /// **'Enter a room ID'**
+  /// **'Paste an invite link or enter a room ID'**
   String get roomManualJoinTitle;
 
-  /// Label of the room ID field.
+  /// Label of the field that takes an invite link or a room ID.
   ///
   /// In en, this message translates to:
-  /// **'Room ID'**
+  /// **'Invite link or room ID'**
   String get roomIdLabel;
 
-  /// Error when joining with an empty room ID.
+  /// Error when joining with an empty field (invite link or room ID).
   ///
   /// In en, this message translates to:
-  /// **'Please enter a room ID'**
+  /// **'Please enter an invite link or room ID'**
   String get roomIdRequired;
 
   /// Confirm button of the join-by-ID sheet.
@@ -3100,6 +3100,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not now'**
   String get inviteNotNow;
+
+  /// Title of the sheet shown once after a new user picks a nickname and has no room yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Got an invite link?'**
+  String get invitePasteTitle;
+
+  /// Explanation under invitePasteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'If a friend sent you an invite, paste it here. The whole message works too.'**
+  String get invitePasteBody;
+
+  /// Label of the text field in the paste-invite sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite link'**
+  String get invitePasteFieldLabel;
+
+  /// Button that pastes the clipboard into the paste-invite sheet. The system may ask to allow pasting.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get invitePasteFromClipboard;
+
+  /// Main button of the paste-invite sheet; opens the room invite found in the text.
+  ///
+  /// In en, this message translates to:
+  /// **'Open invite'**
+  String get invitePasteOpen;
+
+  /// Closes the paste-invite sheet; it is not shown again.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get invitePasteSkip;
+
+  /// Shown in the paste-invite sheet when the text contains no invite link.
+  ///
+  /// In en, this message translates to:
+  /// **'No invite link found. Edit it and try again, or skip.'**
+  String get invitePasteNotFound;
+
+  /// Shown in the paste-invite sheet when Paste is tapped but the clipboard has no text.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to paste'**
+  String get invitePasteClipboardEmpty;
 
   /// Title of the full-screen page shown when this app version is no longer supported.
   ///

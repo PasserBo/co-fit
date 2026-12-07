@@ -13,6 +13,8 @@ import '../../../auth/presentation/user_bootstrap_provider.dart';
 import '../../../avatar/presentation/idle_avatar_figure.dart';
 import '../../../block/domain/block_filter.dart';
 import '../../../block/provider/block_providers.dart';
+import '../../../invite/domain/invite_link_format.dart';
+import '../../../invite/provider/pending_invite_provider.dart';
 import '../../domain/entity/room_presence_member.dart';
 import '../../domain/entity/user_activity_status_entity.dart';
 import '../../provider/room_info_provider.dart';
@@ -511,11 +513,20 @@ class _ManualJoinSheetState extends ConsumerState<_ManualJoinSheet> {
   }
 
   Future<void> _join() async {
-    final roomId = _controller.text.trim();
-    if (roomId.isEmpty) {
+    final input = _controller.text.trim();
+    if (input.isEmpty) {
       setState(() => _errorMessage = context.l10n.roomIdRequired);
       return;
     }
+    // 认出邀请链接:关掉输入框,和点链接一样弹出邀请预览(spec「在加入房间的入口粘贴邀请」)
+    final invite = InviteLinkFormat.findInText(input);
+    if (invite != null) {
+      final pending = ref.read(pendingInviteProvider.notifier);
+      Navigator.of(context).pop(false);
+      pending.open(invite);
+      return;
+    }
+    final roomId = input;
     setState(() {
       _isJoining = true;
       _errorMessage = null;
@@ -582,10 +593,14 @@ class _ManualJoinSheetState extends ConsumerState<_ManualJoinSheet> {
               ),
             ),
             const SizedBox(height: CoFitDimens.spacingLg),
+            // 多行:单行框会把粘贴进来的换行删掉,链接和下一行的字会粘在一起。
             TextField(
               controller: _controller,
               enabled: !_isJoining,
               autofocus: true,
+              minLines: 1,
+              maxLines: 3,
+              keyboardType: TextInputType.multiline,
               decoration: InputDecoration(labelText: context.l10n.roomIdLabel),
             ),
             const SizedBox(height: CoFitDimens.spacingLg),

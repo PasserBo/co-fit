@@ -31,6 +31,12 @@ class PendingInviteNotifier extends Notifier<InviteLinkEntity?> {
     return null;
   }
 
+  /// 用户在 App 里粘贴的邀请(起名后的一问、「我的房间」的手动加入入口)。
+  /// 和点链接走同一条路:由 InviteLinkGate 弹出邀请预览。
+  void open(InviteLinkEntity invite) {
+    state = invite;
+  }
+
   void clear() {
     state = null;
   }

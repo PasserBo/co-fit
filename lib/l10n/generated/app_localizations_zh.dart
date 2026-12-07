@@ -1556,10 +1556,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get roomNewShort => '新建';
 
   @override
-  String get roomHaveIdLead => '有房间 ID? ';
+  String get roomHaveIdLead => '有邀请链接或房间 ID? ';
 
   @override
-  String get roomHaveIdAction => '手动输入加入';
+  String get roomHaveIdAction => '粘贴或输入加入';
 
   @override
   String get roomTileDissolved => '房间已解散';
@@ -1598,16 +1598,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get roomMyRoomsEmptyBody => '新建一间,逛逛公开房间,或点开朋友发来的邀请链接';
 
   @override
-  String get roomManualJoinButton => '手动输入房间 ID 加入';
+  String get roomManualJoinButton => '用邀请链接或房间 ID 加入';
 
   @override
-  String get roomManualJoinTitle => '输入房间 ID 加入';
+  String get roomManualJoinTitle => '粘贴邀请链接或输入房间 ID';
 
   @override
-  String get roomIdLabel => '房间 ID';
+  String get roomIdLabel => '邀请链接或房间 ID';
 
   @override
-  String get roomIdRequired => '请输入房间 ID';
+  String get roomIdRequired => '请输入邀请链接或房间 ID';
 
   @override
   String get roomJoin => '加入';
@@ -1668,6 +1668,30 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get inviteNotNow => '暂不';
+
+  @override
+  String get invitePasteTitle => '有邀请链接吗?';
+
+  @override
+  String get invitePasteBody => '朋友发来了邀请的话,粘贴到这里就行,整段文字也可以。';
+
+  @override
+  String get invitePasteFieldLabel => '邀请链接';
+
+  @override
+  String get invitePasteFromClipboard => '粘贴';
+
+  @override
+  String get invitePasteOpen => '打开邀请';
+
+  @override
+  String get invitePasteSkip => '跳过';
+
+  @override
+  String get invitePasteNotFound => '没有找到邀请链接。可以改一下再试,或者跳过。';
+
+  @override
+  String get invitePasteClipboardEmpty => '剪贴板里没有内容';
 
   @override
   String get appUpdateRequiredTitle => '请更新 CoFit';
@@ -3251,10 +3275,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get roomNewShort => '新增';
 
   @override
-  String get roomHaveIdLead => '有房間 ID? ';
+  String get roomHaveIdLead => '有邀請連結或房間 ID? ';
 
   @override
-  String get roomHaveIdAction => '手動輸入加入';
+  String get roomHaveIdAction => '貼上或輸入加入';
 
   @override
   String get roomTileDissolved => '房間已解散';
@@ -3293,16 +3317,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get roomMyRoomsEmptyBody => '建立一間、逛逛公開房間,或點開朋友傳來的邀請連結';
 
   @override
-  String get roomManualJoinButton => '手動輸入房間 ID 加入';
+  String get roomManualJoinButton => '用邀請連結或房間 ID 加入';
 
   @override
-  String get roomManualJoinTitle => '輸入房間 ID 加入';
+  String get roomManualJoinTitle => '貼上邀請連結或輸入房間 ID';
 
   @override
-  String get roomIdLabel => '房間 ID';
+  String get roomIdLabel => '邀請連結或房間 ID';
 
   @override
-  String get roomIdRequired => '請輸入房間 ID';
+  String get roomIdRequired => '請輸入邀請連結或房間 ID';
 
   @override
   String get roomJoin => '加入';
@@ -3363,6 +3387,30 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get inviteNotNow => '暫不';
+
+  @override
+  String get invitePasteTitle => '有邀請連結嗎?';
+
+  @override
+  String get invitePasteBody => '朋友傳來了邀請的話,貼到這裡就行,整段文字也可以。';
+
+  @override
+  String get invitePasteFieldLabel => '邀請連結';
+
+  @override
+  String get invitePasteFromClipboard => '貼上';
+
+  @override
+  String get invitePasteOpen => '打開邀請';
+
+  @override
+  String get invitePasteSkip => '跳過';
+
+  @override
+  String get invitePasteNotFound => '沒有找到邀請連結。可以改一下再試,或者跳過。';
+
+  @override
+  String get invitePasteClipboardEmpty => '剪貼簿裡沒有內容';
 
   @override
   String get appUpdateRequiredTitle => '請更新 CoFit';

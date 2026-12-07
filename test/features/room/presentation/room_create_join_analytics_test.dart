@@ -1,6 +1,8 @@
 import 'package:cofit/core/analytics/analytics_events.dart';
 import 'package:cofit/core/analytics/analytics_provider.dart';
 import 'package:cofit/core/theme/cofit_theme.dart';
+import 'package:cofit/features/invite/domain/entity/invite_link_entity.dart';
+import 'package:cofit/features/invite/provider/pending_invite_provider.dart';
 import 'package:cofit/features/room/data/firebase_room_repository.dart';
 import 'package:cofit/features/room/data/room_repository_provider.dart';
 import 'package:cofit/features/room/domain/entity/room_info_entity.dart';
@@ -14,6 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../core/analytics/recording_analytics_tracker.dart';
+import '../../invite/fake_deep_link_source.dart';
 
 /// 建房 / 加入的统计(add-launch-analytics T4):`room_created`、`room_joined`。
 /// 口径见 docs/analytics/events.md「上线漏斗」。
@@ -197,6 +200,7 @@ void main() {
             roomInfoProvider.overrideWith(
               (ref, roomId) => const Stream.empty(),
             ),
+            deepLinkSourceProvider.overrideWithValue(FakeDeepLinkSource()),
           ],
           child: MaterialApp(
             theme: CoFitTheme.dark,
@@ -205,7 +209,7 @@ void main() {
         ),
       );
       await tester.pump();
-      await tester.tap(find.textContaining('手动输入加入', findRichText: true));
+      await tester.tap(find.textContaining('粘贴或输入加入', findRichText: true));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       await tester.enterText(find.byType(TextField), roomId);
@@ -237,6 +241,26 @@ void main() {
 
       expect(find.text('加入失败,请检查房间 ID 后重试'), findsOneWidget);
       expect(tracker.names, isEmpty);
+    });
+
+    // add-invite-landing T7:spec「在加入房间的入口粘贴邀请」
+    testWidgets('粘贴的是邀请:不按房间 ID 加入,关掉输入框交给邀请预览', (tester) async {
+      await joinById(
+        tester,
+        '加入我的房间「午休组」:\nhttps://cofit-lmdyd.web.app/r/r5?h=abc',
+      );
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(MyRoomsPageView)),
+      );
+      expect(
+        container.read(pendingInviteProvider),
+        const InviteLinkEntity(roomId: 'r5', hash: 'abc'),
+      );
+      expect(find.byType(TextField), findsNothing);
+      expect(repository.joinedRoomIds, isEmpty);
+      expect(tracker.names, isEmpty);
+      expect(find.byType(SnackBar), findsNothing);
     });
   });
 }

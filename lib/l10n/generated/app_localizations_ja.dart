@@ -1565,10 +1565,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get roomNewShort => '作成';
 
   @override
-  String get roomHaveIdLead => 'ルームIDをお持ちですか？ ';
+  String get roomHaveIdLead => '招待リンクやルームIDをお持ちですか？ ';
 
   @override
-  String get roomHaveIdAction => '入力して参加';
+  String get roomHaveIdAction => '貼り付けか入力で参加';
 
   @override
   String get roomTileDissolved => 'ルームは解散されました';
@@ -1608,16 +1608,16 @@ class AppLocalizationsJa extends AppLocalizations {
       'ルームを作るか、公開ルームを見てみるか、友だちから届いた招待リンクを開いてください';
 
   @override
-  String get roomManualJoinButton => 'ルームIDを入力して参加';
+  String get roomManualJoinButton => '招待リンクかルームIDで参加';
 
   @override
-  String get roomManualJoinTitle => 'ルームIDで参加';
+  String get roomManualJoinTitle => '招待リンクを貼り付けるか、ルームIDを入力';
 
   @override
-  String get roomIdLabel => 'ルームID';
+  String get roomIdLabel => '招待リンクまたはルームID';
 
   @override
-  String get roomIdRequired => 'ルームIDを入力してください';
+  String get roomIdRequired => '招待リンクまたはルームIDを入力してください';
 
   @override
   String get roomJoin => '参加';
@@ -1678,6 +1678,31 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get inviteNotNow => '今はしない';
+
+  @override
+  String get invitePasteTitle => '招待リンクはありますか？';
+
+  @override
+  String get invitePasteBody =>
+      '友だちから招待が届いていたら、ここに貼り付けてください。メッセージ全体のままでも大丈夫です。';
+
+  @override
+  String get invitePasteFieldLabel => '招待リンク';
+
+  @override
+  String get invitePasteFromClipboard => '貼り付け';
+
+  @override
+  String get invitePasteOpen => '招待を開く';
+
+  @override
+  String get invitePasteSkip => 'スキップ';
+
+  @override
+  String get invitePasteNotFound => '招待リンクが見つかりません。直してもう一度試すか、スキップしてください。';
+
+  @override
+  String get invitePasteClipboardEmpty => '貼り付けるものがありません';
 
   @override
   String get appUpdateRequiredTitle => 'CoFit をアップデートしてください';

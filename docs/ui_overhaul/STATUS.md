@@ -24,6 +24,7 @@ P0 主题基建 → P1 动作卡片组件 → P2 牌库主页 → P3 悬浮 dock
 | 登录页(正式视觉) | #19a | ✅ 完成 | 品牌区(`login_brand_block.dart`:bob 小人+斜插卡)+ 径向环境光 + 新 slogan;**Apple / Google / 邮箱三种登录全部上线**(2026-09-17 真机验证) |
 | Onboarding(正式视觉) | #19b | ✅ 完成 | 「你的小人已就位」+ 发光圆环 + 「形象定制 即将上线」角标(点按 toast)+ 空名禁用 CTA |
 | 邀请预览(正式视觉) | #20a | ✅ 完成 | eyebrow + 房卡(剪影氛围区,静态装饰不谎报人数)+ 失效态「知道了」+ 空描述收起 |
+| 粘贴邀请(起名后一问) | 无设计稿 | ✅ 完成 | 2026-12-07(add-invite-landing T7):`invite/presentation/widget/invite_paste_sheet.dart`,按邀请预览 / 手动加入弹层的版式用现有 token 实现(标题 + 说明 + 多行框 + 「粘贴」+ 主按钮 + 「跳过」);「我的房间」手动加入同时认邀请链接 |
 | 建房成功态(正式视觉) | #20b | ✅ 完成 | ✓ burst 徽章(burstRing token)+ 链接卡(等宽截断+复制)+ 主 CTA 分享 + 「先进房间看看」 |
 | 我的房间(房间浏览重做) | #20c | ✅ 完成 | `my_rooms_page_view.dart` 替代旧 RoomBrowsePage/RoomCommunityPage(均已删):presence 副行(呼吸绿点)+ 当前/进入 + 房主徽章 + 手输 ID 降级页尾 + 空态双 CTA + 已解散房间懒清理 |
 | 「我的」/个人设置 | #t10 → 10a | ✅ 完成 | P5:用户选定 10a(形象优先),内容收敛到已实现功能(hero + 房间/牌组/卡牌统计 + 邮箱 + 退出登录);10a 的 累计时长/打卡/通知隐私开关 未做(功能不存在);`auth/presentation/view/my_page_view.dart` + `widget/my_page_body.dart` |

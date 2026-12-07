@@ -1,5 +1,6 @@
 // 新账号起名页的使用统计(change add-launch-analytics):
 // 起好名字、资料保存成功才记 `onboarding_completed`;保存失败不记。
+// 「刚起完名」标记(change add-invite-landing T7):保存成功留着,失败撤回。
 import 'package:cofit/core/analytics/analytics_events.dart';
 import 'package:cofit/core/analytics/analytics_provider.dart';
 import 'package:cofit/core/l10n/l10n.dart';
@@ -7,6 +8,7 @@ import 'package:cofit/core/theme/cofit_theme.dart';
 import 'package:cofit/features/profile/domain/entity/user_profile_entity.dart';
 import 'package:cofit/features/profile/domain/repository/user_profile_repository.dart';
 import 'package:cofit/features/profile/presentation/view/onboarding_page_view.dart';
+import 'package:cofit/features/profile/provider/just_onboarded_provider.dart';
 import 'package:cofit/features/profile/provider/user_profile_repository_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,6 +62,10 @@ Future<void> _pump(
   await tester.pump();
 }
 
+String? _justOnboarded(WidgetTester tester) => ProviderScope.containerOf(
+  tester.element(find.byType(OnboardingPageView)),
+).read(justOnboardedProvider);
+
 /// 填好名字、点「进入」。小人有常驻动画,不能 pumpAndSettle。
 Future<void> _submitNickname(WidgetTester tester) async {
   await tester.enterText(find.byType(TextFormField), '小明');
@@ -89,6 +95,7 @@ void main() {
       tracker.paramsOf(AnalyticsEvents.onboardingCompleted).single,
       isEmpty,
     );
+    expect(_justOnboarded(tester), 'new-user');
   });
 
   testWidgets('保存失败:不记,页面显示失败提示', (tester) async {
@@ -99,5 +106,6 @@ void main() {
 
     expect(find.text(_l10n.profileSaveFailed), findsOneWidget);
     expect(tracker.names, isEmpty);
+    expect(_justOnboarded(tester), isNull);
   });
 }

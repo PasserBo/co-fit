@@ -1697,10 +1697,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roomNewShort => 'New';
 
   @override
-  String get roomHaveIdLead => 'Have a room ID? ';
+  String get roomHaveIdLead => 'Have an invite link or room ID? ';
 
   @override
-  String get roomHaveIdAction => 'Enter it to join';
+  String get roomHaveIdAction => 'Paste or enter it to join';
 
   @override
   String get roomTileDissolved => 'Room disbanded';
@@ -1740,16 +1740,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Create one, browse public rooms, or open an invite link from a friend';
 
   @override
-  String get roomManualJoinButton => 'Join with a room ID';
+  String get roomManualJoinButton => 'Join with an invite link or room ID';
 
   @override
-  String get roomManualJoinTitle => 'Enter a room ID';
+  String get roomManualJoinTitle => 'Paste an invite link or enter a room ID';
 
   @override
-  String get roomIdLabel => 'Room ID';
+  String get roomIdLabel => 'Invite link or room ID';
 
   @override
-  String get roomIdRequired => 'Please enter a room ID';
+  String get roomIdRequired => 'Please enter an invite link or room ID';
 
   @override
   String get roomJoin => 'Join';
@@ -1816,6 +1816,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inviteNotNow => 'Not now';
+
+  @override
+  String get invitePasteTitle => 'Got an invite link?';
+
+  @override
+  String get invitePasteBody =>
+      'If a friend sent you an invite, paste it here. The whole message works too.';
+
+  @override
+  String get invitePasteFieldLabel => 'Invite link';
+
+  @override
+  String get invitePasteFromClipboard => 'Paste';
+
+  @override
+  String get invitePasteOpen => 'Open invite';
+
+  @override
+  String get invitePasteSkip => 'Skip';
+
+  @override
+  String get invitePasteNotFound =>
+      'No invite link found. Edit it and try again, or skip.';
+
+  @override
+  String get invitePasteClipboardEmpty => 'Nothing to paste';
 
   @override
   String get appUpdateRequiredTitle => 'Please update CoFit';

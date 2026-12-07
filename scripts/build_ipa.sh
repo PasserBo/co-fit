@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 打 App Store / TestFlight 用的 .ipa。
-# 必须带 .env(ABLY_API_KEY / ABLY_CLIENT_ID_PREFIX),否则包里没有 Ably key,房间永远「未配置」。
+# 实时连接的凭证登录后向服务端领(move-realtime-auth-to-server),包里不带 Ably key,也不再读 .env。
 # 用法:scripts/build_ipa.sh            # 用 pubspec.yaml 的 version
 #       scripts/build_ipa.sh 1.0.0 3    # 覆盖 build-name / build-number
 set -euo pipefail
@@ -14,8 +14,6 @@ branch="$(git rev-parse --abbrev-ref HEAD)"
 git fetch --quiet origin main || { echo "无法连接远端确认 origin/main,已停止。"; exit 1; }
 [[ "$(git rev-parse HEAD)" == "$(git rev-parse origin/main)" ]] || { echo "本地 main 与 origin/main 不一致。请先 push(或 pull)后再打包。"; exit 1; }
 
-[[ -f .env ]] || { echo "缺少 .env(含 ABLY_API_KEY),见 CLAUDE.md"; exit 1; }
-
 extra=()
 if [[ $# -ge 2 ]]; then
   extra+=(--build-name="$1" --build-number="$2")
@@ -28,7 +26,6 @@ fi
 # 先把符号文件传完,再按 flutter 的结果退出。
 set +e
 fvm flutter build ipa --release \
-  --dart-define-from-file=.env \
   --export-options-plist=ios/ExportOptions.plist \
   "${extra[@]}"
 build_status=$?

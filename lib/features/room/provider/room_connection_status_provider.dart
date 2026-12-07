@@ -15,7 +15,7 @@ enum RoomConnectionStatus {
   /// 长时间离线(Ably suspended):恢复网络后 SDK 会自动重连。
   offline,
 
-  /// 不可恢复:未配置 key、连接 failed/closed、频道 failed。
+  /// 不可恢复:连接 failed/closed、频道 failed。
   unavailable,
 }
 
@@ -25,8 +25,6 @@ RoomConnectionStatus roomConnectionStatusOf(
   String roomId,
 ) {
   switch (runtime.runtimePhase) {
-    case AblyRuntimePhase.unconfigured:
-      return RoomConnectionStatus.unavailable;
     case AblyRuntimePhase.idle:
       return RoomConnectionStatus.connecting;
     case AblyRuntimePhase.active:

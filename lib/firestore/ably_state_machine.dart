@@ -11,16 +11,13 @@ import '../features/room/data/room_realtime_repository.dart';
 import '../features/room/provider/own_activity_status_provider.dart';
 import '../features/room/provider/own_nickname_provider.dart';
 import 'ably_service.dart';
+import 'realtime_identity.dart';
+import 'realtime_token_source.dart';
 
-enum AblyRuntimePhase {
-  idle,
-  unconfigured,
-  active,
-}
+enum AblyRuntimePhase { idle, active }
 
 class AblyRuntimeState {
   const AblyRuntimeState({
-    required this.isConfigured,
     required this.runtimePhase,
     required this.connectionState,
     required this.channelStates,
@@ -30,14 +27,12 @@ class AblyRuntimeState {
 
   factory AblyRuntimeState.initial() {
     return const AblyRuntimeState(
-      isConfigured: true,
       runtimePhase: AblyRuntimePhase.idle,
       connectionState: null,
       channelStates: <String, ably.ChannelState>{},
     );
   }
 
-  final bool isConfigured;
   final AblyRuntimePhase runtimePhase;
   final ably.ConnectionState? connectionState;
   final Map<String, ably.ChannelState> channelStates;
@@ -45,7 +40,6 @@ class AblyRuntimeState {
   final String? lastError;
 
   AblyRuntimeState copyWith({
-    bool? isConfigured,
     AblyRuntimePhase? runtimePhase,
     ably.ConnectionState? connectionState,
     Map<String, ably.ChannelState>? channelStates,
@@ -55,7 +49,6 @@ class AblyRuntimeState {
     bool clearError = false,
   }) {
     return AblyRuntimeState(
-      isConfigured: isConfigured ?? this.isConfigured,
       runtimePhase: runtimePhase ?? this.runtimePhase,
       connectionState: clearConnectionState
           ? null
@@ -73,7 +66,7 @@ class AblyRuntimeNotifier extends Notifier<AblyRuntimeState> {
   RoomRealtimeRepository? _repository;
   StreamSubscription<ably.ConnectionStateChange>? _connectionSubscription;
   final Map<String, StreamSubscription<ably.ChannelStateChange>>
-      _channelSubscriptions = {};
+  _channelSubscriptions = {};
 
   /// 自己在场(entered)的房间;重申 presence 只对它们做。
   final Set<String> _presenceRooms = {};
@@ -91,31 +84,22 @@ class AblyRuntimeNotifier extends Notifier<AblyRuntimeState> {
 
     await _disposeInternals();
 
-    final apiKey = const String.fromEnvironment('ABLY_API_KEY');
-    if (apiKey.isEmpty) {
-      state = state.copyWith(
-        isConfigured: false,
-        runtimePhase: AblyRuntimePhase.unconfigured,
-        clearConnectionState: true,
-        channelStates: const {},
-        lastError: 'Missing ABLY_API_KEY in dart-define environment',
-      );
-      return;
-    }
-
-    final clientIdPrefix = const String.fromEnvironment(
-      'ABLY_CLIENT_ID_PREFIX',
-      defaultValue: 'cofit',
+    // 凭证登录后向服务端领(change move-realtime-auth-to-server):
+    // connect() 不等领到,SDK 会调 authCallback;领不到时连接转 disconnected →
+    // suspended 并自行重试,房间页显示「正在连接」→「离线」,和断网一样。
+    final clientId = realtimeClientIdFor(userId);
+    final authCallback = RealtimeAuthCallback(
+      ref.read(realtimeTokenSourceProvider),
     );
-    final clientId = '$clientIdPrefix-$userId';
-
-    final service = AblyService(apiKey: apiKey, clientId: clientId);
+    final service = AblyService(
+      clientId: clientId,
+      authCallback: authCallback.call,
+    );
     _ablyService = service;
     _repository = RoomRealtimeRepository(service);
     _boundUserId = userId;
 
     state = state.copyWith(
-      isConfigured: true,
       runtimePhase: AblyRuntimePhase.active,
       clientId: clientId,
       connectionState: ably.ConnectionState.connecting,
@@ -124,9 +108,7 @@ class AblyRuntimeNotifier extends Notifier<AblyRuntimeState> {
     );
 
     _connectionSubscription = service.watchConnectionState().listen((change) {
-      state = state.copyWith(
-        connectionState: change.current,
-      );
+      state = state.copyWith(connectionState: change.current);
     });
 
     await _repository!.connect();
@@ -168,9 +150,7 @@ class AblyRuntimeNotifier extends Notifier<AblyRuntimeState> {
   /// 退出 / 被移出 / 房间解散后调用。之后不再对该房间重申 presence——
   /// Ably 的 presence.update 对不在场的客户端等同 enter,不移除的话
   /// 每次出牌 / 回前台都会让人重新「出现」在已离开的房间里。
-  Future<void> leaveRoom({
-    required String roomId,
-  }) async {
+  Future<void> leaveRoom({required String roomId}) async {
     _presenceRooms.remove(roomId);
     await _channelSubscriptions.remove(roomId)?.cancel();
     state = state.copyWith(
@@ -182,9 +162,7 @@ class AblyRuntimeNotifier extends Notifier<AblyRuntimeState> {
     await _repository!.leaveRoom(roomId: roomId);
   }
 
-  Future<void> publishRoomEvent({
-    required RoomEvent event,
-  }) async {
+  Future<void> publishRoomEvent({required RoomEvent event}) async {
     if (_repository == null) {
       return;
     }
@@ -203,18 +181,14 @@ class AblyRuntimeNotifier extends Notifier<AblyRuntimeState> {
     await _repository!.updatePresenceData(roomId: roomId, data: data);
   }
 
-  Stream<List<RoomPresenceMember>> watchPresence({
-    required String roomId,
-  }) {
+  Stream<List<RoomPresenceMember>> watchPresence({required String roomId}) {
     if (_repository == null) {
       return const Stream.empty();
     }
     return _repository!.watchPresence(roomId: roomId);
   }
 
-  Stream<RoomEvent> watchRoomEvents({
-    required String roomId,
-  }) {
+  Stream<RoomEvent> watchRoomEvents({required String roomId}) {
     if (_repository == null) {
       return const Stream.empty();
     }
@@ -290,21 +264,18 @@ class AblyRuntimeNotifier extends Notifier<AblyRuntimeState> {
     }
     final initial = _ablyService!.getRoomChannelState(roomId);
     state = state.copyWith(
-      channelStates: {
-        ...state.channelStates,
-        roomId: initial,
-      },
+      channelStates: {...state.channelStates, roomId: initial},
     );
 
     final subscription = _ablyService!
         .watchRoomChannelState(roomId: roomId)
         .listen((channelState) {
-      final nextStates = {
-        ...state.channelStates,
-        roomId: channelState.current,
-      };
-      state = state.copyWith(channelStates: nextStates);
-    });
+          final nextStates = {
+            ...state.channelStates,
+            roomId: channelState.current,
+          };
+          state = state.copyWith(channelStates: nextStates);
+        });
     _channelSubscriptions[roomId] = subscription;
   }
 
@@ -325,19 +296,17 @@ class AblyRuntimeNotifier extends Notifier<AblyRuntimeState> {
 
 final ablyRuntimeProvider =
     NotifierProvider<AblyRuntimeNotifier, AblyRuntimeState>(
-  AblyRuntimeNotifier.new,
-);
+      AblyRuntimeNotifier.new,
+    );
 
 class AblyLifecycleBinder extends ConsumerStatefulWidget {
-  const AblyLifecycleBinder({
-    required this.child,
-    super.key,
-  });
+  const AblyLifecycleBinder({required this.child, super.key});
 
   final Widget child;
 
   @override
-  ConsumerState<AblyLifecycleBinder> createState() => _AblyLifecycleBinderState();
+  ConsumerState<AblyLifecycleBinder> createState() =>
+      _AblyLifecycleBinderState();
 }
 
 class _AblyLifecycleBinderState extends ConsumerState<AblyLifecycleBinder>

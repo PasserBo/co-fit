@@ -56,7 +56,7 @@
 
 1. **Xcode → Settings → Accounts 里登录拥有 `J95TRWHWYM` 团队的 Apple ID**(TestFlight 上传用 Xcode 签名即可,不需要 App Store Connect API key)。
    ⚠️ 2026-11-05 实测:本机没登录账号、也没有该团队的 Apple Distribution 证书时,归档成功但导出 ipa 报 `exportArchive No Accounts / No signing certificate "iOS Distribution" found`。登录后 `-allowProvisioningUpdates` 会自动申请 Distribution 证书与 App Store profile,不需要手动去开发者网站建。
-2. `.env` 里有真实 `ABLY_API_KEY` / `ABLY_CLIENT_ID_PREFIX`(gitignored)。
+2. ~~`.env` 里有真实 `ABLY_API_KEY`~~ 2026-12-08 起不需要:实时连接的凭证登录后向服务端领,包里不带 Ably key(move-realtime-auth-to-server)。
 3. 版本号:`pubspec.yaml` 当前 `1.0.0+3`(build 3 于 2026-11-18 上传)。**每次上传 build number 必须递增**(`+2`、`+3`…),同一 `1.0.0` 下可以传多个 build。
 
 ### 2.2 构建命令

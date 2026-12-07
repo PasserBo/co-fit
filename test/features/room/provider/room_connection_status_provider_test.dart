@@ -9,7 +9,6 @@ AblyRuntimeState _state({
   ably.ChannelState? channel,
 }) {
   return AblyRuntimeState(
-    isConfigured: phase != AblyRuntimePhase.unconfigured,
     runtimePhase: phase,
     connectionState: connection,
     channelStates: channel == null ? const {} : {'r1': channel},
@@ -17,16 +16,6 @@ AblyRuntimeState _state({
 }
 
 void main() {
-  test('unconfigured → unavailable', () {
-    expect(
-      roomConnectionStatusOf(
-        _state(phase: AblyRuntimePhase.unconfigured),
-        'r1',
-      ),
-      RoomConnectionStatus.unavailable,
-    );
-  });
-
   test('idle (not yet initialized) → connecting', () {
     expect(
       roomConnectionStatusOf(_state(phase: AblyRuntimePhase.idle), 'r1'),

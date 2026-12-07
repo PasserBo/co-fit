@@ -31,19 +31,15 @@ Event-first social fitness MVP built with Flutter, Firebase Auth, and Ably.
 
 ## Run Locally
 
-Use `--dart-define` to inject Ably runtime settings:
-
 ```bash
-flutter pub get
-flutter run \
-  --dart-define=ABLY_API_KEY=your_ably_api_key \
-  --dart-define=ABLY_CLIENT_ID_PREFIX=cofit
+fvm flutter pub get
+fvm flutter run
 ```
 
 Notes:
-- Never commit production secrets.
-- For local development, dev keys are acceptable.
-- `ABLY_CLIENT_ID_PREFIX` is optional and can help distinguish environments.
+- The app has no Ably key. After sign-in it asks the `issueRealtimeToken` Cloud Function for a short-lived token
+  (identity `cofit-<uid>`, room channels only, 1 hour). The server key is a Functions secret (`ABLY_SERVER_KEY`).
+- Never commit secrets.
 
 ## Event Envelope (MVP)
 

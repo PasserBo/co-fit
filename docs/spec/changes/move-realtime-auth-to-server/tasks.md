@@ -1,6 +1,7 @@
 # Tasks: move-realtime-auth-to-server
 
 ## Now
+2026-12-08(实现):**T6 完成,未提交**——App 不再带 Ably key,登录后经 `issueRealtimeToken` 领凭证;读侧按连接身份核对在线成员与房间事件;`build_ipa.sh` / `launch.json` / README / CLAUDE.md 不再要 `.env`。全量 944 个测试通过,Release 构建里搜不到旧 key。**下一步 T7 模拟器双账号走查**:要两个已登录的账号(用户在模拟器上登录);续期那项要先加「debug 接本机 Functions 模拟器 + 短有效期」的开关(T7 里做)。
 2026-12-08(实现):T4 完成。**T5 完成(单测 + 真服务冒烟 7 项全过),未提交、未部署**:`functions/src/realtime_token/`(签发逻辑 + callable `issueRealtimeToken`)、`functions/test/realtime_token.test.ts`、真服务冒烟脚本 `functions/scripts/smoke_realtime_token.js`。已推 main(`b2753fe` 设计、`2afdf6f` 函数),**已上线**:第一次 CI 部署(run 47888424266)因 CI 账号不能给函数运行账号授权读密钥而失败(403,准备阶段,线上未动);用户在 console 调整权限后重跑成功(CLI 日志:给 `154412755372-compute@` 授了 `ABLY_SERVER_KEY` 的 Secret Accessor,`issueRealtimeToken` 新建、`partnerStartPush` 照常更新)。未登录直接调返回 401 UNAUTHENTICATED。下一步 agent 做 T6。
 2026-12-08:**T3 用户确认,两条都照建议**——读侧按 clientId 核对身份并进 T6;作废旧 key 提前到首次提交审核前(M3 已改写)。下一步:用户做 T4(design.md §5);agent 的 T5 / T6 代码可以先写、先在本机测,**T4 完成前不推送 `functions/`**(CI 部署会因缺密钥失败)。⚠️ 提前作废的前提是 T6 赶在首次提交审核前进包,赶不上就退回原计划(见 T9)。
 2026-12-08:T3 design 写完,交用户过目([design.md](design.md))。要点:服务端用一把只给服务端的 key 向 Ably 换凭证,只把字符串交给 App(`ably_flutter` 1.2.43 在 iOS 上解错凭证对象的到期时间、签名请求有浮点换算,都绕开);callable `issueRealtimeToken`,clientId 固定 `cofit-<uid>`,权限同 T2,1 小时;续期交给 SDK、App 不缓存;领不到 = 断网。**要用户定两件**:§4 读侧按 clientId 核对身份(建议和 T6 一起做);§6 作废旧 key 提前到上架前(建议,前提是 T6 赶在首次提交审核前进包)。用户过目后:T4(你,步骤见 design §5)→ T5 → T6。
@@ -26,7 +27,14 @@
     - 冒烟脚本(只打印检查结果,不打印 key 与凭证;空 key、假 key 都试过会正确失败):`cd functions && npm run build && ABLY_SERVER_KEY="$(NODENV_VERSION=20.12.0 firebase functions:secrets:access ABLY_SERVER_KEY --project cofit-lmdyd 2>/dev/null)" node --use-system-ca scripts/smoke_realtime_token.js`。
     - 2026-12-08 用户本机运行,**7 项全部通过**:签发、身份 `cofit-smoke-<时间戳>`、有效期 60 分钟、房间频道发消息成功、读历史被拒(40160)、非 `room:` 频道被拒(40160)、进 presence 并读到自己。另有两条 Ably 警告 40171(脚本直接拿凭证字符串、没有续期手段)是脚本本身的预期,App 里有认证回调不会出现。
     - 2026-12-08 部署:CI run 47888424266 第 2 次成功(第 1 次 403 见 Now);线上 `curl -X POST …/issueRealtimeToken -d '{"data":{}}'` → 401 `UNAUTHENTICATED`("Sign in to connect.")
-- [ ] T6 客户端改为用签发接口取凭证并自动续(加 `cloud_functions` 6.x);取不到时进入现有的「未连接」状态;**读侧按 clientId 核对在线成员与房间事件**(design §4,2026-12-08 定);安装包与 `.env` 里不再需要长期凭证(`scripts/build_ipa.sh`、`.vscode/launch.json`、`CLAUDE.md` 的启动命令同步;删掉 `ABLY_CLIENT_ID_PREFIX`)— owner: agent · after: T5 · verify: 单测(回调失败抛异常不返回 null、clientId 格式、身份过滤);全量 `fvm flutter test`;Release 构建里搜不到旧 key 的密钥部分
+- [x] T6 客户端改为用签发接口取凭证并自动续(加 `cloud_functions` 6.x);取不到时进入现有的「未连接」状态;**读侧按 clientId 核对在线成员与房间事件**(design §4,2026-12-08 定);安装包与 `.env` 里不再需要长期凭证(`scripts/build_ipa.sh`、`.vscode/launch.json`、`CLAUDE.md` 的启动命令同步;删掉 `ABLY_CLIENT_ID_PREFIX`)— owner: agent · after: T5 · verify: 单测(回调失败抛异常不返回 null、clientId 格式、身份过滤);全量 `fvm flutter test`;Release 构建里搜不到旧 key 的密钥部分 · done 2026-12-08
+  - 2026-12-08 代码完成(未提交):
+    - 依赖加 `cloud_functions` ^6.5.1(SPM;Release 构建通过)。
+    - `lib/firestore/realtime_token_source.dart`:`RealtimeTokenSource` / `FirebaseRealtimeTokenSource`(callable `issueRealtimeToken`,us-central1,15 秒超时,只取 `token`);`RealtimeAuthCallback`:每次都领新的、同一时刻只发一个请求、失败一律抛 `RealtimeTokenUnavailable`(不带原文)、绝不返回 null;debug 打印 `[realtime] token in …ms`。
+    - `lib/firestore/realtime_identity.dart`:`cofit-<uid>` 规则(与服务端同)+ `verifiedRealtimeUserId`。`ably_service.dart`:`ClientOptions(clientId, authCallback)`,没有 key;在线成员与房间事件只认身份一致的(`verifiedPresenceMember` / `verifiedRoomEventPayload`),内容没写 userId 时用连接身份。
+    - `ably_state_machine.dart`:删掉 `ABLY_API_KEY` / `ABLY_CLIENT_ID_PREFIX` 与 `unconfigured` 状态(`isConfigured` 字段一起删);房间页连接状态的对应分支与测试同步删。
+    - `scripts/build_ipa.sh` 不再要求 / 读取 `.env`;`.vscode/launch.json` 去掉 `--dart-define-from-file=.env` 与「No Ably」配置;README、`app_store_connect_testflight.md`、CLAUDE.md 同步。
+    - 验证:`flutter analyze` 无告警;新增 `test/firestore/realtime_token_source_test.dart`(8)与 `realtime_identity_test.dart`(14),全量 `fvm flutter test` 944 个通过。`fvm flutter build ios --release --no-codesign` 成功;在 `Runner.app` 里按 `.env` 旧 key 的密钥部分与 key 名搜索,**都是 0 个文件**(命令只输出个数),`App.framework` 里能搜到 `issueRealtimeToken`(说明搜索有效)。
 - [ ] T7 模拟器双账号走查:进房、互相看到、出牌同步、切后台回来、断网重连、退出登录换账号;**领取失败不崩**;接本机 Functions 模拟器把有效期调到 2 分钟看续期;记首次连上的耗时(design §7)— owner: agent · after: T6 · verify: 录屏或截图 + 日志
 - [ ] T8 真机双设备走查(同 T7),尤其是冷启动后第一次连上要多久 — owner: me · after: T7,TestFlight 包 · verify: 用户确认;明显变慢或不稳就告诉 agent,再决定怎么办
 

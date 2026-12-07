@@ -1,6 +1,8 @@
 # Tasks: move-realtime-auth-to-server
 
 ## Now
+2026-12-08:**1.0.0 (12) 已上 TestFlight 内部组**(`7c8d0eb`),是第一个领短期凭证、不带 key 的包。用户要求直接发包。
+2026-12-08:**T7 用户自测,回复「没问题」**。没有单独验过的两项留给 T8:领不到凭证时不崩(例如飞行模式下冷启动,应显示正在连接 → 离线,恢复网络后自己连上)、放置超过 1 小时后连接仍正常(续期)。下一步 T8 真机双设备走查(用 (12)),之后 M3 / T9 作废旧 key。
 2026-12-08(实现):**T6 完成,未提交**——App 不再带 Ably key,登录后经 `issueRealtimeToken` 领凭证;读侧按连接身份核对在线成员与房间事件;`build_ipa.sh` / `launch.json` / README / CLAUDE.md 不再要 `.env`。全量 944 个测试通过,Release 构建里搜不到旧 key。**下一步 T7 模拟器双账号走查**:要两个已登录的账号(用户在模拟器上登录);续期那项要先加「debug 接本机 Functions 模拟器 + 短有效期」的开关(T7 里做)。
 2026-12-08(实现):T4 完成。**T5 完成(单测 + 真服务冒烟 7 项全过),未提交、未部署**:`functions/src/realtime_token/`(签发逻辑 + callable `issueRealtimeToken`)、`functions/test/realtime_token.test.ts`、真服务冒烟脚本 `functions/scripts/smoke_realtime_token.js`。已推 main(`b2753fe` 设计、`2afdf6f` 函数),**已上线**:第一次 CI 部署(run 47888424266)因 CI 账号不能给函数运行账号授权读密钥而失败(403,准备阶段,线上未动);用户在 console 调整权限后重跑成功(CLI 日志:给 `154412755372-compute@` 授了 `ABLY_SERVER_KEY` 的 Secret Accessor,`issueRealtimeToken` 新建、`partnerStartPush` 照常更新)。未登录直接调返回 401 UNAUTHENTICATED。下一步 agent 做 T6。
 2026-12-08:**T3 用户确认,两条都照建议**——读侧按 clientId 核对身份并进 T6;作废旧 key 提前到首次提交审核前(M3 已改写)。下一步:用户做 T4(design.md §5);agent 的 T5 / T6 代码可以先写、先在本机测,**T4 完成前不推送 `functions/`**(CI 部署会因缺密钥失败)。⚠️ 提前作废的前提是 T6 赶在首次提交审核前进包,赶不上就退回原计划(见 T9)。
@@ -35,7 +37,8 @@
     - `ably_state_machine.dart`:删掉 `ABLY_API_KEY` / `ABLY_CLIENT_ID_PREFIX` 与 `unconfigured` 状态(`isConfigured` 字段一起删);房间页连接状态的对应分支与测试同步删。
     - `scripts/build_ipa.sh` 不再要求 / 读取 `.env`;`.vscode/launch.json` 去掉 `--dart-define-from-file=.env` 与「No Ably」配置;README、`app_store_connect_testflight.md`、CLAUDE.md 同步。
     - 验证:`flutter analyze` 无告警;新增 `test/firestore/realtime_token_source_test.dart`(8)与 `realtime_identity_test.dart`(14),全量 `fvm flutter test` 944 个通过。`fvm flutter build ios --release --no-codesign` 成功;在 `Runner.app` 里按 `.env` 旧 key 的密钥部分与 key 名搜索,**都是 0 个文件**(命令只输出个数),`App.framework` 里能搜到 `issueRealtimeToken`(说明搜索有效)。
-- [ ] T7 模拟器双账号走查:进房、互相看到、出牌同步、切后台回来、断网重连、退出登录换账号;**领取失败不崩**;接本机 Functions 模拟器把有效期调到 2 分钟看续期;记首次连上的耗时(design §7)— owner: agent · after: T6 · verify: 录屏或截图 + 日志
+- [x] T7 模拟器双账号走查:进房、互相看到、出牌同步、切后台回来、断网重连、退出登录换账号;**领取失败不崩**;接本机 Functions 模拟器把有效期调到 2 分钟看续期;记首次连上的耗时(design §7)— owner: agent · after: T6 · verify: 录屏或截图 + 日志 · done 2026-12-08(用户自测)
+  - 2026-12-08 用户自测后回复「没问题」(以用户确认代替录屏 / 日志)。领取失败不崩、续期这两项没有单独验证,并进 T8。
 - [ ] T8 真机双设备走查(同 T7),尤其是冷启动后第一次连上要多久 — owner: me · after: T7,TestFlight 包 · verify: 用户确认;明显变慢或不稳就告诉 agent,再决定怎么办
 
 ## M3 · 作废旧凭证(首次提交审核前,2026-12-08 定)

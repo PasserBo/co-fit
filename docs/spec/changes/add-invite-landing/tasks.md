@@ -1,6 +1,7 @@
 # Tasks: add-invite-landing
 
 ## Now
+2026-12-08(实现):**T6 代码完成**——`Runner.entitlements` 加 `applinks:cofit-lmdyd.web.app`;`Info.plist` 加 `FlutterDeepLinkingEnabled = false`(不加时 App 收到邀请后又被 Flutter 扔回 Safari);`AppDelegate.swift` 的 `LaunchLinkForwarder` 补上冷启动(UIScene 下 `app_links` 6 收不到拉起 App 的链接,**旧的 `cofit://` 冷启动也一直是丢的**,一起修好)。模拟器 debug 日志验证四种路径都送到了;描述文件已用 API key 刷新,Release 真机构建签名带上了关联域名。**剩**:登录状态下的邀请预览截图(模拟器未登录;用户登录后补,或并进 T11 真机)。下一步:T9 / T10 可后做,L3 T5(邀请两条统计)可以开始。
 2026-12-07(实现):**T7 完成**(粘贴邀请:起名后问一次 + 「我的房间」手动加入认邀请链接,四语,widget test;`b83f9de`)。**T8 落地页本机就绪**(`hosting/public/r.html`、`index.html`、`assets/`、`firebase.json` 的 rewrite 与缓存头;模拟器 + 浏览器窗格截图),用户同日看过截图同意发布,**已上线**(`89ebfae`,Deploy Hosting run 47846956347 success)。T8 剩手机 Safari 截图与 iMessage 预览卡(可并进 T11 真机)。下一步 agent:T6 关联域名接入 App。⚠️ TestFlight 公开链接进的是外部组,外部组还停在 build 4(没有粘贴邀请),外部组更新前「先装再粘贴」这条路对新人不通。
 2026-12-07(实现):**T4、T5 完成**——邀请改为网页链接(T5);关联文件已由 CI 发布到 `cofit-lmdyd.web.app`,Apple CDN 当天已取到(T4,`d8b82ff`)。⚠️ **含 T5 的版本不能在 T8 落地页上线之前发 TestFlight**:T5 起分享的是网页链接,落地页没上线时没装 App 的人点开是 404,装了 App 的人在 T6 之前也会先到网页。下一步 agent:T7 粘贴邀请、T8 落地页(首次发布前给用户看)、T6 关联域名接入 App(Apple CDN 已有文件,可以开始)。
 2026-12-07:权限 T1b(托管部署)、T2(Associated Domains)已由用户在权限设置会话里做完。
@@ -24,6 +25,14 @@
 - [x] T5 链接格式改为网页链接:生成用的域名只有一处、可由远程参数覆盖(默认自带托管地址);解析认一张域名清单 + 旧格式;分享文案带上新链接 — owner: agent · after: T3 · verify: 单测(新格式拼装 / 解析、旧格式仍可解析、缺字段返回空、清单外的域名不认、远程参数为空或乱填时退回默认域名) · done 2026-12-07
   - `invite/domain/invite_link_hosts.dart`(生成用的域名 + 识别清单,远程参数 `invite_link_host` 只在清单里才用);`invite_link_format.dart` 的 `build`(网页链接)/ `tryParse`(两种格式)/ `findInText`(候选只取 URL 允许的 ASCII 字符,所以链接前后紧挨着中日文也找得出;句末标点去掉);生成统一走 `BuildInviteLinkUsecase`(建房完成页原来直接拼链接,已改)。分享文案不用改(`{link}` 换成网页链接)。测试:`test/features/invite/domain/invite_link_format_test.dart`(21 个)、`test/features/invite/provider/build_invite_link_usecase_provider_test.dart`(3 个)、`feature_flags_test.dart` 加 1 个
 - [ ] T6 App 加关联域名(`Runner.entitlements`),从网页链接冷启动 / 从后台进入都走到现有的邀请预览 — owner: agent · after: T2, T4, T5 · verify: 模拟器 `xcrun simctl openurl` 打开链接后出现邀请预览(截图)
+  - 2026-12-08 代码完成:
+    - `ios/Runner/Runner.entitlements`:`com.apple.developer.associated-domains = [applinks:cofit-lmdyd.web.app]`。
+    - `ios/Runner/Info.plist`:`FlutterDeepLinkingEnabled = false`。先不加跑了一次:网页链接进了 App,日志随即 `Failed to handle route information in Flutter.`,Flutter 把链接扔回系统,Safari 同时打开同一个地址。加了之后只走 `app_links`。
+    - `ios/Runner/AppDelegate.swift`:`LaunchLinkForwarder`(场景生命周期代理,willConnect 时把拉起 App 的网页地址 / URL 交给 `AppLinks.shared.handleLink`)。原因:App 用 UIScene,`app_links` 6.4.1 只听 AppDelegate 回调,Flutter 的兜底转成 `didFinishLaunchingWithOptions` 它不处理;`app_links` 7 支持 UIScene 但要 Flutter 3.44。修之前冷启动的网页链接与 `cofit://` 都收不到。
+    - `invite/data/app_links_deep_link_source.dart`:debug 构建收到链接时打印 `[invite] link <scheme>://<host><path> → room <id> / ignored`(不带校验串)。
+    - 模拟器(iPhone 16e,iOS 18.4,debug,未登录)`xcrun simctl openurl` + 系统日志:网页链接冷启动 / 运行中、`cofit://` 冷启动 / 运行中,四种都打印出 `room <id>`(冷启动两种修之前都没有);网页链接直接进 App,不再出现 Safari。
+    - 签名:本机缓存的两个描述文件都没有关联域名;按发布记忆用 API key 跑 `xcodebuild … -allowProvisioningUpdates … build`(Release、generic iOS)BUILD SUCCEEDED,新的开发描述文件 `associated-domains = *`,签出的 App entitlements 带 `applinks:cofit-lmdyd.web.app`。上传时的发布签名走 `upload_testflight.sh` 的云签名(同一把 key,会自动生成)。
+    - `flutter analyze` 无告警,全量 923 个通过。**未做**:登录后的邀请预览截图(verify 原文要求)
 - [x] T7 粘贴邀请:起名后的一步(仅当用户没有任何房间)+ 加入房间入口的粘贴框;无效内容给出提示 — owner: agent · after: T5 · verify: widget test(有效链接进预览、无效内容提示、跳过);界面先走 `ui-implementation` skill · done 2026-12-07
   - 起名后的一问:「刚起完名」标记 `profile/provider/just_onboarded_provider.dart`(值 = 账号,起名页在**写入之前**记下、保存失败撤回);`InviteLinkGate` 进来时和启动流程读完房间列表时各看一次——标记是这个账号、没有等着弹的邀请、房间列表已读完且为空才问,问之前取走标记(每个账号只问一次)。弹层 `invite/presentation/widget/invite_paste_sheet.dart`:标题、说明、多行文本框(单行框会删掉粘贴进来的换行,链接和下一行的字会粘在一起)、「粘贴」、「打开邀请」、「跳过」。点「粘贴」才读剪贴板;读到的内容里认出邀请**直接关闭进预览**(少点一下),认不出就留在框里提示;剪贴板空时提示「剪贴板里没有内容」。主按钮叫「打开邀请」而不是 design.md 写的「进入」(下一步是邀请预览,不是直接进房)。认出的邀请经 `PendingInviteNotifier.open` 写进 pending,和点链接同一条路弹预览;邀请相关的弹层一次只开一个。
   - 「我的房间」手动加入:先 `findInText`,认出邀请就关掉输入框交给邀请预览,否则按房间 ID 加入(原逻辑不变)。输入框改多行;标题 / 标签 / 空输入提示 / 页尾那行改成「邀请链接或房间 ID」的意思(四语)。

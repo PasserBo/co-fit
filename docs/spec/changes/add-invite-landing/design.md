@@ -109,9 +109,11 @@
   - 它已经把 universal link 和自定义 scheme 统一成 `uriLinkStream`;
   - 解析换成新的 `tryParse` 即可。
   - 冷启动的处理和现在一样：只订阅流，不再叠加 `getInitialLink()`,否则同一个邀请会到两次。
-- ⚠️ **T6 要验证 `FlutterDeepLinkingEnabled`**。`Info.plist` 现在没有这个键，在 Flutter 3.41 下默认是开着的，于是 Flutter 自己也会把 `/r/<id>` 当路由推给 `MaterialApp`。
-  - 如果出现「找不到路由」报错，或者页面被替换，就按 `app_links` 的说明加 `FlutterDeepLinkingEnabled = NO`。
-  - 加完要回归旧的 `cofit://` 链接。
+- **`FlutterDeepLinkingEnabled = NO`(T6 已加,必须保留)**。不加时 Flutter 自己也处理网页链接:把 `/r/<id>` 当路由推给 `MaterialApp`,没有对应路由就**把链接扔回系统,结果 App 收到邀请的同时又跳去 Safari 打开同一个地址**(T6 在模拟器上复现,日志 `Failed to handle route information in Flutter.`)。加了之后链接只走 `app_links`,旧的 `cofit://` 已回归。
+- **冷启动的链接要 App 自己转交(T6 发现,旧的 `cofit://` 也一样)**。App 用的是 UIScene 生命周期:被链接拉起时,链接只在 `scene(_:willConnectTo:options:)` 的 connectionOptions 里。`app_links` 6.4.1 只听 AppDelegate 的回调;Flutter 给没迁移到 UIScene 的插件的兜底会把它转成 `didFinishLaunchingWithOptions`,`app_links` 不处理这个,于是**冷启动的邀请一直是丢的**(App 运行中再点链接走 `continueUserActivity` / `openURLContexts`,Flutter 的兜底能转给 `app_links`,一直没问题)。
+  - 修法:`ios/Runner/AppDelegate.swift` 的 `LaunchLinkForwarder`,作为场景生命周期代理注册到引擎上,在 willConnect 时把 userActivities 的网页地址和 URLContexts 的地址交给 `AppLinks.shared.handleLink`;返回 NO,不挡别的插件。
+  - `app_links` 7 已支持 UIScene,但要 Flutter 3.44;升级后删掉 `LaunchLinkForwarder`。
+- 模拟器验证(T6,未登录,看 debug 日志 `[invite] link …`,只在 debug 构建打印、不带校验串):网页链接 / `cofit://` × 冷启动 / 运行中,四种都送到了 `pendingInviteProvider`;网页链接直接进 App、不再跳 Safari。
 
 ## 4. 托管与部署(T4)
 

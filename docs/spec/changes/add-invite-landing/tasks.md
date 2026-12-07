@@ -1,7 +1,7 @@
 # Tasks: add-invite-landing
 
 ## Now
-2026-12-07(实现):**T5 完成**(网页链接格式、域名清单与远程参数防呆、从文字里找邀请,测试通过)。**T4 代码就绪,等推送**:关联文件 + `firebase.json` 的 hosting 段 + `deploy-hosting.yml`,本机托管模拟器验证过;推送 main 后 CI 才会发布到 `cofit-lmdyd.web.app`(第一次发布只有关联文件,没有页面)。⚠️ **含 T5 的版本不能在 T8 落地页上线之前发 TestFlight**:T5 起分享的是网页链接,落地页没上线时没装 App 的人点开是 404,装了 App 的人在 T6 之前也会先到网页。下一步:T4 推送并验证 → T7 粘贴邀请 → T8 落地页(首次发布前给用户看)→ T4 部署满一天后 T6。
+2026-12-07(实现):**T4、T5 完成**——邀请改为网页链接(T5);关联文件已由 CI 发布到 `cofit-lmdyd.web.app`,Apple CDN 当天已取到(T4,`d8b82ff`)。⚠️ **含 T5 的版本不能在 T8 落地页上线之前发 TestFlight**:T5 起分享的是网页链接,落地页没上线时没装 App 的人点开是 404,装了 App 的人在 T6 之前也会先到网页。下一步 agent:T7 粘贴邀请、T8 落地页(首次发布前给用户看)、T6 关联域名接入 App(Apple CDN 已有文件,可以开始)。
 2026-12-07:权限 T1b(托管部署)、T2(Associated Domains)已由用户在权限设置会话里做完。
 2026-12-07:**T3 写完,用户同日按默认确认**——delta [specs/invite/spec.md](specs/invite/spec.md)(`invite` 第一次立规格,13 条要求,含现有的分享 / 预览 / 失效提示)与 [design.md](design.md)(链接格式与生成 / 识别分离、关联文件、托管与 CI、落地页、粘贴入口、不登录的房间信息接口、换域名步骤、统计接入点)。`check-delta` 只剩「房间 ID」被当成机制词的提示(界面上就叫「房间 ID」,保留)。
 要用户定的三件见 design.md §13(上架前「去 App Store」指向哪、链接预览的语言、LINE 里自动转系统浏览器)。用户确认后:T5、T7 不依赖别人可以先做;T4 等 T1b(权限在另一个会话里处理),T6 等 T2 且 T4 部署满一天。
@@ -15,8 +15,9 @@
   - evidence(权限设置会话): 用 App Store Connect API 核对 App ID 能力,改前没有、改后多了 `ASSOCIATED_DOMAINS`,原有能力都在。⚠️ 下一次打包需要刷新描述文件(T6 加 entitlements 时一并确认)
 - [x] T3 写 delta 与 design.md;用户确认 — owner: agent · verify: `spec_tool.py check-delta` 通过 + 用户说可以 · done 2026-12-07(用户按默认确认)
   - 2026-12-07: delta 与 design 已写,等用户确认。`check-delta` 通过(只有「房间 ID」的机制词提示,是界面用语)
-- [ ] T4 Hosting 配置 + 关联域名文件(`/.well-known/apple-app-site-association`,只匹配 `/r/*`)+ CI 部署工作流,发布到 `cofit-lmdyd.web.app` — owner: agent · after: T1b, T3 · verify: `curl` 该地址返回 JSON 且 `content-type` 为 `application/json`;工作流 success
+- [x] T4 Hosting 配置 + 关联域名文件(`/.well-known/apple-app-site-association`,只匹配 `/r/*`)+ CI 部署工作流,发布到 `cofit-lmdyd.web.app` — owner: agent · after: T1b, T3 · verify: `curl` 该地址返回 JSON 且 `content-type` 为 `application/json`;工作流 success · done 2026-12-07
   - 2026-12-07 代码就绪(未推送):`hosting/public/.well-known/apple-app-site-association`、`firebase.json` 的 hosting 段(`ignore` 只写 `firebase.json` 与 `node_modules`,关联文件的 `Content-Type: application/json`;落地页的 `/r/**` rewrite 等 T8 加)、`.github/workflows/deploy-hosting.yml`(部署前检查 App ID,部署后 curl 验证 200 + application/json、不跟重定向)。本机 `firebase emulators:exec --only hosting` 验证:关联文件 200 + `application/json`,根路径 404(T8 之前没有页面)
+  - 2026-12-07 已推送(`d8b82ff`),`deploy-hosting.yml` run 47835610896 success(含部署后的 200 + application/json 检查)。线上 `curl -sI https://cofit-lmdyd.web.app/.well-known/apple-app-site-association` → 200、`content-type: application/json`、无重定向;Apple CDN 副本 `app-site-association.cdn-apple.com/a/v1/cofit-lmdyd.web.app` 当天就已是新文件
 
 ## M2 · App 内的链接
 - [x] T5 链接格式改为网页链接:生成用的域名只有一处、可由远程参数覆盖(默认自带托管地址);解析认一张域名清单 + 旧格式;分享文案带上新链接 — owner: agent · after: T3 · verify: 单测(新格式拼装 / 解析、旧格式仍可解析、缺字段返回空、清单外的域名不认、远程参数为空或乱填时退回默认域名) · done 2026-12-07

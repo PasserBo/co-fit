@@ -30,6 +30,43 @@ void main() {
     expect(flags.homeSheetLayout, '{"modules":[]}');
   });
 
+  test('版本线与公告(add-launch-safety-net):默认空串 = 不限制、无公告;按键读远程值', () {
+    expect(FeatureFlags.defaults.minSupportedBuild, '');
+    expect(FeatureFlags.defaults.recommendedBuild, '');
+    expect(FeatureFlags.defaults.appNotice, '');
+    final map = FeatureFlags.defaultsMap();
+    expect(map[FeatureFlags.keyMinSupportedBuild], '');
+    expect(map[FeatureFlags.keyRecommendedBuild], '');
+    expect(map[FeatureFlags.keyAppNotice], '');
+    expect(FeatureFlags.keyMinSupportedBuild, 'min_supported_build');
+    expect(FeatureFlags.keyRecommendedBuild, 'recommended_build');
+    expect(FeatureFlags.keyAppNotice, 'app_notice');
+
+    const remote = {
+      FeatureFlags.keyMinSupportedBuild: '12',
+      FeatureFlags.keyRecommendedBuild: '14',
+      FeatureFlags.keyAppNotice: '{"id":"a"}',
+    };
+    final flags = FeatureFlags.fromReader(
+      (_) => false,
+      readString: (key) => remote[key] ?? '',
+    );
+    expect(flags.minSupportedBuild, '12');
+    expect(flags.recommendedBuild, '14');
+    expect(flags.appNotice, '{"id":"a"}');
+  });
+
+  test('值相等:内容一样的两份设置相等', () {
+    expect(
+      const FeatureFlags(minSupportedBuild: '3'),
+      const FeatureFlags(minSupportedBuild: '3'),
+    );
+    expect(
+      const FeatureFlags(minSupportedBuild: '3'),
+      isNot(const FeatureFlags(minSupportedBuild: '4')),
+    );
+  });
+
   test('in-memory repository returns what it was given', () async {
     final repo = InMemoryFeatureFlagsRepository(
       const FeatureFlags(authGoogleEnabled: true),

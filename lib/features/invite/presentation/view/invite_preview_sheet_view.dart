@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/analytics/analytics_events.dart';
+import '../../../../core/analytics/analytics_provider.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_shell_index_provider.dart';
 import '../../../../core/theme/cofit_colors.dart';
@@ -79,6 +83,12 @@ class _InvitePreviewSheetViewState
         await ref
             .read(joinRoomUsecaseProvider)
             .execute(roomId: result.room.roomId, userId: widget.userId);
+        // 本来就在房间里(alreadyJoined)只是直接进去,不算加入
+        unawaited(
+          ref.read(analyticsTrackerProvider).log(AnalyticsEvents.roomJoined, {
+            AnalyticsEvents.pSource: AnalyticsEvents.sourceInvite,
+          }),
+        );
         await ref.read(userBootstrapProvider.notifier).refreshJoinedRooms();
         // 加入后询问通知(spec: 首次请求通知权限)
         ref

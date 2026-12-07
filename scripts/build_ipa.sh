@@ -24,10 +24,39 @@ fi
 # 前提:Xcode → Settings → Accounts 已登录拥有 J95TRWHWYM 团队的 Apple ID,
 # 否则导出 ipa 时报 "No Accounts / No signing certificate iOS Distribution"。
 # 归档成功但导出失败时,登录账号后只需跑 scripts/export_ipa.sh,不用重新编译。
+# 导出失败(上面说的 No Accounts)时 flutter 返回非 0,但归档已经有了:
+# 先把符号文件传完,再按 flutter 的结果退出。
+set +e
 fvm flutter build ipa --release \
   --dart-define-from-file=.env \
   --export-options-plist=ios/ExportOptions.plist \
   "${extra[@]}"
+build_status=$?
+set -e
+
+# 原生崩溃的符号文件(dSYM)上传到 Crashlytics,否则 console 里原生崩溃的堆栈没有代码行
+# (Dart 的堆栈不靠它)。iOS 插件走 SPM,upload-symbols 在 Xcode 为本仓库解析的
+# firebase-ios-sdk 包里。找不到 / 上传失败只警告,不影响打包。
+upload_dsyms() {
+  local dsyms=build/ios/archive/Runner.xcarchive/dSYMs
+  [[ -d "$dsyms" ]] || { echo "⚠️  没有 $dsyms,跳过符号上传"; return 0; }
+  local workspace="$PWD/ios/Runner.xcworkspace" tool="" dd candidate
+  for dd in "$HOME"/Library/Developer/Xcode/DerivedData/Runner-*; do
+    [[ "$(plutil -extract WorkspacePath raw "$dd/info.plist" 2>/dev/null)" == "$workspace" ]] || continue
+    candidate="$dd/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/upload-symbols"
+    if [[ -x "$candidate" ]]; then tool="$candidate"; fi
+  done
+  if [[ -z "$tool" ]]; then
+    echo "⚠️  找不到 Crashlytics 的 upload-symbols(Xcode 还没为本仓库解析 firebase-ios-sdk 包),跳过符号上传"
+    return 0
+  fi
+  echo "上传 dSYM 到 Crashlytics…"
+  "$tool" -gsp ios/Runner/GoogleService-Info.plist -p ios "$dsyms" \
+    || echo "⚠️  符号上传失败(不影响 ipa)。可以重跑:\"$tool\" -gsp ios/Runner/GoogleService-Info.plist -p ios $dsyms"
+}
+upload_dsyms
+
+[[ $build_status -eq 0 ]] || exit "$build_status"
 
 echo
 echo "产物:"

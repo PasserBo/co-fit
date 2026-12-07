@@ -1668,6 +1668,35 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get inviteNotNow => '暂不';
+
+  @override
+  String get appUpdateRequiredTitle => '请更新 CoFit';
+
+  @override
+  String get appUpdateRequiredBody =>
+      '这个版本的 CoFit 已经不能继续使用了。请到 App Store 更新到最新版本。';
+
+  @override
+  String get appUpdateAction => '去更新';
+
+  @override
+  String get appUpdateRecommendedTitle => '有新版本了';
+
+  @override
+  String get appUpdateRecommendedBody => '最新版本的 CoFit 修复了一些问题,也有改进,建议更新。';
+
+  @override
+  String get appUpdateLater => '以后再说';
+
+  @override
+  String get appUpdateStoreOpenFailed =>
+      '打不开 App Store,请在 App Store 里手动更新 CoFit。';
+
+  @override
+  String get appNoticeDetails => '查看详情';
+
+  @override
+  String get appNoticeOpenFailed => '打不开这个网页。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3334,4 +3363,33 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get inviteNotNow => '暫不';
+
+  @override
+  String get appUpdateRequiredTitle => '請更新 CoFit';
+
+  @override
+  String get appUpdateRequiredBody =>
+      '這個版本的 CoFit 已經無法繼續使用。請到 App Store 更新到最新版本。';
+
+  @override
+  String get appUpdateAction => '去更新';
+
+  @override
+  String get appUpdateRecommendedTitle => '有新版本了';
+
+  @override
+  String get appUpdateRecommendedBody => '最新版本的 CoFit 修正了一些問題,也有改進,建議更新。';
+
+  @override
+  String get appUpdateLater => '以後再說';
+
+  @override
+  String get appUpdateStoreOpenFailed =>
+      '打不開 App Store,請在 App Store 裡手動更新 CoFit。';
+
+  @override
+  String get appNoticeDetails => '查看詳情';
+
+  @override
+  String get appNoticeOpenFailed => '打不開這個網頁。';
 }

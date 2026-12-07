@@ -1,23 +1,32 @@
 # Tasks: add-launch-analytics
 
 ## Now
-2026-12-05:提案已确认,未开始。T1(登记事件)可以马上做。
-T5 里「App 被邀请链接打开」要等 `add-invite-landing` 的 T5 / T6;其余不依赖别的 change。
+2026-12-07(实现):T2–T4、T6、T7、T8 完成,已提交到 main(未推送)。T3 / T4 由两个子代理并行做,T2 / T6 / T7 在主会话做;相关测试与全量测试见各任务下。**下一步**:T5 等 `add-invite-landing` 的 T5 / T6;用户侧 T9(真机 / TestFlight 上 DebugView 走一遍)要等下一个 TestFlight 包(1.0.0 (11))。
+2026-12-07:T1 已登记,**用户同日按默认确认**;下一步 T2–T4、T6、T7(T5 等 `add-invite-landing`)。原记录:T1 已登记,等用户过目事件表([docs/analytics/events.md](../../../analytics/events.md)「上线漏斗」一节与参数表里标「待过目」的行)。事件名上线后不能改,过目前不写代码。
+过目后可以接着做 T2、T3、T4、T6、T7;T5 里「App 被邀请链接打开」要等 `add-invite-landing` 的 T5 / T6(`link_kind` 的取值也等它的 T3 定下链接格式)。
 本 change 会改 `lib/features/room/`、`lib/features/invite/`、`lib/features/welcome_tour/`:和 `add-invite-landing` 改同一批文件时串行做;这些目录的文案 `add-i18n` 已于 2026-12-06 先抽完——改动时新增的文字直接进文案表(`context.l10n`),不要再写中文字面量。
+**等用户回答**(登记里先按默认写了):① 北极星按「在线」算(`others_active` ≥ 1),`others_exercising` 作更严格的口径;② `invite_shared` 在分享面板关上时都发,用 `completed` 区分选没选分享对象;③ 今日面板只记用户自己的展开 / 收起,自动的不记;④ 被自己屏蔽的人不算「别人」;⑤ 演示房间要不要再记「跳过 / 看完」(默认不记,不在提案范围)。
 
 ## M1 · 登记与规则
-- [ ] T1 在 `docs/analytics/events.md` 登记新事件与参数:`tour_started`、`tour_card_played`、`sign_up_completed`、`onboarding_completed`、`room_created`、`room_joined`(`source` = invite / discover / id)、`invite_shared`、`invite_link_opened`;`card_completed` 加 `others_active`(0 / 1 / 2 三档,2 表示 2 人及以上)与 `others_exercising`(1 / 0)— owner: agent · verify: 用户过目事件表(事件名上线后不能改)
-- [ ] T2 「完成时房间里有没有别人」的计算:纯函数,输入完成那一刻各房间的在线与运动状态,输出分档;自己不算;同时在多个房间时取人最多的那个 — owner: agent · after: T1 · verify: 单测(只有自己、1 人、3 人、多个房间、对方离线)
+- [x] T1 在 `docs/analytics/events.md` 登记新事件与参数:`tour_started`、`tour_card_played`、`sign_up_completed`、`onboarding_completed`、`room_created`、`room_joined`(`source` = invite / discover / id)、`invite_shared`、`invite_link_opened`;`card_completed` 加 `others_active`(0 / 1 / 2 三档,2 表示 2 人及以上)与 `others_exercising`(1 / 0)— owner: agent · verify: 用户过目事件表(事件名上线后不能改) · done 2026-12-07(用户按默认确认)
+  - 2026-12-07: 已登记到 `docs/analytics/events.md`「上线漏斗(add-launch-analytics)」:任务里的 8 个事件 + `card_completed` 的两个参数,另按 T7 补了今日面板的 `home_sheet_toggled`(`expanded`、`gesture`)、`home_module_tapped`(`module`)与 `card_started` 的 `from_recommendation`;`sign_up_completed` 带 `method`、`room_created` 带 `visibility`、`invite_shared` 带 `source` 与 `completed`、`invite_link_opened` 带 `link_kind` 与 `signed_in`。常用分析写了三条漏斗,并注明邀请漏斗是不同的人、只能比次数。**等用户过目**,未写代码
+- [x] T2 「完成时房间里有没有别人」的计算:纯函数,输入完成那一刻各房间的在线与运动状态,输出分档;自己不算;同时在多个房间时取人最多的那个 — owner: agent · after: T1 · verify: 单测(只有自己、1 人、3 人、多个房间、对方离线) · done 2026-12-07
+  - `room/domain/room_company.dart` `roomCompanyOf`;人数一样时取有人在运动的那个;同一人多端在线算一个人;屏蔽名单还没读到时谁都不算(和房间页一致)。读当前房间状态:`room/provider/room_company_provider.dart`(运动状态和房间页同一取法:事件流里的会话优先,按完成时刻判断有没有到点)。测试:`test/features/room/domain/room_company_test.dart`(10 个)、`test/features/room/provider/room_company_provider_test.dart`(3 个)
 
 ## M2 · 接入
-- [ ] T3 演示房间与注册:`tour_started`、`tour_card_played`、`sign_up_completed`(带登录方式)、`onboarding_completed` — owner: agent · after: T1 · verify: 用假的统计入口做 widget / 单测,断言事件与参数
-- [ ] T4 房间:`room_created`、`room_joined`(三种来源)— owner: agent · after: T1 · verify: 同上
+- [x] T3 演示房间与注册:`tour_started`、`tour_card_played`、`sign_up_completed`(带登录方式)、`onboarding_completed` — owner: agent · after: T1 · verify: 用假的统计入口做 widget / 单测,断言事件与参数 · done 2026-12-07
+  - 位置见 events.md。Apple / Google 看登录结果的 `isNewUser`(auth 的 usecase 本来就返回登录结果,没改接口;Apple 凭证代码没动);邮箱注册成功即发。统计入口在 await 之前取(登录成功后本页可能已被换掉)。测试:`welcome_tour_view_test.dart` 组「使用统计」(4 个)、`test/features/auth/presentation/view/login_page_sign_up_analytics_test.dart`(8 个:三种方式的新账号 / 老账号 / 失败)、`test/features/profile/presentation/view/onboarding_page_view_test.dart`(2 个)
+- [x] T4 房间:`room_created`、`room_joined`(三种来源)— owner: agent · after: T1 · verify: 同上 · done 2026-12-07
+  - 位置见 events.md。「原来就在」:邀请预览用已有的 `alreadyJoined`;输入房间号先看已加入房间列表;「发现」只对没加入的房间打开预览。已知小出入:加入写成功后刷新房间列表失败时页面报加入失败,用户重试会再发一条 `room_joined`(少见)。测试:`test/features/room/presentation/room_create_join_analytics_test.dart`(8 个)、`test/features/invite/presentation/invite_preview_sheet_analytics_test.dart`(3 个)
 - [ ] T5 邀请:`invite_shared`(建房后的分享、房间菜单里的分享)、`invite_link_opened`(新旧两种链接)— owner: agent · after: T1,`add-invite-landing` T5 · verify: 同上
-- [ ] T6 `card_completed` 带上 T2 的分档 — owner: agent · after: T2 · verify: 单测
-- [ ] T7 今日面板:展开 / 收起、模块点击、从推荐出牌(原 `add-usage-analytics` T8)— owner: agent · after: T1 · verify: 单测
+- [x] T6 `card_completed` 带上 T2 的分档 — owner: agent · after: T2 · verify: 单测 · done 2026-12-07
+  - 算不出来时不带这两个参数,完成照常记下。测试:`own_action_session_notifier_test.dart` 组「card_completed 带上房间里有没有别人」(3 个)
+- [x] T7 今日面板:展开 / 收起、模块点击、从推荐出牌(原 `add-usage-analytics` T8)— owner: agent · after: T1 · verify: 单测 · done 2026-12-07
+  - 展开 / 收起:台子控制器在点 / 拖动松手且状态真的变了时回调,拖一小段弹回、自动展开收起都不发(`home_stage_test.dart` 组「用户自己展开 / 收起才回调」4 个)。模块点击:今日推荐、今日进度(点了有反应时)发;「刚才这张」本身不可点(`home_sheet_module_test.dart`、`daily_progress_module_test.dart` 各加断言)。从推荐出牌:`play` 的参数(`own_action_session_notifier_test.dart` 2 个);「推荐停在的卡 → 接下来打出的是它」的判断在房间页,没有 widget 测试,T9 真机走一遍时顺带看 DebugView
 
 ## M3 · 后台与验收
-- [ ] T8 复核隐私三处是否需要改(预期不需要:类别仍是「产品交互」、不关联身份)— owner: agent · verify: 把结论写在本任务下
+- [x] T8 复核隐私三处是否需要改(预期不需要:类别仍是「产品交互」、不关联身份)— owner: agent · verify: 把结论写在本任务下 · done 2026-12-07
+  - 结论:**不用改**。新参数都是我们定的取值或封顶的人数(登录方式、公开与否、0 / 1 / 2、模块 id、点 / 拖),不含任何人的 id、昵称、房间 id 或用户内容;「房间里有几个人」只到 2 人封顶,认不出是谁。隐私政策的「使用数据统计」一条写的是「例如…」,注册、建房、加入房间都属于「功能的使用情况」;PrivacyInfo 与 ASC 仍是「产品交互」、不关联身份、用于分析。
 - [ ] T9 真机或 TestFlight 包上走一遍:演示房间 → 注册 → 建房 → 分享 → 另一台点链接进房 → 两人各完成一张卡;Firebase console → Analytics → DebugView 里看到全部事件 — owner: me · after: T3–T7 · verify: 截图或口头确认
-- [ ] T10 Firebase console → Analytics → 自定义定义:把 `source`、`others_active`、`others_exercising` 登记为自定义维度(不登记的话报表里筛不了)— owner: me · after: T9 · verify: 用户确认
+- [ ] T10 Firebase console → Analytics → 自定义定义:把 `method`、`visibility`、`others_active`、`others_exercising`、`module` 登记为自定义维度(`source` 之前登记过就不用再登;T5 接上后再加 `link_kind`、`signed_in`;不登记的话报表里筛不了)— owner: me · after: T9 · verify: 用户确认
 - [ ] T11 在 GA4「探索」里建三条漏斗并存好:① `tour_started` → `sign_up_completed` → `onboarding_completed` → `room_joined` 或 `room_created` → `card_completed`;② `invite_shared` → `invite_link_opened` → `room_joined`(source = invite);③ `card_completed` 中 `others_active` ≥ 1 的用户占周活跃用户的比例 — owner: me(agent 可以写操作步骤)· after: T10 · verify: 用户确认能看到数

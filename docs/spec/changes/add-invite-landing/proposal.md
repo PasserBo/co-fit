@@ -1,6 +1,6 @@
 # Proposal: 邀请改成网页链接——没装 App 的人点开有落地页,装了的直接进房间
 
-> State: accepted · Updated: 2026-12-05
+> State: in-progress · Updated: 2026-12-07
 
 ## Intent
 
@@ -40,10 +40,13 @@ Out of scope:
 ## Decisions
 - 2026-12-05: 由市场定位与 Launch 计划(§3.4 G1、§5.1 P0-1)立为提案 — 社交增长环的第一步,邀请链路不通就不正式上线。
 - 2026-12-05: 确认要做;首发不买域名,先用一个兜底地址,并在 App 里处理好以后的切换 — 用户决定。兜底地址用项目自带的托管地址是 agent 的理解,待用户看到实际链接后确认。
+- 2026-12-07: 用户确认 delta 与 design(含 §13 的默认)— 上架前「去 App Store」指向 TestFlight 公开链接、上架后换 App Store;链接预览只用英文;LINE 里自动改用系统浏览器打开(真机不行退回提示);隐私政策加一句「持有邀请链接的人能看到房间名与人数」;落地页显示房间名与人数尽量进首发;起名后只在没有任何房间时问一次。
 
 ## Open questions
+- (2026-12-07 下面几条连同 design.md §13 都按默认确认,见 Decisions;「去 App Store」要的两个值——App 的数字 Apple ID、TestFlight 公开链接——T8 前由 agent 用 App Store Connect API 查,查不到再问用户)
 - 落地页显示房间名与人数,做进首发 / 上线后补?(默认:尽量做,取舍线第 2 位)
-- 「有邀请链接吗?」放在起名之后单独一步 / 放在没有房间时的空状态里?(默认:两处都能粘贴,起名后只在用户没有任何房间时问)
+- 「有邀请链接吗?」放在起名之后单独一步 / 放在没有房间时的空状态里?(默认:两处都能粘贴,起名后只在用户没有任何房间时问;2026-12-07 已按默认写进 delta,手动加入入口即「我的房间」里的那一个)
+- 上架前落地页的「去 App Store」指向哪里?(默认:TestFlight 公开链接,上架后换 App Store;需要用户给 App 的数字 Apple ID 与公开链接)— design.md §13
 
 ## Links
 - 调研: [docs/research/market_positioning_and_launch_plan.md](../../../research/market_positioning_and_launch_plan.md)(§3.4 G1、§5.1、§6.4)

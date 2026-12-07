@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/analytics/analytics_events.dart';
+import '../../../../core/analytics/analytics_provider.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
@@ -56,6 +58,15 @@ class _WelcomeTourViewState extends ConsumerState<WelcomeTourView> {
   bool _finished = false;
   bool _isLeaving = false;
 
+  /// 演示房间出现一次记一次(还没看完 / 跳过就被结束的,下次打开再记)。
+  @override
+  void initState() {
+    super.initState();
+    unawaited(
+      ref.read(analyticsTrackerProvider).log(AnalyticsEvents.tourStarted),
+    );
+  }
+
   @override
   void dispose() {
     _ticker?.cancel();
@@ -105,6 +116,12 @@ class _WelcomeTourViewState extends ConsumerState<WelcomeTourView> {
       return;
     }
     _sessionCount++;
+    // 只记这次演示里的第一张卡。
+    if (_sessionCount == 1) {
+      unawaited(
+        ref.read(analyticsTrackerProvider).log(AnalyticsEvents.tourCardPlayed),
+      );
+    }
     setState(() {
       _session = ActionSession(
         sessionId: 'demo-$_sessionCount',

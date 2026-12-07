@@ -8,6 +8,9 @@ class FeatureFlags {
     this.homeSheetLayout = '',
     this.dailyGoalConfig = '',
     this.workoutMemoConfig = '',
+    this.minSupportedBuild = '',
+    this.recommendedBuild = '',
+    this.appNotice = '',
   });
 
   /// 登录页是否展示「通过 Google 登录」(2026-10-26 决议:默认关,
@@ -35,6 +38,19 @@ class FeatureFlags {
   /// 参数名 `workout_memo_config`。
   final String workoutMemoConfig;
 
+  /// 最低支持版本(构建号,change add-launch-safety-net)。低于它的 App 打开后
+  /// 只能去更新。空串 / 填错 = 不限制;判断在 `resolveAppUpdateStatus`。
+  /// 参数名 `min_supported_build`(console 里用数字或字符串类型都行)。
+  final String minSupportedBuild;
+
+  /// 建议版本(构建号)。低于它时已登录用户进房间页提示一次更新,可以关掉。
+  /// 空串 / 填错 = 不提示。参数名 `recommended_build`。
+  final String recommendedBuild;
+
+  /// 房间页顶部的公告(JSON 字符串,形状见 `AppNotice`)。空串 = 没有公告;
+  /// 解析失败也当作没有。参数名 `app_notice`。
+  final String appNotice;
+
   static const defaults = FeatureFlags();
 
   static const keyAuthGoogleEnabled = 'auth_google_enabled';
@@ -42,6 +58,9 @@ class FeatureFlags {
   static const keyHomeSheetLayout = 'home_sheet_layout';
   static const keyDailyGoalConfig = 'daily_goal_config';
   static const keyWorkoutMemoConfig = 'workout_memo_config';
+  static const keyMinSupportedBuild = 'min_supported_build';
+  static const keyRecommendedBuild = 'recommended_build';
+  static const keyAppNotice = 'app_notice';
 
   /// 与 Remote Config 的 `setDefaults` 形状一致。
   static Map<String, Object> defaultsMap() => {
@@ -50,6 +69,9 @@ class FeatureFlags {
     keyHomeSheetLayout: defaults.homeSheetLayout,
     keyDailyGoalConfig: defaults.dailyGoalConfig,
     keyWorkoutMemoConfig: defaults.workoutMemoConfig,
+    keyMinSupportedBuild: defaults.minSupportedBuild,
+    keyRecommendedBuild: defaults.recommendedBuild,
+    keyAppNotice: defaults.appNotice,
   };
 
   factory FeatureFlags.fromReader(
@@ -65,6 +87,36 @@ class FeatureFlags {
           readString?.call(keyDailyGoalConfig) ?? defaults.dailyGoalConfig,
       workoutMemoConfig:
           readString?.call(keyWorkoutMemoConfig) ?? defaults.workoutMemoConfig,
+      minSupportedBuild:
+          readString?.call(keyMinSupportedBuild) ?? defaults.minSupportedBuild,
+      recommendedBuild:
+          readString?.call(keyRecommendedBuild) ?? defaults.recommendedBuild,
+      appNotice: readString?.call(keyAppNotice) ?? defaults.appNotice,
     );
   }
+
+  // 值相等:回到前台重新拉取时,内容没变就不让下游重算 / 重建。
+  @override
+  bool operator ==(Object other) =>
+      other is FeatureFlags &&
+      other.authGoogleEnabled == authGoogleEnabled &&
+      other.betaAiCoachEnabled == betaAiCoachEnabled &&
+      other.homeSheetLayout == homeSheetLayout &&
+      other.dailyGoalConfig == dailyGoalConfig &&
+      other.workoutMemoConfig == workoutMemoConfig &&
+      other.minSupportedBuild == minSupportedBuild &&
+      other.recommendedBuild == recommendedBuild &&
+      other.appNotice == appNotice;
+
+  @override
+  int get hashCode => Object.hash(
+    authGoogleEnabled,
+    betaAiCoachEnabled,
+    homeSheetLayout,
+    dailyGoalConfig,
+    workoutMemoConfig,
+    minSupportedBuild,
+    recommendedBuild,
+    appNotice,
+  );
 }

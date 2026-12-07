@@ -182,13 +182,17 @@ class _DailyProgressModuleViewState
       // 今天做过:点正文直达运动历史(add-workout-memo)
       onTap: recommended == null
           ? (shown.current > 0
-                ? () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const WorkoutHistoryPageView(),
-                    ),
-                  )
+                ? () {
+                    logHomeModuleTapped(ref, HomeSheetModuleIds.dailyProgress);
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const WorkoutHistoryPageView(),
+                      ),
+                    );
+                  }
                 : null)
           : () {
+              logHomeModuleTapped(ref, HomeSheetModuleIds.dailyProgress);
               widget.host
                 ..focusFanOnCard(recommended.id)
                 ..collapseSheet();

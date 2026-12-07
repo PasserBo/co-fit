@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/analytics/analytics_events.dart';
+import '../../../../core/analytics/analytics_provider.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
@@ -37,6 +41,8 @@ class _OnboardingPageViewState extends ConsumerState<OnboardingPageView> {
       return;
     }
     final l10n = context.l10n;
+    // await 之前取:保存成功后 AuthGate 可能已经把本页换掉,之后不能再用 ref。
+    final analytics = ref.read(analyticsTrackerProvider);
     setState(() {
       _isSubmitting = true;
       _errorMessage = null;
@@ -45,6 +51,7 @@ class _OnboardingPageViewState extends ConsumerState<OnboardingPageView> {
       await ref
           .read(completeOnboardingUsecaseProvider)
           .execute(uid: widget.userId, nickname: _nicknameController.text);
+      unawaited(analytics.log(AnalyticsEvents.onboardingCompleted));
       // 成功后无需导航:AuthGate watch userProfileProvider,流出新 profile 即切主壳。
     } catch (_) {
       if (mounted) {

@@ -1,7 +1,7 @@
 # CoFit 使用数据事件表(Firebase Analytics)
 
 > 事件、参数与屏幕 ID 的唯一登记处。**新增或修改任何事件,先改这里,再改代码**(`lib/core/analytics/analytics_events.dart`)。
-> 相关 change:[add-usage-analytics](../spec/changes/add-usage-analytics/proposal.md)
+> 相关 change:[add-usage-analytics](../spec/changes/add-usage-analytics/proposal.md)、[add-launch-analytics](../spec/changes/add-launch-analytics/proposal.md)(上线漏斗)
 
 ## 规则
 
@@ -57,13 +57,33 @@
 | `card_detail_opened` | 可选 | 打开卡片详情(看长按手牌有没有人发现) | `source` | `action/presentation/view/card_detail_sheet_view.dart` `show`(调用处传 source) | 同上 |
 | `library_source_filtered` | 可选 | 牌库卡牌段切换来源筛选(选的就是当前项不发;组牌页里的筛选不发) | `filter` | `action/presentation/view/card_library_page.dart` | 同上 |
 
+### 上线漏斗(add-launch-analytics)— 已确认(2026-12-07),除邀请两条外已接上
+
+> 2026-12-07 草案(T1),**同日用户按默认确认**(5 个口径问题都取默认)。**事件名、参数名、取值上线后不能改**。同日接上代码(T2–T4、T6、T7),「代码位置」已按代码回填;`invite_shared`、`invite_link_opened` 等 `add-invite-landing`(T5),位置仍是计划。
+> 「有没有别人」的口径(T2):只看自己所在的房间;同时在几个房间时取人最多的那个;自己不算,被自己屏蔽的人也不算(和房间里看到的一致)。「在线」= 在房间的在线名单里;「在运动」= 在线且正在做一张卡。
+
+| 事件 | 什么时候发 | 参数 | 代码位置 | 任务 | 加入版本 |
+|---|---|---|---|---|---|
+| `tour_started` | 登录前的演示房间出现(还没看过演示的人第一次打开 App;看完或跳过之前 App 被结束,下次打开再发一次) | (无) | `welcome_tour/presentation/view/welcome_tour_view.dart` `initState` | T3 | 1.0.0 (11)(预计) |
+| `tour_card_played` | 在演示房间里打出**第一张**卡(同一次演示里再打不发) | (无) | 同上 `_playCard`(第一张) | T3 | 1.0.0 (11)(预计) |
+| `sign_up_completed` | 新账号建好:邮箱注册成功,或用 Apple / Google 登录时这是一个新账号(老账号登录不发) | `method` | `auth/presentation/view/login_page_view.dart`:`_signInWithApple` / `_signInWithGoogle`(登录结果的 `isNewUser` 为真才发)、`_submitEmailForm`(注册成功) | T3 | 1.0.0 (11)(预计) |
+| `onboarding_completed` | 新账号起好名字、进入 App | (无) | `profile/presentation/view/onboarding_page_view.dart` `_submit`(保存成功后) | T3 | 1.0.0 (11)(预计) |
+| `room_created` | 新建房间成功 | `visibility` | `room/presentation/create_room_provider.dart` `CreateRoomNotifier.submit`(按建好的房间取值) | T4 | 1.0.0 (11)(预计) |
+| `room_joined` | 加入一个原来不在的房间成功(本来就在房间里、点邀请直接进去的不发) | `source` | `invite/presentation/view/invite_preview_sheet_view.dart` `_join`(invite,本来就在房间里不发)、`room/presentation/view/public_room_preview_sheet_view.dart` `_join`(discover)、`room/presentation/view/my_rooms_page_view.dart` `_ManualJoinSheetState._join`(id,输入的是已在的房间不发) | T4 | 1.0.0 (11)(预计) |
+| `invite_shared` | 分享邀请的系统面板关上(选了分享对象或取消都发,用 `completed` 区分) | `source`、`completed` | `room/presentation/widget/room_created_sheet.dart`(room_created)、`room/presentation/view/room_main_view.dart` `_shareInvite`(room_menu) | T5 | 待定 |
+| `invite_link_opened` | App 被邀请链接打开(冷启动或从后台都算;登录前点开、登录后才看到邀请的,也在点开那一刻发) | `link_kind`、`signed_in` | `invite/provider/pending_invite_provider.dart`(收到链接处) | T5(等 `add-invite-landing` T5 / T6) | 待定 |
+| `card_completed`(加参数) | 已有事件,加两个参数:完成那一刻房间里有没有别人 | 加 `others_active`、`others_exercising` | `action/provider/own_action_session_notifier.dart` `complete`;分档:`room/domain/room_company.dart` `roomCompanyOf`(纯函数),读当前房间状态在 `room/provider/room_company_provider.dart`。算不出来时不带这两个参数 | T2 / T6 | 1.0.0 (11)(预计,参数) |
+| `home_sheet_toggled` | 用户自己展开 / 收起今日面板(点自己的小人、点把手、拖动);自动展开 / 收起(完成一张卡后、冷启动)不发 | `expanded`、`gesture` | `home_sheet/presentation/stage/home_stage_controller.dart` `toggle` / `dragEnd` 回调 `onUserToggle`(状态真的变了才调),`room/presentation/view/room_main_view.dart` `_logStageToggle` 发出 | T7 | 1.0.0 (11)(预计) |
+| `home_module_tapped` | 点今日面板里的一个模块本身(模块里的按钮、输入框不算) | `module` | `home_sheet/presentation/module/home_sheet_module.dart` `logHomeModuleTapped`,由 `recommendation_module_view.dart`、`daily_goal/presentation/view/daily_progress_module_view.dart` 的 `onTap` 调用(「刚才这张」模块本身不可点,不发) | T7 | 1.0.0 (11)(预计) |
+| `card_started`(加参数) | 已有事件,再加一个参数:这张卡是不是点了今日推荐之后打出的 | 加 `from_recommendation` | `own_action_session_notifier.dart` `play`;判断在 `room_main_view.dart`:推荐让手牌停在那张卡上(`_focusFanOnCard`),接下来打出的正是它 → 1;打出任意一张或点空白收起手牌后清掉 | T7 | 1.0.0 (11)(预计,参数) |
+
 ## 参数
 
 | 参数 | 类型 | 取值 | 含义 | 需登记维度 |
 |---|---|---|---|---|
 | `trigger` | 字符串 | `join` / `create` / `existing_member` | 通知提示出现的时机:加入房间后 / 新建房间后 / 更新前就在有人房间里的用户打开 App | 是 |
 | `accepted` | 数字 | 1 / 0 | 在提示里点了「打开通知」/「以后再说」(或关掉) | 是 |
-| `source` | 字符串 | `offer` / `settings`;屏蔽相关:`members_sheet` / `report_sheet` / `blocked_list`;牌组相关:`library` / `deck_detail` / `room_recent` / `room_all_decks` / `room` / `new_deck_sheet` / `deck_detail_copy` / `card_detail` / `hand` / `builder` | 系统权限请求来自 App 内提示 / 「我的」里的开关;屏蔽是从成员表 / 举报面板做的,解除是在已屏蔽名单里做的;牌组事件见下方「牌组的 source」 | 是 |
+| `source` | 字符串 | `offer` / `settings`;屏蔽相关:`members_sheet` / `report_sheet` / `blocked_list`;牌组相关:`library` / `deck_detail` / `room_recent` / `room_all_decks` / `room` / `new_deck_sheet` / `deck_detail_copy` / `card_detail` / `hand` / `builder`;**上线漏斗**:`invite` / `discover` / `id`(`room_joined`)、`room_created` / `room_menu`(`invite_shared`) | 系统权限请求来自 App 内提示 / 「我的」里的开关;屏蔽是从成员表 / 举报面板做的,解除是在已屏蔽名单里做的;牌组事件见下方「牌组的 source」;`room_joined`:从邀请(链接打开的预览)/ 「发现」里的公开房间 / 输入房间号加入;`invite_shared`:建房成功后的分享 / 房间菜单里的「邀请」。`add-invite-landing` 加了「粘贴邀请」之后,经粘贴加入先算 `invite`(要单独看再加 `invite_paste`,只加不改) | 是 |
 | `result` | 字符串 | `granted` / `denied` | 系统权限结果(临时授权算 granted) | 是 |
 | `entered_room` | 数字 | 1 / 0 | 点开推送后是否切进了那个房间(0 = 已不在该房间) | 否 |
 | `enabled` | 数字 | 1 / 0 | 总开关打开 / 关闭 | 否 |
@@ -82,6 +102,17 @@
 | `added` | 数字 | 1 / 0 | 卡片详情里这一下是把卡加进牌组(1)还是拿出来(0) | 否 |
 | `was_hand` | 数字 | 1 / 0 | 删掉的是不是正在用的那一副 | 否 |
 | `filter` | 字符串 | `all` / `official` / `mine` | 牌库来源筛选切到了哪一项 | 否 |
+| `method` | 字符串 | `apple` / `email` / `google` | 注册用的登录方式 | 是 |
+| `visibility` | 字符串 | `public` / `unlisted` | 新房间是公开的(能在「发现」里搜到)还是只能凭邀请进 | 是 |
+| `completed` | 数字 | 1 / 0 | 分享面板里选了分享对象(1)还是取消(0)。系统只告诉「选了哪个 App」,对方收没收到不知道 | 否 |
+| `link_kind` | 字符串 | `scheme`(现在的 `cofit://room/…`)/ `web`(`add-invite-landing` 之后的网页链接) | 打开 App 的是哪种邀请链接。⚠️ `add-invite-landing` T3 定下链接格式之前,这两个取值可能还会调整 | 是 |
+| `signed_in` | 数字 | 1 / 0 | 点开链接时是否已经登录;0 = 新用户或已退出,登录后才看到邀请 | 是 |
+| `others_active` | 数字 | 0 / 1 / 2 | 完成一张卡那一刻,同房间里**在线**的其他人数,2 表示 2 人及以上(口径见「上线漏斗」表上方) | 是 |
+| `others_exercising` | 数字 | 1 / 0 | 完成那一刻,同房间里有没有其他人**也在做一张卡** | 是 |
+| `expanded` | 数字 | 1 / 0 | 这一下之后今日面板是展开(1)还是收起(0) | 否 |
+| `gesture` | 字符串 | `tap` / `drag` | 点(自己的小人或把手)还是拖动 | 否 |
+| `module` | 字符串 | `daily_progress` / `last_session_memo` / `recommendation` | 点的是哪个模块;和远程配置 `home_sheet_layout` 里的模块 id 一致(是我们定的内容 id) | 是 |
+| `from_recommendation` | 数字 | 1 / 0 | 这张卡是点了今日推荐之后打出的 | 否 |
 
 **牌组的 `source`**——同一个参数,各事件用到的取值:
 
@@ -117,6 +148,10 @@
 - **每人自己组的牌组数(牌组,必要)**:每个用户最近一条 `deck_created` / `deck_deleted` 的 `my_deck_count`;`deck_created` 按 `start` 看大家从哪儿起步。
 - **改过手牌之后出牌多不多(牌组,必要)**:漏斗 `deck_set_as_hand` → `card_started`,时间窗 1 天,与没换过手牌的用户比。
 - **组牌页是不是在用(牌组)**:`deck_builder_closed` 里 `added_count + removed_count + moved_count` = 0 的占比(进去什么都没改);`undo_count` 高说明误触多。
+- **新用户漏斗(上线漏斗 ①)**:`tour_started` → `sign_up_completed` → `onboarding_completed` → `room_joined` 或 `room_created` → `card_completed`(GA4「探索」里的漏斗,同一个人依次做)。没经过演示房间的人(重装后直接登录等)从 `sign_up_completed` 开始看。
+- **邀请(上线漏斗 ②)**:`invite_shared`(completed=1)的次数 → `invite_link_opened` 的次数 → `room_joined`(source=invite)的次数。⚠️ 发邀请和点链接的是**不同的人**,GA4 的用户漏斗连不起来,只能比三个次数(按规则不带任何能把两个人连起来的标识)。`invite_link_opened` 里 `signed_in`=0 的比例 ≈ 邀请带来的新用户。
+- **一起练(上线漏斗 ③,北极星)**:每周 `card_completed` 中 `others_active` ≥ 1 的用户数 ÷ 周活跃用户数;`others_exercising`=1 是更严格的口径。
+- **今日面板**:`home_sheet_toggled` 按 `expanded` 与 `gesture` 拆分;`home_module_tapped` 按 `module`;`card_started` 里 `from_recommendation`=1 的占比(推荐有没有用)。
 - **房间两步换牌组(牌组,可选)**:`deck_switcher_opened` → `deck_set_as_hand`(source=room_*)的转化。
 
 ## 变更记录
@@ -125,3 +160,5 @@
 - 2026-12-05:屏蔽 2 个事件、3 个新参数,`source` 多 3 个取值(add-block-user;**事件名还没给用户过目**,上线前可改,上线后不能改)。
 - 2026-12-06:牌组事件草案(必要 4 个 + `card_started` 加 `hand_kind`,可选 5 个;编辑官方牌组不再确认,原来的 `deck_copy_prompt_result` 已从草案去掉)、10 个新参数,`source` 多一组牌组取值(redesign-deck-flows T14)。
 - 2026-12-06:用户过目通过,全部接上代码(预计随 1.0.0 (9) 上线)。上线后到 console 登记「需登记维度」为「是」的新参数:`deck_kind`、`official_deck_id`、`start`、`hand_kind`。
+- 2026-12-07:上线漏斗事件草案(add-launch-analytics T1):新事件 10 个(`tour_started`、`tour_card_played`、`sign_up_completed`、`onboarding_completed`、`room_created`、`room_joined`、`invite_shared`、`invite_link_opened`、`home_sheet_toggled`、`home_module_tapped`),`card_completed` 加 2 个参数、`card_started` 加 1 个参数;新参数 11 个,`source` 多 5 个取值。**待用户过目,未实装**。
+- 2026-12-07:上线漏斗除邀请两条(`invite_shared`、`invite_link_opened`,等 `add-invite-landing`)外全部接上代码,代码位置已回填(add-launch-analytics T2–T4、T6、T7;预计随 1.0.0 (11) 上线)。上线后到 console 登记「需登记维度」为「是」的新参数:`method`、`visibility`、`others_active`、`others_exercising`、`module`(`source` 已登记过)。

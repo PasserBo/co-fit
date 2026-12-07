@@ -1678,4 +1678,34 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get inviteNotNow => '今はしない';
+
+  @override
+  String get appUpdateRequiredTitle => 'CoFit をアップデートしてください';
+
+  @override
+  String get appUpdateRequiredBody =>
+      'このバージョンの CoFit はご利用いただけなくなりました。App Store で最新バージョンにアップデートしてください。';
+
+  @override
+  String get appUpdateAction => 'アップデート';
+
+  @override
+  String get appUpdateRecommendedTitle => '新しいバージョンがあります';
+
+  @override
+  String get appUpdateRecommendedBody =>
+      '最新バージョンの CoFit には修正と改善が含まれています。アップデートをおすすめします。';
+
+  @override
+  String get appUpdateLater => 'あとで';
+
+  @override
+  String get appUpdateStoreOpenFailed =>
+      'App Store を開けませんでした。App Store アプリから CoFit をアップデートしてください。';
+
+  @override
+  String get appNoticeDetails => '詳細';
+
+  @override
+  String get appNoticeOpenFailed => 'ページを開けませんでした。';
 }

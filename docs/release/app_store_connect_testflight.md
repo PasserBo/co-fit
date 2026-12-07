@@ -221,7 +221,9 @@ Notes:
 | 用户内容 → 其他用户内容 | 是 | 是 | 否 | App 功能 | 房间名/描述、自建卡、牌组、举报内容、屏蔽名单(add-block-user,2026-12-05;不新增类别) |
 | 使用数据 → 产品交互 | 是 | **否** | 否 | 分析 | Google Analytics for Firebase(通知询问 / 推送点开 / 出牌等事件,不上报用户 id;change add-usage-analytics,2026-11-26) |
 | 标识符 → 设备 ID | 是 | **否** | 否 | 分析 | Firebase Analytics 的应用实例 ID(不收集 IDFA,IDFV 采集已关) |
-| 位置 / 联系人 / 照片 / 诊断 / 广告数据 | 否 | — | — | — | 无 Crashlytics、广告 SDK |
+| 诊断 → 崩溃数据 | 是 | **否** | 否 | App 功能 | Firebase Crashlytics:崩溃时的调用栈与应用状态(不设置用户标识;debug 构建不上报;change add-launch-safety-net,2026-12-07) |
+| 诊断 → 其他诊断数据 | 是 | **否** | 否 | App 功能 | Firebase Crashlytics:设备型号、系统版本等排查用的设备信息,以及出错前的使用统计事件(与 Analytics 同一批事件) |
+| 位置 / 联系人 / 照片 / 广告数据 / 诊断 → 性能数据 | 否 | — | — | — | 无广告 SDK、无 Performance Monitoring |
 | 联系信息 → 姓名 | **否** | — | — | — | Apple 登录虽请求 `fullName` scope,但返回的姓名未读取、未上传;昵称归 User ID。⚠️ 若将来打开 Google 登录,Firebase Auth 会自动存 Google 账号的真实姓名到 `displayName`,届时要改为「是」 |
 
 - 「是否用于追踪」全部 **否**,所以不会触发 ATT。

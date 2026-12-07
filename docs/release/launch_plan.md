@@ -22,15 +22,15 @@
 - 🟡 L2 多语言:界面文案全部进了文案表(room / invite 与错误提示 12/6 抽完,在 (9) 里)、官方卡名四语、推送按接收者语言、法律文档英 / 日译本。agent 还剩:日期与数字按语言(T8)、演示房间的示例昵称按语言(T14)、文档(T20)。用户:过目规格与卡名、定日文用语表、日文 / 繁中校对、四语模拟器走查(T18)、真机按语言收推送(T19)。
 - 🟡 L6 运动零食卡片与牌组:代码在 main 和 (8) 里,线上官方卡 40 张。用户:过目标注与 9 副牌组、真机看新卡面与新动作、译名校对。
 - 🟡 屏蔽用户(进首发,用户 12/5):第一档在 main、已部署、在 (8) 里。用户:读规格、过目事件名、条款文字、双账号走查。agent:审核资料与文档同步(T20、T22)。房间主页面的过滤没有自动化测试。
-- 🟡 L5 只做了第一步(权限清单)。下一步用户在 Ably 控制台收紧现有 key(T2);短期凭证(T3–T7)没开始,而且要等 L9。
+- 🟡 L5 前两步完成:权限清单(T1)、现有 key 已收紧并实测正常(T2,12/7)。下一步 agent 写短期凭证的 design(T3);L9 已修好,不再卡。
 
 **未开始 / 未完成**
-- ⬜ L1 邀请落地页(16 项完成 1 项):下一步 agent 写规格与 design(T3);用户加托管部署权限(T1b)、开 Associated Domains(T2)。
-- ⬜ L3 上线埋点(0/11):下一步 agent 登记事件(T1),名字上线后不能改,要用户过目。
-- ⬜ L4 更新提示 / 公告 / 崩溃上报(0/12)。
+- ⬜ L1 邀请落地页:规格与 design(T3)2026-12-07 写完,**等用户过目**;权限(T1b 托管部署、T2 Associated Domains)12/7 已开好。托管、落地页、App 内链接(T4 起)都还没开始。
+- 🟡 L4 更新提示 / 公告 / 崩溃上报:2026-12-07 行为规格确认、代码完成(必须更新页 / 建议更新提示 / 房间页公告 / Crashlytics,测试与 iOS 构建通过,已提交到 main);隐私政策文字用户已确认;剩用户侧 T7(console 建参数 + TestFlight 演练)、T10、T11。
+- 🟡 L3 上线埋点:2026-12-07 事件用户确认,除邀请两条外全部接上代码(演示房间 / 注册 / 建房 / 进房 / 完成时房间里有没有别人 / 今日面板,全量测试通过,已提交到 main)。邀请两条(T5)等 L1;用户侧 T9(DebugView 走一遍)等下一个 TestFlight 包。
 - ⬜ L7 真机走查、L8 今日面板缺口(冷启动补播庆祝、房间页测试、模拟器走查、文档)、L10 归档。
-- ⬜ L9 Functions 的 CI 部署:12/6 推送 `bdb75ae` 触发的部署仍因缺 `iam.serviceAccounts.ActAs` 失败。L1、L5 都要等它(N1)。
-- ⬜ N1–N11:文档里都没有完成记录;做了的请在 §1.3 改成 ✅。最近的是 N1(12/7)、N2(12/11)。
+- ✅ N1 + L9(12/7):CI 服务账号补齐权限,Functions 的 CI 部署恢复(run 47671894814 success),托管部署权限也已加上。
+- ⬜ N2–N11:文档里都没有完成记录;做了的请在 §1.3 改成 ✅。最近的是 N2(12/11)。
 
 **和日程比**:L2、L6、L11、屏蔽用户比计划快,1.0.0 (8) 提前上了 TestFlight;12/5–12/6 计划里的 L3 登记事件、L4 开工、N1、L5 收紧 key 都没做。§4 检查点要求 12/13 的包里有的五项里,L1、L3、L5 都还没开始,L2 的英文主流程代码已在但没走查过。
 
@@ -44,8 +44,8 @@
 |---|---|---|---|---|---|
 | ⬜ L1 | [add-invite-landing](../spec/changes/add-invite-landing/proposal.md) | 邀请改成网页链接:没装 App 的人点开看到落地页并去 App Store;装了的直接进房间;装完后可以粘贴邀请进房。**首发不买域名**,用项目自带的托管地址,App 里留好以后换域名的切换点 | 必须(落地页显示房间信息可后做) | M | — |
 | 🟡 L2 | [add-i18n](../spec/changes/add-i18n/proposal.md) | App 跟随系统语言显示英文 / 日文 / 简中 / 繁中:界面、官方卡、推送、远程配置里的文案、法律文档 | 必须(英、日、简中);繁中应做 | L+ | — |
-| ⬜ L3 | [add-launch-analytics](../spec/changes/add-launch-analytics/proposal.md) | 注册、建房 / 进房、邀请三段漏斗,以及「完成时房间里有没有别人」(北极星指标的数据来源) | 必须 | S–M | L1(邀请事件) |
-| ⬜ L4 | [add-launch-safety-net](../spec/changes/add-launch-safety-net/proposal.md) **补** | 版本过旧时提示更新;服务出问题时能在 App 里挂一条公告;崩溃上报 | 必须(全部) | S–M | — |
+| 🟡 L3 | [add-launch-analytics](../spec/changes/add-launch-analytics/proposal.md) | 注册、建房 / 进房、邀请三段漏斗,以及「完成时房间里有没有别人」(北极星指标的数据来源) | 必须 | S–M | L1(邀请事件) |
+| 🟡 L4 | [add-launch-safety-net](../spec/changes/add-launch-safety-net/proposal.md) **补** | 版本过旧时提示更新;服务出问题时能在 App 里挂一条公告;崩溃上报 | 必须(全部) | S–M | — |
 | 🟡 L5 | [move-realtime-auth-to-server](../spec/changes/move-realtime-auth-to-server/proposal.md) **补** | 实时连接的凭证不再打进安装包:先收紧现有凭证的权限,再改为登录后向服务端领取短期凭证 | 必须(全部) | S–M | Functions 的 CI 部署 |
 | 🟡 L6 | 运动零食的卡片与牌组(2026-12-06 用户决定进首发):[add-card-tags](../spec/changes/add-card-tags/proposal.md)、[complete-motion-clips](../spec/changes/complete-motion-clips/proposal.md)、[redesign-card-face](../spec/changes/redesign-card-face/proposal.md)、[add-official-decks](../spec/changes/add-official-decks/proposal.md) | 定位收到「短时间、无器械的小运动」:新增 8 张运动零食卡、官方卡带场景标签且牌库可筛选、每张卡都有专属动作、卡面改成小人姿势卡、新用户的默认手牌直接是官方牌组「随手动一动」(2026-12-06 改:官方牌组不改就直接用,不再复制给新用户)。器械卡不下架 | 进首发(用户) | 代码 2026-12-06 当天写完 | 不依赖 L1–L5;卡片相关的界面文案在 L2 的文案表里 |
 | 🟡 L11 | [redesign-deck-flows](../spec/changes/redesign-deck-flows/proposal.md)(2026-12-06 用户:做完再首发)| 牌组动线:牌库分「卡牌 / 牌组」两段,官方牌组在牌组段下半部分、不改就直接用、要改才复制;卡片详情勾选进哪副;组牌页取代加卡弹层;房间里两步改手牌。动线见 [docs/deck_flows.md](../deck_flows.md) | 进首发(用户) | 2026-12-06 完成 agent 部分(`bdb75ae`);剩走查、校对、场景分组 | L6 的 `add-official-decks` T12(默认手牌直接用官方牌组);新文案进 L2 的文案表 |
@@ -61,7 +61,7 @@
 | ✅ L0 | 看板与任务对账 | agent | **2026-12-05 已完成**:7 个 change 的 tasks 逐条对过,结果写在各自的「Now」和看板上。结论:还要写功能代码的只有 add-home-sheet(见 L8),其余只剩真机走查和几处文档 |
 | ⬜ L7 | 真机走查(一次做完) | me | 两台设备、两个账号:今日面板手感(add-home-sheet T8)、完成一张卡时进度与 memo 的时机(add-daily-card-goal T8、add-workout-memo T8)、手牌小卡是否太挤(add-card-prescription T6)、伙伴推送全流程(add-partner-start-push T21)、发现并加入公开房间(add-room-create-and-discovery T11) |
 | ⬜ L8 | 今日面板没补完的部分 | agent | 对账确认的缺口:① 被系统结束后重开时补播庆祝没有实现(T13 的一半,欠的庆祝只记在内存里);② 房间页一侧没有自动化测试(T11、T12,要先做房间页的测试夹具);③ 模拟器走查(T7)与两份文档(T17);④ 第 8 个好友落点错位是否还在,没能确认。哪些上线前修由你定,默认修 ① 和 ③ |
-| ⬜ L9 | Functions 的 CI 部署修好 | me + agent | `deploy-functions.yml` 最近三次都失败(服务账号缺权限),现在靠本机部署。2026-12-06 `bdb75ae` 触发的那次也一样失败。L1(落地页接口)、L2、L5 都要改 Functions,先修这个 |
+| ✅ L9 | Functions 的 CI 部署修好 | me + agent | `deploy-functions.yml` 最近三次都失败(服务账号缺权限),现在靠本机部署。2026-12-06 `bdb75ae` 触发的那次也一样失败。**2026-12-07 修好**:CI 服务账号补了角色并启用 Cloud Billing API,run 47671894814 success。L1(落地页接口)、L2、L5 都要改 Functions,先修这个 |
 | ⬜ L10 | 走查通过的 change 归档 | agent | add-room-create-and-discovery、add-daily-card-goal、add-workout-memo、add-card-prescription、add-partner-start-push、add-usage-analytics(M2 的面板事件并入 L3) |
 | — | AI 教练 | — | **保持关闭**,不在上线范围。界面文案不翻译 |
 
@@ -69,7 +69,7 @@
 
 | 状态 · # | 事项 | 最晚 | 说明 |
 |---|---|---|---|
-| ⬜ N1 | CI 服务账号加权限 | 12/7 | 两项:托管的部署权限(L1 的 T1b:加角色「Firebase Hosting Admin」);Functions 的部署权限(L9:CI 报的是对 `cofit-lmdyd@appspot.gserviceaccount.com` 缺 `iam.serviceAccounts.ActAs`,给 CI 的服务账号在它上面加「Service Account User」角色) |
+| ✅ N1 | CI 服务账号加权限 | 12/7 | 两项:托管的部署权限(L1 的 T1b:加角色「Firebase Hosting Admin」);Functions 的部署权限(L9:CI 报的是对 `cofit-lmdyd@appspot.gserviceaccount.com` 缺 `iam.serviceAccounts.ActAs`,给 CI 的服务账号在它上面加「Service Account User」角色) |
 | ⬜ N2 | 提交 App Store 推荐提名 | 12/11 | Apple 建议至少提前 3 周;写「不开摄像头的共在健身、一分钟卡、无身材比较的角色」 |
 | ⬜ N3 | 对外联系渠道 | 12/14 | 现在只有 GitHub issues。至少一个邮箱(App Store 的支持网址、隐私政策里的联系方式都要用),再加一个大众渠道 |
 | ⬜ N4 | 翻译校对 | 12/15 | 英文、**日文**、繁中的界面文案与卡名;agent 出初稿。日文最需要母语者对着截图过一遍 |

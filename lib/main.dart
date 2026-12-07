@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/crash/crash_reporting.dart';
 import 'core/l10n/l10n.dart';
 import 'core/navigation/app_navigator.dart';
 import 'core/theme/cofit_theme.dart';
+import 'features/app_update/presentation/view/app_update_gate.dart';
 import 'features/auth/presentation/auth_gate_page.dart';
 import 'features/notification/data/firebase_push_messaging_gateway.dart';
 import 'firestore/ably_state_machine.dart';
@@ -20,6 +22,8 @@ Future<void> main() async {
     runApp(StartupErrorApp(error: '$error', stackTrace: '$stackTrace'));
     return;
   }
+  // 崩溃上报:release / profile 构建才上报,不带用户标识。
+  await CrashReporting.install();
   // 伙伴开始运动的推送在前台不弹(spec: 前台不弹出);失败不影响启动。
   unawaited(
     FirebasePushMessagingGateway.configureForegroundPresentation().catchError(
@@ -95,6 +99,9 @@ class CoFitApp extends StatelessWidget {
         localeListResolutionCallback: (locales, _) =>
             AppLocale.resolve(locales),
         navigatorKey: appNavigatorKey,
+        // 版本过旧时用「请更新」页换掉整个导航(含登录前的演示房间)。
+        builder: (context, child) =>
+            AppUpdateGate(child: child ?? const SizedBox.shrink()),
         home: const AuthGatePage(),
       ),
     );

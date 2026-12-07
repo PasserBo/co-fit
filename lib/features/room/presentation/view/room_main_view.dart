@@ -28,6 +28,8 @@ import '../../../action/presentation/widget/deck_switcher.dart';
 import '../../../action/provider/action_deck_repository_provider.dart';
 import '../../../action/provider/action_decks_provider.dart';
 import '../../../action/provider/own_action_session_notifier.dart';
+import '../../../app_update/presentation/view/app_notice_banner_view.dart';
+import '../../../app_update/provider/app_update_providers.dart';
 import '../../../auth/presentation/user_bootstrap_provider.dart';
 import '../../../block/domain/block_filter.dart';
 import '../../../block/provider/block_providers.dart';
@@ -87,6 +89,10 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
   PageController? _pageController;
   Timer? _ticker;
   bool _fanFocused = false;
+
+  /// 今日推荐让手牌停在的那张卡;接下来打出的正是它 → 埋点
+  /// `from_recommendation` = 1。打出任意一张或收起手牌后清掉。
+  String? _recommendedPickId;
   int _fanCenterIndex = 0;
   bool _popoverOpen = false;
   bool _isPlaying = false;
@@ -100,6 +106,7 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
       now: DateTime.now(),
     ),
     onLand: _onStageLand,
+    onUserToggle: _logStageToggle,
   );
   final _sheetKey = GlobalKey();
 
@@ -304,6 +311,7 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
   /// 今日推荐等模块调用:手牌进入选卡状态并停在指定的卡上。
   bool _focusFanOnCard(String cardId, List<ActionTemplateCard> fanCards) {
     final index = fanCards.indexWhere((card) => card.id == cardId);
+    _recommendedPickId = index >= 0 ? cardId : null;
     setState(() {
       _fanFocused = true;
       _popoverOpen = false;
@@ -344,6 +352,18 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
           ),
         );
       },
+    );
+  }
+
+  /// 用户自己展开 / 收起今日面板(自动的不记)。
+  void _logStageToggle(bool expanded, {required bool dragged}) {
+    unawaited(
+      ref.read(analyticsTrackerProvider).log(AnalyticsEvents.homeSheetToggled, {
+        AnalyticsEvents.pExpanded: AnalyticsEvents.flag(expanded),
+        AnalyticsEvents.pGesture: dragged
+            ? AnalyticsEvents.gestureDrag
+            : AnalyticsEvents.gestureTap,
+      }),
     );
   }
 
@@ -469,6 +489,7 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
       CoFitDimens.spacingSm;
 
   void _closeOverlays() {
+    _recommendedPickId = null;
     setState(() {
       _fanFocused = false;
       _popoverOpen = false;
@@ -499,12 +520,7 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
     if (deck == null) {
       return;
     }
-    final ok = await DeckFlows.use(
-      context,
-      deck,
-      from: from,
-      announce: false,
-    );
+    final ok = await DeckFlows.use(context, deck, from: from, announce: false);
     if (ok && mounted) {
       setState(() => _fanCenterIndex = 0);
     }
@@ -577,10 +593,17 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
       return;
     }
     setState(() => _isPlaying = true);
+    final fromRecommendation = card.id == _recommendedPickId;
+    _recommendedPickId = null;
     try {
       await ref
           .read(ownActionSessionProvider.notifier)
-          .play(card: card, roomId: roomId, userId: widget.userId);
+          .play(
+            card: card,
+            roomId: roomId,
+            userId: widget.userId,
+            fromRecommendation: fromRecommendation,
+          );
       if (!mounted) {
         return;
       }
@@ -894,11 +917,19 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
     final browser = ref.watch(roomBrowserProvider);
     final joinedRoomIds = browser.joinedRoomIds;
 
+    // 开发者发布的公告(关掉过的不算);这种语言和英文都没有正文 → 不显示。
+    final notice = ref.watch(visibleAppNoticeProvider);
+    final noticeText = appNoticeTextFor(context, notice);
+    final noticeBar = notice == null || noticeText == null
+        ? null
+        : AppNoticeBannerView(notice: notice, text: noticeText);
+
     if (joinedRoomIds.isEmpty) {
       return _EmptyRooms(
         onCreate: _createFirstRoom,
         onDiscover: _discoverRooms,
         onBrowse: _openBrowse,
+        notice: noticeBar,
       );
     }
 
@@ -1001,6 +1032,12 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
     final sheetModules = _sheetModules(fanCards);
     _syncStageAvailability(sheetModules.isNotEmpty);
     final selfMember = self;
+    // 自己运动中时顶栏下方显示 HUD。
+    final selfHudStatus =
+        selfMember != null &&
+            selfMember.activityStatus.activityState == UserActivityState.active
+        ? selfMember.activityStatus
+        : null;
     // 自己小人显示的状态:升台途中(或计时已到、完成事件还没处理时)
     // 继续显示最后的运动状态,落到台上才切到「已完成」。
     final ownSession = ref.watch(ownActionSessionProvider);
@@ -1151,30 +1188,24 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
             ),
           ),
 
-          // 连接状态提示(live 时为空),悬浮在顶栏下方
-          if (hasBanner)
+          // 顶栏下方,从上往下:连接状态提示(live 时没有)、公告、自己运动中的 HUD。
+          if (hasBanner || noticeBar != null || selfHudStatus != null)
             Positioned(
               top:
                   safeTop +
                   CoFitDimens.sizeMinTapTarget +
                   CoFitDimens.spacingXl,
-              left: 0,
-              right: 0,
-              child: Center(child: RoomConnectionBanner(status: connection)),
-            ),
-
-          // HUD:自己运动中(有提示条时往下让一格)
-          if (self != null &&
-              self.activityStatus.activityState == UserActivityState.active)
-            Positioned(
-              top:
-                  safeTop +
-                  CoFitDimens.sizeMinTapTarget +
-                  CoFitDimens.spacingXl +
-                  (hasBanner ? CoFitDimens.sizeMinTapTarget : 0),
-              left: 0,
-              right: 0,
-              child: Center(child: ActivityHud(status: self.activityStatus)),
+              left: CoFitDimens.spacingLg,
+              right: CoFitDimens.spacingLg,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: CoFitDimens.spacingSm,
+                children: [
+                  if (hasBanner) RoomConnectionBanner(status: connection),
+                  ?noticeBar,
+                  if (selfHudStatus != null) ActivityHud(status: selfHudStatus),
+                ],
+              ),
             ),
 
           // 聚焦模式 scrim(盖住场景与顶栏,点击关闭)
@@ -1326,7 +1357,10 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
                         ),
                   recent: _recentDeckEntries(activeDeck),
                   onSelect: (deckRef) => unawaited(
-                    _switchDeck(deckRef, from: AnalyticsEvents.sourceRoomRecent),
+                    _switchDeck(
+                      deckRef,
+                      from: AnalyticsEvents.sourceRoomRecent,
+                    ),
                   ),
                   onEditCurrent: () {
                     if (activeDeck != null) {
@@ -1388,76 +1422,101 @@ class _EmptyRooms extends StatelessWidget {
     required this.onCreate,
     required this.onDiscover,
     required this.onBrowse,
+    this.notice,
   });
 
   final VoidCallback onCreate;
   final VoidCallback onDiscover;
   final VoidCallback onBrowse;
 
+  /// 公告条;没有就是 null。放在左上导航下方,内容区在剩下的空间里居中。
+  final Widget? notice;
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<CoFitColors>()!;
     final textTheme = Theme.of(context).textTheme;
 
+    final notice = this.notice;
     return Scaffold(
       body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: CoFitDimens.sizeAuthFormMaxWidth,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(CoFitDimens.spacing3xl),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                spacing: CoFitDimens.spacingLg,
+        child: Column(
+          children: [
+            if (notice != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  CoFitDimens.spacingLg,
+                  CoFitDimens.sizeMinTapTarget + CoFitDimens.spacingXl,
+                  CoFitDimens.spacingLg,
+                  0,
+                ),
+                child: notice,
+              ),
+            Expanded(child: _content(context, colors, textTheme)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _content(
+    BuildContext context,
+    CoFitColors colors,
+    TextTheme textTheme,
+  ) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          maxWidth: CoFitDimens.sizeAuthFormMaxWidth,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(CoFitDimens.spacing3xl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: CoFitDimens.spacingLg,
+            children: [
+              const IdleAvatarFigure(figureHeight: CoFitDimens.sizeFigureHero),
+              Column(
+                spacing: CoFitDimens.spacingXs,
                 children: [
-                  const IdleAvatarFigure(
-                    figureHeight: CoFitDimens.sizeFigureHero,
+                  Text(
+                    context.l10n.roomEmptyTitle,
+                    style: textTheme.titleMedium?.copyWith(
+                      fontWeight: CoFitFontWeights.heading,
+                    ),
                   ),
-                  Column(
-                    spacing: CoFitDimens.spacingXs,
-                    children: [
-                      Text(
-                        context.l10n.roomEmptyTitle,
-                        style: textTheme.titleMedium?.copyWith(
-                          fontWeight: CoFitFontWeights.heading,
-                        ),
-                      ),
-                      Text(
-                        context.l10n.roomEmptyBody,
-                        textAlign: TextAlign.center,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: colors.textTertiary,
-                        ),
-                      ),
-                    ],
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: CoFitDimens.spacingSm,
-                    children: [
-                      FilledButton(
-                        onPressed: onCreate,
-                        child: Text(context.l10n.roomCreateAction),
-                      ),
-                      OutlinedButton.icon(
-                        onPressed: onDiscover,
-                        icon: const Icon(Icons.explore_rounded),
-                        label: Text(context.l10n.roomDiscoverAction),
-                      ),
-                      TextButton(
-                        onPressed: onBrowse,
-                        child: Text(
-                          context.l10n.roomHaveInvite,
-                          style: TextStyle(color: colors.textSecondary),
-                        ),
-                      ),
-                    ],
+                  Text(
+                    context.l10n.roomEmptyBody,
+                    textAlign: TextAlign.center,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colors.textTertiary,
+                    ),
                   ),
                 ],
               ),
-            ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: CoFitDimens.spacingSm,
+                children: [
+                  FilledButton(
+                    onPressed: onCreate,
+                    child: Text(context.l10n.roomCreateAction),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: onDiscover,
+                    icon: const Icon(Icons.explore_rounded),
+                    label: Text(context.l10n.roomDiscoverAction),
+                  ),
+                  TextButton(
+                    onPressed: onBrowse,
+                    child: Text(
+                      context.l10n.roomHaveInvite,
+                      style: TextStyle(color: colors.textSecondary),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),

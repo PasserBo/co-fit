@@ -9,6 +9,7 @@ import '../../../core/navigation/app_shell.dart';
 import '../../../core/theme/cofit_dimens.dart';
 import '../../../core/widget/brand_splash.dart';
 import '../../action/presentation/view/card_library_page.dart';
+import '../../app_update/presentation/view/recommended_update_prompter.dart';
 import '../../invite/presentation/invite_link_gate.dart';
 import '../../invite/provider/pending_invite_provider.dart';
 import '../../notification/presentation/push_lifecycle_binder.dart';
@@ -179,15 +180,18 @@ class _AuthGatePageState extends ConsumerState<AuthGatePage> {
       userId: user.uid,
       child: PushLifecycleBinder(
         userId: user.uid,
-        child: AppShell(
-          pages: [
-            RoomMainView(userId: user.uid),
-            const CardLibraryPage(),
-            MyPageView(
-              user: user,
-              signOutUsecase: ref.watch(signOutUsecaseProvider),
-            ),
-          ],
+        // 建议更新只在登录后的房间页提示(登录前不打扰演示房间)。
+        child: RecommendedUpdatePrompter(
+          child: AppShell(
+            pages: [
+              RoomMainView(userId: user.uid),
+              const CardLibraryPage(),
+              MyPageView(
+                user: user,
+                signOutUsecase: ref.watch(signOutUsecaseProvider),
+              ),
+            ],
+          ),
         ),
       ),
     );

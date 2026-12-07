@@ -1,6 +1,6 @@
 # CoFit Privacy Policy
 
-Effective date: 2026-11-26
+Effective date: 2026-12-07
 
 > This is an English translation of the [Chinese original](privacy.md). If the two differ, the Chinese version prevails.
 
@@ -27,6 +27,7 @@ CoFit ("the app") is developed and operated by PasserBo, an individual developer
 - **Local cache**: a snapshot of a workout in progress is kept on your device so the timer can recover if the app quits unexpectedly; it is deleted when the workout finishes.
 - **Push notifications**: after you allow notifications, the app stores this device's push token, its app language (so notifications are sent in your language), and the difference between its local time and UTC (so that you are not notified during your local night) in Cloud Firestore `users/{uid}/devices`. When you start a card, the app leaves a "workout started" record (room and start time); the server uses it to notify friends in the same room and then deletes it immediately. The notification content (room name, your nickname) is delivered to their devices through Firebase Cloud Messaging and the Apple Push Notification service. You can turn this off in "Me → Notifications" or in iOS Settings; after you sign out, this device no longer receives notifications.
 - **Usage statistics**: the app uses Google Analytics for Firebase to understand how features are used (for example whether notifications were turned on, whether a push was opened, how many cards were started and finished) in order to improve the product. Statistics **do not include** your account ID, nickname, email or workout content, are not linked to your account, do not collect advertising identifiers, and are not used for advertising or cross-app tracking. Firebase generates a random app instance ID for each installation.
+- **Crash reports**: when the app crashes or hits an error, it uses Firebase Crashlytics to collect a crash report: the program stack trace and app state at the time of the error, device model, OS version, app version, and the usage-statistics events from just before the error (the same events described above). Crash reports are used only to find and fix problems. They **do not include** your account ID, nickname, email or workout content, are not linked to your account, and are not used for advertising or cross-app tracking.
 - **Technical data**: Firebase and Ably process technical information such as your device's network address while providing their services; see their privacy policies.
 
 The app **does not collect** precise location, contacts, photos, health data (HealthKit) or advertising identifiers, and does not include any advertising SDK.
@@ -55,7 +56,7 @@ We do not sell your information or use it for advertising.
 
 The app relies on the following services, each of which handles data under its own privacy policy:
 
-- Google Firebase (Authentication, Cloud Firestore, Remote Config, Cloud Functions, Cloud Messaging, Google Analytics for Firebase): https://firebase.google.com/support/privacy
+- Google Firebase (Authentication, Cloud Firestore, Remote Config, Cloud Functions, Cloud Messaging, Google Analytics for Firebase, Crashlytics): https://firebase.google.com/support/privacy
 - Apple Push Notification service (APNs): https://www.apple.com/legal/privacy/
 - Ably Realtime: https://ably.com/privacy
 - Sign in with Apple: https://www.apple.com/legal/privacy/

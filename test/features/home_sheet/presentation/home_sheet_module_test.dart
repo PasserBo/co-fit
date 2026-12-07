@@ -1,3 +1,5 @@
+import 'package:cofit/core/analytics/analytics_events.dart';
+import 'package:cofit/core/analytics/analytics_provider.dart';
 import 'package:cofit/core/theme/cofit_theme.dart';
 import 'package:cofit/features/action/domain/entity/action_source.dart';
 import 'package:cofit/features/action/domain/entity/action_template_card.dart';
@@ -11,6 +13,8 @@ import 'package:cofit/features/home_sheet/provider/home_sheet_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../core/analytics/recording_analytics_tracker.dart';
 
 const _card = ActionTemplateCard(
   id: 'squat',
@@ -93,14 +97,20 @@ void main() {
   });
 
   group('今日推荐模块', () {
+    late RecordingAnalyticsTracker tracker;
+
     Future<_FakeHost> pump(
       WidgetTester tester, {
       ActionTemplateCard? card,
     }) async {
       final host = _FakeHost();
+      tracker = RecordingAnalyticsTracker();
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [recommendedCardProvider.overrideWithValue(card)],
+          overrides: [
+            recommendedCardProvider.overrideWithValue(card),
+            analyticsTrackerProvider.overrideWithValue(tracker),
+          ],
           child: MaterialApp(
             theme: CoFitTheme.dark,
             home: Scaffold(body: RecommendationModuleView(host: host)),
@@ -121,6 +131,9 @@ void main() {
       final host = await pump(tester, card: _card);
       await tester.tap(find.byKey(const ValueKey('home_sheet_recommendation')));
       expect(host.calls, ['focus:squat', 'collapse']);
+      expect(tracker.paramsOf(AnalyticsEvents.homeModuleTapped), [
+        {AnalyticsEvents.pModule: 'recommendation'},
+      ]);
     });
 
     testWidgets('卡已不在手牌:仍然收起面板(进入普通选卡)', (tester) async {

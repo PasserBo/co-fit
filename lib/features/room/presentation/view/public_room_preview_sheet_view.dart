@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/analytics/analytics_events.dart';
+import '../../../../core/analytics/analytics_provider.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
@@ -61,6 +65,12 @@ class _PublicRoomPreviewSheetViewState
       await ref
           .read(joinRoomUsecaseProvider)
           .execute(roomId: widget.room.roomId, userId: widget.userId);
+      // 已加入的房间在「发现」里直接进房、不打开本预览,所以这里都是新加入
+      unawaited(
+        ref.read(analyticsTrackerProvider).log(AnalyticsEvents.roomJoined, {
+          AnalyticsEvents.pSource: AnalyticsEvents.sourceDiscover,
+        }),
+      );
       // 加入后询问通知(spec: 首次请求通知权限)
       ref
           .read(pushOfferRequestProvider.notifier)

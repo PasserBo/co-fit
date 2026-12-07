@@ -1,7 +1,9 @@
 // 演示房间(规格 welcome-tour):内容、打牌本地会话、缩短说明、
-// 引导步骤、收尾卡。ProviderScope 里**只**覆盖「已看过」仓库——
-// 页面若碰到任何 Firebase / Ably provider,测试环境会直接报错,
-// 这也是「演示房间可离线运行」的回归保护。
+// 引导步骤、收尾卡、使用统计。ProviderScope 里**只**覆盖「已看过」仓库
+// (统计那组另外换上记录用的 tracker)——页面若碰到任何 Firebase / Ably
+// provider,测试环境会直接报错,这也是「演示房间可离线运行」的回归保护。
+import 'package:cofit/core/analytics/analytics_events.dart';
+import 'package:cofit/core/analytics/analytics_provider.dart';
 import 'package:cofit/core/l10n/l10n.dart';
 import 'package:cofit/core/theme/cofit_colors.dart';
 import 'package:cofit/features/action/presentation/widget/card_fan.dart';
@@ -16,6 +18,8 @@ import 'package:cofit/features/welcome_tour/provider/welcome_tour_providers.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../core/analytics/recording_analytics_tracker.dart';
 
 /// 这里的树没有挂多语言代理,页面显示的是简体中文。
 final _l10n = lookupAppLocalizations(AppLocale.zhHans);
@@ -34,12 +38,19 @@ class _FakeClock {
 
 late _FakeClock _clock;
 
-Future<InMemoryWelcomeTourSeenRepository> _pump(WidgetTester tester) async {
+Future<InMemoryWelcomeTourSeenRepository> _pump(
+  WidgetTester tester, {
+  RecordingAnalyticsTracker? tracker,
+}) async {
   final repo = InMemoryWelcomeTourSeenRepository();
   _clock = _FakeClock();
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [welcomeTourSeenRepositoryProvider.overrideWithValue(repo)],
+      overrides: [
+        welcomeTourSeenRepositoryProvider.overrideWithValue(repo),
+        if (tracker != null)
+          analyticsTrackerProvider.overrideWithValue(tracker),
+      ],
       child: MaterialApp(
         theme: ThemeData(
           brightness: Brightness.dark,
@@ -224,6 +235,66 @@ void main() {
       await _advance(tester, _tick);
 
       expect(repo.seen, isTrue);
+      await _teardown(tester);
+    });
+  });
+
+  group('使用统计', () {
+    testWidgets('演示房间出现时记 tour_started(无参数),还没打牌不记 tour_card_played', (
+      tester,
+    ) async {
+      final tracker = RecordingAnalyticsTracker();
+      await _pump(tester, tracker: tracker);
+
+      expect(tracker.names, [AnalyticsEvents.tourStarted]);
+      expect(tracker.paramsOf(AnalyticsEvents.tourStarted).single, isEmpty);
+      await _teardown(tester);
+    });
+
+    testWidgets('打出第一张卡记一次 tour_card_played(无参数)', (tester) async {
+      final tracker = RecordingAnalyticsTracker();
+      await _pump(tester, tracker: tracker);
+
+      await _play(tester, firstCard);
+
+      expect(tracker.names, [
+        AnalyticsEvents.tourStarted,
+        AnalyticsEvents.tourCardPlayed,
+      ]);
+      expect(tracker.paramsOf(AnalyticsEvents.tourCardPlayed).single, isEmpty);
+      await _teardown(tester);
+    });
+
+    testWidgets('同一次演示里再打第二张卡不再记', (tester) async {
+      final tracker = RecordingAnalyticsTracker();
+      await _pump(tester, tracker: tracker);
+      await _play(tester, firstCard);
+      final firstSessionId = tester
+          .widget<ActivityHud>(find.byType(ActivityHud))
+          .status
+          .sessionId;
+      await _advance(tester, _demoLength);
+
+      await _play(tester, secondCard);
+      // 确认又开始了一次新的运动,不是被「运动中」挡掉的。
+      expect(
+        tester.widget<ActivityHud>(find.byType(ActivityHud)).status.sessionId,
+        isNot(firstSessionId),
+      );
+
+      expect(tracker.paramsOf(AnalyticsEvents.tourCardPlayed), hasLength(1));
+      expect(tracker.paramsOf(AnalyticsEvents.tourStarted), hasLength(1));
+      await _teardown(tester);
+    });
+
+    testWidgets('运动中被忽略的那一下也不记', (tester) async {
+      final tracker = RecordingAnalyticsTracker();
+      await _pump(tester, tracker: tracker);
+      await _play(tester, firstCard);
+
+      await _play(tester, secondCard);
+
+      expect(tracker.paramsOf(AnalyticsEvents.tourCardPlayed), hasLength(1));
       await _teardown(tester);
     });
   });

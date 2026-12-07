@@ -65,6 +65,8 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: any
+  package_info_plus: ^9.0.1
+  firebase_crashlytics: ^5.4.1
 
 dev_dependencies:
   flutter_test:

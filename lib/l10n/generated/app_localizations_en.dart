@@ -1816,4 +1816,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inviteNotNow => 'Not now';
+
+  @override
+  String get appUpdateRequiredTitle => 'Please update CoFit';
+
+  @override
+  String get appUpdateRequiredBody =>
+      'This version of CoFit can no longer be used. Please update to the latest version in the App Store.';
+
+  @override
+  String get appUpdateAction => 'Update';
+
+  @override
+  String get appUpdateRecommendedTitle => 'A new version is available';
+
+  @override
+  String get appUpdateRecommendedBody =>
+      'Update to the latest version of CoFit for fixes and improvements.';
+
+  @override
+  String get appUpdateLater => 'Later';
+
+  @override
+  String get appUpdateStoreOpenFailed =>
+      'Couldn\'t open the App Store. Please update CoFit from the App Store app.';
+
+  @override
+  String get appNoticeDetails => 'Details';
+
+  @override
+  String get appNoticeOpenFailed => 'Couldn\'t open the page.';
 }

@@ -7,8 +7,10 @@ import '../../../core/analytics/analytics_events.dart';
 import '../../../core/analytics/analytics_provider.dart';
 import '../../../firestore/ably_state_machine.dart';
 import '../../room/domain/entity/user_activity_status_entity.dart';
+import '../../room/domain/room_company.dart';
 import '../../notification/provider/notification_providers.dart';
 import '../../room/provider/own_activity_status_provider.dart';
+import '../../room/provider/room_company_provider.dart';
 import '../domain/entity/action_template_card.dart';
 import '../domain/entity/pending_session_snapshot.dart';
 import '../domain/entity/template_card_session.dart';
@@ -48,10 +50,12 @@ class OwnActionSessionNotifier extends Notifier<TemplateCardSession?> {
 
   DateTime _now() => ref.read(ownActionSessionClockProvider)();
 
+  /// [fromRecommendation]:这张卡是点了今日推荐之后打出的(只用于埋点)。
   Future<void> play({
     required ActionTemplateCard card,
     required String roomId,
     required String userId,
+    bool fromRecommendation = false,
   }) async {
     await ref
         .read(selectTemplateCardUsecaseProvider)
@@ -86,6 +90,9 @@ class OwnActionSessionNotifier extends Notifier<TemplateCardSession?> {
       ref.read(analyticsTrackerProvider).log(AnalyticsEvents.cardStarted, {
         AnalyticsEvents.pDurationSec: card.defaultDurationSec,
         AnalyticsEvents.pHandKind: ?_handKind(),
+        AnalyticsEvents.pFromRecommendation: AnalyticsEvents.flag(
+          fromRecommendation,
+        ),
       }),
     );
 
@@ -244,9 +251,16 @@ class OwnActionSessionNotifier extends Notifier<TemplateCardSession?> {
         debugPrint('pendingSession clear failed: $e');
       }),
     );
+    final company = _roomCompany(session.userId);
     unawaited(
       ref.read(analyticsTrackerProvider).log(AnalyticsEvents.cardCompleted, {
         AnalyticsEvents.pDurationSec: card.defaultDurationSec,
+        if (company != null) ...{
+          AnalyticsEvents.pOthersActive: company.othersActive,
+          AnalyticsEvents.pOthersExercising: AnalyticsEvents.flag(
+            company.othersExercising,
+          ),
+        },
       }),
     );
 
@@ -267,6 +281,20 @@ class OwnActionSessionNotifier extends Notifier<TemplateCardSession?> {
         updatedAtEpochMs: _now().millisecondsSinceEpoch,
       ),
     );
+  }
+
+  /// 完成这一刻房间里有没有别人(埋点 `others_active` / `others_exercising`);
+  /// 算不出来就不带这两个参数,绝不影响完成。
+  RoomCompany? _roomCompany(String userId) {
+    try {
+      return ref.read(roomCompanyReaderProvider)(
+        selfUserId: userId,
+        now: _now(),
+      );
+    } catch (error) {
+      debugPrint('room company unavailable: $error');
+      return null;
+    }
   }
 
   Future<void> _signalStart(TemplateCardSession session) async {

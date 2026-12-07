@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 
+import '../../../../core/analytics/analytics_events.dart';
+import '../../../../core/analytics/analytics_provider.dart';
 import '../../../action/provider/action_decks_provider.dart';
 import '../../../daily_goal/presentation/view/daily_progress_module_view.dart';
 import '../../../daily_goal/provider/daily_goal_providers.dart';
@@ -92,6 +96,16 @@ final Map<String, HomeSheetModuleSpec> homeSheetModuleRegistry = {
     build: (host) => RecommendationModuleView(host: host),
   ),
 };
+
+/// 点了模块本身(模块里的按钮、输入框不算):埋点 `home_module_tapped`。
+/// 各模块在传给 `HomeSheetModuleFrame` 的 `onTap` 里调用。
+void logHomeModuleTapped(WidgetRef ref, String moduleId) {
+  unawaited(
+    ref.read(analyticsTrackerProvider).log(AnalyticsEvents.homeModuleTapped, {
+      AnalyticsEvents.pModule: moduleId,
+    }),
+  );
+}
 
 /// 按布局配置取出模块:保持配置顺序,跳过这个版本不认识的 id 与重复的 id。
 List<HomeSheetModuleSpec> resolveHomeSheetModules(

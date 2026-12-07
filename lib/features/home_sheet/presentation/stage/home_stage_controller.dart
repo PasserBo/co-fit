@@ -3,6 +3,9 @@ import 'package:flutter/widgets.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../domain/stage_rules.dart';
 
+/// 用户自己展开([expanded] = true)/ 收起了面板;[dragged]:拖动松手(否则是点)。
+typedef StageUserToggle = void Function(bool expanded, {required bool dragged});
+
 /// 今日面板「台子」的状态与动画驱动(design.md §1–§6)。
 ///
 /// - [extent]:面板展开程度 0–1,唯一事实源;手指拖动直接改它,
@@ -15,6 +18,7 @@ class HomeStageController extends ChangeNotifier {
     required TickerProvider vsync,
     bool expanded = true,
     this.onLand,
+    this.onUserToggle,
   }) : _onStage = expanded,
        _extent = AnimationController(vsync: vsync, value: expanded ? 1 : 0),
        _hop = AnimationController(vsync: vsync, value: 1),
@@ -32,6 +36,10 @@ class HomeStageController extends ChangeNotifier {
 
   /// 小人落到台上的那一刻(触感反馈等)。
   final VoidCallback? onLand;
+
+  /// 用户自己把面板展开 / 收起了([toggle] 或拖动松手,状态真的变了才调)。
+  /// 自动展开 / 收起([expand] / [collapse] 直接调用)不算。埋点用。
+  final StageUserToggle? onUserToggle;
 
   final AnimationController _extent;
   final AnimationController _hop;
@@ -118,7 +126,11 @@ class HomeStageController extends ChangeNotifier {
     if (isBusy) {
       return;
     }
+    final before = _onStage;
     _onStage ? collapse() : expand();
+    if (_onStage != before) {
+      onUserToggle?.call(_onStage, dragged: false);
+    }
   }
 
   void expand({bool react = true}) {
@@ -133,10 +145,12 @@ class HomeStageController extends ChangeNotifier {
   }
 
   bool _dragging = false;
+  bool _onStageAtDragStart = false;
 
   /// 动画进行中([isBusy])不能开始拖动。
   void dragStart() {
     _dragging = !isBusy && _available;
+    _onStageAtDragStart = _onStage;
     _lowerAtTakeoff = false;
   }
 
@@ -165,6 +179,9 @@ class HomeStageController extends ChangeNotifier {
     );
     _setOnStage(expanded, react: false, moveExtent: false);
     _animateExtent(expanded ? 1 : 0);
+    if (expanded != _onStageAtDragStart) {
+      onUserToggle?.call(expanded, dragged: true);
+    }
   }
 
   /// 布局阶段调用:给出漂浮点与台上位置(小人气泡左上角),返回当前应在的位置。

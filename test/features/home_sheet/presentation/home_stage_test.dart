@@ -20,10 +20,15 @@ const _stageY = 844 - _sheetHeight - CoFitDimens.sizeStageFootInset - _feetY;
 final _floatY = 100 + 0.55 * (500 - _avatarSize.height);
 
 class _Harness extends StatefulWidget {
-  const _Harness({required this.onController, this.expanded = true});
+  const _Harness({
+    required this.onController,
+    this.expanded = true,
+    this.onUserToggle,
+  });
 
   final ValueChanged<HomeStageController> onController;
   final bool expanded;
+  final StageUserToggle? onUserToggle;
 
   @override
   State<_Harness> createState() => _HarnessState();
@@ -34,6 +39,7 @@ class _HarnessState extends State<_Harness> with TickerProviderStateMixin {
     vsync: this,
     expanded: widget.expanded,
     onLand: () => landed++,
+    onUserToggle: widget.onUserToggle,
   );
   int landed = 0;
 
@@ -98,6 +104,7 @@ Future<HomeStageController> _pump(
   WidgetTester tester, {
   bool expanded = true,
   bool reduceMotion = false,
+  StageUserToggle? onUserToggle,
 }) async {
   tester.view.physicalSize = _screen;
   tester.view.devicePixelRatio = 1;
@@ -107,7 +114,11 @@ Future<HomeStageController> _pump(
     MaterialApp(
       theme: CoFitTheme.dark,
       home: Scaffold(
-        body: _Harness(expanded: expanded, onController: (c) => controller = c),
+        body: _Harness(
+          expanded: expanded,
+          onController: (c) => controller = c,
+          onUserToggle: onUserToggle,
+        ),
       ),
     ),
   );
@@ -355,5 +366,70 @@ void main() {
     controller.collapse();
     await tester.pumpAndSettle();
     expect(opacity().opacity, 0);
+  });
+
+  group('用户自己展开 / 收起才回调(埋点 home_sheet_toggled)', () {
+    late List<({bool expanded, bool dragged})> toggles;
+
+    Future<HomeStageController> pumpRecording(
+      WidgetTester tester, {
+      bool expanded = true,
+    }) {
+      toggles = [];
+      return _pump(
+        tester,
+        expanded: expanded,
+        onUserToggle: (expanded, {required dragged}) =>
+            toggles.add((expanded: expanded, dragged: dragged)),
+      );
+    }
+
+    testWidgets('点小人收起、再点展开', (tester) async {
+      await pumpRecording(tester);
+      await _tapSelf(tester);
+      await tester.pumpAndSettle();
+      await _tapSelf(tester);
+      await tester.pumpAndSettle();
+      expect(toggles, [
+        (expanded: false, dragged: false),
+        (expanded: true, dragged: false),
+      ]);
+    });
+
+    testWidgets('拖动松手收起:记为拖动', (tester) async {
+      await pumpRecording(tester);
+      await tester.fling(
+        find.byKey(const ValueKey('home_sheet_handle')),
+        const Offset(0, 60),
+        2000,
+      );
+      await tester.pumpAndSettle();
+      expect(toggles, [(expanded: false, dragged: true)]);
+    });
+
+    testWidgets('拖一小段弹回原状:不回调', (tester) async {
+      await pumpRecording(tester);
+      final handle = find.byKey(const ValueKey('home_sheet_handle'));
+      final gesture = await tester.startGesture(tester.getCenter(handle));
+      await gesture.moveBy(const Offset(0, 30));
+      await gesture.moveBy(const Offset(0, 60));
+      await tester.pump(const Duration(milliseconds: 300));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(toggles, isEmpty);
+    });
+
+    testWidgets('自动展开 / 收起、面板不存在时点小人:不回调', (tester) async {
+      final controller = await pumpRecording(tester);
+      controller.collapse();
+      await tester.pumpAndSettle();
+      controller.expand(react: false);
+      await tester.pumpAndSettle();
+      controller.setAvailable(false);
+      await tester.pump();
+      await _tapSelf(tester);
+      await tester.pumpAndSettle();
+      expect(toggles, isEmpty);
+    });
   });
 }

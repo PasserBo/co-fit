@@ -3100,6 +3100,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not now'**
   String get inviteNotNow;
+
+  /// Title of the full-screen page shown when this app version is no longer supported.
+  ///
+  /// In en, this message translates to:
+  /// **'Please update CoFit'**
+  String get appUpdateRequiredTitle;
+
+  /// Body of the update-required page.
+  ///
+  /// In en, this message translates to:
+  /// **'This version of CoFit can no longer be used. Please update to the latest version in the App Store.'**
+  String get appUpdateRequiredBody;
+
+  /// Button that opens CoFit's App Store page (update-required page and update prompt).
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get appUpdateAction;
+
+  /// Title of the dismissible prompt shown once when a newer recommended version exists.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version is available'**
+  String get appUpdateRecommendedTitle;
+
+  /// Body of the recommended-update prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Update to the latest version of CoFit for fixes and improvements.'**
+  String get appUpdateRecommendedBody;
+
+  /// Dismiss button of the recommended-update prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get appUpdateLater;
+
+  /// Shown when tapping Update could not open the App Store.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the App Store. Please update CoFit from the App Store app.'**
+  String get appUpdateStoreOpenFailed;
+
+  /// Button on the room-page announcement bar; opens the linked web page in the browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get appNoticeDetails;
+
+  /// Shown when the announcement's Details link could not be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the page.'**
+  String get appNoticeOpenFailed;
 }
 
 class _AppLocalizationsDelegate

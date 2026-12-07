@@ -66,6 +66,32 @@ abstract final class AnalyticsEvents {
   /// 牌库卡牌段切换来源筛选。参数 [pFilter]。
   static const librarySourceFiltered = 'library_source_filtered';
 
+  // ── 上线漏斗(add-launch-analytics)──────────────────────────────
+  /// 登录前的演示房间出现。无参数。
+  static const tourStarted = 'tour_started';
+
+  /// 在演示房间里打出第一张卡(同一次演示里再打不发)。无参数。
+  static const tourCardPlayed = 'tour_card_played';
+
+  /// 新账号建好(老账号登录不发)。参数 [pMethod]。
+  static const signUpCompleted = 'sign_up_completed';
+
+  /// 新账号起好名字、进入 App。无参数。
+  static const onboardingCompleted = 'onboarding_completed';
+
+  /// 新建房间成功。参数 [pVisibility]。
+  static const roomCreated = 'room_created';
+
+  /// 加入一个原来不在的房间成功。参数 [pSource]:
+  /// [sourceInvite] / [sourceDiscover] / [sourceId]。
+  static const roomJoined = 'room_joined';
+
+  /// 用户自己展开 / 收起今日面板(自动的不发)。参数 [pExpanded]、[pGesture]。
+  static const homeSheetToggled = 'home_sheet_toggled';
+
+  /// 点今日面板里的一个模块本身。参数 [pModule]。
+  static const homeModuleTapped = 'home_module_tapped';
+
   // ── 参数 ──────────────────────────────────────────────────────
   /// 询问出现的时机:[triggerJoin] / [triggerCreate] / [triggerExisting]。
   static const pTrigger = 'trigger';
@@ -145,6 +171,39 @@ abstract final class AnalyticsEvents {
   static const sourceCardDetail = 'card_detail';
   static const sourceHand = 'hand';
   static const sourceBuilder = 'builder';
+
+  /// 注册用的登录方式([pMethod] 的取值)。
+  static const pMethod = 'method';
+  static const methodApple = 'apple';
+  static const methodEmail = 'email';
+  static const methodGoogle = 'google';
+
+  /// 新房间公开(能在「发现」里搜到)还是只能凭邀请进。
+  static const pVisibility = 'visibility';
+  static const visibilityPublic = 'public';
+  static const visibilityUnlisted = 'unlisted';
+
+  /// `room_joined` 的 [pSource] 取值:邀请预览 / 「发现」里的公开房间 / 输入房间号。
+  static const sourceInvite = 'invite';
+  static const sourceDiscover = 'discover';
+  static const sourceId = 'id';
+
+  /// `card_completed`:完成那一刻同房间里在线的其他人数(0 / 1 / 2,2 = 2 人及以上)
+  /// 与有没有其他人也在做一张卡(1 / 0)。
+  static const pOthersActive = 'others_active';
+  static const pOthersExercising = 'others_exercising';
+
+  /// `home_sheet_toggled`:这一下之后面板是展开(1)还是收起(0);点还是拖。
+  static const pExpanded = 'expanded';
+  static const pGesture = 'gesture';
+  static const gestureTap = 'tap';
+  static const gestureDrag = 'drag';
+
+  /// `home_module_tapped`:模块 id(和远程配置 `home_sheet_layout` 里的一致)。
+  static const pModule = 'module';
+
+  /// `card_started`:这张卡是点了今日推荐之后打出的(1 / 0)。
+  static const pFromRecommendation = 'from_recommendation';
 
   static int flag(bool value) => value ? 1 : 0;
 }

@@ -1,6 +1,6 @@
 # CoFit 隐私政策
 
-生效日期:2026-11-26
+生效日期:2026-12-07
 
 CoFit(以下简称「本应用」)由个人开发者 PasserBo 开发运营。本政策说明本应用收集哪些信息、如何使用,以及你如何控制这些信息。使用本应用即表示你同意本政策。
 
@@ -25,6 +25,7 @@ CoFit(以下简称「本应用」)由个人开发者 PasserBo 开发运营。本
 - **本地缓存**:进行中的运动会话快照保存在你的设备本地,用于应用意外退出后恢复计时;完成后自动删除。
 - **推送通知**:你允许通知后,本应用会保存这台设备的推送令牌、界面语言(用于用你的语言发送通知)和设备当地与标准时间的时差(用于在你当地夜间不发送通知),存于 Cloud Firestore `users/{uid}/devices`。你开始一张卡时,应用会留下一条「开始运动」记录(房间与开始时间),服务器据此通知同房间的伙伴后立即删除。通知内容(房间名、你的昵称)经 Firebase Cloud Messaging 与 Apple 推送服务送达对方设备。你可以在「我的 → 通知」或系统设置中关闭,退出登录后这台设备不再收到通知。
 - **使用数据统计**:本应用使用 Google Analytics for Firebase 统计功能的使用情况(例如是否打开了通知、推送是否被点开、开始与完成了几张卡),用来改进产品。统计**不包含**你的账号 ID、昵称、邮箱或运动内容,不与你的账号关联,不收集广告标识符,也不用于广告或跨应用追踪。Firebase 会为每次安装生成一个随机的应用实例 ID。
+- **崩溃报告**:本应用使用 Firebase Crashlytics 在应用崩溃或出错时收集崩溃报告,包括出错时的程序调用栈和应用状态、设备型号、系统版本、应用版本,以及出错前的使用统计事件(即上一条所述的事件),只用于发现和修复问题。崩溃报告**不包含**你的账号 ID、昵称、邮箱或运动内容,不与你的账号关联,也不用于广告或跨应用追踪。
 - **技术数据**:Firebase 与 Ably 服务在提供连接时会处理设备的网络地址等技术信息,详见各自的隐私政策。
 
 本应用**不收集**:精确位置、通讯录、照片、健康数据(HealthKit)、广告标识符,也不接入任何广告 SDK。
@@ -53,7 +54,7 @@ CoFit(以下简称「本应用」)由个人开发者 PasserBo 开发运营。本
 
 本应用依赖以下第三方服务,它们各自处理数据的方式受其隐私政策约束:
 
-- Google Firebase(Authentication、Cloud Firestore、Remote Config、Cloud Functions、Cloud Messaging、Google Analytics for Firebase):https://firebase.google.com/support/privacy
+- Google Firebase(Authentication、Cloud Firestore、Remote Config、Cloud Functions、Cloud Messaging、Google Analytics for Firebase、Crashlytics):https://firebase.google.com/support/privacy
 - Apple 推送通知服务(APNs):https://www.apple.com/legal/privacy/
 - Ably Realtime:https://ably.com/privacy
 - Sign in with Apple:https://www.apple.com/legal/privacy/

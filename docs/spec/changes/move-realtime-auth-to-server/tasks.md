@@ -1,14 +1,15 @@
 # Tasks: move-realtime-auth-to-server
 
 ## Now
-2026-12-05:T1 完成(清单写在 T1 下面)。**下一步是用户做 T2**:在 Ably 控制台按清单收紧现有 key 的权限,十分钟。
-M2 依赖 Functions 的 CI 部署修好(`deploy-functions.yml` 最近三次失败,见 `add-partner-start-push` T19 的 B 项)。
+2026-12-07:T2 完成——现有 key 已收紧为 `room:*` + publish / subscribe / presence,App 里实测正常(见 T2 evidence)。Functions 的 CI 部署也已修好(`add-partner-start-push` T19 B,run 47671894814 success),M2 不再被卡。**下一步 agent 写 T3 design**(签发接口契约、续期、旧凭证作废)。⚠️ T4 把 Ably 服务端 key 存成 Functions 的密钥时,CI 服务账号大概还要补 Secret Manager 的角色(权限设置会话的提醒)。
+2026-12-05:T1 完成(清单写在 T1 下面)。
 
 ## M1 · 收紧现有凭证(上线前必须)
 - [x] T1 查清 App 实际用到的频道名与能力,写成 T2 的操作清单;确认 App 没有用到被去掉的能力(如历史消息)— owner: agent · verify: 把清单写在本任务下 · done 2026-12-05
   - evidence: 只有 `lib/firestore/ably_service.dart` 调用实时服务。频道名只有一种:`room:<房间 id>:events`(第 190 行)。用到的操作:发消息(`publish`)、收消息(`subscribe`)、上下线与读在线名单(`presence.enter / update / leave / get / subscribe`)。没有用到历史消息、统计、频道元数据、推送
   - **T2 的操作清单**:资源(Resource)填 `room:*`;能力(Capabilities)只勾 **Publish、Subscribe、Presence** 三项;其余(History、Stats、Channel metadata、Push subscribe、Push admin、Privileged headers 等)全部去掉。不要勾「所有频道」
-- [ ] T2 Ably 控制台 → 本 App → API Keys → 现在 `.env` 里那把 key → 编辑权限:资源限定为房间频道的命名空间(具体填什么见 T1 的清单),能力只留 subscribe、publish、presence;去掉 history、statistics、channel-metadata、push-admin 等其余全部 — owner: me · after: T1 · verify: 改完后用现有的 TestFlight 包进房间、出一张卡、另一台能看到(功能不受影响)
+- [x] T2 Ably 控制台 → 本 App → API Keys → 现在 `.env` 里那把 key → 编辑权限:资源限定为房间频道的命名空间(具体填什么见 T1 的清单),能力只留 subscribe、publish、presence;去掉 history、statistics、channel-metadata、push-admin 等其余全部 — owner: me · after: T1 · verify: 改完后用现有的 TestFlight 包进房间、出一张卡、另一台能看到(功能不受影响) · done 2026-12-07
+  - evidence(权限设置会话): 改之前,用 `.env` 的 key 申请一个不指定权限的临时 token(会继承 key 的全部权限),读出来是 `{"[*]*": ["history","presence","publish","subscribe"]}`(所有频道含 `[meta]`;本来就没有 stats / channel-metadata / push)。用户在控制台改完后再读一次,是 `{"room:*": ["presence","publish","subscribe"]}`。本机 REST 探测:发消息到 `room:capcheck:events` → 201(说明 `room:*` 能匹配 `room:<id>:events` 这种两段冒号的频道名);发到非 `room:` 频道 → 401 / 40160;读 `room:capcheck:events` 的历史 → 401 / 40160。用户把 App 划掉重开后进有人的房间,回复「正常」(看得到别人、能出牌)。在线名单与订阅只在 App 里验证过,命令测不了
 
 ## M2 · 短期凭证
 - [ ] T3 design.md:签发接口的契约(谁能调、返回什么、有效期、绑定的身份)、续期与失败时客户端的状态、旧凭证的作废步骤 — owner: agent · verify: 用户过目

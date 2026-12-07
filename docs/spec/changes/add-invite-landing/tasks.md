@@ -1,15 +1,19 @@
 # Tasks: add-invite-landing
 
 ## Now
-2026-12-05:提案已确认,未开始。用户决定首发不买域名,用项目自带的托管地址 `cofit-lmdyd.web.app`;没有被卡住的任务,从 T3 开始。
-开始前先写 delta(`invite` 能力第一次立规格)与 design.md(链接格式、关联域名、落地页与接口的契约)。
+2026-12-07:权限 T1b(托管部署)、T2(Associated Domains)已由用户在权限设置会话里做完。
+2026-12-07:**T3 写完,用户同日按默认确认**——delta [specs/invite/spec.md](specs/invite/spec.md)(`invite` 第一次立规格,13 条要求,含现有的分享 / 预览 / 失效提示)与 [design.md](design.md)(链接格式与生成 / 识别分离、关联文件、托管与 CI、落地页、粘贴入口、不登录的房间信息接口、换域名步骤、统计接入点)。`check-delta` 只剩「房间 ID」被当成机制词的提示(界面上就叫「房间 ID」,保留)。
+要用户定的三件见 design.md §13(上架前「去 App Store」指向哪、链接预览的语言、LINE 里自动转系统浏览器)。用户确认后:T5、T7 不依赖别人可以先做;T4 等 T1b(权限在另一个会话里处理),T6 等 T2 且 T4 部署满一天。
 `lib/features/room/`、`lib/features/invite/` 的文案已由 `add-i18n` 于 2026-12-06 先抽完(用户要求本地化先做完):本 change 新增的文字直接进文案表(`@_ROOM` / `@_INVITE` 分区),不要再写中文字面量。
 
 ## M1 · 域名与托管
 - [x] ~~T1 买域名,并在 Firebase console → Hosting 里把它接到项目 `cofit-lmdyd`~~ dropped: 2026-12-05 用户决定首发不买域名,用自带托管地址;以后换域名见 M5
-- [ ] T1b 给 CI 用的服务账号加上托管的部署权限(Google Cloud console → IAM → 现在部署规则用的那个服务账号 → 加角色「Firebase Hosting Admin」);首次发布落地页前 agent 会把页面内容给你看 — owner: me · verify: T4 的工作流 success
-- [ ] T2 Apple Developer → Identifiers → `com.passerbo.cofitapp` 勾上 Associated Domains(自动签名会重新生成描述文件)— owner: me · verify: Xcode 里 Signing & Capabilities 不报错
-- [ ] T3 写 delta 与 design.md;用户确认 — owner: agent · verify: `spec_tool.py check-delta` 通过 + 用户说可以
+- [x] T1b 给 CI 用的服务账号加上托管的部署权限(Google Cloud console → IAM → 现在部署规则用的那个服务账号 → 加角色「Firebase Hosting Admin」);首次发布落地页前 agent 会把页面内容给你看 — owner: me · verify: T4 的工作流 success · done 2026-12-07
+  - evidence(权限设置会话): CI 服务账号 `firebase-adminsdk-fbsvc@cofit-lmdyd.iam.gserviceaccount.com` 已有 Firebase Hosting Admin,`gcloud projects get-iam-policy` 核对过;项目已有默认站点 `cofit-lmdyd.web.app`,T4 直接用
+- [x] T2 Apple Developer → Identifiers → `com.passerbo.cofitapp` 勾上 Associated Domains(自动签名会重新生成描述文件)— owner: me · verify: Xcode 里 Signing & Capabilities 不报错 · done 2026-12-07
+  - evidence(权限设置会话): 用 App Store Connect API 核对 App ID 能力,改前没有、改后多了 `ASSOCIATED_DOMAINS`,原有能力都在。⚠️ 下一次打包需要刷新描述文件(T6 加 entitlements 时一并确认)
+- [x] T3 写 delta 与 design.md;用户确认 — owner: agent · verify: `spec_tool.py check-delta` 通过 + 用户说可以 · done 2026-12-07(用户按默认确认)
+  - 2026-12-07: delta 与 design 已写,等用户确认。`check-delta` 通过(只有「房间 ID」的机制词提示,是界面用语)
 - [ ] T4 Hosting 配置 + 关联域名文件(`/.well-known/apple-app-site-association`,只匹配 `/r/*`)+ CI 部署工作流,发布到 `cofit-lmdyd.web.app` — owner: agent · after: T1b, T3 · verify: `curl` 该地址返回 JSON 且 `content-type` 为 `application/json`;工作流 success
 
 ## M2 · App 内的链接
@@ -20,6 +24,7 @@
 
 ## M3 · 落地页显示房间信息(取舍线上可后做)
 - [ ] T9 不登录可访问的接口:凭房间与校验串返回房间名、成员人数;校验不对与房间不存在返回同一种结果;加访问频率限制 — owner: agent · after: T8 · verify: Functions 单测 + 模拟器测试
+  - 2026-12-07 design §7:新集合 `invite_info_limits` 要改 `firestore.rules`(只服务端写,部署前贴 diff 给用户);它的 TTL 策略要用户在 Firebase console → Firestore → TTL 建一次(字段 `expiresAt`)
 - [ ] T10 落地页接上 T9;取不到时退回通用文案 — owner: agent · after: T9 · verify: 截图(有信息 / 取不到两种)
 
 ## M4 · 验收

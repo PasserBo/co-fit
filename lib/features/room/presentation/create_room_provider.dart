@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/analytics/analytics_events.dart';
+import '../../../core/analytics/analytics_provider.dart';
 import '../domain/entity/room_info_entity.dart';
 import '../data/room_repository_provider.dart';
 import '../usecase/create_room_usecase.dart';
@@ -116,6 +120,14 @@ class CreateRoomNotifier extends Notifier<CreateRoomState> {
         isSubmitting: false,
         createdRoomId: room.roomId,
         createdShareLinkHash: room.shareLinkHash,
+      );
+      unawaited(
+        ref.read(analyticsTrackerProvider).log(AnalyticsEvents.roomCreated, {
+          AnalyticsEvents.pVisibility:
+              room.visibility == RoomVisibility.unlisted
+              ? AnalyticsEvents.visibilityUnlisted
+              : AnalyticsEvents.visibilityPublic,
+        }),
       );
     } catch (error) {
       state = state.copyWith(

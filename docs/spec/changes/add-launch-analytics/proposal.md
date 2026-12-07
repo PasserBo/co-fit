@@ -1,6 +1,6 @@
 # Proposal: 上线漏斗的使用数据——人从哪来、卡在哪、有没有一起练
 
-> State: accepted · Updated: 2026-12-05
+> State: in-progress · Updated: 2026-12-07
 
 ## Intent
 
@@ -36,9 +36,10 @@ Out of scope:
 - 2026-12-05: 由市场定位与 Launch 计划(§3.4 G3、§5.1 P0-4、§6.6)立为提案 — 上线后第一周就要能看漏斗。
 - 2026-12-05: 确认要做 — 用户对上线计划的回复里没有调整这一项。
 - 2026-12-05: `add-usage-analytics` 的 M2(今日面板事件)并入本 change,原 change 在 M1 的用户任务完成后归档 — 一个 change 一个意图,M1 已随 1.0.0 (7) 上线。
+- 2026-12-07: 事件表草案(T1)用户按默认确认 — 北极星先按「完成时有别人在线」算、`others_exercising` 作更严格的口径;分享面板关上就记、`completed` 区分;今日面板只记用户自己的展开 / 收起;被自己屏蔽的人不算「别人」;演示房间不另记跳过 / 看完。
 
 ## Open questions
-- 北极星指标的口径:完成时「有别人在线」就算 / 必须「有别人也在运动」才算?(默认:两种都能从分档里看,先按「在线」算,另加一个参数区分当时是否有人在运动)
+- (无;2026-12-07 已确认,见 Decisions)
 
 ## Links
 - 调研: [docs/research/market_positioning_and_launch_plan.md](../../../research/market_positioning_and_launch_plan.md)(§5.1 P0-4、§6.4、§6.6)

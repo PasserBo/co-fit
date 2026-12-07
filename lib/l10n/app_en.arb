@@ -1034,5 +1034,25 @@
   "inviteNotNow": "Not now",
   "@inviteNotNow": {"description": "Secondary button of the invite sheet; closes it."},
 
+  "@_APP_UPDATE": {},
+  "appUpdateRequiredTitle": "Please update CoFit",
+  "@appUpdateRequiredTitle": {"description": "Title of the full-screen page shown when this app version is no longer supported."},
+  "appUpdateRequiredBody": "This version of CoFit can no longer be used. Please update to the latest version in the App Store.",
+  "@appUpdateRequiredBody": {"description": "Body of the update-required page."},
+  "appUpdateAction": "Update",
+  "@appUpdateAction": {"description": "Button that opens CoFit's App Store page (update-required page and update prompt)."},
+  "appUpdateRecommendedTitle": "A new version is available",
+  "@appUpdateRecommendedTitle": {"description": "Title of the dismissible prompt shown once when a newer recommended version exists."},
+  "appUpdateRecommendedBody": "Update to the latest version of CoFit for fixes and improvements.",
+  "@appUpdateRecommendedBody": {"description": "Body of the recommended-update prompt."},
+  "appUpdateLater": "Later",
+  "@appUpdateLater": {"description": "Dismiss button of the recommended-update prompt."},
+  "appUpdateStoreOpenFailed": "Couldn't open the App Store. Please update CoFit from the App Store app.",
+  "@appUpdateStoreOpenFailed": {"description": "Shown when tapping Update could not open the App Store."},
+  "appNoticeDetails": "Details",
+  "@appNoticeDetails": {"description": "Button on the room-page announcement bar; opens the linked web page in the browser."},
+  "appNoticeOpenFailed": "Couldn't open the page.",
+  "@appNoticeOpenFailed": {"description": "Shown when the announcement's Details link could not be opened."},
+
   "@_END": {}
 }

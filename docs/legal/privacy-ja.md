@@ -1,6 +1,6 @@
 # CoFit プライバシーポリシー
 
-施行日:2026-11-26
+施行日:2026-12-07
 
 > 本書は[中国語の原文](privacy.md)の日本語訳です。内容に相違がある場合は中国語版が優先します。
 
@@ -27,6 +27,7 @@ CoFit(以下「本アプリ」)は、個人開発者 PasserBo が開発・運営
 - **端末内のキャッシュ**:進行中の運動のスナップショットを端末内に保存し、アプリが予期せず終了した場合にタイマーを復元します。運動が終わると自動的に削除されます。
 - **プッシュ通知**:通知を許可すると、本アプリはこの端末のプッシュトークン、アプリの表示言語(お客様の言語で通知を送るため)、および端末の現地時刻と協定世界時との時差(現地の夜間に通知を送らないため)を Cloud Firestore `users/{uid}/devices` に保存します。カードを出すと「運動開始」の記録(ルームと開始時刻)が作成され、サーバーはこれをもとに同じルームの仲間に通知した後、直ちに削除します。通知の内容(ルーム名、お客様のニックネーム)は Firebase Cloud Messaging と Apple プッシュ通知サービスを通じて相手の端末に届けられます。「マイページ → 通知」または iOS の設定でオフにでき、ログアウト後はこの端末に通知は届きません。
 - **利用状況の統計**:本アプリは製品改善のため、Google Analytics for Firebase で機能の利用状況(通知をオンにしたか、プッシュ通知が開かれたか、何枚のカードを開始・完了したか など)を集計します。統計にはお客様のアカウント ID、ニックネーム、メールアドレス、運動内容は**含まれず**、アカウントとは関連付けられません。広告識別子は収集せず、広告やアプリをまたいだトラッキングにも使用しません。Firebase はインストールごとにランダムなアプリインスタンス ID を生成します。
+- **クラッシュレポート**:アプリがクラッシュしたりエラーが発生したりしたとき、本アプリは Firebase Crashlytics でクラッシュレポートを収集します。内容は、エラー発生時のプログラムのスタックトレースとアプリの状態、端末の機種、OS のバージョン、アプリのバージョン、およびエラー直前の利用状況の統計イベント(上記と同じイベント)です。クラッシュレポートは問題の発見と修正にのみ使用します。お客様のアカウント ID、ニックネーム、メールアドレス、運動内容は**含まれず**、アカウントとは関連付けられません。広告やアプリをまたいだトラッキングにも使用しません。
 - **技術的なデータ**:Firebase と Ably は、サービス提供にあたり端末のネットワークアドレスなどの技術情報を処理します。詳しくは各社のプライバシーポリシーをご覧ください。
 
 本アプリは、正確な位置情報、連絡先、写真、ヘルスケアデータ(HealthKit)、広告識別子を**収集せず**、広告 SDK も組み込んでいません。
@@ -55,7 +56,7 @@ CoFit(以下「本アプリ」)は、個人開発者 PasserBo が開発・運営
 
 本アプリは以下のサービスを利用しており、各サービスによるデータの取り扱いはそれぞれのプライバシーポリシーに従います。
 
-- Google Firebase(Authentication、Cloud Firestore、Remote Config、Cloud Functions、Cloud Messaging、Google Analytics for Firebase):https://firebase.google.com/support/privacy
+- Google Firebase(Authentication、Cloud Firestore、Remote Config、Cloud Functions、Cloud Messaging、Google Analytics for Firebase、Crashlytics):https://firebase.google.com/support/privacy
 - Apple プッシュ通知サービス(APNs):https://www.apple.com/legal/privacy/
 - Ably Realtime:https://ably.com/privacy
 - Sign in with Apple:https://www.apple.com/legal/privacy/

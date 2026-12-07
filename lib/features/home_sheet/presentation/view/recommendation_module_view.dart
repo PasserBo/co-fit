@@ -5,6 +5,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../../action/presentation/widget/action_type_style.dart';
+import '../../domain/entity/home_sheet_layout.dart';
 import '../../provider/home_sheet_providers.dart';
 import '../module/home_sheet_module.dart';
 import '../widget/home_sheet_panel.dart';
@@ -30,6 +31,7 @@ class RecommendationModuleView extends ConsumerWidget {
     return HomeSheetModuleFrame(
       key: const ValueKey('home_sheet_recommendation'),
       onTap: () {
+        logHomeModuleTapped(ref, HomeSheetModuleIds.recommendation);
         host
           ..focusFanOnCard(card.id)
           ..collapseSheet();

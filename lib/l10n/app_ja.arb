@@ -534,5 +534,16 @@
   "inviteJoinRoom": "ルームに参加",
   "inviteNotNow": "今はしない",
 
+  "@_APP_UPDATE": {},
+  "appUpdateRequiredTitle": "CoFit をアップデートしてください",
+  "appUpdateRequiredBody": "このバージョンの CoFit はご利用いただけなくなりました。App Store で最新バージョンにアップデートしてください。",
+  "appUpdateAction": "アップデート",
+  "appUpdateRecommendedTitle": "新しいバージョンがあります",
+  "appUpdateRecommendedBody": "最新バージョンの CoFit には修正と改善が含まれています。アップデートをおすすめします。",
+  "appUpdateLater": "あとで",
+  "appUpdateStoreOpenFailed": "App Store を開けませんでした。App Store アプリから CoFit をアップデートしてください。",
+  "appNoticeDetails": "詳細",
+  "appNoticeOpenFailed": "ページを開けませんでした。",
+
   "@_END": {}
 }

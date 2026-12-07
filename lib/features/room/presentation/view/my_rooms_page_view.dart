@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/analytics/analytics_events.dart';
+import '../../../../core/analytics/analytics_provider.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
@@ -516,10 +520,22 @@ class _ManualJoinSheetState extends ConsumerState<_ManualJoinSheet> {
       _isJoining = true;
       _errorMessage = null;
     });
+    // 输入的是自己已在的房间:照常走加入,但不算一次新加入
+    final wasMember = ref
+        .read(roomBrowserProvider)
+        .joinedRoomIds
+        .contains(roomId);
     try {
       await ref
           .read(joinRoomUsecaseProvider)
           .execute(roomId: roomId, userId: widget.userId);
+      if (!wasMember) {
+        unawaited(
+          ref.read(analyticsTrackerProvider).log(AnalyticsEvents.roomJoined, {
+            AnalyticsEvents.pSource: AnalyticsEvents.sourceId,
+          }),
+        );
+      }
       await ref.read(userBootstrapProvider.notifier).refreshJoinedRooms();
       // 加入后询问通知(spec: 首次请求通知权限);手输 ID 时不一定知道房间名
       ref

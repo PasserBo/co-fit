@@ -1,8 +1,13 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../auth_error_text.dart';
+import '../../../../core/analytics/analytics_events.dart';
+import '../../../../core/analytics/analytics_provider.dart';
+import '../../../../core/analytics/analytics_tracker.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/flags/feature_flags_provider.dart';
@@ -48,15 +53,44 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
     super.dispose();
   }
 
+  /// 统计「新账号建好」(`sign_up_completed`)。tracker 要在 await 之前取:
+  /// 登录成功后 AuthGate 可能已经把本页换掉,之后不能再用 ref。
+  static void _logSignUp(AnalyticsTracker analytics, String method) {
+    unawaited(
+      analytics.log(AnalyticsEvents.signUpCompleted, {
+        AnalyticsEvents.pMethod: method,
+      }),
+    );
+  }
+
+  /// Apple / Google 登录:只有这次建了新账号才算注册,老账号登录不记。
+  static void _logSignUpIfNewAccount(
+    AnalyticsTracker analytics,
+    UserCredential credential,
+    String method,
+  ) {
+    if (credential.additionalUserInfo?.isNewUser ?? false) {
+      _logSignUp(analytics, method);
+    }
+  }
+
   Future<void> _signInWithApple() async {
     final l10n = context.l10n;
+    final analytics = ref.read(analyticsTrackerProvider);
     setState(() {
       _isSubmittingApple = true;
       _errorMessage = null;
       _infoMessage = null;
     });
     try {
-      await ref.read(signInWithAppleUsecaseProvider).execute();
+      final credential = await ref
+          .read(signInWithAppleUsecaseProvider)
+          .execute();
+      _logSignUpIfNewAccount(
+        analytics,
+        credential,
+        AnalyticsEvents.methodApple,
+      );
     } on AuthCancelledException {
       // 用户主动取消,静默返回。
     } on FirebaseAuthException catch (error) {
@@ -74,13 +108,21 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
 
   Future<void> _signInWithGoogle() async {
     final l10n = context.l10n;
+    final analytics = ref.read(analyticsTrackerProvider);
     setState(() {
       _isSubmittingGoogle = true;
       _errorMessage = null;
       _infoMessage = null;
     });
     try {
-      await ref.read(signInWithGoogleUsecaseProvider).execute();
+      final credential = await ref
+          .read(signInWithGoogleUsecaseProvider)
+          .execute();
+      _logSignUpIfNewAccount(
+        analytics,
+        credential,
+        AnalyticsEvents.methodGoogle,
+      );
     } on AuthCancelledException {
       // 用户主动取消,静默返回。
     } on FirebaseAuthException catch (error) {
@@ -101,6 +143,7 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
       return;
     }
     final l10n = context.l10n;
+    final analytics = ref.read(analyticsTrackerProvider);
     setState(() {
       _isSubmittingEmail = true;
       _errorMessage = null;
@@ -113,6 +156,8 @@ class _LoginPageViewState extends ConsumerState<LoginPageView> {
         await ref
             .read(registerUsecaseProvider)
             .execute(email: email, password: password);
+        // 邮箱注册成功一定是新账号;邮箱登录不记。
+        _logSignUp(analytics, AnalyticsEvents.methodEmail);
       } else {
         await ref
             .read(signInUsecaseProvider)

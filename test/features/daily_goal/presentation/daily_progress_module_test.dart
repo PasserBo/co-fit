@@ -1,3 +1,5 @@
+import 'package:cofit/core/analytics/analytics_events.dart';
+import 'package:cofit/core/analytics/analytics_provider.dart';
 import 'package:cofit/core/flags/feature_flags.dart';
 import 'package:cofit/core/flags/feature_flags_provider.dart';
 import 'package:cofit/core/theme/cofit_dimens.dart';
@@ -21,6 +23,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../core/analytics/recording_analytics_tracker.dart';
 import '../support.dart';
 
 const _card = ActionTemplateCard(
@@ -79,6 +82,8 @@ Future<void> _settle(WidgetTester tester) async {
   }
 }
 
+var _tracker = RecordingAnalyticsTracker();
+
 Future<(ProviderContainer, _FakeHost)> _pump(
   WidgetTester tester, {
   List<ActionSessionRecord> records = const [],
@@ -90,9 +95,11 @@ Future<(ProviderContainer, _FakeHost)> _pump(
   _now = _day.add(const Duration(hours: 12));
   _records = NotifierProvider(() => _Records(records));
   final host = _FakeHost();
+  _tracker = RecordingAnalyticsTracker();
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        analyticsTrackerProvider.overrideWithValue(_tracker),
         featureFlagsProvider.overrideWith((ref) async => FeatureFlags.defaults),
         dailyGoalUserIdProvider.overrideWithValue('me'),
         dailyGoalRepositoryProvider.overrideWithValue(
@@ -163,6 +170,9 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('daily_progress_value')));
     expect(host.calls, ['focus:squat', 'collapse']);
+    expect(_tracker.paramsOf(AnalyticsEvents.homeModuleTapped), [
+      {AnalyticsEvents.pModule: 'daily_progress'},
+    ]);
   });
 
   testWidgets('今天还没开始且没有可推荐的卡:只显示 0 / 目标,点了没反应', (tester) async {
@@ -172,6 +182,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('daily_progress_value')));
     expect(host.calls, isEmpty);
+    expect(_tracker.names, isNot(contains(AnalyticsEvents.homeModuleTapped)));
   });
 
   testWidgets('完成一次:等庆祝节拍到了才从旧值变到新值', (tester) async {

@@ -1,7 +1,7 @@
 import 'dart:async';
 
+import 'package:cofit/core/analytics/analytics_events.dart';
 import 'package:cofit/core/analytics/analytics_provider.dart';
-import 'package:cofit/core/analytics/analytics_tracker.dart';
 import 'package:cofit/features/action/data/action_template_event_repository.dart';
 import 'package:cofit/features/action/data/in_memory_pending_session_repository.dart';
 import 'package:cofit/features/action/domain/action_session_history_repository.dart';
@@ -11,16 +11,25 @@ import 'package:cofit/features/action/domain/entity/action_template_card.dart';
 import 'package:cofit/features/action/domain/entity/action_type.dart';
 import 'package:cofit/features/action/domain/entity/card_amount.dart';
 import 'package:cofit/features/action/domain/entity/pending_session_snapshot.dart';
+import 'package:cofit/features/action/domain/entity/template_card_session.dart';
+import 'package:cofit/features/action/domain/select_template_card_usecase.dart';
+import 'package:cofit/features/action/domain/start_template_card_action_usecase.dart';
 import 'package:cofit/features/action/presentation/action_template_usecase_provider.dart';
 import 'package:cofit/features/action/provider/action_session_history_providers.dart';
 import 'package:cofit/features/action/provider/own_action_session_notifier.dart';
 import 'package:cofit/features/action/provider/pending_session_providers.dart';
 import 'package:cofit/features/action/usecase/record_completed_session_usecase.dart';
 import 'package:cofit/features/action/usecase/recover_pending_session_usecase.dart';
+import 'package:cofit/features/notification/provider/notification_providers.dart';
+import 'package:cofit/features/notification/usecase/signal_workout_start_usecase.dart';
 import 'package:cofit/features/room/domain/entity/room_event.dart';
+import 'package:cofit/features/room/domain/room_company.dart';
 import 'package:cofit/features/room/provider/own_activity_status_provider.dart';
+import 'package:cofit/features/room/provider/room_company_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../core/analytics/recording_analytics_tracker.dart';
 
 /// 像 Firestore:写入立即进本地(读得到),[ack] 决定服务端何时确认。
 class _History implements ActionSessionHistoryRepository {
@@ -51,6 +60,45 @@ class _Events implements ActionTemplateEventRepository {
     }
     published.add(event);
   }
+}
+
+class _Select implements SelectTemplateCardUsecase {
+  _Select(this.card);
+
+  final ActionTemplateCard card;
+
+  @override
+  Future<ActionTemplateCard> execute({required String templateId}) async =>
+      card;
+}
+
+class _Start implements StartTemplateCardActionUsecase {
+  _Start(this.now);
+
+  final DateTime Function() now;
+
+  @override
+  Future<TemplateCardSession> execute({
+    required String roomId,
+    required String userId,
+  }) async => TemplateCardSession(
+    templateId: 'squat',
+    sessionId: 'played',
+    roomId: roomId,
+    userId: userId,
+    status: TemplateCardSessionStatus.started,
+    startedAt: now(),
+  );
+}
+
+class _NoSignal implements SignalWorkoutStartUsecase {
+  @override
+  Future<void> execute({
+    required String userId,
+    required String roomId,
+    required String sessionId,
+    required DateTime startedAt,
+  }) async {}
 }
 
 void main() {
@@ -84,8 +132,17 @@ void main() {
   late _History history;
   late _Events events;
   late ProviderContainer container;
+  late RecordingAnalyticsTracker tracker;
+  // 完成那一刻房间里有没有别人;null = 算不出来。
+  RoomCompany? company;
+  String? companySelf;
+  DateTime? companyAt;
 
   setUp(() {
+    tracker = RecordingAnalyticsTracker();
+    company = RoomCompany.none;
+    companySelf = null;
+    companyAt = null;
     now = startedAt.add(const Duration(minutes: 1));
     pending = InMemoryPendingSessionRepository();
     history = _History();
@@ -96,9 +153,15 @@ void main() {
         pendingSessionRepositoryProvider.overrideWithValue(pending),
         actionSessionHistoryRepositoryProvider.overrideWithValue(history),
         actionTemplateEventRepositoryProvider.overrideWithValue(events),
-        analyticsTrackerProvider.overrideWithValue(
-          const NoopAnalyticsTracker(),
-        ),
+        analyticsTrackerProvider.overrideWithValue(tracker),
+        roomCompanyReaderProvider.overrideWithValue(({
+          required selfUserId,
+          required now,
+        }) {
+          companySelf = selfUserId;
+          companyAt = now;
+          return company ?? (throw StateError('presence unavailable'));
+        }),
         recordCompletedSessionUsecaseProvider.overrideWith(
           (ref) => RecordCompletedSessionUsecase(history, now: () => now),
         ),
@@ -109,6 +172,11 @@ void main() {
         recentSessionsProvider.overrideWith(
           (ref) => history.fetchRecentSessions(userId: 'me'),
         ),
+        selectTemplateCardUsecaseProvider.overrideWithValue(_Select(card)),
+        startTemplateCardActionUsecaseProvider.overrideWithValue(
+          _Start(() => now),
+        ),
+        signalWorkoutStartUsecaseProvider.overrideWithValue(_NoSignal()),
       ],
     );
     addTearDown(container.dispose);
@@ -153,6 +221,80 @@ void main() {
       expect(recent.single.sessionId, 's1');
       expect(await pending.load(), isNull);
       expect(events.published.single.type, RoomEventType.actionCompleted);
+    });
+  });
+
+  group('card_completed 带上房间里有没有别人(add-launch-analytics T6)', () {
+    test('房间里 1 人在线、有人在运动:others_active=1、others_exercising=1', () async {
+      company = const RoomCompany(othersActive: 1, othersExercising: true);
+      await resume();
+      now = startedAt.add(const Duration(minutes: 5));
+
+      await notifier().complete();
+      await pumpEventQueue();
+
+      expect(tracker.paramsOf(AnalyticsEvents.cardCompleted).single, {
+        AnalyticsEvents.pDurationSec: 300,
+        AnalyticsEvents.pOthersActive: 1,
+        AnalyticsEvents.pOthersExercising: 1,
+      });
+      // 按自己的 uid、完成那一刻算
+      expect(companySelf, 'me');
+      expect(companyAt, startedAt.add(const Duration(minutes: 5)));
+    });
+
+    test('只有自己:两个参数都是 0', () async {
+      await resume();
+      now = startedAt.add(const Duration(minutes: 5));
+
+      await notifier().complete();
+      await pumpEventQueue();
+
+      final params = tracker.paramsOf(AnalyticsEvents.cardCompleted).single;
+      expect(params[AnalyticsEvents.pOthersActive], 0);
+      expect(params[AnalyticsEvents.pOthersExercising], 0);
+    });
+
+    test('算不出来:不带这两个参数,完成照常记下', () async {
+      company = null;
+      await resume();
+      now = startedAt.add(const Duration(minutes: 5));
+
+      await notifier().complete();
+      await pumpEventQueue();
+
+      expect(tracker.paramsOf(AnalyticsEvents.cardCompleted).single, {
+        AnalyticsEvents.pDurationSec: 300,
+      });
+      expect(history.recorded.single.sessionId, 's1');
+    });
+  });
+
+  group('card_started 带上是不是从今日推荐打出的(add-launch-analytics T7)', () {
+    test('从今日推荐打出:from_recommendation=1', () async {
+      await notifier().play(
+        card: card,
+        roomId: 'room',
+        userId: 'me',
+        fromRecommendation: true,
+      );
+      await pumpEventQueue();
+
+      final params = tracker.paramsOf(AnalyticsEvents.cardStarted).single;
+      expect(params[AnalyticsEvents.pDurationSec], 300);
+      expect(params[AnalyticsEvents.pFromRecommendation], 1);
+    });
+
+    test('普通出牌:from_recommendation=0', () async {
+      await notifier().play(card: card, roomId: 'room', userId: 'me');
+      await pumpEventQueue();
+
+      expect(
+        tracker
+            .paramsOf(AnalyticsEvents.cardStarted)
+            .single[AnalyticsEvents.pFromRecommendation],
+        0,
+      );
     });
   });
 

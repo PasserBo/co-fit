@@ -534,5 +534,16 @@
   "inviteJoinRoom": "加入房间",
   "inviteNotNow": "暂不",
 
+  "@_APP_UPDATE": {},
+  "appUpdateRequiredTitle": "请更新 CoFit",
+  "appUpdateRequiredBody": "这个版本的 CoFit 已经不能继续使用了。请到 App Store 更新到最新版本。",
+  "appUpdateAction": "去更新",
+  "appUpdateRecommendedTitle": "有新版本了",
+  "appUpdateRecommendedBody": "最新版本的 CoFit 修复了一些问题,也有改进,建议更新。",
+  "appUpdateLater": "以后再说",
+  "appUpdateStoreOpenFailed": "打不开 App Store,请在 App Store 里手动更新 CoFit。",
+  "appNoticeDetails": "查看详情",
+  "appNoticeOpenFailed": "打不开这个网页。",
+
   "@_END": {}
 }

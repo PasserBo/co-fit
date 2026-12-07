@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>You're invited to CoFit</title>
+<meta name="description" content="You're invited to a CoFit room: a virtual gym where friends work out together as little buddies.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#181B22" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F4F3EF" media="(prefers-color-scheme: light)">
+<meta name="apple-itunes-app" content="app-id=6830678977">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CoFit">
+<meta property="og:title" content="CoFit">
+<meta property="og:description" content="You're invited to a CoFit room: a virtual gym where friends work out together as little buddies.">
+<meta property="og:image" content="https://cofit-lmdyd.web.app/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The CoFit buddy holding two exercise cards">
+<meta name="twitter:card" content="summary">
+<link rel="apple-touch-icon" href="/assets/icon.png">
+<link rel="icon" type="image/png" href="/assets/icon.png">
+<style>
+  /* CoFit colours, from lib/core/theme/tokens/cofit.tokens.json. */
+  :root {
+    --primary: #C8F24B;          /* primary.main    = color.lime.400 */
+    --primary-pressed: #A9D32F;  /* primary.pressed = color.lime.500 */
+    --on-primary: #171A21;       /* primary.on      = color.gray.950 */
+    --bg: #181B22;               /* bg.app          = color.gray.900 */
+    --surface: #22252E;          /* bg.surface      = color.gray.850 */
+    --text: #F4F3EF;             /* text.primary    = color.gray.50 */
+    --text-2: rgba(244, 243, 239, 0.7); /* text.secondary #F4F3EFB3 */
+    --border: rgba(255, 255, 255, 0.09); /* border.strong #FFFFFF17 */
+    --accent: #C8F24B;           /* outline button / check mark: primary.main */
+    --notice: #F2C14B;           /* status.paused   = color.amber.400 */
+    --radius-md: 12px;           /* radius.md */
+    --radius-lg: 16px;           /* radius.lg */
+  }
+  /* The app itself is dark-only; the light scheme reuses the same palette. */
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #F4F3EF;             /* color.gray.50 */
+      --surface: #FFFFFF;        /* color.white */
+      --text: #181B22;           /* color.gray.900 */
+      --text-2: rgba(24, 27, 34, 0.7);
+      --border: rgba(24, 27, 34, 0.12);
+      --accent: #5A8A1E;         /* color.lime.900, readable on a light background */
+    }
+  }
+
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  main {
+    max-width: 440px;
+    margin: 0 auto;
+    padding:
+      max(32px, env(safe-area-inset-top))
+      max(20px, env(safe-area-inset-right))
+      max(32px, env(safe-area-inset-bottom))
+      max(20px, env(safe-area-inset-left));
+  }
+  .hero { text-align: center; }
+  .app-icon {
+    display: block;
+    width: 88px;
+    height: 88px;
+    margin: 0 auto 8px;
+    border-radius: 20px;
+  }
+  .brand { margin: 0; font-size: 15px; font-weight: 600; color: var(--text-2); letter-spacing: 0.02em; }
+  h1 { margin: 20px 0 0; font-size: 26px; line-height: 1.3; font-weight: 700; text-wrap: balance; }
+  .room {
+    margin: 16px 0 0;
+    padding: 14px 16px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .room-name { margin: 0; font-size: 20px; font-weight: 700; overflow-wrap: anywhere; }
+  .room-meta { margin: 2px 0 0; color: var(--text-2); }
+  .lead { margin: 12px 0 0; color: var(--text-2); text-wrap: pretty; }
+  .notice {
+    margin: 24px 0 0;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    border-left: 4px solid var(--notice);
+    font-size: 15px;
+  }
+  .actions { margin-top: 28px; }
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 52px;
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    font: inherit;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn-primary { background: var(--primary); color: var(--on-primary); border: 0; }
+  .btn-primary:active { background: var(--primary-pressed); }
+  .btn-secondary { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+  .btn-tertiary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:active, .btn-tertiary:active { opacity: 0.7; }
+  .note { margin: 8px 4px 0; font-size: 14px; color: var(--text-2); text-align: center; }
+  .group + .group { margin-top: 16px; }
+  .panel {
+    margin: 16px 0 0;
+    padding: 16px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .panel-title { margin: 0; font-weight: 700; }
+  .panel-title.ok::before { content: "\2713\00a0"; color: var(--accent); }
+  .link-box {
+    display: block;
+    width: 100%;
+    margin: 10px 0 0;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.4 ui-monospace, Menlo, monospace;
+    word-break: break-all;
+    resize: none;
+    -webkit-user-select: all;
+    user-select: all;
+  }
+  .link-box:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+  .panel-sub { margin: 14px 0 0; font-size: 15px; color: var(--text-2); }
+  .steps { margin: 6px 0 0; padding-left: 1.4em; }
+  .steps li { margin: 4px 0 0; }
+  .panel .note { text-align: left; margin: 12px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <img class="app-icon" src="/assets/icon.png" alt="" width="88" height="88">
+    <p class="brand">CoFit</p>
+    <h1 data-t="heading">You're invited to a CoFit room</h1>
+    <!-- Room info (T10). Filled only by showRoom(); stays hidden until then. -->
+    <div id="room" class="room" hidden>
+      <p id="room-name" class="room-name"></p>
+      <p id="room-meta" class="room-meta"></p>
+    </div>
+    <p class="lead" data-t="lead">A friend wants to work out with you. In CoFit, friends show up as buddies in the same room. Play an exercise card to start a short workout, and everyone can see who's moving.</p>
+  </header>
+
+  <p id="notice" class="notice" role="note" hidden></p>
+
+  <div class="actions">
+    <div class="group">
+      <!-- href is set from GET_APP_URL in the script; this one is only the no-JS fallback. -->
+      <a id="get-app" class="btn btn-primary" href="https://testflight.apple.com/join/6mVMKkQz" data-t="getApp">Get the app</a>
+      <p id="beta-note" class="note" data-t="betaNote">CoFit is in beta. It installs through TestFlight, Apple's app for beta testing.</p>
+    </div>
+    <div id="open-group" class="group" hidden>
+      <a id="open-app" class="btn btn-secondary" href="#" data-t="openApp">Open in the app</a>
+    </div>
+    <div id="copy-group" class="group" hidden>
+      <button id="copy" class="btn btn-tertiary" type="button" data-t="copy">Copy invite</button>
+      <p class="note" data-t="copyHint">New to CoFit? Copy the invite first. You'll paste it into the app after you sign in.</p>
+    </div>
+  </div>
+
+  <section id="after-copy" class="panel" aria-live="polite" hidden>
+    <p id="copy-status" class="panel-title"></p>
+    <textarea id="link-box" class="link-box" rows="4" readonly hidden></textarea>
+    <p class="panel-sub" data-t="stepsTitle">Next:</p>
+    <ol class="steps">
+      <li data-t="step1">Install CoFit.</li>
+      <li data-t="step2">Sign in and pick a nickname.</li>
+      <li data-t="step3">When the app asks “Got an invite link?”, paste it to join the room.</li>
+    </ol>
+    <p class="note" data-t="stepsLater">Skipped that step? You can also paste it in My rooms when you join a room.</p>
+  </section>
+</main>
+<script>
+'use strict';
+
+// ---- Settings ---------------------------------------------------------------
+// Until CoFit is on the App Store it installs through TestFlight. After release:
+//   GET_APP_URL = 'https://apps.apple.com/app/id6830678977'; IS_BETA = false;
+// and update the no-JS fallback href on #get-app.
+var GET_APP_URL = 'https://testflight.apple.com/join/6mVMKkQz';
+var IS_BETA = true;
+
+// Legacy app link; the app parses it forever (lib/features/invite/domain/invite_link_format.dart).
+var APP_ROOM_LINK = 'cofit://room/';
+// LINE opens a URL carrying this parameter in the system browser.
+var LINE_PARAM = 'openExternalBrowser';
+var LINE_REDIRECT_KEY = 'cofit.lineRedirected';
+
+// ---- Copy -------------------------------------------------------------------
+// One block per language; keys match data-t attributes. "{n}" = member count.
+// Wording follows the app (lib/l10n/app_*.arb). Everything is written with textContent.
+var COPY = {
+  en: {
+    title: "You're invited to CoFit",
+    heading: "You're invited to a CoFit room",
+    lead: "A friend wants to work out with you. In CoFit, friends show up as buddies in the same room. Play an exercise card to start a short workout, and everyone can see who's moving.",
+    membersOne: '1 member invites you to work out together',
+    members: '{n} members invite you to work out together',
+    getApp: 'Get the app',
+    betaNote: "CoFit is in beta. It installs through TestFlight, Apple's app for beta testing.",
+    openApp: 'Open in the app',
+    copy: 'Copy invite',
+    copyHint: "New to CoFit? Copy the invite first. You'll paste it into the app after you sign in.",
+    copied: 'Invite copied',
+    copyFailed: 'Long-press the link below to copy it.',
+    linkLabel: 'Invite link',
+    stepsTitle: 'Next:',
+    step1: 'Install CoFit.',
+    step2: 'Sign in and pick a nickname.',
+    step3: 'When the app asks “Got an invite link?”, paste it to join the room.',
+    stepsLater: 'Skipped that step? You can also paste it in My rooms when you join a room.',
+    wechatNotice: "WeChat can't open CoFit. Tap ⋯ at the top right and open this page in your browser.",
+    lineNotice: "LINE can't open CoFit. Use the menu at the top right to open this page in your browser.",
+    iphoneOnly: 'CoFit is iPhone-only for now. Open this link on your iPhone to join. You can still copy the invite here.'
+  },
+  ja: {
+    title: 'CoFitへの招待',
+    heading: 'CoFitのルームに招待されています',
+    lead: '友だちから運動のお誘いです。CoFitでは、友だちがバディとして同じルームに集まります。エクササイズカードを出せば短い運動がスタート。誰が動いているか、みんなに見えます。',
+    members: '{n}人のメンバーが一緒に運動しようと誘っています',
+    getApp: 'アプリを入手',
+    betaNote: 'CoFitは現在ベータ版のため、Appleのベータテスト用アプリ「TestFlight」からインストールします。',
+    openApp: 'アプリで開く',
+    copy: '招待をコピー',
+    copyHint: 'CoFitをまだ入れていない場合は、先に招待をコピーしておきましょう。ログイン後にアプリに貼り付けます。',
+    copied: '招待をコピーしました',
+    copyFailed: '下のリンクを長押ししてコピーしてください。',
+    linkLabel: '招待リンク',
+    stepsTitle: 'このあと：',
+    step1: 'CoFitをインストールします。',
+    step2: 'ログインして、ニックネームを決めます。',
+    step3: '「招待リンクはありますか？」と聞かれたら、貼り付けるとルームに参加できます。',
+    stepsLater: 'スキップした場合も、「マイルーム」からルームに参加するときに貼り付けられます。',
+    wechatNotice: 'WeChatの中ではCoFitを開けません。右上の ⋯ をタップして、ブラウザでこのページを開いてください。',
+    lineNotice: 'LINEの中ではCoFitを開けません。右上のメニューから、ブラウザでこのページを開いてください。',
+    iphoneOnly: 'CoFitは今のところiPhone専用です。iPhoneでこのリンクを開いて参加してください。招待はここでもコピーできます。'
+  },
+  'zh-Hans': {
+    title: 'CoFit 房间邀请',
+    heading: '你收到了一个 CoFit 房间的邀请',
+    lead: '朋友约你一起运动。在 CoFit 里，好友以小人的形式出现在同一个房间；打出一张动作卡，就开始一次简短的运动，谁在练大家都看得见。',
+    members: '{n} 名成员邀请你一起运动',
+    getApp: '下载 App',
+    betaNote: 'CoFit 目前是测试版，需要通过 Apple 的测试应用「TestFlight」安装。',
+    openApp: '在 App 中打开',
+    copy: '复制邀请',
+    copyHint: '还没装 CoFit？先复制邀请，登录后粘贴进 App 就能进房间。',
+    copied: '邀请已复制',
+    copyFailed: '请长按下面的链接复制。',
+    linkLabel: '邀请链接',
+    stepsTitle: '接下来：',
+    step1: '安装 CoFit。',
+    step2: '登录并起个昵称。',
+    step3: 'App 问「有邀请链接吗?」时，粘贴进去就能进房间。',
+    stepsLater: '跳过了也没关系，之后在「我的房间」里加入房间时也可以粘贴。',
+    wechatNotice: '微信里打不开 CoFit。请点右上角的 ⋯，选择在浏览器中打开本页。',
+    lineNotice: 'LINE 里打不开 CoFit。请从右上角的菜单选择在浏览器中打开本页。',
+    iphoneOnly: 'CoFit 目前只有 iPhone 版。请在 iPhone 上打开这条链接加入；也可以先在这里复制邀请。'
+  },
+  'zh-Hant': {
+    title: 'CoFit 房間邀請',
+    heading: '你收到了一個 CoFit 房間的邀請',
+    lead: '朋友約你一起運動。在 CoFit 裡，好友會以小人的形式出現在同一個房間；打出一張動作卡，就開始一次簡短的運動，誰在練大家都看得到。',
+    members: '{n} 位成員邀請你一起運動',
+    getApp: '下載 App',
+    betaNote: 'CoFit 目前是測試版，需要透過 Apple 的測試用 App「TestFlight」安裝。',
+    openApp: '在 App 中開啟',
+    copy: '複製邀請',
+    copyHint: '還沒安裝 CoFit？先複製邀請，登入後貼到 App 裡就能進入房間。',
+    copied: '邀請已複製',
+    copyFailed: '請長按下方的連結來複製。',
+    linkLabel: '邀請連結',
+    stepsTitle: '接下來：',
+    step1: '安裝 CoFit。',
+    step2: '登入並取個暱稱。',
+    step3: 'App 問「有邀請連結嗎?」時，貼上就能進入房間。',
+    stepsLater: '跳過了也沒關係，之後在「我的房間」加入房間時也可以貼上。',
+    wechatNotice: '在微信裡無法開啟 CoFit。請點右上角的 ⋯，選擇以瀏覽器開啟本頁。',
+    lineNotice: '在 LINE 裡無法開啟 CoFit。請從右上角的選單選擇以瀏覽器開啟本頁。',
+    iphoneOnly: 'CoFit 目前只有 iPhone 版。請在 iPhone 上開啟這個連結加入；也可以先在這裡複製邀請。'
+  }
+};
+
+// ---- Pure logic (no DOM) ----------------------------------------------------
+
+// One BCP 47 tag → 'en' | 'ja' | 'zh-Hans' | 'zh-Hant' | null. Same rules as the app's AppLocale.
+function langOf(tag) {
+  if (typeof tag !== 'string' || !tag) return null;
+  var parts = tag.replace(/_/g, '-').split('-');
+  var primary = parts[0].toLowerCase();
+  if (primary === 'en') return 'en';
+  if (primary === 'ja') return 'ja';
+  if (primary !== 'zh') return null;
+  var script = null;
+  var region = null;
+  for (var i = 1; i < parts.length; i++) {
+    var part = parts[i];
+    if (!script && !region && /^[A-Za-z]{4}$/.test(part)) script = part.toLowerCase();
+    else if (!region && /^([A-Za-z]{2}|[0-9]{3})$/.test(part)) region = part.toUpperCase();
+  }
+  if (script === 'hant') return 'zh-Hant';
+  if (script === 'hans') return 'zh-Hans';
+  return region === 'TW' || region === 'HK' || region === 'MO' ? 'zh-Hant' : 'zh-Hans';
+}
+
+// First supported language in the visitor's preference order; English otherwise.
+function pickLang(languages) {
+  var list = languages || [];
+  for (var i = 0; i < list.length; i++) {
+    var lang = langOf(list[i]);
+    if (lang) return lang;
+  }
+  return 'en';
+}
+
+// '/r/<roomId>' (one trailing slash allowed) + '?h=<hash>' → { roomId, hash }; missing parts are null.
+function parseInvite(pathname, search) {
+  var match = /^\/r\/([^\/]+)\/?$/.exec(pathname || '');
+  var roomId = '';
+  if (match) {
+    try { roomId = decodeURIComponent(match[1]); } catch (e) { roomId = ''; }
+  }
+  var hash = new URLSearchParams(search || '').get('h') || '';
+  roomId = roomId.trim();
+  hash = hash.trim();
+  return { roomId: roomId || null, hash: hash || null };
+}
+
+// The app link for the "Open in the app" button, or null when the invite is incomplete.
+function appLink(invite) {
+  if (!invite || !invite.roomId || !invite.hash) return null;
+  return APP_ROOM_LINK + encodeURIComponent(invite.roomId) + '?h=' + encodeURIComponent(invite.hash);
+}
+
+function splitHref(href) {
+  var hashAt = href.indexOf('#');
+  var fragment = hashAt < 0 ? '' : href.slice(hashAt);
+  var rest = hashAt < 0 ? href : href.slice(0, hashAt);
+  var queryAt = rest.indexOf('?');
+  return {
+    base: queryAt < 0 ? rest : rest.slice(0, queryAt),
+    query: queryAt < 0 ? '' : rest.slice(queryAt + 1),
+    fragment: fragment
+  };
+}
+
+// URL that makes LINE open this page in the system browser, or null when the
+// current URL already asks for it (so the redirect can happen at most once).
+function lineExternalUrl(href) {
+  var parts = splitHref(href);
+  var params = parts.query ? parts.query.split('&') : [];
+  for (var i = 0; i < params.length; i++) {
+    if (params[i] === LINE_PARAM + '=1') return null;
+  }
+  params = params.filter(function (p) {
+    return p !== '' && p.split('=')[0] !== LINE_PARAM;
+  });
+  params.push(LINE_PARAM + '=1');
+  return parts.base + '?' + params.join('&') + parts.fragment;
+}
+
+// The link to copy: the current address without the LINE helper parameter.
+function inviteUrlForCopy(href) {
+  var parts = splitHref(href);
+  var params = parts.query ? parts.query.split('&') : [];
+  params = params.filter(function (p) {
+    return p !== '' && p.split('=')[0] !== LINE_PARAM;
+  });
+  return parts.base + (params.length ? '?' + params.join('&') : '') + parts.fragment;
+}
+
+// iPhone / iPad (iPadOS Safari reports itself as a Mac, but with touch).
+function isIOS(ua, maxTouchPoints) {
+  if (/iPhone|iPad|iPod/.test(ua || '')) return true;
+  return /Macintosh/.test(ua || '') && (maxTouchPoints || 0) > 1;
+}
+
+function isWeChat(ua) { return /MicroMessenger/i.test(ua || ''); }
+function isLine(ua) { return /(^|\s)Line\//.test(ua || ''); }
+
+function formatMembers(copy, count) {
+  var template = count === 1 && copy.membersOne ? copy.membersOne : copy.members;
+  return template.replace('{n}', String(count));
+}
+
+// ---- Page -------------------------------------------------------------------
+
+var page = { copy: COPY.en };
+
+function byId(id) { return document.getElementById(id); }
+
+// ROOM INFO (T10) — not called yet.
+// T10 calls this with `room` from GET /api/invite-info?r=<roomId>&h=<hash> when the
+// server confirms the link ({ name, memberCount }). On null / error / timeout it is
+// simply not called and the page keeps the generic text. The room name is user
+// content: textContent only, never innerHTML.
+function showRoom(room) {
+  if (!room || typeof room.name !== 'string' || !room.name.trim()) return;
+  var count = Number(room.memberCount);
+  byId('room-name').textContent = room.name;
+  byId('room-meta').textContent = count > 0 && isFinite(count) ? formatMembers(page.copy, Math.floor(count)) : '';
+  byId('room').hidden = false;
+}
+
+// Copy without the async Clipboard API (older in-app browsers). Must run inside the tap.
+function legacyCopy(text) {
+  var area = document.createElement('textarea');
+  area.value = text;
+  area.setAttribute('readonly', '');
+  area.style.position = 'fixed';
+  area.style.top = '0';
+  area.style.opacity = '0';
+  document.body.appendChild(area);
+  area.select();
+  area.setSelectionRange(0, text.length);
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  document.body.removeChild(area);
+  return ok;
+}
+
+function showCopyResult(ok, url) {
+  var status = byId('copy-status');
+  var box = byId('link-box');
+  status.textContent = ok ? page.copy.copied : page.copy.copyFailed;
+  status.className = ok ? 'panel-title ok' : 'panel-title';
+  box.value = url;
+  box.hidden = ok;
+  byId('after-copy').hidden = false;
+  if (!ok) {
+    box.focus();
+    box.setSelectionRange(0, url.length);
+  }
+  if (byId('after-copy').scrollIntoView) {
+    byId('after-copy').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+function copyInvite() {
+  var url = inviteUrlForCopy(location.href);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(
+      function () { showCopyResult(true, url); },
+      function () { showCopyResult(false, url); }
+    );
+  } else {
+    showCopyResult(legacyCopy(url), url);
+  }
+}
+
+// Ask LINE once to reopen the page in the system browser. Two guards against a loop:
+// the parameter in the URL, and a per-tab flag in case LINE drops the parameter.
+function redirectOutOfLine() {
+  var target = lineExternalUrl(location.href);
+  if (!target) return;
+  try {
+    if (sessionStorage.getItem(LINE_REDIRECT_KEY)) return;
+    sessionStorage.setItem(LINE_REDIRECT_KEY, '1');
+  } catch (e) {
+    return;
+  }
+  location.replace(target);
+}
+
+function main() {
+  var ua = navigator.userAgent || '';
+  var languages = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+  var lang = pickLang(languages);
+  var copy = COPY[lang];
+  page.copy = copy;
+
+  if (isLine(ua)) redirectOutOfLine();
+
+  document.documentElement.lang = lang;
+  document.title = copy.title;
+  var nodes = document.querySelectorAll('[data-t]');
+  for (var i = 0; i < nodes.length; i++) {
+    var text = copy[nodes[i].getAttribute('data-t')];
+    if (typeof text === 'string') nodes[i].textContent = text;
+  }
+  byId('link-box').setAttribute('aria-label', copy.linkLabel);
+
+  byId('get-app').href = GET_APP_URL;
+  byId('beta-note').hidden = !IS_BETA;
+
+  var ios = isIOS(ua, navigator.maxTouchPoints);
+  var noticeKey = !ios ? 'iphoneOnly' : isWeChat(ua) ? 'wechatNotice' : isLine(ua) ? 'lineNotice' : null;
+  if (noticeKey) {
+    byId('notice').textContent = copy[noticeKey];
+    byId('notice').hidden = false;
+  }
+
+  var invite = parseInvite(location.pathname, location.search);
+  var link = appLink(invite);
+  if (link && ios) {
+    byId('open-app').href = link;
+    byId('open-group').hidden = false;
+  }
+  if (link) {
+    byId('copy-group').hidden = false;
+    byId('copy').addEventListener('click', copyInvite);
+  }
+  byId('link-box').addEventListener('focus', function () {
+    this.setSelectionRange(0, this.value.length);
+  });
+}
+
+main();
+</script>
+</body>
+</html>

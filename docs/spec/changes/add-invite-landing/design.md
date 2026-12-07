@@ -129,7 +129,7 @@
   "headers": [
     { "source": "/.well-known/apple-app-site-association",
       "headers": [{ "key": "Content-Type", "value": "application/json" }] },
-    { "source": "/r.html",
+    { "source": "/r/**",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=300" }] }
   ]
 }
@@ -141,6 +141,7 @@
   - `r.html`:落地页，见 §5;
   - `assets/`:预览图、图标;
   - `.well-known/apple-app-site-association`。
+- 缓存头要按**请求的路径** `/r/**` 写:写 `/r.html` 只会加在 `cleanUrls` 的 301 上,`/r/<id>` 本身拿不到(T8 在模拟器里验证过)。
 - 落地页的 rewrite 只认 `/r/**`。`/api/invite-info` 的 rewrite 等 T9 上线后再加；在那之前落地页直接走通用版。
 - **CI**:新增 `.github/workflows/deploy-hosting.yml`。
   - 触发：push main,且 `hosting/**` 或 `firebase.json` 有改动;另加 `workflow_dispatch`。
@@ -168,11 +169,13 @@
 
 | 按钮 | 做什么 |
 |---|---|
-| 去 App Store | `https://apps.apple.com/app/id<App Store ID>`(ID 待用户提供，见 §11) |
+| 去 App Store(上架前文案是「下载 App」) | 页面顶部的 `GET_APP_URL`:上架前是 TestFlight 公开链接,并显示「目前是测试版,通过 TestFlight 安装」(`IS_BETA`);上架后改成 `https://apps.apple.com/app/id6830678977`、`IS_BETA = false` |
 | 在 App 中打开 | 跳 `cofit://room/<id>?h=<hash>`。用自定义 scheme 而不是同一个网页地址：同域内跳转不会触发 universal link;它对旧版本 App 也有效。没装 App 时 Safari 会报「地址无效」,所以它是次要按钮 |
 | 复制邀请 | `navigator.clipboard.writeText(当前完整地址)`;不支持时退回「选中链接文字 + 提示长按复制」。复制后显示「已复制」与粘贴说明 |
 
-- Safari 里另加 Smart App Banner:`<meta name="apple-itunes-app" content="app-id=…, app-argument=<当前地址>">`。上架后才有用。
+- Safari 里另加 Smart App Banner:`<meta name="apple-itunes-app" content="app-id=6830678977">`。上架后才有用。`app-argument` 先不带(带上会把含 `h` 的地址交给 App,等 T6 接好关联域名后再看要不要)。
+- 「在 App 中打开」只在 iPhone / iPad 上显示;链接缺房间或 `h` 时「在 App 中打开」与「复制邀请」都不显示,只剩下载。
+- 页面加 `<meta name="referrer" content="no-referrer">`:点「下载 App」时不把含 `h` 的地址带给 TestFlight / App Store。
 - **内置浏览器**,按 UA 判断:
   - `MicroMessenger`(微信):显示「点右上角 ⋯ → 在浏览器中打开」。
   - `Line/`:

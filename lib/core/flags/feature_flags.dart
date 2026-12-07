@@ -11,6 +11,7 @@ class FeatureFlags {
     this.minSupportedBuild = '',
     this.recommendedBuild = '',
     this.appNotice = '',
+    this.inviteLinkHost = '',
   });
 
   /// 登录页是否展示「通过 Google 登录」(2026-10-26 决议:默认关,
@@ -51,6 +52,11 @@ class FeatureFlags {
   /// 解析失败也当作没有。参数名 `app_notice`。
   final String appNotice;
 
+  /// 分享邀请时网页链接用的域名(change add-invite-landing)。空串 / 本版本不认识的
+  /// 域名 = 用内置默认 `cofit-lmdyd.web.app`;判断在 `InviteLinkHosts.shareHost`。
+  /// 参数名 `invite_link_host`。换自有域名时才需要设(design.md §8)。
+  final String inviteLinkHost;
+
   static const defaults = FeatureFlags();
 
   static const keyAuthGoogleEnabled = 'auth_google_enabled';
@@ -61,6 +67,7 @@ class FeatureFlags {
   static const keyMinSupportedBuild = 'min_supported_build';
   static const keyRecommendedBuild = 'recommended_build';
   static const keyAppNotice = 'app_notice';
+  static const keyInviteLinkHost = 'invite_link_host';
 
   /// 与 Remote Config 的 `setDefaults` 形状一致。
   static Map<String, Object> defaultsMap() => {
@@ -72,6 +79,7 @@ class FeatureFlags {
     keyMinSupportedBuild: defaults.minSupportedBuild,
     keyRecommendedBuild: defaults.recommendedBuild,
     keyAppNotice: defaults.appNotice,
+    keyInviteLinkHost: defaults.inviteLinkHost,
   };
 
   factory FeatureFlags.fromReader(
@@ -92,6 +100,8 @@ class FeatureFlags {
       recommendedBuild:
           readString?.call(keyRecommendedBuild) ?? defaults.recommendedBuild,
       appNotice: readString?.call(keyAppNotice) ?? defaults.appNotice,
+      inviteLinkHost:
+          readString?.call(keyInviteLinkHost) ?? defaults.inviteLinkHost,
     );
   }
 
@@ -106,7 +116,8 @@ class FeatureFlags {
       other.workoutMemoConfig == workoutMemoConfig &&
       other.minSupportedBuild == minSupportedBuild &&
       other.recommendedBuild == recommendedBuild &&
-      other.appNotice == appNotice;
+      other.appNotice == appNotice &&
+      other.inviteLinkHost == inviteLinkHost;
 
   @override
   int get hashCode => Object.hash(
@@ -118,5 +129,6 @@ class FeatureFlags {
     minSupportedBuild,
     recommendedBuild,
     appNotice,
+    inviteLinkHost,
   );
 }

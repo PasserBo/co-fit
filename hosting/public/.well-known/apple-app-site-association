@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["J95TRWHWYM.com.passerbo.cofitapp"],
+        "components": [{ "/": "/r/*", "comment": "room invites" }]
+      }
+    ]
+  }
+}

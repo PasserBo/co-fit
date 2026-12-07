@@ -1,6 +1,7 @@
 # Tasks: add-invite-landing
 
 ## Now
+2026-12-07(实现):**T5 完成**(网页链接格式、域名清单与远程参数防呆、从文字里找邀请,测试通过)。**T4 代码就绪,等推送**:关联文件 + `firebase.json` 的 hosting 段 + `deploy-hosting.yml`,本机托管模拟器验证过;推送 main 后 CI 才会发布到 `cofit-lmdyd.web.app`(第一次发布只有关联文件,没有页面)。⚠️ **含 T5 的版本不能在 T8 落地页上线之前发 TestFlight**:T5 起分享的是网页链接,落地页没上线时没装 App 的人点开是 404,装了 App 的人在 T6 之前也会先到网页。下一步:T4 推送并验证 → T7 粘贴邀请 → T8 落地页(首次发布前给用户看)→ T4 部署满一天后 T6。
 2026-12-07:权限 T1b(托管部署)、T2(Associated Domains)已由用户在权限设置会话里做完。
 2026-12-07:**T3 写完,用户同日按默认确认**——delta [specs/invite/spec.md](specs/invite/spec.md)(`invite` 第一次立规格,13 条要求,含现有的分享 / 预览 / 失效提示)与 [design.md](design.md)(链接格式与生成 / 识别分离、关联文件、托管与 CI、落地页、粘贴入口、不登录的房间信息接口、换域名步骤、统计接入点)。`check-delta` 只剩「房间 ID」被当成机制词的提示(界面上就叫「房间 ID」,保留)。
 要用户定的三件见 design.md §13(上架前「去 App Store」指向哪、链接预览的语言、LINE 里自动转系统浏览器)。用户确认后:T5、T7 不依赖别人可以先做;T4 等 T1b(权限在另一个会话里处理),T6 等 T2 且 T4 部署满一天。
@@ -15,9 +16,11 @@
 - [x] T3 写 delta 与 design.md;用户确认 — owner: agent · verify: `spec_tool.py check-delta` 通过 + 用户说可以 · done 2026-12-07(用户按默认确认)
   - 2026-12-07: delta 与 design 已写,等用户确认。`check-delta` 通过(只有「房间 ID」的机制词提示,是界面用语)
 - [ ] T4 Hosting 配置 + 关联域名文件(`/.well-known/apple-app-site-association`,只匹配 `/r/*`)+ CI 部署工作流,发布到 `cofit-lmdyd.web.app` — owner: agent · after: T1b, T3 · verify: `curl` 该地址返回 JSON 且 `content-type` 为 `application/json`;工作流 success
+  - 2026-12-07 代码就绪(未推送):`hosting/public/.well-known/apple-app-site-association`、`firebase.json` 的 hosting 段(`ignore` 只写 `firebase.json` 与 `node_modules`,关联文件的 `Content-Type: application/json`;落地页的 `/r/**` rewrite 等 T8 加)、`.github/workflows/deploy-hosting.yml`(部署前检查 App ID,部署后 curl 验证 200 + application/json、不跟重定向)。本机 `firebase emulators:exec --only hosting` 验证:关联文件 200 + `application/json`,根路径 404(T8 之前没有页面)
 
 ## M2 · App 内的链接
-- [ ] T5 链接格式改为网页链接:生成用的域名只有一处、可由远程参数覆盖(默认自带托管地址);解析认一张域名清单 + 旧格式;分享文案带上新链接 — owner: agent · after: T3 · verify: 单测(新格式拼装 / 解析、旧格式仍可解析、缺字段返回空、清单外的域名不认、远程参数为空或乱填时退回默认域名)
+- [x] T5 链接格式改为网页链接:生成用的域名只有一处、可由远程参数覆盖(默认自带托管地址);解析认一张域名清单 + 旧格式;分享文案带上新链接 — owner: agent · after: T3 · verify: 单测(新格式拼装 / 解析、旧格式仍可解析、缺字段返回空、清单外的域名不认、远程参数为空或乱填时退回默认域名) · done 2026-12-07
+  - `invite/domain/invite_link_hosts.dart`(生成用的域名 + 识别清单,远程参数 `invite_link_host` 只在清单里才用);`invite_link_format.dart` 的 `build`(网页链接)/ `tryParse`(两种格式)/ `findInText`(候选只取 URL 允许的 ASCII 字符,所以链接前后紧挨着中日文也找得出;句末标点去掉);生成统一走 `BuildInviteLinkUsecase`(建房完成页原来直接拼链接,已改)。分享文案不用改(`{link}` 换成网页链接)。测试:`test/features/invite/domain/invite_link_format_test.dart`(21 个)、`test/features/invite/provider/build_invite_link_usecase_provider_test.dart`(3 个)、`feature_flags_test.dart` 加 1 个
 - [ ] T6 App 加关联域名(`Runner.entitlements`),从网页链接冷启动 / 从后台进入都走到现有的邀请预览 — owner: agent · after: T2, T4, T5 · verify: 模拟器 `xcrun simctl openurl` 打开链接后出现邀请预览(截图)
 - [ ] T7 粘贴邀请:起名后的一步(仅当用户没有任何房间)+ 加入房间入口的粘贴框;无效内容给出提示 — owner: agent · after: T5 · verify: widget test(有效链接进预览、无效内容提示、跳过);界面先走 `ui-implementation` skill
 - [ ] T8 落地页(静态,通用文案):说明 + 「打开 App」+「去 App Store」+「复制邀请」;四语;社交预览图与标题 — owner: agent · after: T4 · verify: 手机 Safari 截图;把链接贴进 iMessage 能看到预览卡

@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/flags/feature_flags_provider.dart';
 import '../../room/data/room_repository_provider.dart';
+import '../domain/invite_link_hosts.dart';
 import '../usecase/build_invite_link_usecase.dart';
 import '../usecase/resolve_invite_usecase.dart';
 
@@ -8,6 +10,10 @@ final resolveInviteUsecaseProvider = Provider<ResolveInviteUsecase>((ref) {
   return ResolveInviteUsecase(ref.watch(firebaseRoomRepositoryProvider));
 });
 
+/// 生成用的域名跟随远程参数 `invite_link_host`(防呆见 `InviteLinkHosts.shareHost`)。
 final buildInviteLinkUsecaseProvider = Provider<BuildInviteLinkUsecase>((ref) {
-  return BuildInviteLinkUsecase();
+  final remote = ref.watch(
+    featureFlagsValueProvider.select((flags) => flags.inviteLinkHost),
+  );
+  return BuildInviteLinkUsecase(host: InviteLinkHosts.shareHost(remote));
 });

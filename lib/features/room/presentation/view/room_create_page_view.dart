@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
-import '../../../invite/domain/invite_link_format.dart';
+import '../../../invite/provider/invite_usecase_providers.dart';
 import '../../domain/entity/room_info_entity.dart';
 import '../create_room_provider.dart';
 import '../room_navigation.dart';
@@ -67,8 +67,11 @@ class _RoomCreatePageViewState extends ConsumerState<RoomCreatePageView> {
     setState(() => _entering = true);
     final navigator = Navigator.of(context);
     final roomName = state.name.trim();
-    // enterJoinedRoom 会关掉本页,之后不能再用 ref:先拿到 notifier
+    // enterJoinedRoom 会关掉本页,之后不能再用 ref:先拿到 notifier 与链接
     final pushOffer = ref.read(pushOfferRequestProvider.notifier);
+    final link = ref
+        .read(buildInviteLinkUsecaseProvider)
+        .link(roomId: roomId, hash: hash);
     await enterJoinedRoom(ref, navigator, roomId: roomId, refreshJoined: true);
     if (!navigator.mounted) {
       return;
@@ -76,7 +79,7 @@ class _RoomCreatePageViewState extends ConsumerState<RoomCreatePageView> {
     await RoomCreatedSheet.show(
       navigator.context,
       roomName: roomName,
-      link: InviteLinkFormat.build(roomId: roomId, hash: hash),
+      link: link,
     );
     // 邀请卡收起后询问通知(spec: 首次请求通知权限)
     pushOffer.requestAfterCreate(roomName);

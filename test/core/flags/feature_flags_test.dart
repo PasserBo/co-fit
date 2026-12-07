@@ -56,6 +56,19 @@ void main() {
     expect(flags.appNotice, '{"id":"a"}');
   });
 
+  test('邀请链接域名(add-invite-landing):默认空串;按键读远程值', () {
+    expect(FeatureFlags.defaults.inviteLinkHost, '');
+    expect(FeatureFlags.defaultsMap()[FeatureFlags.keyInviteLinkHost], '');
+    expect(FeatureFlags.keyInviteLinkHost, 'invite_link_host');
+    final flags = FeatureFlags.fromReader(
+      (_) => false,
+      readString: (key) =>
+          key == FeatureFlags.keyInviteLinkHost ? 'cofit.example' : '',
+    );
+    expect(flags.inviteLinkHost, 'cofit.example');
+    expect(flags, isNot(FeatureFlags.defaults));
+  });
+
   test('值相等:内容一样的两份设置相等', () {
     expect(
       const FeatureFlags(minSupportedBuild: '3'),

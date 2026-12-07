@@ -1,0 +1,58 @@
+name: Deploy Hosting
+# 邀请链接的托管(change add-invite-landing T4):关联域名文件,之后加落地页。
+# 发布到 https://cofit-lmdyd.web.app。法律文档不在这里(走 docs.yml / GitHub Pages)。
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'hosting/**'
+      - 'firebase.json'
+  workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Check association file
+        # 必须是合法 JSON,且 App ID 与 Runner 的签名团队 / bundle id 一致。
+        run: |
+          node -e '
+            const f = "hosting/public/.well-known/apple-app-site-association";
+            const aasa = JSON.parse(require("fs").readFileSync(f, "utf8"));
+            const ids = aasa.applinks.details.flatMap((d) => d.appIDs);
+            if (!ids.includes("J95TRWHWYM.com.passerbo.cofitapp")) {
+              throw new Error("appIDs 里没有 J95TRWHWYM.com.passerbo.cofitapp");
+            }
+          '
+
+      - name: Install Firebase CLI
+        run: npm install -g firebase-tools
+
+      - name: Deploy Hosting
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          echo "$GOOGLE_APPLICATION_CREDENTIALS_JSON" > "$RUNNER_TEMP/service-account.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/service-account.json"
+          firebase deploy --only hosting --project cofit-lmdyd --non-interactive
+
+      - name: Verify association file
+        # 直接返回 200 + application/json,不能经过重定向(Apple 的要求)。
+        run: |
+          url=https://cofit-lmdyd.web.app/.well-known/apple-app-site-association
+          headers=$(curl -sS -D - -o /dev/null --max-redirs 0 "$url")
+          echo "$headers"
+          echo "$headers" | head -1 | grep -q ' 200' || { echo "不是 200"; exit 1; }
+          echo "$headers" | grep -iq '^content-type: application/json' || { echo "content-type 不是 application/json"; exit 1; }

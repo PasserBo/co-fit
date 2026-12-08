@@ -160,20 +160,21 @@ Feedback we are looking for: whether the demo room explains how the app works, h
 **What to Test**(每个 build 可改;只写一个账号就能测完的步骤,Beta 审核员只有演示账号):
 ```
 v1.0.0 (13)
-本次修复:断网时房间顶部的「正在连接房间…」要一分多钟才变成「网络已断开」,现在约 15 秒。
-上一版(12)新增:
-- 邀请链接改为网页链接(https://cofit-lmdyd.web.app/r/…)。装了 App 时点链接直接打开 App 并显示邀请;没装时打开网页,可以下载 App 或复制邀请。旧的 cofit:// 链接仍然可用。
-- 新账号起名后,如果还没有加入任何房间,会问一次「有邀请链接吗?」,可以粘贴或跳过;「我的房间 → 粘贴或输入加入」也能直接粘贴邀请链接。
-- 实时连接改为登录后向服务器领取凭证,界面没有变化。如果房间里一直显示「正在连接」、看不到别人,或别人看不到你在运动,请反馈。
-上一版(12)修复:App 完全关闭时点邀请链接,打开后邀请不见了。
-1. 在房间里分享邀请链接,发给自己(备忘录或信息),再点这个链接:App 直接打开并显示邀请,Safari 不会同时打开
-2. 把 App 从后台划掉,再点同一个链接:App 启动后同样显示邀请
-3. 在 Safari 地址栏粘贴同一个链接打开:看到 CoFit 的网页,有「在 App 中打开」「复制邀请」
-4. 「我的房间 → 粘贴或输入加入」粘贴这个链接:进入邀请预览
-5. 进房间出一张卡:倒计时正常,房间顶部没有一直显示「正在连接」;切到后台一两分钟再回来,仍然正常
-6. 在房间里打开飞行模式:约 15 秒内顶部变成「网络已断开,恢复后自动重连」;关掉飞行模式,几秒内提示消失、恢复正常
-前几版的内容(牌组、多语言、屏蔽、删除账号)照旧可测。
-有第二个账号的话:A 把邀请链接发给 B,B 点开加入;两人在同一个房间里互相看到小人和运动状态,一方出卡另一方立即看到。
+这一版相对外部测试的上一版(7)的变化:
+- 界面跟随系统语言:英文 / 日文 / 简体中文 / 繁体中文,其他语言显示英文。
+- 牌组:官方牌组可以直接当手牌用,想改就「复制并编辑」成自己的。卡面换成小人摆出这张卡的动作,牌库可以按场景筛选。
+- 屏蔽用户:屏蔽后对方的小人、昵称、运动状态都不再显示;「我的 → 已屏蔽的用户」可以解除。
+- 邀请链接改为网页链接(https://cofit-lmdyd.web.app/r/…):装了 App 时点链接直接打开 App 并显示邀请,没装时打开网页。旧的 cofit:// 链接仍然可用。新账号起名后如果还没有房间,会问一次「有邀请链接吗?」;「我的房间 → 粘贴或输入加入」也能直接粘贴邀请链接。
+- 实时连接改为登录后向服务器领取凭证;断网约 15 秒就显示「网络已断开」,恢复后自动重连。
+- 闪退时崩溃信息会自动发给开发者,重新打开即可。
+1. 新账号登录并起名后,手牌是官方牌组;房间左下角点牌组名 →「查看全部牌组 →」换一副别的官方牌组,手牌立即换掉
+2. 「牌库 → 牌组」点一副官方牌组 →「复制并编辑」:点下面的卡加进来、点上面的卡拿掉、长按拖动排序,点「完成」后出现在「我的牌组」里
+3. 进房间出一张卡:倒计时正常,房间顶部没有一直显示「正在连接」;切到后台一两分钟再回来,仍然正常
+4. 在房间里分享邀请链接,发给自己(备忘录或信息),再点这个链接:App 直接打开并显示邀请
+5. 「我的房间 → 粘贴或输入加入」粘贴这个链接:进入邀请预览
+6. 在房间里打开飞行模式:约 15 秒内顶部变成「网络已断开,恢复后自动重连」;关掉飞行模式,几秒内恢复正常
+7. 把系统语言切到英文 / 日文 / 繁体中文:界面文字跟着换;留意有没有被截断或溢出
+有第二个账号的话:A 把邀请链接发给 B,B 点开加入;两人互相看到小人和运动状态,一方出卡另一方立即看到。也可以试屏蔽:右上「⋯ → 房间成员」点对方 →「屏蔽」。
 已知问题:形象自定义尚未开放。
 ```
 
@@ -186,27 +187,27 @@ v1.0.0 (13)
 | 演示账号 | `review.cofit@example.com` / 密码见 `keys/review_account.json`(§3.3) |
 | 备注 | 见下 |
 
-> ⚠️ 备注第 6 步里移出成员的路径、第 6a 步(屏蔽)只对包含 `add-block-user` 的 build(1.0.0 (8) 起)成立。`scripts/testflight_external.rb` 会用这段备注覆盖 Beta 审核备注——给更早的 build 再跑脚本之前,先把这两处改回去。
+> ⚠️ 备注用**英文界面的标签**(审核员的设备多半是英文,App 跟随系统语言),改界面文案时同步这里。**不能超过 4000 字符**(App Store Connect 的上限;2026-12-09 从 5082 压到现在的长度)。第 6 步移出成员的路径、第 7 步(屏蔽)、英文标签只对 1.0.0 (8) 起的 build 成立。`scripts/testflight_external.rb` 会用这段备注覆盖 Beta 审核备注——给更早的 build 再跑脚本之前,先把这些改回去。
 
 ```
-CoFit is a social fitness app: friends appear as avatars in a shared "virtual gym" room and see each other's live workout status. Users start a workout by playing an exercise card from their hand. The UI follows the device language (English, Japanese, Simplified Chinese, Traditional Chinese; other languages fall back to English). Below, on-screen labels are given as the Chinese text followed by the English label in parentheses.
+CoFit is a social fitness app: friends appear as avatars in a shared "virtual gym" room and see each other's live workout status. Users start a short workout by playing an exercise card from their hand. The UI follows the device language (English, Japanese, Simplified and Traditional Chinese; other languages fall back to English). Labels below are the English UI.
 
 How to test:
-1. On first launch a demo room opens before sign-in (no network or account needed). Tap the cards at the bottom, then swipe up the center card to start a short 10-second demo workout. Tap "跳过" (Skip, top right) or the button "登录,把好友叫进来" (Sign in) to continue. The demo is shown only once per install.
-2. On the sign-in screen tap "使用邮箱登录" (Sign in with email) and use the demo account above. You can also use Sign in with Apple.
-3. The demo account owns a room named "Review Room". Members who are not online stay in the room as dimmed avatars labelled "离线" (Offline); live workout status is shown only for members who are online. The demo room in step 1 shows what a room with several active people looks like. Optionally, sign in on a second device with Sign in with Apple and join via the invite link (⋯ at top right → 邀请好友 / Invite) to see live status.
-4. To create a room: tab "我的" (Me) → "新建房间" (New room), enter a name, choose "公开" (Public) and tap "创建并进入" (Create and enter). To browse rooms: tab "我的" (Me) → "发现公开房间" (Discover public rooms). A few public rooms already exist; search by name or description, tap a room and then "加入并进入" (Join and enter).
-5. When you enter a room, the lower half of the screen is a panel ("今日面板", Today panel) and your own avatar stands on its top edge. Tap your avatar, or tap or drag down the handle at the top of the panel, to collapse it; the hand of cards then appears at the bottom. Tapping "今日推荐" (Today's pick) in the panel also collapses it and opens the hand on the suggested card. Tap your avatar again to reopen the panel. With the panel collapsed, tap the fanned cards and swipe up a card to start a workout; a countdown runs and the workout is logged in Workout History: tab "我的" (Me) → row "累计时长" (Total time) under "运动" (Workout).
-6. Room owner tools (⋯ at top right): invite via link, manage members, mute notifications for this room, report, disband. To remove a member: ⋯ → "成员管理" (Members) → tap the member → "移出房间" (Remove from room). Members can report a room or member and mute the room.
-6a. Blocking (available to every member, not only the owner): ⋯ at top right → "房间成员" / "成员管理" (Members) → tap any other member → "屏蔽" (Block) → confirm. The blocked user's avatar, nickname and workout status disappear immediately from every room for the person who blocked them, the member counts no longer include them, public rooms they own are hidden from "发现公开房间" (Discover), and neither side receives notifications about the other. The blocked user is not notified. Optionally "同时举报" (Also report) sends a report in the same step; the report form also offers "同时屏蔽此人" (Also block this person). To unblock: tab "我的" (Me) → "已屏蔽的用户" (Blocked users) → "解除屏蔽" (Unblock). Blocks are recorded on our backend and reviewed by the developer together with reports; reports are reviewed within 24 hours. Blocking needs a second account in the same room; the sample avatars in the pre-sign-in demo room are not users and cannot be blocked.
-7. Push notifications: after joining or creating a room, an in-app sheet ("伙伴开始运动时通知你?", Notify you when a friend starts a workout?) explains the purpose first; the system permission dialog appears only after tapping "打开通知" (Turn on notifications). When a friend in the same room starts a workout, the other members receive one notification (at most one per person every 3 hours). Users can turn this off in tab "我的" (Me) → "通知" (Notifications), or mute a single room from its ⋯ menu. Receiving a notification needs a second account in the same room.
-8. Account deletion: tab "我的" (Me) → "删除账号" (Delete Account) at the bottom removes all user data and revokes the Apple credential. Please test deletion with a Sign in with Apple account if possible, so the demo account stays available for other reviewers. For an email account, deletion works right after signing in; if the last sign-in was more than a few minutes ago, the app asks you to sign out and sign in again first (a Firebase security requirement).
+1. On first launch a demo room opens before sign-in (no account or network needed). Tap the cards at the bottom and swipe the center card up to start a 10-second demo workout. Tap "Skip" or "Sign in and invite friends" to continue. The demo is shown once per install.
+2. On the sign-in screen tap "Sign in with email" and use the demo account above, or use Sign in with Apple.
+3. The demo account owns a room named "Review Room". Members who are not online appear as dimmed avatars marked "Offline"; live workout status is shown only for online members. To see live status, sign in on a second device with Sign in with Apple and join via ⋯ (top right) → "Invite friends".
+4. Rooms: tab "Me" → "Create a room" (choose "Public", then "Create and enter"), or "Find public rooms" → tap a room → "Join and enter".
+5. In a room, the lower half is the Today panel with your own avatar on its top edge. Tap your avatar, or drag the panel handle down, to collapse it and show your hand of cards; tap your avatar again to reopen it. Tap the cards and swipe one up to start a workout; a countdown runs and the workout is logged under tab "Me" → "Total time".
+6. ⋯ menu (top right): invite, members, mute notifications for this room, report a room or member, and disband (owner). Owners remove a member via "Manage members" → tap the member → "Remove from room".
+7. Blocking (any member): ⋯ → "Members" (owners: "Manage members") → tap another member → "Block" → confirm. For the blocker, that user's avatar, nickname and workout status disappear from every room, member counts exclude them, public rooms they own are hidden from "Find public rooms", and neither side gets notifications about the other. The blocked user is not notified. "Also report" sends a report in the same step. Unblock in tab "Me" → "Blocked users". Reports are reviewed within 24 hours; blocks are recorded and reviewed with them. Blocking needs a second account; the demo-room avatars are samples, not users.
+8. Push notifications: after joining or creating a room, an in-app sheet ("Get notified when friends start a workout?") explains the purpose first; the system dialog appears only after "Turn on notifications". When a friend in the same room starts a workout, the others get one notification (at most one per person every 3 hours). Turn it off in tab "Me" → "Notifications", or mute a single room from its ⋯ menu.
+9. Account deletion: tab "Me" → "Delete account" removes all user data and revokes the Apple credential. Please test it with a Sign in with Apple account so the demo account stays available for other reviewers. An email account that signed in more than a few minutes ago is asked to sign in again first (a Firebase security requirement).
 
 Notes:
-- No HealthKit, location, camera, photos, or ads are used. Push notifications are used only for the feature in step 7 (no marketing notifications).
-- The sample avatars in the demo room are labelled "示例" (Sample); they are not real users and nothing in the demo is uploaded.
-- Google Sign-In exists in code but is disabled by a remote feature flag; only Sign in with Apple and email/password are visible.
-- Invite deep links use the custom scheme cofit://; Universal Links are not implemented in this version.
+- No HealthKit, location, camera, photos or ads. Push notifications are used only for step 8 (no marketing).
+- Demo-room avatars are labelled "Sample"; they are not real users and nothing in the demo is uploaded.
+- Google Sign-In exists in code but is disabled by a remote flag; only Sign in with Apple and email are shown.
+- Invite links are web links (https://cofit-lmdyd.web.app/r/<room id>). With the app installed they open it directly (Universal Links) and show the invitation; otherwise they open a web page. Older cofit:// links still work.
 ```
 
 ---

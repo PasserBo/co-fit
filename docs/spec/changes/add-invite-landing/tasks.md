@@ -1,6 +1,7 @@
 # Tasks: add-invite-landing
 
 ## Now
+2026-12-09:**外部组已是 1.0.0 (13)**(通过 Beta 审核),落地页「下载 App」进来的人拿到的是有网页链接、粘贴邀请的版本。
 2026-12-08:**1.0.0 (12) 已上 TestFlight 内部组**(`7c8d0eb`),含 T5、T6、T7。T6 剩的登录后邀请预览截图、T8 的手机 Safari / iMessage 预览卡、T11 真机走查都可以用这个包做。外部组仍是 build 4。
 2026-12-08(实现):**T6 代码完成**——`Runner.entitlements` 加 `applinks:cofit-lmdyd.web.app`;`Info.plist` 加 `FlutterDeepLinkingEnabled = false`(不加时 App 收到邀请后又被 Flutter 扔回 Safari);`AppDelegate.swift` 的 `LaunchLinkForwarder` 补上冷启动(UIScene 下 `app_links` 6 收不到拉起 App 的链接,**旧的 `cofit://` 冷启动也一直是丢的**,一起修好)。模拟器 debug 日志验证四种路径都送到了;描述文件已用 API key 刷新,Release 真机构建签名带上了关联域名。**剩**:登录状态下的邀请预览截图(模拟器未登录;用户登录后补,或并进 T11 真机)。下一步:T9 / T10 可后做,L3 T5(邀请两条统计)可以开始。
 2026-12-07(实现):**T7 完成**(粘贴邀请:起名后问一次 + 「我的房间」手动加入认邀请链接,四语,widget test;`b83f9de`)。**T8 落地页本机就绪**(`hosting/public/r.html`、`index.html`、`assets/`、`firebase.json` 的 rewrite 与缓存头;模拟器 + 浏览器窗格截图),用户同日看过截图同意发布,**已上线**(`89ebfae`,Deploy Hosting run 47846956347 success)。T8 剩手机 Safari 截图与 iMessage 预览卡(可并进 T11 真机)。下一步 agent:T6 关联域名接入 App。⚠️ TestFlight 公开链接进的是外部组,外部组还停在 build 4(没有粘贴邀请),外部组更新前「先装再粘贴」这条路对新人不通。

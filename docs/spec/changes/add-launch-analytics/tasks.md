@@ -1,6 +1,7 @@
 # Tasks: add-launch-analytics
 
 ## Now
+2026-12-09:**1.0.0 (14) 已上 TestFlight 内部组**(`7d63544`),含 T5。下一步用户:用 (14) 在 DebugView 走一遍全部上线漏斗(T9),之后 T10 / T11。
 2026-12-09(实现):**T5 完成,agent 的任务全部做完**——邀请两条事件接上(详见 T5 下),全量 969 个测试通过,未提交、未进包。下一步在用户:下一个 TestFlight 包(14)里用 DebugView 走一遍全部上线漏斗(T9,含分享和点开邀请),之后 T10 登记维度(多了 `link_kind`、`signed_in`)、T11 建漏斗。
 2026-12-07(实现):T2–T4、T6、T7、T8 完成,已推送 main,**2026-12-07 打进 1.0.0 (11) 上传 TestFlight**。T3 / T4 由两个子代理并行做,T2 / T6 / T7 在主会话做;相关测试与全量测试见各任务下。**下一步**:T5 等 `add-invite-landing` 的 T5 / T6;用户侧 T9(真机 / TestFlight 上 DebugView 走一遍)可以用 1.0.0 (11) 做(邀请两条要等 T5)。
 2026-12-07:T1 已登记,**用户同日按默认确认**;下一步 T2–T4、T6、T7(T5 等 `add-invite-landing`)。原记录:T1 已登记,等用户过目事件表([docs/analytics/events.md](../../../analytics/events.md)「上线漏斗」一节与参数表里标「待过目」的行)。事件名上线后不能改,过目前不写代码。
@@ -22,7 +23,7 @@
 - [x] T5 邀请:`invite_shared`(建房后的分享、房间菜单里的分享)、`invite_link_opened`(新旧两种链接)— owner: agent · after: T1,`add-invite-landing` T5 · verify: 同上 · done 2026-12-09
   - `invite_shared`:分享面板换成可替换的 `InviteSharer`(`invite/domain/invite_sharer.dart`,实现 `invite/data/share_plus_invite_sharer.dart`),记录集中在 `invite/presentation/share_invite.dart`;建房后的邀请卡改由调用方传 `onShare`。系统不告诉结果(`unavailable`)或分享出错时不记。
   - `invite_link_opened`:链接流带上写法(`InviteLinkFormat.kindOf`);冷启动时链接可能比登录态先到,等登录态第一个值再判断 `signed_in`(等的期间保持监听,Riverpod 3 会暂停没人听的 provider)。粘贴的邀请不记。
-  - 测试:`test/features/invite/invite_analytics_test.dart` 12 个(打开链接 6、写法 1、分享 5);`fvm flutter analyze` 无问题,全量 969 个通过。**未提交、未进包**。
+  - 测试:`test/features/invite/invite_analytics_test.dart` 12 个(打开链接 6、写法 1、分享 5);`fvm flutter analyze` 无问题,全量 969 个通过。已推 main(`5e03b19`),打进 1.0.0 (14)。
 - [x] T6 `card_completed` 带上 T2 的分档 — owner: agent · after: T2 · verify: 单测 · done 2026-12-07
   - 算不出来时不带这两个参数,完成照常记下。测试:`own_action_session_notifier_test.dart` 组「card_completed 带上房间里有没有别人」(3 个)
 - [x] T7 今日面板:展开 / 收起、模块点击、从推荐出牌(原 `add-usage-analytics` T8)— owner: agent · after: T1 · verify: 单测 · done 2026-12-07

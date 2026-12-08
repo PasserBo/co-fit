@@ -1,6 +1,7 @@
 # Tasks: move-realtime-auth-to-server
 
 ## Now
+2026-12-08:**1.0.0 (13) 已上 TestFlight 内部组**(`f5d922f`),含 T8a(连不上满 15 秒显示离线)。下一步用 (13) 做 T8:飞行模式约 15 秒显示「网络已断开」、关掉后自己连上;放置一小时后仍连着。之后 T9 作废旧 key。
 2026-12-08(T8 发现):**飞行模式下「正在连接」要 1–1.5 分钟才变「离线」**(SDK 的挂起判定慢,见 design §3.4);关飞行模式能自己连上。用户选「改成 15 秒」:加了 `RealtimeStallWatch`,连不上满 15 秒就显示离线,连上即清除,进后台停表。全量 957 个测试通过,analyze 无问题。**未提交、未进包**;下一个 TestFlight 包里再验一次飞行模式。T8 其余项照旧。
 2026-12-08:**1.0.0 (12) 已上 TestFlight 内部组**(`7c8d0eb`),是第一个领短期凭证、不带 key 的包。用户要求直接发包。
 2026-12-08:**T7 用户自测,回复「没问题」**。没有单独验过的两项留给 T8:领不到凭证时不崩(例如飞行模式下冷启动,应显示正在连接 → 离线,恢复网络后自己连上)、放置超过 1 小时后连接仍正常(续期)。下一步 T8 真机双设备走查(用 (12)),之后 M3 / T9 作废旧 key。
@@ -42,7 +43,7 @@
   - 2026-12-08 用户自测后回复「没问题」(以用户确认代替录屏 / 日志)。领取失败不崩、续期这两项没有单独验证,并进 T8。
 - [ ] T8 真机双设备走查(同 T7),尤其是冷启动后第一次连上要多久 — owner: me · after: T7,TestFlight 包 · verify: 用户确认;明显变慢或不稳就告诉 agent,再决定怎么办
   - 2026-12-08 用 (12) 发现:飞行模式下「离线」要 1–1.5 分钟才出现;关飞行模式能自动连上。
-- [x] T8a 连不上满 15 秒就显示「离线」(design §3.4)— owner: agent · after: T8 发现 · verify: `test/firestore/realtime_stall_watch_test.dart` 11 项 + `room_connection_status_provider_test.dart` 新增 2 项;下一个 TestFlight 包里真机再看一次 · done 2026-12-08(单测;真机待下一个包)
+- [x] T8a 连不上满 15 秒就显示「离线」(design §3.4)— owner: agent · after: T8 发现 · verify: `test/firestore/realtime_stall_watch_test.dart` 11 项 + `room_connection_status_provider_test.dart` 新增 2 项;下一个 TestFlight 包里真机再看一次 · done 2026-12-08(单测;已打进 1.0.0 (13),真机待 T8 看)
 
 ## M3 · 作废旧凭证(首次提交审核前,2026-12-08 定)
 - [ ] T9 用短期凭证的构建进外部组后:Remote Config 的 `min_supported_build` 设成这个构建号(`add-launch-safety-net`);确认旧构建打开只能去更新;然后在 Ably 控制台作废(revoke)T2 那把 key,本机 `.env` 删掉 `ABLY_API_KEY`;**之后再提交审核**(步骤见 design.md §6)— owner: me · after: T8,外部组已是新构建 · verify: 新构建仍能连上;旧构建打开只能去更新;告诉 agent 更新文档

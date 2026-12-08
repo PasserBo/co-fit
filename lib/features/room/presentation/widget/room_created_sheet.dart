@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
@@ -12,6 +11,7 @@ class RoomCreatedSheet extends StatelessWidget {
   const RoomCreatedSheet({
     required this.roomName,
     required this.link,
+    required this.onShare,
     super.key,
   });
 
@@ -20,6 +20,7 @@ class RoomCreatedSheet extends StatelessWidget {
     BuildContext context, {
     required String roomName,
     required Uri link,
+    required Future<void> Function(String text) onShare,
   }) {
     return showModalBottomSheet<void>(
       context: context,
@@ -35,7 +36,11 @@ class RoomCreatedSheet extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(CoFitDimens.spacingXl),
           child: SingleChildScrollView(
-            child: RoomCreatedSheet(roomName: roomName, link: link),
+            child: RoomCreatedSheet(
+              roomName: roomName,
+              link: link,
+              onShare: onShare,
+            ),
           ),
         ),
       ),
@@ -44,6 +49,9 @@ class RoomCreatedSheet extends StatelessWidget {
 
   final String roomName;
   final Uri link;
+
+  /// 点「分享」:打开系统分享面板(由调用方接,顺带记统计)。
+  final Future<void> Function(String text) onShare;
 
   @override
   Widget build(BuildContext context) {
@@ -144,11 +152,7 @@ class RoomCreatedSheet extends StatelessWidget {
         SizedBox(
           height: CoFitDimens.sizeMinTapTarget,
           child: FilledButton.icon(
-            onPressed: () {
-              SharePlus.instance.share(
-                ShareParams(text: l10n.roomShareText(roomName, '$link')),
-              );
-            },
+            onPressed: () => onShare(l10n.roomShareText(roomName, '$link')),
             icon: const Icon(Icons.ios_share_rounded),
             label: Text(l10n.roomCreatedShare),
           ),

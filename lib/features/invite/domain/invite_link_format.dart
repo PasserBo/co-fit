@@ -55,6 +55,11 @@ abstract final class InviteLinkFormat {
     return _entity(roomId, uri.queryParameters[hashParam]);
   }
 
+  /// 这条链接是哪种写法(只看 scheme;是不是有效的邀请由 [tryParse] 判断)。
+  static InviteLinkKind kindOf(Uri uri) => uri.scheme.toLowerCase() == appScheme
+      ? InviteLinkKind.scheme
+      : InviteLinkKind.web;
+
   /// 从一段文字(粘贴进来的分享文案等)里找出第一个有效的邀请链接;没有返回 null。
   /// 链接前后可以紧挨着中文、日文或标点;没写 `https://` 的网页链接也认。
   static InviteLinkEntity? findInText(String text) {
@@ -106,3 +111,9 @@ abstract final class InviteLinkFormat {
   /// 句末的 ASCII 标点(`…?h=abc.`、`(https://…)`)不属于链接。
   static final _trailingPunctuation = RegExp(r"""[.,;:!?)\]'"]+$""");
 }
+
+/// 邀请链接的两种写法:旧的 `cofit://room/…` 与网页链接 `https://<host>/r/…`。
+enum InviteLinkKind { scheme, web }
+
+/// 从系统收到的一条邀请链接:解析结果 + 写法(写法只给统计用)。
+typedef ReceivedInviteLink = ({InviteLinkEntity invite, InviteLinkKind kind});

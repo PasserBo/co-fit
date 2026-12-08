@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/navigation/app_shell_index_provider.dart';
@@ -52,6 +51,7 @@ import '../../provider/member_nickname_provider.dart';
 import '../../provider/own_nickname_provider.dart';
 import '../../data/room_repository_provider.dart';
 import '../../provider/room_info_provider.dart';
+import '../../../invite/presentation/share_invite.dart';
 import '../../../invite/provider/invite_usecase_providers.dart';
 import '../join_room_provider.dart';
 import '../room_browser_provider.dart';
@@ -745,8 +745,12 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
       return;
     }
     final link = ref.read(buildInviteLinkUsecaseProvider).execute(room: room);
-    final text = context.l10n.roomShareText(roomName, '$link');
-    await SharePlus.instance.share(ShareParams(text: text));
+    await shareInviteAndLog(
+      sharer: ref.read(inviteSharerProvider),
+      analytics: ref.read(analyticsTrackerProvider),
+      text: context.l10n.roomShareText(roomName, '$link'),
+      source: AnalyticsEvents.sourceRoomMenu,
+    );
   }
 
   Future<void> _confirmAndDissolveRoom({

@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
+import '../../../../core/analytics/analytics_events.dart';
+import '../../../../core/analytics/analytics_provider.dart';
+import '../../../invite/presentation/share_invite.dart';
 import '../../../invite/provider/invite_usecase_providers.dart';
 import '../../domain/entity/room_info_entity.dart';
 import '../create_room_provider.dart';
@@ -69,6 +72,8 @@ class _RoomCreatePageViewState extends ConsumerState<RoomCreatePageView> {
     final roomName = state.name.trim();
     // enterJoinedRoom 会关掉本页,之后不能再用 ref:先拿到 notifier 与链接
     final pushOffer = ref.read(pushOfferRequestProvider.notifier);
+    final sharer = ref.read(inviteSharerProvider);
+    final analytics = ref.read(analyticsTrackerProvider);
     final link = ref
         .read(buildInviteLinkUsecaseProvider)
         .link(roomId: roomId, hash: hash);
@@ -80,6 +85,12 @@ class _RoomCreatePageViewState extends ConsumerState<RoomCreatePageView> {
       navigator.context,
       roomName: roomName,
       link: link,
+      onShare: (text) => shareInviteAndLog(
+        sharer: sharer,
+        analytics: analytics,
+        text: text,
+        source: AnalyticsEvents.sourceRoomCreated,
+      ),
     );
     // 邀请卡收起后询问通知(spec: 首次请求通知权限)
     pushOffer.requestAfterCreate(roomName);

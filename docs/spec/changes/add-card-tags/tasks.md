@@ -1,6 +1,7 @@
 # Tasks: add-card-tags
 
 ## Now
+2026-12-09:用户「L6 我检查过了,不用改」:T6 标注与新卡、T14 真机看筛选条与卡面都完成,不改。剩 T9b 母语者校对(并入 launch_plan N4)。
 2026-12-06(第三轮):已提交(`f2eeb09`)并推送 main,线上官方卡已是 40 张(带标签与专属动作)。App 侧的筛选、卡面图标、详情标签在这个提交里,等下一个 TestFlight 包。下一步在用户:过目 40 张卡的标注与新卡的名字(T6,有意见改 JSON 再推)、真机看一眼筛选条与卡面(T14)、母语者校对(T9b);线上那张旧文档 `tpl_strength_basic_01`(不符合现在的数据形状)已按用户要求于 2026-12-06 删除(本机 `firebase firestore:delete`,工作流 dispatch 需要仓库 admin 权限;删后线上 40 张,与 JSON 一致)。今日推荐按标签选卡(T12)不在首发范围。
 
 ## M1 · 数据与检查
@@ -11,7 +12,7 @@
 - [x] T5 `test/features/action/data/card_templates_json_test.dart` 加同样的检查(词表固定为这 5 个,改词表要同时改文档)— owner: agent · verify: T7 · done 2026-12-06(代码已写,agent 环境没有 Flutter,未运行)
 
 ## M2 · 用户确认与上线数据
-- [ ] T6 过目 `docs/default_card_templates.md` §2b 的标注表与 §6 的 8 张新卡(名字、时长、量、标签),有不同意见直接改 JSON 里那张卡 — owner: me
+- [x] T6 过目 `docs/default_card_templates.md` §2b 的标注表与 §6 的 8 张新卡(名字、时长、量、标签),有不同意见直接改 JSON 里那张卡 — owner: me · done 2026-12-09(用户确认,不改)
 - [x] T7 本机跑 `fvm flutter test test/features/action/data/card_templates_json_test.dart test/features/welcome_tour/domain/welcome_tour_demo_test.dart`,全部通过 — owner: agent(这一轮的环境有 Flutter)· done 2026-12-06
   - evidence: 16 条全过(转正前);转正后同一文件随全量测试再跑,见 T13
 - [x] T8 决定新卡是等专属动作做好再上架(默认),还是先用通用动画上架 — owner: me · done 2026-12-06
@@ -28,7 +29,7 @@
 - [ ] T12 今日推荐加「时段 × 标签」规则(时段表放远程配置)— owner: agent · 不在首发范围
 - [x] T13 delta 规格(`specs/action-cards/spec.md`)与全量测试 — owner: agent · verify: `spec_tool.py check-delta`、`fvm flutter test` · done 2026-12-06
   - evidence: 见本文件末尾「验证记录」
-- [ ] T14 真机 / 模拟器看一眼:筛选条在四种语言下的宽度、图标是否看得懂(尤其「不出汗」)、小屏上卡面是否太挤 — owner: me
+- [x] T14 真机 / 模拟器看一眼:筛选条在四种语言下的宽度、图标是否看得懂(尤其「不出汗」)、小屏上卡面是否太挤 — owner: me · done 2026-12-09(用户确认,不改)
 
 ## 验证记录(2026-12-06,四个卡片相关的 change 共用)
 - `fvm flutter analyze`:No issues found。

@@ -57,6 +57,7 @@ Widget _screens() {
       RoomCreatedSheet(
         roomName: 'Morning crew',
         link: Uri.parse('cofit://room/abc?h=x'),
+        onShare: (_) async {},
       ),
     ],
   );

@@ -92,6 +92,14 @@ abstract final class AnalyticsEvents {
   /// 点今日面板里的一个模块本身。参数 [pModule]。
   static const homeModuleTapped = 'home_module_tapped';
 
+  /// 分享邀请的系统面板关上(选了分享对象或取消都发)。参数 [pSource]
+  /// ([sourceRoomCreated] / [sourceRoomMenu])、[pCompleted]。
+  static const inviteShared = 'invite_shared';
+
+  /// App 被邀请链接打开(冷启动或从后台都算;在 App 里粘贴的不算)。
+  /// 参数 [pLinkKind]、[pSignedIn]。
+  static const inviteLinkOpened = 'invite_link_opened';
+
   // ── 参数 ──────────────────────────────────────────────────────
   /// 询问出现的时机:[triggerJoin] / [triggerCreate] / [triggerExisting]。
   static const pTrigger = 'trigger';
@@ -204,6 +212,21 @@ abstract final class AnalyticsEvents {
 
   /// `card_started`:这张卡是点了今日推荐之后打出的(1 / 0)。
   static const pFromRecommendation = 'from_recommendation';
+
+  /// `invite_shared` 的 [pSource] 取值:建房成功后的邀请卡 / 房间右上菜单。
+  static const sourceRoomCreated = 'room_created';
+  static const sourceRoomMenu = 'room_menu';
+
+  /// `invite_shared`:分享面板里选了分享对象(1)还是取消(0)。
+  static const pCompleted = 'completed';
+
+  /// `invite_link_opened`:打开 App 的是哪种邀请链接。
+  static const pLinkKind = 'link_kind';
+  static const linkKindScheme = 'scheme';
+  static const linkKindWeb = 'web';
+
+  /// `invite_link_opened`:点开链接时是否已经登录(1 / 0)。
+  static const pSignedIn = 'signed_in';
 
   static int flag(bool value) => value ? 1 : 0;
 }

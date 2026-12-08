@@ -23,7 +23,7 @@ class AppLinksDeepLinkSource {
 
   /// 链接流:app 运行中点开的链接,以及冷启动时拉起 app 的那一条(app_links 6 会发一次)。
   /// 网页邀请链接(关联域名)和旧的 `cofit://` 链接都从这里来。
-  Stream<InviteLinkEntity> watchInvites() {
+  Stream<ReceivedInviteLink> watchInvites() {
     return _appLinks.uriLinkStream
         .map((uri) {
           final invite = InviteLinkFormat.tryParse(uri);
@@ -34,9 +34,12 @@ class AppLinksDeepLinkSource {
               '${invite == null ? 'ignored' : 'room ${invite.roomId}'}',
             );
           }
-          return invite;
+          if (invite == null) {
+            return null;
+          }
+          return (invite: invite, kind: InviteLinkFormat.kindOf(uri));
         })
-        .where((invite) => invite != null)
-        .cast<InviteLinkEntity>();
+        .where((received) => received != null)
+        .cast<ReceivedInviteLink>();
   }
 }

@@ -1,6 +1,7 @@
 # Tasks: move-realtime-auth-to-server
 
 ## Now
+2026-12-09:**T9 完成,全部任务做完**。用户:Remote Config `min_supported_build` 设为 `13` 并确认旧构建打开只能去更新;Ably 控制台已作废 T2 那把 key;本机 `.env` 的 `ABLY_API_KEY` 已清空。agent 核对:Remote Config 模板里 `min_supported_build` 默认值为 `"13"`;`.env` 里该项的值长度为 0。下一步:可以归档这个 change。
 2026-12-09:**T9 第 1 步完成——(13) 已推给外部组「Invited Testers」并通过 Beta 审核(当场 `IN_BETA_TESTING`)**,用户决定不等本地化。外部组之前实际是 build 7。下一步(你):Remote Config 把 `min_supported_build` 设成 `13` 并发布,确认 (12) 或更早的包打开只能去更新;然后 Ably 控制台作废 T2 那把 key,本机 `.env` 删掉 `ABLY_API_KEY`;做完告诉 agent 更新文档。
 2026-12-08:**T8 用户用 (13) 真机测完,回复「没问题」**。M2 全部完成。下一步 T9(你):要等外部组换上带短期凭证的构建——外部组本地化完成前不推,所以 T9 跟着 L2 走;顺序见 design §6(外部组新构建 → `min_supported_build` → 作废旧 key、删 `.env` 的 `ABLY_API_KEY` → 提交审核)。
 2026-12-08:**1.0.0 (13) 已上 TestFlight 内部组**(`f5d922f`),含 T8a(连不上满 15 秒显示离线)。下一步用 (13) 做 T8:飞行模式约 15 秒显示「网络已断开」、关掉后自己连上;放置一小时后仍连着。之后 T9 作废旧 key。
@@ -49,6 +50,7 @@
 - [x] T8a 连不上满 15 秒就显示「离线」(design §3.4)— owner: agent · after: T8 发现 · verify: `test/firestore/realtime_stall_watch_test.dart` 11 项 + `room_connection_status_provider_test.dart` 新增 2 项;下一个 TestFlight 包里真机再看一次 · done 2026-12-08(单测;1.0.0 (13) 真机随 T8 确认)
 
 ## M3 · 作废旧凭证(首次提交审核前,2026-12-08 定)
-- [ ] T9 用短期凭证的构建进外部组后:Remote Config 的 `min_supported_build` 设成这个构建号(`add-launch-safety-net`);确认旧构建打开只能去更新;然后在 Ably 控制台作废(revoke)T2 那把 key,本机 `.env` 删掉 `ABLY_API_KEY`;**之后再提交审核**(步骤见 design.md §6)— owner: me · after: T8,外部组已是新构建 · verify: 新构建仍能连上;旧构建打开只能去更新;告诉 agent 更新文档
+- [x] T9 用短期凭证的构建进外部组后:Remote Config 的 `min_supported_build` 设成这个构建号(`add-launch-safety-net`);确认旧构建打开只能去更新;然后在 Ably 控制台作废(revoke)T2 那把 key,本机 `.env` 删掉 `ABLY_API_KEY`;**之后再提交审核**(步骤见 design.md §6)— owner: me · after: T8,外部组已是新构建 · verify: 新构建仍能连上;旧构建打开只能去更新;告诉 agent 更新文档 · done 2026-12-09
   - 2026-12-09 外部组已是 (13)(`scripts/testflight_external.rb 13 --submit`,状态 `IN_BETA_TESTING`)。
+  - 2026-12-09 用户完成:`min_supported_build` = 13(旧构建打开只能去更新,用户确认;agent 用 `firebase remoteconfig:get` 核对值为 13);Ably 作废 T2 的 key(用户确认,agent 无法另行核对);`.env` 的 `ABLY_API_KEY` 值已清空(agent 核对)。
   - 退路:T6 赶不上首次提交审核的话,按原计划——新版本上架满两周、旧版本都被最低版本挡住后再作废

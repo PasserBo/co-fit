@@ -49,7 +49,7 @@
 | 🟡 L2 | [add-i18n](../spec/changes/add-i18n/proposal.md) | App 跟随系统语言显示英文 / 日文 / 简中 / 繁中:界面、官方卡、推送、远程配置里的文案、法律文档 | 必须(英、日、简中);繁中应做 | L+ | — |
 | 🟡 L3 | [add-launch-analytics](../spec/changes/add-launch-analytics/proposal.md) | 注册、建房 / 进房、邀请三段漏斗,以及「完成时房间里有没有别人」(北极星指标的数据来源) | 必须 | S–M | L1(邀请事件) |
 | 🟡 L4 | [add-launch-safety-net](../spec/changes/add-launch-safety-net/proposal.md) **补** | 版本过旧时提示更新;服务出问题时能在 App 里挂一条公告;崩溃上报 | 必须(全部) | S–M | — |
-| 🟡 L5 | [move-realtime-auth-to-server](../spec/changes/move-realtime-auth-to-server/proposal.md) **补** | 实时连接的凭证不再打进安装包:先收紧现有凭证的权限,再改为登录后向服务端领取短期凭证 | 必须(全部) | S–M | Functions 的 CI 部署 |
+| ✅ L5 | [move-realtime-auth-to-server](../spec/changes/archive/2026-12-09-move-realtime-auth-to-server/proposal.md)(已归档;现状见 [realtime-connection design](../spec/capabilities/realtime-connection/design.md)) **补** | 实时连接的凭证不再打进安装包:先收紧现有凭证的权限,再改为登录后向服务端领取短期凭证 | 必须(全部) | S–M | Functions 的 CI 部署 |
 | 🟡 L6 | 运动零食的卡片与牌组(2026-12-06 用户决定进首发):[add-card-tags](../spec/changes/add-card-tags/proposal.md)、[complete-motion-clips](../spec/changes/complete-motion-clips/proposal.md)、[redesign-card-face](../spec/changes/redesign-card-face/proposal.md)、[add-official-decks](../spec/changes/add-official-decks/proposal.md) | 定位收到「短时间、无器械的小运动」:新增 8 张运动零食卡、官方卡带场景标签且牌库可筛选、每张卡都有专属动作、卡面改成小人姿势卡、新用户的默认手牌直接是官方牌组「随手动一动」(2026-12-06 改:官方牌组不改就直接用,不再复制给新用户)。器械卡不下架 | 进首发(用户) | 代码 2026-12-06 当天写完 | 不依赖 L1–L5;卡片相关的界面文案在 L2 的文案表里 |
 | 🟡 L11 | [redesign-deck-flows](../spec/changes/redesign-deck-flows/proposal.md)(2026-12-06 用户:做完再首发)| 牌组动线:牌库分「卡牌 / 牌组」两段,官方牌组在牌组段下半部分、不改就直接用、要改才复制;卡片详情勾选进哪副;组牌页取代加卡弹层;房间里两步改手牌。动线见 [docs/deck_flows.md](../deck_flows.md) | 进首发(用户) | 2026-12-06 完成 agent 部分(`bdb75ae`);剩走查、校对、场景分组 | L6 的 `add-official-decks` T12(默认手牌直接用官方牌组);新文案进 L2 的文案表 |
 

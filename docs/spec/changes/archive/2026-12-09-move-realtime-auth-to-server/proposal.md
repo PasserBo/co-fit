@@ -1,6 +1,6 @@
 # Proposal: 实时连接改为登录后向服务端领取短期凭证
 
-> State: in-progress · Updated: 2026-12-09
+> State: done · Updated: 2026-12-09
 
 ## Intent
 
@@ -37,10 +37,11 @@ Out of scope:
 - 2026-12-08: 连不上超过 15 秒就在房间页显示「离线」,不等实时服务自己判定(原来要 1–1.5 分钟) — T8 飞行模式下发现太慢;服务端出错时也会显示「网络已断开」,可以接受。用户选「改成 15 秒」。
 - 2026-12-09: 带短期凭证的 1.0.0 (13) 现在就推给外部组,不等本地化完成 — 作废旧凭证要先让外部组换上新构建;用户决定。
 - 2026-12-09: 旧凭证已作废,公开安装包里从来没有能用的凭证 — T9 完成:最低构建号设为 13 后作废。
+- 2026-12-09: 归档 — 全部任务完成;长期有用的设计移到 `capabilities/realtime-connection/design.md`。用户决定。
 
 ## Open questions
 - (无)
 
 ## Links
-- 总计划: [docs/release/launch_plan.md](../../../release/launch_plan.md)(L5、§5)
+- 总计划: [docs/release/launch_plan.md](../../../../release/launch_plan.md)(L5、§5)
 - 现状: `lib/firestore/ably_state_machine.dart`、`lib/firestore/ably_service.dart`;服务端代码在 `functions/`

@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// 向服务端领实时连接的短期凭证(change move-realtime-auth-to-server)。
-/// 设计:docs/spec/changes/move-realtime-auth-to-server/design.md §3
+/// 设计:docs/spec/capabilities/realtime-connection/design.md §2
 abstract interface class RealtimeTokenSource {
   /// 当前登录账号的凭证字符串。领不到时抛 [RealtimeTokenUnavailable]。
   Future<String> fetchToken();

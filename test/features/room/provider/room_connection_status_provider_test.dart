@@ -7,11 +7,13 @@ AblyRuntimeState _state({
   AblyRuntimePhase phase = AblyRuntimePhase.active,
   ably.ConnectionState? connection,
   ably.ChannelState? channel,
+  bool stalled = false,
 }) {
   return AblyRuntimeState(
     runtimePhase: phase,
     connectionState: connection,
     channelStates: channel == null ? const {} : {'r1': channel},
+    connectionStalled: stalled,
   );
 }
 
@@ -61,6 +63,41 @@ void main() {
       ),
       RoomConnectionStatus.offline,
     );
+  });
+
+  test('连不上超过 15 秒(stalled):connecting / disconnected → offline', () {
+    for (final connection in [
+      ably.ConnectionState.initialized,
+      ably.ConnectionState.connecting,
+      ably.ConnectionState.disconnected,
+      null,
+    ]) {
+      expect(
+        roomConnectionStatusOf(
+          _state(connection: connection, stalled: true),
+          'r1',
+        ),
+        RoomConnectionStatus.offline,
+        reason: '$connection',
+      );
+    }
+  });
+
+  test('stalled 不盖过 failed / closed(仍是 unavailable)', () {
+    for (final connection in [
+      ably.ConnectionState.failed,
+      ably.ConnectionState.closed,
+      ably.ConnectionState.closing,
+    ]) {
+      expect(
+        roomConnectionStatusOf(
+          _state(connection: connection, stalled: true),
+          'r1',
+        ),
+        RoomConnectionStatus.unavailable,
+        reason: '$connection',
+      );
+    }
   });
 
   test('failed connection or failed channel → unavailable', () {

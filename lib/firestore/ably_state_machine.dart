@@ -12,6 +12,7 @@ import '../features/room/provider/own_activity_status_provider.dart';
 import '../features/room/provider/own_nickname_provider.dart';
 import 'ably_service.dart';
 import 'realtime_identity.dart';
+import 'realtime_stall_watch.dart';
 import 'realtime_token_source.dart';
 
 enum AblyRuntimePhase { idle, active }
@@ -23,6 +24,7 @@ class AblyRuntimeState {
     required this.channelStates,
     this.clientId,
     this.lastError,
+    this.connectionStalled = false,
   });
 
   factory AblyRuntimeState.initial() {
@@ -39,12 +41,17 @@ class AblyRuntimeState {
   final String? clientId;
   final String? lastError;
 
+  /// 连不上已超过 [realtimeStallThreshold]:房间页按「离线」显示,
+  /// 不等 SDK 自己慢慢判定挂起。连上时清除。
+  final bool connectionStalled;
+
   AblyRuntimeState copyWith({
     AblyRuntimePhase? runtimePhase,
     ably.ConnectionState? connectionState,
     Map<String, ably.ChannelState>? channelStates,
     String? clientId,
     String? lastError,
+    bool? connectionStalled,
     bool clearConnectionState = false,
     bool clearError = false,
   }) {
@@ -56,6 +63,7 @@ class AblyRuntimeState {
       channelStates: channelStates ?? this.channelStates,
       clientId: clientId ?? this.clientId,
       lastError: clearError ? null : (lastError ?? this.lastError),
+      connectionStalled: connectionStalled ?? this.connectionStalled,
     );
   }
 }
@@ -65,6 +73,7 @@ class AblyRuntimeNotifier extends Notifier<AblyRuntimeState> {
   AblyService? _ablyService;
   RoomRealtimeRepository? _repository;
   StreamSubscription<ably.ConnectionStateChange>? _connectionSubscription;
+  RealtimeStallWatch? _stallWatch;
   final Map<String, StreamSubscription<ably.ChannelStateChange>>
   _channelSubscriptions = {};
 
@@ -86,7 +95,8 @@ class AblyRuntimeNotifier extends Notifier<AblyRuntimeState> {
 
     // 凭证登录后向服务端领(change move-realtime-auth-to-server):
     // connect() 不等领到,SDK 会调 authCallback;领不到时连接转 disconnected →
-    // suspended 并自行重试,房间页显示「正在连接」→「离线」,和断网一样。
+    // suspended 并自行重试。房间页先显示「正在连接」,连不上超过 15 秒显示「离线」
+    // (RealtimeStallWatch),和断网一样。
     final clientId = realtimeClientIdFor(userId);
     final authCallback = RealtimeAuthCallback(
       ref.read(realtimeTokenSourceProvider),
@@ -104,11 +114,19 @@ class AblyRuntimeNotifier extends Notifier<AblyRuntimeState> {
       clientId: clientId,
       connectionState: ably.ConnectionState.connecting,
       channelStates: const {},
+      connectionStalled: false,
       clearError: true,
     );
 
+    _stallWatch = RealtimeStallWatch(
+      onChanged: (stalled) {
+        state = state.copyWith(connectionStalled: stalled);
+      },
+    )..observe(ably.ConnectionState.connecting);
+
     _connectionSubscription = service.watchConnectionState().listen((change) {
       state = state.copyWith(connectionState: change.current);
+      _stallWatch?.observe(change.current);
     });
 
     await _repository!.connect();
@@ -195,10 +213,16 @@ class AblyRuntimeNotifier extends Notifier<AblyRuntimeState> {
     return _repository!.watchRoomEvents(roomId: roomId);
   }
 
+  /// 进后台:停掉「连不上多久算离线」的计时(回前台再从头计)。
+  void onAppPaused() {
+    _stallWatch?.pause();
+  }
+
   Future<void> onAppResumed() async {
     if (_repository == null) {
       return;
     }
+    _stallWatch?.resume();
     final current = state.connectionState;
     if (current != ably.ConnectionState.connected &&
         current != ably.ConnectionState.connecting) {
@@ -287,6 +311,8 @@ class AblyRuntimeNotifier extends Notifier<AblyRuntimeState> {
     _presenceRooms.clear();
     await _connectionSubscription?.cancel();
     _connectionSubscription = null;
+    _stallWatch?.dispose();
+    _stallWatch = null;
     await _ablyService?.dispose();
     _ablyService = null;
     _repository = null;
@@ -325,8 +351,16 @@ class _AblyLifecycleBinderState extends ConsumerState<AblyLifecycleBinder>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      unawaited(ref.read(ablyRuntimeProvider.notifier).onAppResumed());
+    final notifier = ref.read(ablyRuntimeProvider.notifier);
+    switch (state) {
+      case AppLifecycleState.resumed:
+        unawaited(notifier.onAppResumed());
+      case AppLifecycleState.hidden:
+      case AppLifecycleState.paused:
+        notifier.onAppPaused();
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.detached:
+        break;
     }
   }
 

@@ -9,10 +9,12 @@ enum RoomConnectionStatus {
   /// 已连接且房间频道已 attach。
   live,
 
-  /// 首次连接 / 短暂断线自动重连中(Ably connecting / disconnected / attaching)。
+  /// 首次连接 / 短暂断线自动重连中,还没超过 15 秒
+  /// (Ably connecting / disconnected / attaching)。
   connecting,
 
-  /// 长时间离线(Ably suspended):恢复网络后 SDK 会自动重连。
+  /// 连不上超过 15 秒(`AblyRuntimeState.connectionStalled`)或 Ably suspended:
+  /// 恢复网络后 SDK 会自动重连。
   offline,
 
   /// 不可恢复:连接 failed/closed、频道 failed。
@@ -42,7 +44,9 @@ RoomConnectionStatus roomConnectionStatusOf(
     case ably.ConnectionState.connecting:
     case ably.ConnectionState.disconnected:
     case null:
-      return RoomConnectionStatus.connecting;
+      return runtime.connectionStalled
+          ? RoomConnectionStatus.offline
+          : RoomConnectionStatus.connecting;
     case ably.ConnectionState.connected:
       break;
   }

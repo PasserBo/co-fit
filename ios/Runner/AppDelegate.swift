@@ -8,6 +8,8 @@ import app_links
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    // 必须在 Firebase 初始化(Dart 侧 Firebase.initializeApp)之前。
+    AnalyticsDebugMode.apply()
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
@@ -15,6 +17,36 @@ import app_links
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     engineBridge.pluginRegistry.registrar(forPlugin: "CoFitLaunchLinkForwarder")?
       .addSceneDelegate(LaunchLinkForwarder.shared)
+  }
+}
+
+/// TestFlight 与开发构建自动打开 Analytics 调试模式,事件立刻出现在 Firebase console 的
+/// DebugView;App Store 安装的包关掉(change add-launch-analytics T9)。
+///
+/// 调试模式本来靠启动参数 `-FIRAnalyticsDebugEnabled` 打开,TestFlight 安装的包带不了。
+/// SDK 初始化时读 UserDefaults 的 `/google/measurement/debug_mode`,这里在初始化前直接写它。
+/// 每次启动按安装来源重写:同一台设备从 TestFlight 版换成 App Store 版时会关回去。
+/// 只影响上传节奏(调试模式不攒批、立刻上传)和 DebugView,收集的内容不变,事件照常进报表。
+enum AnalyticsDebugMode {
+  static let defaultsKey = "/google/measurement/debug_mode"
+
+  static func apply() {
+    UserDefaults.standard.set(isTestInstall, forKey: defaultsKey)
+  }
+
+  /// 判断不了时当作 App Store 包(关)。
+  private static var isTestInstall: Bool {
+    #if targetEnvironment(simulator)
+    // 模拟器的收据文件名和 App Store 包一样是 `receipt`,不能用下面的判断。
+    return true
+    #else
+    // Xcode 装到真机的开发构建带描述文件;TestFlight、App Store 的包都没有。
+    if Bundle.main.path(forResource: "embedded", ofType: "mobileprovision") != nil {
+      return true
+    }
+    // TestFlight 安装的包收据文件名是 `sandboxReceipt`,App Store 的是 `receipt`。
+    return Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
+    #endif
   }
 }
 

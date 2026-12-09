@@ -1,7 +1,8 @@
 # Tasks: add-launch-analytics
 
 ## Now
-2026-12-09:T9 卡住的原因查清——TestFlight 包进不了 DebugView(见 T9 下)。用户确认 GA4 有数据、实时报告能看到但慢,要进 DebugView → **TestFlight 与开发构建改为自动打开调试模式**(`AppDelegate.swift` 的 `AnalyticsDebugMode`,App Store 包不开)。未提交、未进包;下一个 TestFlight 包(15)起装上就能在 DebugView 里看,在那之前用模拟器 debug 构建看。
+2026-12-09:**1.0.0 (15) 已上 TestFlight 内部组**(`5b89f01`),含 TestFlight 自动开调试模式(`f4212c7`)。下一步用户:装 (15),在 DebugView(左上角选自己的设备)走一遍 T9,顺便确认 TestFlight 真机上确实进了 DebugView;之后 T10 / T11。
+2026-12-09:T9 卡住的原因查清——TestFlight 包进不了 DebugView(见 T9 下)。用户确认 GA4 有数据、实时报告能看到但慢,要进 DebugView → **TestFlight 与开发构建改为自动打开调试模式**(`AppDelegate.swift` 的 `AnalyticsDebugMode`,App Store 包不开)。
 2026-12-09:**1.0.0 (14) 已上 TestFlight 内部组**(`7d63544`),含 T5。下一步用户:用 (14) 在 DebugView 走一遍全部上线漏斗(T9),之后 T10 / T11。
 2026-12-09(实现):**T5 完成,agent 的任务全部做完**——邀请两条事件接上(详见 T5 下),全量 969 个测试通过,未提交、未进包。下一步在用户:下一个 TestFlight 包(14)里用 DebugView 走一遍全部上线漏斗(T9,含分享和点开邀请),之后 T10 登记维度(多了 `link_kind`、`signed_in`)、T11 建漏斗。
 2026-12-07(实现):T2–T4、T6、T7、T8 完成,已推送 main,**2026-12-07 打进 1.0.0 (11) 上传 TestFlight**。T3 / T4 由两个子代理并行做,T2 / T6 / T7 在主会话做;相关测试与全量测试见各任务下。**下一步**:T5 等 `add-invite-landing` 的 T5 / T6;用户侧 T9(真机 / TestFlight 上 DebugView 走一遍)可以用 1.0.0 (11) 做(邀请两条要等 T5)。

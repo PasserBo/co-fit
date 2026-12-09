@@ -1,6 +1,7 @@
 # Tasks: add-launch-analytics
 
 ## Now
+2026-12-10:**T9 完成**——用户在 TestFlight (15) 上走完整条上线漏斗,DebugView 里事件都看到了。下一步用户:T10 在 Firebase console 登记自定义维度,之后 T11 在 GA4「探索」建三条漏斗(agent 可以写操作步骤)。
 2026-12-09:**1.0.0 (15) 已上 TestFlight 内部组**(`5b89f01`),含 TestFlight 自动开调试模式(`f4212c7`)。下一步用户:装 (15),在 DebugView(左上角选自己的设备)走一遍 T9,顺便确认 TestFlight 真机上确实进了 DebugView;之后 T10 / T11。
 2026-12-10:**TestFlight 真机进 DebugView 确认可用**(过程与结论见 T9 下):装好新版本后完全关掉再开一次;DebugView 显示约有 2 分钟延迟。下一步用户:继续在 DebugView 里走完 T9 的整条漏斗,之后 T10 / T11。
 2026-12-09:T9 卡住的原因查清——TestFlight 包进不了 DebugView(见 T9 下)。用户确认 GA4 有数据、实时报告能看到但慢,要进 DebugView → **TestFlight 与开发构建改为自动打开调试模式**(`AppDelegate.swift` 的 `AnalyticsDebugMode`,App Store 包不开)。
@@ -35,7 +36,7 @@
 ## M3 · 后台与验收
 - [x] T8 复核隐私三处是否需要改(预期不需要:类别仍是「产品交互」、不关联身份)— owner: agent · verify: 把结论写在本任务下 · done 2026-12-07
   - 结论:**不用改**。新参数都是我们定的取值或封顶的人数(登录方式、公开与否、0 / 1 / 2、模块 id、点 / 拖),不含任何人的 id、昵称、房间 id 或用户内容;「房间里有几个人」只到 2 人封顶,认不出是谁。隐私政策的「使用数据统计」一条写的是「例如…」,注册、建房、加入房间都属于「功能的使用情况」;PrivacyInfo 与 ASC 仍是「产品交互」、不关联身份、用于分析。
-- [ ] T9 真机或 TestFlight 包上走一遍:演示房间 → 注册 → 建房 → 分享 → 另一台点链接进房 → 两人各完成一张卡;Firebase console → Analytics → DebugView 里看到全部事件 — owner: me · after: T3–T7 · verify: 截图或口头确认
+- [x] T9 真机或 TestFlight 包上走一遍:演示房间 → 注册 → 建房 → 分享 → 另一台点链接进房 → 两人各完成一张卡;Firebase console → Analytics → DebugView 里看到全部事件 — owner: me · after: T3–T7 · verify: 截图或口头确认 · done 2026-12-10(用户口头确认:TestFlight (15),全部事件在 DebugView 看到)
   - ⚠️ 2026-12-09 用户用 (14) 分享邀请,DebugView 里什么都没有:**DebugView 只显示开了调试模式的设备**,调试模式原本靠启动参数 `-FIRDebugEnabled` 打开,TestFlight 安装的包带不了。事件本身照常上传(release 构建攒批,最多约一小时),GA4 实时报告里能看到(用户确认)。
   - 改法(2026-12-09,用户要进 DebugView):`AppDelegate.swift` 的 `AnalyticsDebugMode` 在 Firebase 初始化前写调试开关(UserDefaults `/google/measurement/debug_mode`),每次启动按安装来源重写——模拟器、带描述文件的包(Xcode 装到真机)、收据文件名是 `sandboxReceipt` 的包(TestFlight)开,其余(App Store)关。注意模拟器的收据文件名也是 `receipt`,只看收据会误判成 App Store;Runner target 的 Debug 配置没有 Swift 的 `DEBUG` 条件,不能用 `#if DEBUG`。**从 (15) 起 TestFlight 包装上就进 DebugView**;(14) 及更早的包仍然不进。
   - 验证:iPhone 17 模拟器(iOS 26.3)debug 构建,SDK 日志 `looked up value 1 for key /google/measurement/debug_mode`、`[I-ACS023073] Debug mode is enabled. Marking event as debug and real-time`(`tour_started`),随即上传成功(204)。第一版只看收据时同一台模拟器读到的是 0,已改。

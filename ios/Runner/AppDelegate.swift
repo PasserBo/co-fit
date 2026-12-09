@@ -27,6 +27,10 @@ import app_links
 /// SDK 初始化时读 UserDefaults 的 `/google/measurement/debug_mode`,这里在初始化前直接写它。
 /// 每次启动按安装来源重写:同一台设备从 TestFlight 版换成 App Store 版时会关回去。
 /// 只影响上传节奏(调试模式不攒批、立刻上传)和 DebugView,收集的内容不变,事件照常进报表。
+///
+/// 真机上装好新版本后的第一次启动可能不算(SDK 可能先于这里读开关,firebase-ios-sdk#14182
+/// 有人报告同样现象):完全关掉再开一次即可。SDK 只在它判断「不是 App Store 安装」时才读这个开关
+/// (模拟器、收据名 `sandboxReceipt` 的 TestFlight 包都算),与下面的判断一致。
 enum AnalyticsDebugMode {
   static let defaultsKey = "/google/measurement/debug_mode"
 

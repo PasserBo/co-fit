@@ -11,7 +11,7 @@
 - **不上报**:用户 id、昵称、邮箱、房间名、卡片名、memo 内容等任何可识别个人或用户内容的值。房间 id 也不上报。
 - **保留的名字**不能用:`first_open`、`session_start`、`screen_view`、`app_*`、`firebase_*`、`ga_*` 等 Firebase 自动事件 / 前缀。
 - 新事件要在 GA4 里当作「自定义维度」使用的参数,上线后到 Firebase console → Analytics → 自定义定义 里登记(见下方各表「需登记维度」列)。
-- **怎么验**:TestFlight 包与开发构建(Xcode / 模拟器)自动打开调试模式,事件立刻出现在 Firebase console → Analytics → DebugView(左上角选自己的设备);App Store 包不开,事件攒批上传(最多约一小时),看 GA4 实时报告或第二天的报表。开关在 `ios/Runner/AppDelegate.swift` 的 `AnalyticsDebugMode`(1.0.0 (15) 起;模拟器、Xcode 装的包、TestFlight 包开,App Store 包关)。调试模式的事件照常进报表,除非在 GA4 开了「开发者流量」数据过滤。
+- **怎么验**:TestFlight 包与开发构建(Xcode / 模拟器)自动打开调试模式,事件出现在 Firebase console → Analytics → DebugView(左上角选自己的设备;手机上立刻上传,DebugView 里约 2 分钟后显示;TestFlight 装好新版本后先完全关掉再打开一次,第一次启动可能不算);App Store 包不开,事件攒批上传(最多约一小时),看 GA4 实时报告或第二天的报表。开关在 `ios/Runner/AppDelegate.swift` 的 `AnalyticsDebugMode`(1.0.0 (15) 起;模拟器、Xcode 装的包、TestFlight 包开,App Store 包关)。调试模式的事件照常进报表,除非在 GA4 开了「开发者流量」数据过滤。
 
 ## 事件
 

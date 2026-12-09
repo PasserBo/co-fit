@@ -2,6 +2,7 @@
 
 ## Now
 2026-12-09:**1.0.0 (15) 已上 TestFlight 内部组**(`5b89f01`),含 TestFlight 自动开调试模式(`f4212c7`)。下一步用户:装 (15),在 DebugView(左上角选自己的设备)走一遍 T9,顺便确认 TestFlight 真机上确实进了 DebugView;之后 T10 / T11。
+2026-12-10:**TestFlight 真机进 DebugView 确认可用**(过程与结论见 T9 下):装好新版本后完全关掉再开一次;DebugView 显示约有 2 分钟延迟。下一步用户:继续在 DebugView 里走完 T9 的整条漏斗,之后 T10 / T11。
 2026-12-09:T9 卡住的原因查清——TestFlight 包进不了 DebugView(见 T9 下)。用户确认 GA4 有数据、实时报告能看到但慢,要进 DebugView → **TestFlight 与开发构建改为自动打开调试模式**(`AppDelegate.swift` 的 `AnalyticsDebugMode`,App Store 包不开)。
 2026-12-09:**1.0.0 (14) 已上 TestFlight 内部组**(`7d63544`),含 T5。下一步用户:用 (14) 在 DebugView 走一遍全部上线漏斗(T9),之后 T10 / T11。
 2026-12-09(实现):**T5 完成,agent 的任务全部做完**——邀请两条事件接上(详见 T5 下),全量 969 个测试通过,未提交、未进包。下一步在用户:下一个 TestFlight 包(14)里用 DebugView 走一遍全部上线漏斗(T9,含分享和点开邀请),之后 T10 登记维度(多了 `link_kind`、`signed_in`)、T11 建漏斗。
@@ -37,7 +38,8 @@
 - [ ] T9 真机或 TestFlight 包上走一遍:演示房间 → 注册 → 建房 → 分享 → 另一台点链接进房 → 两人各完成一张卡;Firebase console → Analytics → DebugView 里看到全部事件 — owner: me · after: T3–T7 · verify: 截图或口头确认
   - ⚠️ 2026-12-09 用户用 (14) 分享邀请,DebugView 里什么都没有:**DebugView 只显示开了调试模式的设备**,调试模式原本靠启动参数 `-FIRDebugEnabled` 打开,TestFlight 安装的包带不了。事件本身照常上传(release 构建攒批,最多约一小时),GA4 实时报告里能看到(用户确认)。
   - 改法(2026-12-09,用户要进 DebugView):`AppDelegate.swift` 的 `AnalyticsDebugMode` 在 Firebase 初始化前写调试开关(UserDefaults `/google/measurement/debug_mode`),每次启动按安装来源重写——模拟器、带描述文件的包(Xcode 装到真机)、收据文件名是 `sandboxReceipt` 的包(TestFlight)开,其余(App Store)关。注意模拟器的收据文件名也是 `receipt`,只看收据会误判成 App Store;Runner target 的 Debug 配置没有 Swift 的 `DEBUG` 条件,不能用 `#if DEBUG`。**从 (15) 起 TestFlight 包装上就进 DebugView**;(14) 及更早的包仍然不进。
-  - 验证:iPhone 17 模拟器(iOS 26.3)debug 构建,SDK 日志 `looked up value 1 for key /google/measurement/debug_mode`、`[I-ACS023073] Debug mode is enabled. Marking event as debug and real-time`(`tour_started`),随即上传成功(204)。第一版只看收据时同一台模拟器读到的是 0,已改。TestFlight 真机上的效果要等 (15) 由用户确认。
+  - 验证:iPhone 17 模拟器(iOS 26.3)debug 构建,SDK 日志 `looked up value 1 for key /google/measurement/debug_mode`、`[I-ACS023073] Debug mode is enabled. Marking event as debug and real-time`(`tour_started`),随即上传成功(204)。第一版只看收据时同一台模拟器读到的是 0,已改。
+  - 真机(2026-12-09 至 12-10,用户 iPhone 15 / iOS 26.5.2 上的 TestFlight (15),用数据线读 App 数据):① 开关写成了「开」,安装来源判断对。② 装好后的第一段使用、以及一次 43 分钟后的再打开(不一定是新进程),DebugView 里都没有。③ 反汇编 GoogleAppMeasurement 12.19.3:SDK 先判断「是不是 App Store 安装」(模拟器、收据名 `sandboxReceipt` 都不算;逻辑与开源 GoogleUtilities 的 `isFromAppStore` 相同),不是才读这个开关;开关的名字与存放位置和我们写的一致。④ 用 `devicectl` 带 `-FIRAnalyticsDebugEnabled` 启动 → 出现在 DebugView。⑤ 之后**不带参数**完全关掉再打开 → 事件也进 DebugView;手机上事件 1.3 秒内就上传完,**DebugView 里约 2 分钟后才一齐显示**(延迟在 Firebase 那边)。结论:可用;装好新版本后的第一次启动可能不算(firebase-ios-sdk#14182 有人报告真机要第二次启动才生效,② 也符合,但没单独确认),所以**装好后完全关掉再开一次**。
   - 调试模式的事件**照常进 GA4 报表与 BigQuery**,不会因此丢掉 TestFlight 测试者的数据(Firebase DebugView 文档:要排除得自己在 GA4 建「开发者流量」数据过滤并设为生效,默认没有)。以后要是开了这个过滤,TestFlight 上的所有事件都会被排除。
 - [ ] T10 Firebase console → Analytics → 自定义定义:把 `method`、`visibility`、`others_active`、`others_exercising`、`module` 登记为自定义维度(`source` 之前登记过就不用再登;T5 接上后再加 `link_kind`、`signed_in`;不登记的话报表里筛不了)— owner: me · after: T9 · verify: 用户确认
 - [ ] T11 在 GA4「探索」里建三条漏斗并存好:① `tour_started` → `sign_up_completed` → `onboarding_completed` → `room_joined` 或 `room_created` → `card_completed`;② `invite_shared` → `invite_link_opened` → `room_joined`(source = invite);③ `card_completed` 中 `others_active` ≥ 1 的用户占周活跃用户的比例 — owner: me(agent 可以写操作步骤)· after: T10 · verify: 用户确认能看到数

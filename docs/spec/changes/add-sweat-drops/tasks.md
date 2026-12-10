@@ -1,8 +1,8 @@
 # Tasks: add-sweat-drops
 
 ## Now
-2026-12-11:种子版本的 agent 任务(T1–T7)做完,在分支 `claude/growth-room-week` 上。
-下一步:用户确认规则改动(T8)→ 合进 main 并推送(T9)→ 用户真机试(T10)。
+2026-12-11:种子版本合进 main(`79215ee`),规则与云函数由 CI 部署成功,打进 1.0.0 (16) 上传 TestFlight。
+下一步在用户:在 (16) 上真机试。(T10)
 没验证的:`sendGift` 只在模拟器里跑过,没有对线上调用过;老用户的补算没有在真实账号上看过;界面没在真机上看过。
 
 ## M1 · 服务端
@@ -23,8 +23,10 @@
   - evidence: `AnalyticsEvents.giftSent` + `pGiftKey`,登记在 docs/analytics/events.md;在 `_sendGift` 成功后记(房间主页面没有自动化测试,靠读代码)
 
 ## M3 · 上线
-- [ ] T8 确认 `firestore.rules` 的改动 — owner: me · after: T3 · verify: 用户回复
-- [ ] T9 合进 main 并推送(云函数由 CI 部署;新函数 `sendGift` 第一次部署)— owner: agent · after: T8 · verify: `deploy-functions.yml` success
+- [x] T8 确认 `firestore.rules` 的改动 — owner: me · after: T3 · done 2026-12-11
+  - evidence: 用户回复「确认,继续」
+- [x] T9 合进 main 并推送(云函数由 CI 部署;新函数 `sendGift` 第一次部署)— owner: agent · after: T8 · done 2026-12-11
+  - evidence: `deploy-functions.yml` success;函数列表里有 `sendGift`,未登录调用返回 401
 - [ ] T10 真机试:做一张卡后小人页的汗滴变多;给另一个账号送一件,对方在「你不在时」里看到 — owner: me · after: T9
 
 ## 以后

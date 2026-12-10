@@ -1,8 +1,8 @@
 # Tasks: add-room-weekly-goal
 
 ## Now
-2026-12-11:种子版本的 agent 任务(T1–T8)做完,在分支 `claude/growth-room-week` 上。
-下一步:用户确认规则改动(T9)→ 合进 main 并推送(T10)→ 用户真机试(T11)。
+2026-12-11:种子版本合进 main(`79215ee`),规则与云函数由 CI 部署成功,打进 1.0.0 (16) 上传 TestFlight。
+下一步在用户:在 (16) 上真机试。(T11)
 没验证的:只有单测与模拟器测试,没有在真机上、也没有用两个账号看过灯串变亮;房间主页面里的接线没有自动化测试。
 
 ## M1 · 服务端
@@ -23,8 +23,10 @@
 - [x] T8 明信片分享的埋点来源 `week_postcard` 登记 — owner: agent · done 2026-12-11
 
 ## M3 · 上线
-- [ ] T9 确认 `firestore.rules` 的改动 — owner: me · after: T3 · verify: 用户回复
-- [ ] T10 合进 main 并推送(规则与云函数由 CI 部署)— owner: agent · after: T9 · verify: 三个部署工作流 success
+- [x] T9 确认 `firestore.rules` 的改动 — owner: me · after: T3 · verify: 用户回复 · done 2026-12-11
+  - evidence: 规则改动贴在对话里,用户回复「确认,继续」
+- [x] T10 合进 main 并推送(规则与云函数由 CI 部署)— owner: agent · after: T9 · done 2026-12-11
+  - evidence: `79215ee`;`deploy-rules.yml`、`deploy-functions.yml` success;1.0.0 (16) 已上传 TestFlight
 - [ ] T11 真机试:做一张卡看灯串亮一盏;两个账号看到对方的颜色;周一看明信片 — owner: me · after: T10
 
 ## 以后

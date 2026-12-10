@@ -1085,6 +1085,125 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoDeleteFailed => '削除できませんでした。しばらくしてからもう一度お試しください。';
 
   @override
+  String get streakLabel => '連続記録';
+
+  @override
+  String streakCountWeeks(int count) {
+    return '$count週連続';
+  }
+
+  @override
+  String get streakStart => '連続記録を始めよう';
+
+  @override
+  String get streakRestart => 'もう一度始めよう';
+
+  @override
+  String get streakWeekQualified => '今週は達成';
+
+  @override
+  String streakWeekDaysToGo(int count) {
+    return '今週あと$count日で達成';
+  }
+
+  @override
+  String streakLongestWeeks(int count) {
+    return '最長 $count週連続';
+  }
+
+  @override
+  String streakWeekProgressSemantics(int days, int target) {
+    return '今週 $target日中 $days日';
+  }
+
+  @override
+  String get calendarPreviousMonth => '前の月';
+
+  @override
+  String get calendarNextMonth => '次の月';
+
+  @override
+  String calendarDayCards(String date, int count) {
+    return '$date、$count枚';
+  }
+
+  @override
+  String cheerSheetDoing(String card) {
+    return '「$card」をやっています';
+  }
+
+  @override
+  String get cheerRowLabel => '応援する';
+
+  @override
+  String get cheerAlreadySent => 'このカードは応援済みです';
+
+  @override
+  String get cheerSendFailed => '送信できませんでした。もう一度お試しください';
+
+  @override
+  String get cheerEmojiClap => '拍手';
+
+  @override
+  String get cheerEmojiFire => '炎';
+
+  @override
+  String get cheerEmojiMuscle => '力こぶ';
+
+  @override
+  String get cheerEmojiHeart => 'ハート';
+
+  @override
+  String get cheerEmojiStar => '星';
+
+  @override
+  String followAction(String card) {
+    return '一緒に「$card」をやる';
+  }
+
+  @override
+  String followStarted(String name) {
+    return '$nameと一緒にスタート';
+  }
+
+  @override
+  String get followStartFailed => '開始できませんでした。もう一度お試しください';
+
+  @override
+  String followNotice(String name) {
+    return '$nameが一緒にやっています';
+  }
+
+  @override
+  String get inboxTitle => 'いない間に';
+
+  @override
+  String inboxCheer(String name, String emoji) {
+    return '$nameが応援してくれました $emoji';
+  }
+
+  @override
+  String inboxFollowCard(String name, String card) {
+    return '$nameが一緒に「$card」をやりました';
+  }
+
+  @override
+  String inboxFollow(String name) {
+    return '$nameが一緒にカードをやりました';
+  }
+
+  @override
+  String inboxMore(int count) {
+    return 'ほか$count件';
+  }
+
+  @override
+  String get inboxDismiss => 'OK';
+
+  @override
+  String get inboxSomeone => 'だれか';
+
+  @override
   String get pushOfferTitle => '友だちが運動を始めたらお知らせしますか？';
 
   @override

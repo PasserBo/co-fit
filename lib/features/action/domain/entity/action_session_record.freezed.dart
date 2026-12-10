@@ -17,7 +17,12 @@ mixin _$ActionSessionRecord {
  String get sessionId; String get roomId; String get userId; String get templateId; String get templateName; String get actionKey; int get durationSec; DateTime get startedAt; DateTime get completedAt; String get status;/// 做过哪个动作(P2,可选;rules 放行可选键)。
  String? get motionId;/// 完成那一刻卡上的强度标签与量的副本(add-card-prescription,可选)。
 /// 之后卡被改或被删,记录仍然看得到当时做了什么。
- String? get intensityLabel; List<CardAmount> get amounts;
+ String? get intensityLabel; List<CardAmount> get amounts;/// 个人运动汇总用的三项(change add-workout-streak,都可选;服务端读):
+/// 完成时设备当地时间与 UTC 的差(分钟)——服务端据此算这张卡属于哪个当地日。
+ int? get utcOffsetMinutes;/// 完成那一刻,自己加入的房间里有没有别人也在做一张卡(与埋点
+/// `others_exercising` 同一口径)。被结束后补记的记录不知道,为 null。
+ bool? get othersExercising;/// 这张卡是跟着谁做的(add-follow-card);不是跟着做的为 null。
+ String? get followedUid;
 /// Create a copy of ActionSessionRecord
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +33,16 @@ $ActionSessionRecordCopyWith<ActionSessionRecord> get copyWith => _$ActionSessio
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ActionSessionRecord&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.roomId, roomId) || other.roomId == roomId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.templateId, templateId) || other.templateId == templateId)&&(identical(other.templateName, templateName) || other.templateName == templateName)&&(identical(other.actionKey, actionKey) || other.actionKey == actionKey)&&(identical(other.durationSec, durationSec) || other.durationSec == durationSec)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.motionId, motionId) || other.motionId == motionId)&&(identical(other.intensityLabel, intensityLabel) || other.intensityLabel == intensityLabel)&&const DeepCollectionEquality().equals(other.amounts, amounts));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ActionSessionRecord&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.roomId, roomId) || other.roomId == roomId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.templateId, templateId) || other.templateId == templateId)&&(identical(other.templateName, templateName) || other.templateName == templateName)&&(identical(other.actionKey, actionKey) || other.actionKey == actionKey)&&(identical(other.durationSec, durationSec) || other.durationSec == durationSec)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.motionId, motionId) || other.motionId == motionId)&&(identical(other.intensityLabel, intensityLabel) || other.intensityLabel == intensityLabel)&&const DeepCollectionEquality().equals(other.amounts, amounts)&&(identical(other.utcOffsetMinutes, utcOffsetMinutes) || other.utcOffsetMinutes == utcOffsetMinutes)&&(identical(other.othersExercising, othersExercising) || other.othersExercising == othersExercising)&&(identical(other.followedUid, followedUid) || other.followedUid == followedUid));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,sessionId,roomId,userId,templateId,templateName,actionKey,durationSec,startedAt,completedAt,status,motionId,intensityLabel,const DeepCollectionEquality().hash(amounts));
+int get hashCode => Object.hash(runtimeType,sessionId,roomId,userId,templateId,templateName,actionKey,durationSec,startedAt,completedAt,status,motionId,intensityLabel,const DeepCollectionEquality().hash(amounts),utcOffsetMinutes,othersExercising,followedUid);
 
 @override
 String toString() {
-  return 'ActionSessionRecord(sessionId: $sessionId, roomId: $roomId, userId: $userId, templateId: $templateId, templateName: $templateName, actionKey: $actionKey, durationSec: $durationSec, startedAt: $startedAt, completedAt: $completedAt, status: $status, motionId: $motionId, intensityLabel: $intensityLabel, amounts: $amounts)';
+  return 'ActionSessionRecord(sessionId: $sessionId, roomId: $roomId, userId: $userId, templateId: $templateId, templateName: $templateName, actionKey: $actionKey, durationSec: $durationSec, startedAt: $startedAt, completedAt: $completedAt, status: $status, motionId: $motionId, intensityLabel: $intensityLabel, amounts: $amounts, utcOffsetMinutes: $utcOffsetMinutes, othersExercising: $othersExercising, followedUid: $followedUid)';
 }
 
 
@@ -48,7 +53,7 @@ abstract mixin class $ActionSessionRecordCopyWith<$Res>  {
   factory $ActionSessionRecordCopyWith(ActionSessionRecord value, $Res Function(ActionSessionRecord) _then) = _$ActionSessionRecordCopyWithImpl;
 @useResult
 $Res call({
- String sessionId, String roomId, String userId, String templateId, String templateName, String actionKey, int durationSec, DateTime startedAt, DateTime completedAt, String status, String? motionId, String? intensityLabel, List<CardAmount> amounts
+ String sessionId, String roomId, String userId, String templateId, String templateName, String actionKey, int durationSec, DateTime startedAt, DateTime completedAt, String status, String? motionId, String? intensityLabel, List<CardAmount> amounts, int? utcOffsetMinutes, bool? othersExercising, String? followedUid
 });
 
 
@@ -65,7 +70,7 @@ class _$ActionSessionRecordCopyWithImpl<$Res>
 
 /// Create a copy of ActionSessionRecord
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? sessionId = null,Object? roomId = null,Object? userId = null,Object? templateId = null,Object? templateName = null,Object? actionKey = null,Object? durationSec = null,Object? startedAt = null,Object? completedAt = null,Object? status = null,Object? motionId = freezed,Object? intensityLabel = freezed,Object? amounts = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? sessionId = null,Object? roomId = null,Object? userId = null,Object? templateId = null,Object? templateName = null,Object? actionKey = null,Object? durationSec = null,Object? startedAt = null,Object? completedAt = null,Object? status = null,Object? motionId = freezed,Object? intensityLabel = freezed,Object? amounts = null,Object? utcOffsetMinutes = freezed,Object? othersExercising = freezed,Object? followedUid = freezed,}) {
   return _then(_self.copyWith(
 sessionId: null == sessionId ? _self.sessionId : sessionId // ignore: cast_nullable_to_non_nullable
 as String,roomId: null == roomId ? _self.roomId : roomId // ignore: cast_nullable_to_non_nullable
@@ -80,7 +85,10 @@ as DateTime,status: null == status ? _self.status : status // ignore: cast_nulla
 as String,motionId: freezed == motionId ? _self.motionId : motionId // ignore: cast_nullable_to_non_nullable
 as String?,intensityLabel: freezed == intensityLabel ? _self.intensityLabel : intensityLabel // ignore: cast_nullable_to_non_nullable
 as String?,amounts: null == amounts ? _self.amounts : amounts // ignore: cast_nullable_to_non_nullable
-as List<CardAmount>,
+as List<CardAmount>,utcOffsetMinutes: freezed == utcOffsetMinutes ? _self.utcOffsetMinutes : utcOffsetMinutes // ignore: cast_nullable_to_non_nullable
+as int?,othersExercising: freezed == othersExercising ? _self.othersExercising : othersExercising // ignore: cast_nullable_to_non_nullable
+as bool?,followedUid: freezed == followedUid ? _self.followedUid : followedUid // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -165,10 +173,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String sessionId,  String roomId,  String userId,  String templateId,  String templateName,  String actionKey,  int durationSec,  DateTime startedAt,  DateTime completedAt,  String status,  String? motionId,  String? intensityLabel,  List<CardAmount> amounts)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String sessionId,  String roomId,  String userId,  String templateId,  String templateName,  String actionKey,  int durationSec,  DateTime startedAt,  DateTime completedAt,  String status,  String? motionId,  String? intensityLabel,  List<CardAmount> amounts,  int? utcOffsetMinutes,  bool? othersExercising,  String? followedUid)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ActionSessionRecord() when $default != null:
-return $default(_that.sessionId,_that.roomId,_that.userId,_that.templateId,_that.templateName,_that.actionKey,_that.durationSec,_that.startedAt,_that.completedAt,_that.status,_that.motionId,_that.intensityLabel,_that.amounts);case _:
+return $default(_that.sessionId,_that.roomId,_that.userId,_that.templateId,_that.templateName,_that.actionKey,_that.durationSec,_that.startedAt,_that.completedAt,_that.status,_that.motionId,_that.intensityLabel,_that.amounts,_that.utcOffsetMinutes,_that.othersExercising,_that.followedUid);case _:
   return orElse();
 
 }
@@ -186,10 +194,10 @@ return $default(_that.sessionId,_that.roomId,_that.userId,_that.templateId,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String sessionId,  String roomId,  String userId,  String templateId,  String templateName,  String actionKey,  int durationSec,  DateTime startedAt,  DateTime completedAt,  String status,  String? motionId,  String? intensityLabel,  List<CardAmount> amounts)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String sessionId,  String roomId,  String userId,  String templateId,  String templateName,  String actionKey,  int durationSec,  DateTime startedAt,  DateTime completedAt,  String status,  String? motionId,  String? intensityLabel,  List<CardAmount> amounts,  int? utcOffsetMinutes,  bool? othersExercising,  String? followedUid)  $default,) {final _that = this;
 switch (_that) {
 case _ActionSessionRecord():
-return $default(_that.sessionId,_that.roomId,_that.userId,_that.templateId,_that.templateName,_that.actionKey,_that.durationSec,_that.startedAt,_that.completedAt,_that.status,_that.motionId,_that.intensityLabel,_that.amounts);case _:
+return $default(_that.sessionId,_that.roomId,_that.userId,_that.templateId,_that.templateName,_that.actionKey,_that.durationSec,_that.startedAt,_that.completedAt,_that.status,_that.motionId,_that.intensityLabel,_that.amounts,_that.utcOffsetMinutes,_that.othersExercising,_that.followedUid);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -206,10 +214,10 @@ return $default(_that.sessionId,_that.roomId,_that.userId,_that.templateId,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String sessionId,  String roomId,  String userId,  String templateId,  String templateName,  String actionKey,  int durationSec,  DateTime startedAt,  DateTime completedAt,  String status,  String? motionId,  String? intensityLabel,  List<CardAmount> amounts)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String sessionId,  String roomId,  String userId,  String templateId,  String templateName,  String actionKey,  int durationSec,  DateTime startedAt,  DateTime completedAt,  String status,  String? motionId,  String? intensityLabel,  List<CardAmount> amounts,  int? utcOffsetMinutes,  bool? othersExercising,  String? followedUid)?  $default,) {final _that = this;
 switch (_that) {
 case _ActionSessionRecord() when $default != null:
-return $default(_that.sessionId,_that.roomId,_that.userId,_that.templateId,_that.templateName,_that.actionKey,_that.durationSec,_that.startedAt,_that.completedAt,_that.status,_that.motionId,_that.intensityLabel,_that.amounts);case _:
+return $default(_that.sessionId,_that.roomId,_that.userId,_that.templateId,_that.templateName,_that.actionKey,_that.durationSec,_that.startedAt,_that.completedAt,_that.status,_that.motionId,_that.intensityLabel,_that.amounts,_that.utcOffsetMinutes,_that.othersExercising,_that.followedUid);case _:
   return null;
 
 }
@@ -221,7 +229,7 @@ return $default(_that.sessionId,_that.roomId,_that.userId,_that.templateId,_that
 
 
 class _ActionSessionRecord extends ActionSessionRecord {
-  const _ActionSessionRecord({required this.sessionId, required this.roomId, required this.userId, required this.templateId, required this.templateName, required this.actionKey, required this.durationSec, required this.startedAt, required this.completedAt, this.status = ActionSessionRecordStatus.completed, this.motionId, this.intensityLabel, final  List<CardAmount> amounts = const <CardAmount>[]}): _amounts = amounts,super._();
+  const _ActionSessionRecord({required this.sessionId, required this.roomId, required this.userId, required this.templateId, required this.templateName, required this.actionKey, required this.durationSec, required this.startedAt, required this.completedAt, this.status = ActionSessionRecordStatus.completed, this.motionId, this.intensityLabel, final  List<CardAmount> amounts = const <CardAmount>[], this.utcOffsetMinutes, this.othersExercising, this.followedUid}): _amounts = amounts,super._();
   
 
 @override final  String sessionId;
@@ -246,6 +254,14 @@ class _ActionSessionRecord extends ActionSessionRecord {
   return EqualUnmodifiableListView(_amounts);
 }
 
+/// 个人运动汇总用的三项(change add-workout-streak,都可选;服务端读):
+/// 完成时设备当地时间与 UTC 的差(分钟)——服务端据此算这张卡属于哪个当地日。
+@override final  int? utcOffsetMinutes;
+/// 完成那一刻,自己加入的房间里有没有别人也在做一张卡(与埋点
+/// `others_exercising` 同一口径)。被结束后补记的记录不知道,为 null。
+@override final  bool? othersExercising;
+/// 这张卡是跟着谁做的(add-follow-card);不是跟着做的为 null。
+@override final  String? followedUid;
 
 /// Create a copy of ActionSessionRecord
 /// with the given fields replaced by the non-null parameter values.
@@ -257,16 +273,16 @@ _$ActionSessionRecordCopyWith<_ActionSessionRecord> get copyWith => __$ActionSes
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ActionSessionRecord&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.roomId, roomId) || other.roomId == roomId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.templateId, templateId) || other.templateId == templateId)&&(identical(other.templateName, templateName) || other.templateName == templateName)&&(identical(other.actionKey, actionKey) || other.actionKey == actionKey)&&(identical(other.durationSec, durationSec) || other.durationSec == durationSec)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.motionId, motionId) || other.motionId == motionId)&&(identical(other.intensityLabel, intensityLabel) || other.intensityLabel == intensityLabel)&&const DeepCollectionEquality().equals(other._amounts, _amounts));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ActionSessionRecord&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.roomId, roomId) || other.roomId == roomId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.templateId, templateId) || other.templateId == templateId)&&(identical(other.templateName, templateName) || other.templateName == templateName)&&(identical(other.actionKey, actionKey) || other.actionKey == actionKey)&&(identical(other.durationSec, durationSec) || other.durationSec == durationSec)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.motionId, motionId) || other.motionId == motionId)&&(identical(other.intensityLabel, intensityLabel) || other.intensityLabel == intensityLabel)&&const DeepCollectionEquality().equals(other._amounts, _amounts)&&(identical(other.utcOffsetMinutes, utcOffsetMinutes) || other.utcOffsetMinutes == utcOffsetMinutes)&&(identical(other.othersExercising, othersExercising) || other.othersExercising == othersExercising)&&(identical(other.followedUid, followedUid) || other.followedUid == followedUid));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,sessionId,roomId,userId,templateId,templateName,actionKey,durationSec,startedAt,completedAt,status,motionId,intensityLabel,const DeepCollectionEquality().hash(_amounts));
+int get hashCode => Object.hash(runtimeType,sessionId,roomId,userId,templateId,templateName,actionKey,durationSec,startedAt,completedAt,status,motionId,intensityLabel,const DeepCollectionEquality().hash(_amounts),utcOffsetMinutes,othersExercising,followedUid);
 
 @override
 String toString() {
-  return 'ActionSessionRecord(sessionId: $sessionId, roomId: $roomId, userId: $userId, templateId: $templateId, templateName: $templateName, actionKey: $actionKey, durationSec: $durationSec, startedAt: $startedAt, completedAt: $completedAt, status: $status, motionId: $motionId, intensityLabel: $intensityLabel, amounts: $amounts)';
+  return 'ActionSessionRecord(sessionId: $sessionId, roomId: $roomId, userId: $userId, templateId: $templateId, templateName: $templateName, actionKey: $actionKey, durationSec: $durationSec, startedAt: $startedAt, completedAt: $completedAt, status: $status, motionId: $motionId, intensityLabel: $intensityLabel, amounts: $amounts, utcOffsetMinutes: $utcOffsetMinutes, othersExercising: $othersExercising, followedUid: $followedUid)';
 }
 
 
@@ -277,7 +293,7 @@ abstract mixin class _$ActionSessionRecordCopyWith<$Res> implements $ActionSessi
   factory _$ActionSessionRecordCopyWith(_ActionSessionRecord value, $Res Function(_ActionSessionRecord) _then) = __$ActionSessionRecordCopyWithImpl;
 @override @useResult
 $Res call({
- String sessionId, String roomId, String userId, String templateId, String templateName, String actionKey, int durationSec, DateTime startedAt, DateTime completedAt, String status, String? motionId, String? intensityLabel, List<CardAmount> amounts
+ String sessionId, String roomId, String userId, String templateId, String templateName, String actionKey, int durationSec, DateTime startedAt, DateTime completedAt, String status, String? motionId, String? intensityLabel, List<CardAmount> amounts, int? utcOffsetMinutes, bool? othersExercising, String? followedUid
 });
 
 
@@ -294,7 +310,7 @@ class __$ActionSessionRecordCopyWithImpl<$Res>
 
 /// Create a copy of ActionSessionRecord
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? sessionId = null,Object? roomId = null,Object? userId = null,Object? templateId = null,Object? templateName = null,Object? actionKey = null,Object? durationSec = null,Object? startedAt = null,Object? completedAt = null,Object? status = null,Object? motionId = freezed,Object? intensityLabel = freezed,Object? amounts = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? sessionId = null,Object? roomId = null,Object? userId = null,Object? templateId = null,Object? templateName = null,Object? actionKey = null,Object? durationSec = null,Object? startedAt = null,Object? completedAt = null,Object? status = null,Object? motionId = freezed,Object? intensityLabel = freezed,Object? amounts = null,Object? utcOffsetMinutes = freezed,Object? othersExercising = freezed,Object? followedUid = freezed,}) {
   return _then(_ActionSessionRecord(
 sessionId: null == sessionId ? _self.sessionId : sessionId // ignore: cast_nullable_to_non_nullable
 as String,roomId: null == roomId ? _self.roomId : roomId // ignore: cast_nullable_to_non_nullable
@@ -309,7 +325,10 @@ as DateTime,status: null == status ? _self.status : status // ignore: cast_nulla
 as String,motionId: freezed == motionId ? _self.motionId : motionId // ignore: cast_nullable_to_non_nullable
 as String?,intensityLabel: freezed == intensityLabel ? _self.intensityLabel : intensityLabel // ignore: cast_nullable_to_non_nullable
 as String?,amounts: null == amounts ? _self._amounts : amounts // ignore: cast_nullable_to_non_nullable
-as List<CardAmount>,
+as List<CardAmount>,utcOffsetMinutes: freezed == utcOffsetMinutes ? _self.utcOffsetMinutes : utcOffsetMinutes // ignore: cast_nullable_to_non_nullable
+as int?,othersExercising: freezed == othersExercising ? _self.othersExercising : othersExercising // ignore: cast_nullable_to_non_nullable
+as bool?,followedUid: freezed == followedUid ? _self.followedUid : followedUid // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

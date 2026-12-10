@@ -1081,6 +1081,125 @@ class AppLocalizationsZh extends AppLocalizations {
   String get memoDeleteFailed => '没有删除成功,请稍后再试';
 
   @override
+  String get streakLabel => '连胜';
+
+  @override
+  String streakCountWeeks(int count) {
+    return '连续 $count 周';
+  }
+
+  @override
+  String get streakStart => '开始连胜';
+
+  @override
+  String get streakRestart => '重新开始';
+
+  @override
+  String get streakWeekQualified => '本周已算数';
+
+  @override
+  String streakWeekDaysToGo(int count) {
+    return '本周再动 $count 天就算数';
+  }
+
+  @override
+  String streakLongestWeeks(int count) {
+    return '最长连续 $count 周';
+  }
+
+  @override
+  String streakWeekProgressSemantics(int days, int target) {
+    return '本周 $target 天里已动 $days 天';
+  }
+
+  @override
+  String get calendarPreviousMonth => '上个月';
+
+  @override
+  String get calendarNextMonth => '下个月';
+
+  @override
+  String calendarDayCards(String date, int count) {
+    return '$date,$count 张';
+  }
+
+  @override
+  String cheerSheetDoing(String card) {
+    return '正在做「$card」';
+  }
+
+  @override
+  String get cheerRowLabel => '给 TA 加油';
+
+  @override
+  String get cheerAlreadySent => '这张卡已经加过油了';
+
+  @override
+  String get cheerSendFailed => '没有发出去,请再试一次';
+
+  @override
+  String get cheerEmojiClap => '鼓掌';
+
+  @override
+  String get cheerEmojiFire => '火';
+
+  @override
+  String get cheerEmojiMuscle => '肌肉';
+
+  @override
+  String get cheerEmojiHeart => '爱心';
+
+  @override
+  String get cheerEmojiStar => '星星';
+
+  @override
+  String followAction(String card) {
+    return '跟 TA 做「$card」';
+  }
+
+  @override
+  String followStarted(String name) {
+    return '和 $name 一起做';
+  }
+
+  @override
+  String get followStartFailed => '没有开始,请再试一次';
+
+  @override
+  String followNotice(String name) {
+    return '$name 跟你一起做';
+  }
+
+  @override
+  String get inboxTitle => '你不在时';
+
+  @override
+  String inboxCheer(String name, String emoji) {
+    return '$name 给你加油 $emoji';
+  }
+
+  @override
+  String inboxFollowCard(String name, String card) {
+    return '$name 跟你一起做了「$card」';
+  }
+
+  @override
+  String inboxFollow(String name) {
+    return '$name 跟你一起做了一张';
+  }
+
+  @override
+  String inboxMore(int count) {
+    return '还有 $count 条';
+  }
+
+  @override
+  String get inboxDismiss => '知道了';
+
+  @override
+  String get inboxSomeone => '有人';
+
+  @override
   String get pushOfferTitle => '伙伴开始运动时通知你?';
 
   @override
@@ -2798,6 +2917,125 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get memoDeleteFailed => '沒有刪除成功，請稍後再試';
+
+  @override
+  String get streakLabel => '連勝';
+
+  @override
+  String streakCountWeeks(int count) {
+    return '連續 $count 週';
+  }
+
+  @override
+  String get streakStart => '開始連勝';
+
+  @override
+  String get streakRestart => '重新開始';
+
+  @override
+  String get streakWeekQualified => '本週已算數';
+
+  @override
+  String streakWeekDaysToGo(int count) {
+    return '本週再動 $count 天就算數';
+  }
+
+  @override
+  String streakLongestWeeks(int count) {
+    return '最長連續 $count 週';
+  }
+
+  @override
+  String streakWeekProgressSemantics(int days, int target) {
+    return '本週 $target 天裡已動 $days 天';
+  }
+
+  @override
+  String get calendarPreviousMonth => '上個月';
+
+  @override
+  String get calendarNextMonth => '下個月';
+
+  @override
+  String calendarDayCards(String date, int count) {
+    return '$date,$count 張';
+  }
+
+  @override
+  String cheerSheetDoing(String card) {
+    return '正在做「$card」';
+  }
+
+  @override
+  String get cheerRowLabel => '給 TA 加油';
+
+  @override
+  String get cheerAlreadySent => '這張卡已經加過油了';
+
+  @override
+  String get cheerSendFailed => '沒有發出去,請再試一次';
+
+  @override
+  String get cheerEmojiClap => '鼓掌';
+
+  @override
+  String get cheerEmojiFire => '火';
+
+  @override
+  String get cheerEmojiMuscle => '肌肉';
+
+  @override
+  String get cheerEmojiHeart => '愛心';
+
+  @override
+  String get cheerEmojiStar => '星星';
+
+  @override
+  String followAction(String card) {
+    return '跟 TA 做「$card」';
+  }
+
+  @override
+  String followStarted(String name) {
+    return '和 $name 一起做';
+  }
+
+  @override
+  String get followStartFailed => '沒有開始,請再試一次';
+
+  @override
+  String followNotice(String name) {
+    return '$name 跟你一起做';
+  }
+
+  @override
+  String get inboxTitle => '你不在時';
+
+  @override
+  String inboxCheer(String name, String emoji) {
+    return '$name 給你加油 $emoji';
+  }
+
+  @override
+  String inboxFollowCard(String name, String card) {
+    return '$name 跟你一起做了「$card」';
+  }
+
+  @override
+  String inboxFollow(String name) {
+    return '$name 跟你一起做了一張';
+  }
+
+  @override
+  String inboxMore(int count) {
+    return '還有 $count 則';
+  }
+
+  @override
+  String get inboxDismiss => '知道了';
+
+  @override
+  String get inboxSomeone => '有人';
 
   @override
   String get pushOfferTitle => '夥伴開始運動時通知你？';

@@ -1,6 +1,6 @@
 # Proposal: 跟一张——朋友正在做一张卡时,一键跟着做同一张,两个小人同拍
 
-> State: idea · Updated: 2026-12-06
+> State: in-progress · Updated: 2026-12-10
 
 ## Intent
 
@@ -35,12 +35,16 @@ Out of scope:
 - 2026-12-05: 方向文档 §3.2 提出「个人手牌 + 房间层」,「跟一张」排第一(§6 C3)。
 - 2026-12-06: 立为提案 — 用户:把剩下的 C3、C4、C7、C8、C9、C10 都写成简易 change。
 
+- 2026-12-10: 开始做,不等首发 — 用户:「按照这个文档(总设计 growth_card_economy_design.md),一路做下去」「别管了,加吧」;总设计 §8 把跟一张排在第一期。
+- 2026-12-10: 四个待定问题都按提案里的默认:入口在点朋友小人后出现的面板里(和加油同一个面板);剩余不到 10 秒不显示;今日进度和连胜照常算;被跟的人在房间里看到一句提示,不在前台时进「你不在时」(`add-cheer`),不另发推送 — 用户按总设计的建议执行,未逐条确认。
+- 2026-12-10: 跟做的人的时长 = 对方此刻的剩余时间(记录里的时长也是这个数);朋友的卡在自己牌库里有(官方卡)就用自己这张(按自己的语言),否则用对方状态里的名字与动作临时组一张 — 提案 Scope 的落地。
+- 2026-12-10: 「同拍」的做法:跟做的人与被跟的人的小人用同一个相位,并按系统时钟对齐循环 — 见 design.md。
+
 ## Open questions
-- 入口放在哪:点朋友的小人后出现的菜单里,还是小人旁边的一个按钮?
-- 剩余时间太短时还给不给跟?(默认:剩余不到 10 秒不显示)
-- 跟着做的卡,今日进度和连胜照常算?(默认:照常算)
-- 「某某 跟你一起做」只在房间里显示一行字,还是也发推送?(默认:只在房间里显示,不另发推送)
+- (无阻塞项)
 
 ## Links
 - 方向: [docs/positioning_product_expansion.md](../../../positioning_product_expansion.md) §3.2、§6 C3
+- 总设计: [docs/growth_card_economy_design.md](../../../growth_card_economy_design.md) §4.5、§8
+- 设计: [design.md](design.md)(朋友面板与留给对方的记录见 [add-cheer/design.md](../add-cheer/design.md))· 任务: [tasks.md](tasks.md)
 - 相关: `add-partner-start-push`(推送不跟卡的决定)、`add-launch-analytics`(完成时房间里有没有别人)、`add-character-growth`(一起做的那张多算成长)

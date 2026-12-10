@@ -2039,6 +2039,192 @@ abstract class AppLocalizations {
   /// **'Couldn\'t delete. Please try again later.'**
   String get memoDeleteFailed;
 
+  /// Label above the streak value in the streak module (home sheet and workout history).
+  ///
+  /// In en, this message translates to:
+  /// **'Streak'**
+  String get streakLabel;
+
+  /// Streak value: how many consecutive weeks counted (a week counts when the user exercised on enough days).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 week in a row} other{{count} weeks in a row}}'**
+  String streakCountWeeks(int count);
+
+  /// Streak value when the user has no streak yet and never had one.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a streak'**
+  String get streakStart;
+
+  /// Streak value after a streak ended. Shown instead of a zero; gentle, not blaming.
+  ///
+  /// In en, this message translates to:
+  /// **'Start again'**
+  String get streakRestart;
+
+  /// Hint under the streak value once the user has exercised on enough days this week.
+  ///
+  /// In en, this message translates to:
+  /// **'This week counts'**
+  String get streakWeekQualified;
+
+  /// Hint under the streak value: on how many more days the user needs to exercise this week for the week to count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more day this week} other{{count} more days this week}}'**
+  String streakWeekDaysToGo(int count);
+
+  /// The user's longest streak ever, in weeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Longest: 1 week} other{Longest: {count} weeks}}'**
+  String streakLongestWeeks(int count);
+
+  /// Screen-reader label for the row of dots showing on how many days the user exercised this week out of the days needed.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} of {target} days this week'**
+  String streakWeekProgressSemantics(int days, int target);
+
+  /// Tooltip of the button that moves the workout calendar to the previous month.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get calendarPreviousMonth;
+
+  /// Tooltip of the button that moves the workout calendar to the next month.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get calendarNextMonth;
+
+  /// Screen-reader label for one day in the workout calendar on which the user completed cards. date is already formatted, e.g. Dec 5.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}, {count, plural, =1{1 card} other{{count} cards}}'**
+  String calendarDayCards(String date, int count);
+
+  /// Subtitle of the sheet shown after tapping a friend who is exercising: the card they are doing right now.
+  ///
+  /// In en, this message translates to:
+  /// **'Doing {card}'**
+  String cheerSheetDoing(String card);
+
+  /// Label above the row of emoji in the friend sheet. Tapping an emoji sends it to the friend as encouragement.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheer them on'**
+  String get cheerRowLabel;
+
+  /// Replaces the label above the emoji row when the user has already cheered for the card the friend is doing; the emoji are disabled.
+  ///
+  /// In en, this message translates to:
+  /// **'You already cheered for this card'**
+  String get cheerAlreadySent;
+
+  /// Snackbar when a cheer could not be sent (offline or disconnected).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send. Try again.'**
+  String get cheerSendFailed;
+
+  /// Screen-reader name of the clapping hands emoji button.
+  ///
+  /// In en, this message translates to:
+  /// **'Clap'**
+  String get cheerEmojiClap;
+
+  /// Screen-reader name of the fire emoji button.
+  ///
+  /// In en, this message translates to:
+  /// **'Fire'**
+  String get cheerEmojiFire;
+
+  /// Screen-reader name of the flexed biceps emoji button.
+  ///
+  /// In en, this message translates to:
+  /// **'Flexed arm'**
+  String get cheerEmojiMuscle;
+
+  /// Screen-reader name of the heart emoji button.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart'**
+  String get cheerEmojiHeart;
+
+  /// Screen-reader name of the star emoji button.
+  ///
+  /// In en, this message translates to:
+  /// **'Star'**
+  String get cheerEmojiStar;
+
+  /// Button in the friend sheet: start the same card the friend is doing, timed to finish together.
+  ///
+  /// In en, this message translates to:
+  /// **'Do {card} together'**
+  String followAction(String card);
+
+  /// Snackbar after the user started the same card as a friend.
+  ///
+  /// In en, this message translates to:
+  /// **'Doing it with {name}'**
+  String followStarted(String name);
+
+  /// Snackbar when following a friend's card could not start (offline, or the friend just finished).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t start. Try again.'**
+  String get followStartFailed;
+
+  /// Snackbar shown to a user who is exercising when a friend starts the same card to do it together.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is doing it with you'**
+  String followNotice(String name);
+
+  /// Title of the home sheet module listing what friends did for the user while the app was not open.
+  ///
+  /// In en, this message translates to:
+  /// **'While you were away'**
+  String get inboxTitle;
+
+  /// One line in the while-you-were-away module: a friend sent an emoji as encouragement. emoji is the emoji character.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} cheered you on {emoji}'**
+  String inboxCheer(String name, String emoji);
+
+  /// One line in the while-you-were-away module: a friend did the same card at the same time as the user.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} did {card} with you'**
+  String inboxFollowCard(String name, String card);
+
+  /// Same as inboxFollowCard when the card name is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} did a card with you'**
+  String inboxFollow(String name);
+
+  /// Last line of the while-you-were-away module when there are more entries than shown.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more} other{{count} more}}'**
+  String inboxMore(int count);
+
+  /// Button that clears the while-you-were-away module.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get inboxDismiss;
+
+  /// Stands in for a friend's name when it cannot be read (for example the account was deleted).
+  ///
+  /// In en, this message translates to:
+  /// **'Someone'**
+  String get inboxSomeone;
+
   /// Title of the in-app prompt shown before the system notification permission request.
   ///
   /// In en, this message translates to:

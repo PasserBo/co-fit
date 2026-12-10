@@ -71,6 +71,10 @@ class RecoverPendingSessionUsecase {
       motionId: snapshot.motionId,
       intensityLabel: snapshot.intensityLabel,
       amounts: snapshot.amounts,
+      // 当时房间里有没有别人已经无从知道:不带 othersExercising;
+      // 跟着谁做是开始时就定下的,照样记下(算一起做)。
+      utcOffsetMinutes: now.timeZoneOffset.inMinutes,
+      followedUid: snapshot.followedUid,
     );
     // 写入发出即进 Firestore 本地缓存(离线由 SDK 补发),但服务端确认要等联网——
     // 离线冷启动不能卡在这里。只等 [_ackWait]:期间报错 = 写入没发出去,保留快照

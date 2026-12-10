@@ -167,6 +167,9 @@ describe('账号删除的清理(FirebaseUserDataEraser:逐个子集合 list → 
     'workout_starts',
     'notification_state',
     'blocks',
+    'stats',
+    'card_stats',
+    'inbox',
   ];
 
   it('本人可以 list 每个子集合并删掉列出的文档', async () => {
@@ -309,5 +312,135 @@ describe('decks(复制官方牌组记下来源,change redesign-deck-flows)', () 
   it('仍然不能多别的字段,不能替别人写', async () => {
     await assertFails(setDoc(doc(lin(), 'users/lin/decks/d1'), { ...base, extra: 1 }));
     await assertFails(setDoc(doc(zhou(), 'users/lin/decks/d1'), base));
+  });
+});
+
+describe('sessions 的可选键与个人运动汇总(change add-workout-streak)', () => {
+  const base = {
+    sessionId: 's1',
+    roomId: 'r1',
+    userId: 'lin',
+    templateId: 'squat',
+    templateName: '深蹲',
+    actionKey: 'strength',
+    durationSec: 60,
+    startedAt: Timestamp.now(),
+    completedAt: Timestamp.now(),
+    status: 'completed',
+  };
+  const session = () => doc(lin(), 'users/lin/sessions/s1');
+
+  it('不带新键的记录照旧可以写', async () => {
+    await assertSucceeds(setDoc(session(), base));
+  });
+  it('可以带时差、房间里有没有别人在做、跟着谁做', async () => {
+    await assertSucceeds(
+      setDoc(session(), { ...base, utcOffsetMinutes: 540, othersExercising: true, followedUid: 'zhou' }),
+    );
+  });
+  it('时差必须是范围内的整数', async () => {
+    await assertFails(setDoc(session(), { ...base, utcOffsetMinutes: 900 }));
+    await assertFails(setDoc(session(), { ...base, utcOffsetMinutes: -900 }));
+    await assertFails(setDoc(session(), { ...base, utcOffsetMinutes: '540' }));
+    await assertFails(setDoc(session(), { ...base, utcOffsetMinutes: 1.5 }));
+  });
+  it('othersExercising 必须是布尔', async () => {
+    await assertFails(setDoc(session(), { ...base, othersExercising: 'yes' }));
+  });
+  it('followedUid 必须非空,且不能是自己', async () => {
+    await assertFails(setDoc(session(), { ...base, followedUid: '' }));
+    await assertFails(setDoc(session(), { ...base, followedUid: 'lin' }));
+  });
+  it('仍然只追加:不能改', async () => {
+    await assertSucceeds(setDoc(session(), base));
+    await assertFails(setDoc(session(), { ...base, othersExercising: true }));
+  });
+
+  it('汇总与每张卡的次数:客户端不可写,本人可读可删,别人不可读', async () => {
+    for (const path of ['users/lin/stats/summary', 'users/lin/stats/month_2026-12', 'users/lin/card_stats/squat']) {
+      await assertFails(setDoc(doc(lin(), path), { totalCards: 999 }));
+      await env.withSecurityRulesDisabled(async (ctx) => {
+        await setDoc(doc(ctx.firestore(), path), { totalCards: 1 });
+      });
+      await assertFails(setDoc(doc(lin(), path), { totalCards: 999 }));
+      await assertSucceeds(getDoc(doc(lin(), path)));
+      await assertFails(getDoc(doc(zhou(), path)));
+      await assertFails(deleteDoc(doc(zhou(), path)));
+      await assertSucceeds(deleteDoc(doc(lin(), path)));
+    }
+  });
+});
+
+describe('inbox(朋友留给我的小事,change add-cheer / add-follow-card)', () => {
+  const cheer = (extra: Record<string, unknown> = {}) => ({
+    type: 'cheer',
+    fromUid: 'zhou',
+    roomId: 'r1',
+    sessionId: 's1',
+    emoji: 'clap',
+    cardName: '深蹲',
+    createdAt: serverTimestamp(),
+    ...extra,
+  });
+  const chen = () => env.authenticatedContext('chen').firestore();
+
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'rooms/r1'), {
+        roomId: 'r1',
+        name: '早起组',
+        visibility: 'unlisted',
+        members: { lin: { userId: 'lin' }, zhou: { userId: 'zhou' } },
+      });
+    });
+  });
+
+  it('同房间的人可以给我留一条加油 / 跟做', async () => {
+    await assertSucceeds(setDoc(doc(zhou(), 'users/lin/inbox/cheer_zhou_s1'), cheer()));
+    await assertSucceeds(
+      setDoc(doc(zhou(), 'users/lin/inbox/follow_zhou_s9'), {
+        type: 'follow',
+        fromUid: 'zhou',
+        roomId: 'r1',
+        sessionId: 's9',
+        createdAt: serverTimestamp(),
+      }),
+    );
+  });
+  it('同一张卡只能留一条:不能改', async () => {
+    await assertSucceeds(setDoc(doc(zhou(), 'users/lin/inbox/cheer_zhou_s1'), cheer()));
+    await assertFails(setDoc(doc(zhou(), 'users/lin/inbox/cheer_zhou_s1'), cheer({ emoji: 'fire' })));
+  });
+  it('文档 id 必须是 type_自己_sessionId', async () => {
+    await assertFails(setDoc(doc(zhou(), 'users/lin/inbox/anything'), cheer()));
+    await assertFails(setDoc(doc(zhou(), 'users/lin/inbox/cheer_zhou_s2'), cheer()));
+    await assertFails(setDoc(doc(zhou(), 'users/lin/inbox/follow_zhou_s1'), cheer()));
+  });
+  it('不能冒充别人、不能给自己留', async () => {
+    await assertFails(setDoc(doc(zhou(), 'users/lin/inbox/cheer_chen_s1'), cheer({ fromUid: 'chen' })));
+    await assertFails(setDoc(doc(lin(), 'users/lin/inbox/cheer_lin_s1'), cheer({ fromUid: 'lin' })));
+  });
+  it('不在同一个房间的人不能留', async () => {
+    await assertFails(setDoc(doc(chen(), 'users/lin/inbox/cheer_chen_s1'), cheer({ fromUid: 'chen' })));
+    await assertFails(setDoc(doc(zhou(), 'users/lin/inbox/cheer_zhou_s1'), cheer({ roomId: 'nope' })));
+  });
+  it('被对方屏蔽的人不能留', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'users/lin/blocks/zhou'), { blockedUid: 'zhou' });
+    });
+    await assertFails(setDoc(doc(zhou(), 'users/lin/inbox/cheer_zhou_s1'), cheer()));
+  });
+  it('只放行 cheer / follow,字段不能多、类型要对', async () => {
+    await assertFails(setDoc(doc(zhou(), 'users/lin/inbox/gift_zhou_s1'), cheer({ type: 'gift' })));
+    await assertFails(setDoc(doc(zhou(), 'users/lin/inbox/cheer_zhou_s1'), cheer({ sweat: 30 })));
+    await assertFails(setDoc(doc(zhou(), 'users/lin/inbox/cheer_zhou_s1'), cheer({ emoji: '' })));
+    await assertFails(setDoc(doc(zhou(), 'users/lin/inbox/cheer_zhou_s1'), cheer({ createdAt: Timestamp.fromMillis(1) })));
+  });
+  it('本人可读可删,别人不可读,发出的人也读不回来', async () => {
+    await assertSucceeds(setDoc(doc(zhou(), 'users/lin/inbox/cheer_zhou_s1'), cheer()));
+    await assertSucceeds(getDocs(collection(lin(), 'users/lin/inbox')));
+    await assertFails(getDoc(doc(zhou(), 'users/lin/inbox/cheer_zhou_s1')));
+    await assertFails(deleteDoc(doc(zhou(), 'users/lin/inbox/cheer_zhou_s1')));
+    await assertSucceeds(deleteDoc(doc(lin(), 'users/lin/inbox/cheer_zhou_s1')));
   });
 });

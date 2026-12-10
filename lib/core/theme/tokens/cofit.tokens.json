@@ -290,6 +290,10 @@
     "backdropDim": {
       "$value": 0.45,
       "$description": "前景 dialog 时背景 sheet 压暗 (#17b)"
+    },
+    "heatMid": {
+      "$value": 0.65,
+      "$description": "运动日历中档热度 = 主色 @65%(低档沿用 chartDim 35%,高档为主色实色;add-workout-streak, seed v1)"
     }
   },
   "spacing": {
@@ -750,6 +754,34 @@
         "unit": "px"
       },
       "$description": "今日进度环直径 (add-daily-card-goal design §8, seed v1)"
+    },
+    "streakDot": {
+      "$value": {
+        "value": 10,
+        "unit": "px"
+      },
+      "$description": "连胜里「本周动了几天」的小圆点直径 (add-workout-streak, seed v1)"
+    },
+    "calendarCell": {
+      "$value": {
+        "value": 30,
+        "unit": "px"
+      },
+      "$description": "运动日历一天的圆形格子直径 (add-workout-streak, seed v1)"
+    },
+    "cheerGlyph": {
+      "$value": {
+        "value": 22,
+        "unit": "px"
+      },
+      "$description": "加油表情的字号:小人头顶冒出来的与面板里的 (add-cheer, seed v1)"
+    },
+    "cheerRise": {
+      "$value": {
+        "value": 14,
+        "unit": "px"
+      },
+      "$description": "加油表情从小人头顶往上飘的距离 (add-cheer, seed v1)"
     }
   },
   "decor": {
@@ -858,6 +890,18 @@
     "goalReachedPulseScale": {
       "$value": 1.18,
       "$description": "达成今日目标时进度环强调的放大倍数 (add-daily-card-goal design §8, seed v1)"
+    },
+    "cheerPopInFraction": {
+      "$value": 0.15,
+      "$description": "加油表情冒出阶段占 cheerPop 的比例 (add-cheer, seed v1)"
+    },
+    "cheerFadeOutFrom": {
+      "$value": 0.8,
+      "$description": "加油表情从 cheerPop 的这个时间点开始淡出 (add-cheer, seed v1)"
+    },
+    "cheerStartScale": {
+      "$value": 0.5,
+      "$description": "加油表情冒出时的起始缩放 (add-cheer, seed v1)"
     }
   },
   "blur": {
@@ -1152,6 +1196,14 @@
         "unit": "ms"
       },
       "$description": "加入房间后等房间先出现、再弹 App 内通知提示 (add-partner-start-push, seed v1)"
+    },
+    "cheerPop": {
+      "$type": "duration",
+      "$value": {
+        "value": 2400,
+        "unit": "ms"
+      },
+      "$description": "加油表情在小人头顶停留的总时长:冒出 → 停留 → 淡出 (add-cheer, seed v1)"
     }
   }
 }

@@ -15,6 +15,7 @@ import '../../../action/domain/deck_traits.dart';
 import '../../../action/domain/entity/action_deck.dart';
 import '../../../action/domain/entity/action_template_card.dart';
 import '../../../action/domain/entity/official_deck.dart';
+import '../../../action/domain/follow_card.dart';
 import '../../../action/domain/official_card_name.dart';
 import '../../../action/domain/playable_deck.dart';
 import '../../../action/presentation/action_template_usecase_provider.dart';
@@ -32,6 +33,12 @@ import '../../../app_update/provider/app_update_providers.dart';
 import '../../../auth/presentation/user_bootstrap_provider.dart';
 import '../../../block/domain/block_filter.dart';
 import '../../../block/provider/block_providers.dart';
+import '../../../cheer/domain/cheer_emoji.dart';
+import '../../../cheer/domain/entity/live_cheer.dart';
+import '../../../cheer/presentation/cheer_texts.dart';
+import '../../../cheer/provider/cheer_providers.dart';
+import '../../../inbox/domain/entity/inbox_item.dart';
+import '../../../inbox/provider/inbox_providers.dart';
 import '../../../avatar/presentation/idle_avatar_figure.dart';
 import '../../../avatar/presentation/renderer/avatar_renderer.dart';
 import '../../../avatar/provider/avatar_renderer_provider.dart';
@@ -45,6 +52,7 @@ import '../../../home_sheet/presentation/widget/home_sheet_panel.dart';
 import '../../../home_sheet/presentation/widget/stage_avatar_layer.dart';
 import '../../domain/entity/room_presence_member.dart';
 import '../../domain/entity/user_activity_status_entity.dart';
+import '../../provider/followers_provider.dart';
 import '../../provider/room_connection_status_provider.dart';
 import '../../provider/own_activity_status_provider.dart';
 import '../../provider/member_nickname_provider.dart';
@@ -56,6 +64,7 @@ import '../../../invite/provider/invite_usecase_providers.dart';
 import '../join_room_provider.dart';
 import '../room_browser_provider.dart';
 import '../widget/dissolve_room_dialog.dart';
+import '../widget/friend_actions_sheet.dart';
 import '../widget/activity_hud.dart';
 import '../widget/avatar_bubble.dart';
 import '../widget/room_actions_sheet.dart';
@@ -628,6 +637,201 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
     }
   }
 
+  // ── 房间互动:加油 / 跟一张(change add-cheer、add-follow-card)──────────
+
+  /// 一次加油 → 小人头顶的表情([LiveCheer.eventId] 变了就重播)。
+  static AvatarReaction _reactionOf(LiveCheer cheer) => AvatarReaction(
+    glyph: CheerEmojis.of(cheer.emojiKey).glyph,
+    token: cheer.eventId,
+  );
+
+  /// 点了朋友的小人:只有 TA 正在做一张卡时才有面板(加油 / 跟 TA 做)。
+  Future<void> _onFriendTap(String roomId, RoomPresenceMember member) async {
+    final status = member.activityStatus;
+    final sessionId = status.sessionId;
+    if (status.activityState != UserActivityState.active || sessionId == null) {
+      return;
+    }
+    _closeOverlays();
+    final l10n = context.l10n;
+    final cardName = status.templateName ?? status.actionKey ?? '';
+    final action = await FriendActionsSheet.show(
+      context,
+      name: RoomScene.displayName(member),
+      cardName: cardName,
+      emojis: [
+        for (final emoji in CheerEmojis.all)
+          (
+            key: emoji.key,
+            glyph: emoji.glyph,
+            label: cheerEmojiLabel(l10n, emoji.key),
+          ),
+      ],
+      cheered: ref
+          .read(sentCheersProvider.notifier)
+          .contains(member.userId, sessionId),
+      followCardName: _followCardFor(status)?.name,
+    );
+    if (!mounted || action == null) {
+      return;
+    }
+    switch (action) {
+      case FriendCheerAction(:final emojiKey):
+        await _sendCheer(
+          roomId: roomId,
+          member: member,
+          sessionId: sessionId,
+          emojiKey: emojiKey,
+          cardName: cardName,
+        );
+      case FriendFollowAction():
+        await _followFriend(roomId: roomId, friendId: member.userId);
+    }
+  }
+
+  /// 现在能不能跟着做这张卡;能 → 要打出的卡。
+  ActionTemplateCard? _followCardFor(UserActivityStatusEntity status) {
+    return followCardOf(
+      status: status,
+      selfExercising: ref.read(ownActionSessionProvider) != null,
+      cards:
+          ref.read(templateCardsProvider).value ?? const <ActionTemplateCard>[],
+    );
+  }
+
+  void _showSnack(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _sendCheer({
+    required String roomId,
+    required RoomPresenceMember member,
+    required String sessionId,
+    required String emojiKey,
+    required String cardName,
+  }) async {
+    final failed = context.l10n.cheerSendFailed;
+    // 实时连接没通时发布不会报错(消息直接被丢掉),所以先看连接。
+    if (ref.read(roomConnectionStatusProvider(roomId)) !=
+        RoomConnectionStatus.live) {
+      _showSnack(failed);
+      return;
+    }
+    try {
+      final event = await ref
+          .read(sendCheerUsecaseProvider)
+          .execute(
+            roomId: roomId,
+            fromUid: widget.userId,
+            targetUid: member.userId,
+            targetSessionId: sessionId,
+            emojiKey: emojiKey,
+            cardName: cardName.isEmpty ? null : cardName,
+          );
+      // 自己这边立刻显示,不等消息从服务端绕回来(回来的那条按 id 去重)。
+      ref
+          .read(roomBrowserProvider.notifier)
+          .ingestRoomEvent(roomId: roomId, event: event);
+      ref.read(sentCheersProvider.notifier).add(member.userId, sessionId);
+      unawaited(HapticFeedback.selectionClick());
+      unawaited(
+        ref.read(analyticsTrackerProvider).log(AnalyticsEvents.cheerSent, {
+          AnalyticsEvents.pEmoji: emojiKey,
+        }),
+      );
+    } catch (error) {
+      debugPrint('send cheer failed: $error');
+      if (mounted) {
+        _showSnack(failed);
+      }
+    }
+  }
+
+  /// 跟着 [friendId] 做他正在做的卡。按**此刻**的状态重新算一次:面板开着的这几秒里
+  /// 对方的剩余时间在变,也可能已经做完。
+  Future<void> _followFriend({
+    required String roomId,
+    required String friendId,
+  }) async {
+    if (_isPlaying) {
+      return;
+    }
+    final l10n = context.l10n;
+    RoomPresenceMember? friend;
+    for (final member in _mergedMembers(
+      ref.read(roomBrowserProvider),
+      roomId,
+      DateTime.now(),
+    )) {
+      if (member.userId == friendId) {
+        friend = member;
+        break;
+      }
+    }
+    final card = friend == null ? null : _followCardFor(friend.activityStatus);
+    if (friend == null ||
+        card == null ||
+        ref.read(roomConnectionStatusProvider(roomId)) !=
+            RoomConnectionStatus.live) {
+      _showSnack(l10n.followStartFailed);
+      return;
+    }
+    setState(() => _isPlaying = true);
+    try {
+      await ref
+          .read(ownActionSessionProvider.notifier)
+          .play(
+            card: card,
+            roomId: roomId,
+            userId: widget.userId,
+            followedUid: friendId,
+            followedCardName: friend.activityStatus.templateName,
+          );
+      if (!mounted) {
+        return;
+      }
+      _closeOverlays();
+      _showSnack(l10n.followStarted(RoomScene.displayName(friend)));
+    } catch (error) {
+      debugPrint('follow card failed: $error');
+      if (mounted) {
+        _showSnack(l10n.followStartFailed);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isPlaying = false);
+      }
+    }
+  }
+
+  /// 有人开始跟着我做。App 在前台:提示一句,并把留给我的那条记录删掉(当场看到了);
+  /// 不在前台:什么都不做,记录留到「你不在时」。
+  void _onFollowedBy(String followerId, String followerSessionId) {
+    if (!mounted || !ref.read(appInForegroundProvider)()) {
+      return;
+    }
+    String? name;
+    for (final members in ref.read(roomBrowserProvider).presenceByRoom.values) {
+      for (final member in members) {
+        if (member.userId == followerId) {
+          name = RoomScene.displayName(member);
+        }
+      }
+    }
+    _showSnack(context.l10n.followNotice(name ?? context.l10n.inboxSomeone));
+    unawaited(
+      ref
+          .read(inboxControllerProvider.notifier)
+          .markSeen(
+            type: InboxItemTypes.follow,
+            fromUid: followerId,
+            sessionId: followerSessionId,
+          ),
+    );
+  }
+
   void _openBrowse() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -1050,6 +1254,17 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
         _onOwnSessionCompleted();
       }
     });
+    // 有人开始跟着我做(add-follow-card):新出现的人提示一次。
+    ref.listen<Map<String, String>>(followersOfSelfProvider, (previous, next) {
+      for (final entry in next.entries) {
+        if (previous?[entry.key] != entry.value) {
+          _onFollowedBy(entry.key, entry.value);
+        }
+      }
+    });
+    // 给我的加油(不管发在哪个房间)冒在自己的小人头顶;读它也让加油的监听开始工作。
+    final selfCheer = ref.watch(selfLiveCheerProvider);
+    final followedByOthers = ref.watch(followersOfSelfProvider).isNotEmpty;
     final liveStatus = selfMember?.activityStatus;
     if (liveStatus != null &&
         liveStatus.activityState != UserActivityState.idle) {
@@ -1119,6 +1334,15 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
                           renderer: ref.watch(avatarRendererProvider),
                           // 自己的小人在独立一层(下方),不随房间滑动
                           showSelf: false,
+                          reactions: {
+                            for (final entry
+                                in ref
+                                    .watch(roomLiveCheersProvider(roomId))
+                                    .entries)
+                              entry.key: _reactionOf(entry.value),
+                          },
+                          onFriendTap: (member) =>
+                              unawaited(_onFriendTap(roomId, member)),
                         );
                       },
                     ),
@@ -1160,7 +1384,14 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
                   ),
                   isSelf: true,
                   renderer: ref.watch(avatarRendererProvider),
-                  phaseSeed: RoomScene.phaseSeedOf(selfMember.userId),
+                  // 跟着朋友做时用对方的相位并按时钟对齐,两个小人同拍;
+                  // 被别人跟着做时自己也要对齐时钟。
+                  phaseSeed: RoomScene.phaseSeedOf(
+                    selfStatus.followedUid ?? selfMember.userId,
+                  ),
+                  clockSynced:
+                      selfStatus.followedUid != null || followedByOthers,
+                  reaction: selfCheer == null ? null : _reactionOf(selfCheer),
                   grounded: _stage.onStage,
                   groundedReaction: _stage.reactToLastChange,
                   labelOpacity: _stage.labelOpacity,

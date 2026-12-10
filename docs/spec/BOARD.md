@@ -4,6 +4,8 @@
 > **整体现状(哪些完成、哪些没完成)见 launch_plan.md §0,2026-12-06 更新。**
 > ⚠️ 2026-12-05 核对:下面几行原先写的「代码完成未提交」「等确认规则 diff」已过时——代码都在 main 上,`firestore.rules` 已随 11/25–11/29 的推送部署成功,功能在 1.0.0 (6) / (7) 里。各 change 的 tasks.md 已于 2026-12-05 逐条对账(总计划 L0)。
 
+> **养成 / 卡牌 / 经济的总设计:[docs/growth_card_economy_design.md](../growth_card_economy_design.md)**(2026-12-10)。用户 2026-12-10:「按照这个文档,一路做下去」「(首发前不加东西)别管了,加吧」——§11 的 Q1–Q12 按文档的建议执行,Q13(货币的名字)待定。落地顺序见该文档 §8:第一期(加油 + 跟一张 + 你不在时 v0 + 个人汇总 + 周连胜)的 agent 部分 2026-12-10 写完,见下表 `add-workout-streak`、`add-cheer`、`add-follow-card`;第二期(成长 1.0、卡牌熟练度、小人页)还没开始。
+
 | Change | State | Next step | Owner |
 |---|---|---|---|
 | [add-invite-landing](changes/add-invite-landing/proposal.md) | in-progress | **上线前必须**(L1)。首发不买域名,用 `cofit-lmdyd.web.app`,App 里留好切换点。**2026-12-07 T3(delta 13 条要求 + [design.md](changes/add-invite-landing/design.md))用户按默认确认**,§13 的默认见 proposal Decisions;权限(T1b 托管部署、T2 Associated Domains)同日已开好。**T4、T5、T7 完成**(网页链接格式;关联文件已由 CI 发布,Apple CDN 已取到;粘贴邀请两处入口)。落地页已上线,含 T5 的版本可以发 TestFlight(最好等 T6)。**T8 落地页已上线**(`cofit-lmdyd.web.app/r/…`,剩手机 Safari / iMessage 预览卡验证)。**T6 代码完成**(关联域名;关掉 Flutter 自带的深链处理;补上冷启动——旧 `cofit://` 冷启动一直丢的问题一起修好),模拟器四种路径验证过,剩登录后的邀请预览截图。见 [tasks.md](changes/add-invite-landing/tasks.md) | agent |
@@ -20,12 +22,13 @@
 | [add-home-sheet](changes/add-home-sheet/proposal.md) | in-progress | 2026-12-05 对账:**唯一还要写功能代码的进行中 change**——App 被系统结束后重开时补播庆祝没实现(T13 的一半);房间页一侧没有自动化测试(T11、T12);模拟器走查(T7)、两份文档(T17)未做。之后真机手感与完整走查(T8、T19),见 [tasks.md](changes/add-home-sheet/tasks.md) | agent → me |
 | [add-usage-analytics](changes/add-usage-analytics/proposal.md) | in-progress | 2026-12-05 对账:M1 在 1.0.0 (7) 里;M2 已移到 `add-launch-analytics`。剩用户两件:ASC 的 App 隐私表(T5,**提交审核前必须改**)、建漏斗(T7);后台确认事件(T6)12/10 随 L3 T9 完成。之后归档,见 [tasks.md](changes/add-usage-analytics/tasks.md) | me |
 | [add-daily-card-goal](changes/add-daily-card-goal/proposal.md) | in-progress | 2026-12-05 对账:在 1.0.0 (6) 里,agent 任务全部完成。剩真机确认数字变化的时机与达成反馈(T8),之后归档,见 [tasks.md](changes/add-daily-card-goal/tasks.md) | me |
-| [add-workout-streak](changes/add-workout-streak/proposal.md) | idea | 今日面板的连胜模块 + 历史页日历;design 需规划个人运动汇总与可替换的连胜规则 | agent |
+| [add-workout-streak](changes/add-workout-streak/proposal.md) | in-progress | **2026-12-10 开工并写完 agent 部分**(用户:按总设计一路做下去,不等首发):服务端个人运动汇总(每条运动记录触发,成长点 / 一起做 / 每张卡次数 / 日历 / 连胜一次规划好)、今日面板「连胜」模块、运动历史页的连胜 + 运动日历、四语文案。测试全过(App 1085、Functions 单测 81 + 模拟器 71)。**没提交、没推送、没部署**。下一步在用户:看 rules diff(T2)→ 推 main → 真机(T13),见 [tasks.md](changes/add-workout-streak/tasks.md) | me |
 | [add-workout-reminder](changes/add-workout-reminder/proposal.md) | idea | 依赖 add-daily-card-goal;落地体验待首屏方案 | agent |
 | [add-avatar-unlocks](changes/add-avatar-unlocks/proposal.md) | idea | 依赖 add-workout-streak;里程碑与奖励做成独立清单 | agent |
 | [add-workout-memo](changes/add-workout-memo/proposal.md) | in-progress | 2026-12-05 对账:在 1.0.0 (6) 里,规则已部署。剩模拟器截图(T6,或由真机走查代替)与真机走一遍(T8),之后归档,见 [tasks.md](changes/add-workout-memo/tasks.md) | me |
 | [add-character-page](changes/add-character-page/proposal.md) | idea | 把「我的」拆成小人页 + 设置,运动记录归小人;排在 add-workout-memo 之后;有 5 个待定问题 | me |
-| [add-follow-card](changes/add-follow-card/proposal.md) | idea | 方向文档 C3:点正在运动的朋友 → 跟着做同一张卡、两个小人同拍、一起庆祝。等用户决定做不做;4 个待定问题 | me |
+| [add-follow-card](changes/add-follow-card/proposal.md) | in-progress | **2026-12-10 开工并写完 agent 部分**:点正在做卡的朋友 → 「跟 TA 做」→ 时长对齐对方的剩余时间、两个小人同拍、被跟的人看到提示(不在前台则进「你不在时」)、记录算一起做。测试全过;**没提交、没推送;没有用两个账号实机跑过**。下一步在用户:双账号走查(T10),见 [tasks.md](changes/add-follow-card/tasks.md) | me |
+| [add-cheer](changes/add-cheer/proposal.md) | in-progress | **2026-12-10 立项并写完 agent 部分**(总设计第一期):给正在做卡的朋友加油(一排表情,房间里所有人看到,一张卡一次,不给奖励)+ 今日面板「你不在时」v0(没被当场看到的加油 / 跟做,「知道了」后消失,7 天过期,过屏蔽)。新集合 `users/{uid}/inbox`(客户端写、规则校验)。测试全过;**没提交、没推送、rules 没部署;没有用两个账号实机跑过**。下一步在用户:看 rules diff(T2)→ 推 main → 双账号走查(T12),见 [tasks.md](changes/add-cheer/tasks.md) | me |
 | [add-scene-recommendations](changes/add-scene-recommendations/proposal.md) | idea | C4 的剩余部分(`add-official-decks` 只做了数据):首次进入问「在哪儿动」来决定默认手牌;今日推荐按时间段 × 场景标签。等用户决定 | me |
 | [add-character-growth](changes/add-character-growth/proposal.md) | idea | C7:按张数成长 + 一起做的加成、阶段可见、习惯动作、免费身体色(前提:好友状态从身体变色改为描边,需设计 #6c);依赖 `add-workout-streak` 的个人汇总;小人页仍归 `add-character-page` | me |
 | [add-room-weekly-goal](changes/add-room-weekly-goal/proposal.md) | idea | C8:房间本周共同目标 + 本周卡 + 场地装饰;只奖励、不连坐、不排名 | me |

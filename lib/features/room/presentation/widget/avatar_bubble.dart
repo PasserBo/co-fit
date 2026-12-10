@@ -10,6 +10,15 @@ import '../../../avatar/presentation/motion/avatar_motion_sequencer.dart';
 import '../../../avatar/presentation/renderer/avatar_renderer.dart';
 import '../../domain/entity/user_activity_status_entity.dart';
 
+/// 小人头顶冒出来的一个表情(加油,change add-cheer)。[token] 变了就重新播一次。
+@immutable
+class AvatarReaction {
+  const AvatarReaction({required this.glyph, required this.token});
+
+  final String glyph;
+  final Object token;
+}
+
 /// 单个漂浮小人气泡(#6b + #14a 动作集):
 /// 业务状态(idle/active/paused)经 [AvatarMotionSequencer] 编排为
 /// 起手/loop/完成 的视觉序列,交给注入的 [AvatarRenderer] 播放。
@@ -35,6 +44,8 @@ class AvatarBubble extends StatefulWidget {
     this.groundedReaction = true,
     this.labelOpacity = 1,
     this.phaseSeed = 0,
+    this.clockSynced = false,
+    this.reaction,
     super.key,
   });
 
@@ -67,6 +78,12 @@ class AvatarBubble extends StatefulWidget {
 
   /// 0–1 相位偏移(由 userId hash 派生),避免全房间齐步走。
   final double phaseSeed;
+
+  /// 循环动作按系统时钟对齐:和另一个 [phaseSeed] 相同的小人同拍(跟一张)。
+  final bool clockSynced;
+
+  /// 头顶正在冒的表情(有人给 TA 加油);null = 没有。
+  final AvatarReaction? reaction;
 
   @override
   State<AvatarBubble> createState() => _AvatarBubbleState();
@@ -178,12 +195,34 @@ class _AvatarBubbleState extends State<AvatarBubble> {
     final bubble = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        widget.renderer.build(
-          motion: _sequencer.current,
-          appearance: _resolveAppearance(colors),
-          height: viewboxHeight,
-          phaseSeed: widget.phaseSeed,
-          onOneShotComplete: _handleOneShotComplete,
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            widget.renderer.build(
+              motion: _sequencer.current,
+              appearance: _resolveAppearance(colors),
+              height: viewboxHeight,
+              phaseSeed: widget.phaseSeed,
+              clockSynced: widget.clockSynced,
+              onOneShotComplete: _handleOneShotComplete,
+            ),
+            if (widget.reaction case final reaction?)
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                // 整个表情放在小人视框上沿之上。
+                child: FractionalTranslation(
+                  translation: const Offset(0, -1),
+                  child: Center(
+                    child: _ReactionPop(
+                      key: ValueKey(reaction.token),
+                      glyph: reaction.glyph,
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
         Opacity(
           opacity: widget.labelOpacity,
@@ -221,5 +260,53 @@ class _AvatarBubbleState extends State<AvatarBubble> {
       return bubble;
     }
     return Opacity(opacity: CoFitOpacities.avatarInactive, child: bubble);
+  }
+}
+
+/// 头顶的表情:冒出 → 停留 → 淡出,同时慢慢往上飘。「减少动态效果」时只淡入淡出。
+class _ReactionPop extends StatelessWidget {
+  const _ReactionPop({required this.glyph, super.key});
+
+  final String glyph;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final text = ExcludeSemantics(
+      child: Text(
+        glyph,
+        key: const ValueKey('avatar_reaction'),
+        style: const TextStyle(fontSize: CoFitDimens.sizeCheerGlyph),
+      ),
+    );
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: CoFitMotion.cheerPop,
+      child: text,
+      builder: (context, t, child) {
+        final popIn = (t / CoFitDecor.cheerPopInFraction).clamp(0.0, 1.0);
+        final fadeOut = t <= CoFitDecor.cheerFadeOutFrom
+            ? 1.0
+            : (1 - t) / (1 - CoFitDecor.cheerFadeOutFrom);
+        final opacity = (popIn * fadeOut).clamp(0.0, 1.0);
+        if (reduceMotion) {
+          return Opacity(opacity: opacity, child: child);
+        }
+        final scale =
+            CoFitDecor.cheerStartScale +
+            (1 - CoFitDecor.cheerStartScale) *
+                Curves.easeOutBack.transform(popIn);
+        return Transform.translate(
+          offset: Offset(
+            0,
+            -CoFitDimens.sizeCheerRise * Curves.easeOut.transform(t),
+          ),
+          child: Opacity(
+            opacity: opacity,
+            child: Transform.scale(scale: scale, child: child),
+          ),
+        );
+      },
+    );
   }
 }

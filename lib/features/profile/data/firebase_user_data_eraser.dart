@@ -23,6 +23,11 @@ class FirebaseUserDataEraser {
     'notification_state',
     // 屏蔽名单(add-block-user)
     'blocks',
+    // 个人运动汇总(add-workout-streak;只有服务端写,本人可删)
+    'stats',
+    'card_stats',
+    // 朋友留给我的小事(add-cheer / add-follow-card)
+    'inbox',
   ];
 
   Future<void> eraseUserData({required String userId}) async {

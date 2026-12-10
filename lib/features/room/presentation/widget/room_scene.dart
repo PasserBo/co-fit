@@ -90,6 +90,8 @@ class RoomScene extends StatelessWidget {
     required this.renderer,
     this.offlineUserIds = const {},
     this.showSelf = true,
+    this.reactions = const {},
+    this.onFriendTap,
     super.key,
   });
 
@@ -97,6 +99,12 @@ class RoomScene extends StatelessWidget {
   final String selfUserId;
   final AvatarRenderer renderer;
   final Set<String> offlineUserIds;
+
+  /// 头顶正在冒表情的人(有人给 TA 加油):uid → 表情。
+  final Map<String, AvatarReaction> reactions;
+
+  /// 点了一位在线朋友的小人(离线的点了没有反应)。
+  final ValueChanged<RoomPresenceMember>? onFriendTap;
 
   /// false = 不画自己(房间主界面把自己的小人放在独立一层,见 add-home-sheet)。
   final bool showSelf;
@@ -152,6 +160,25 @@ class RoomScene extends StatelessWidget {
   static double phaseSeedOf(String userId) =>
       (userId.hashCode.abs() % 997) / 997;
 
+  /// 跟一张(add-follow-card)的同拍:跟做的人用**被跟的人**的相位。
+  static double beatSeedOf(RoomPresenceMember member) =>
+      phaseSeedOf(member.activityStatus.followedUid ?? member.userId);
+
+  /// 这些人里正被别人跟着做的人。他们和跟做的人一样要按时钟对齐,才能同拍。
+  static Set<String> followedIdsOf(Iterable<RoomPresenceMember> members) => {
+    for (final member in members)
+      if (member.activityStatus.activityState != UserActivityState.idle)
+        ?member.activityStatus.followedUid,
+  };
+
+  /// 这个人的循环动作要不要按时钟对齐:正在跟别人做,或正被别人跟着做。
+  static bool beatSyncedOf(
+    RoomPresenceMember member,
+    Set<String> followedIds,
+  ) =>
+      member.activityStatus.followedUid != null ||
+      followedIds.contains(member.userId);
+
   @override
   Widget build(BuildContext context) {
     final friends = members
@@ -164,6 +191,8 @@ class RoomScene extends StatelessWidget {
         break;
       }
     }
+
+    final followedIds = followedIdsOf(members);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -182,15 +211,24 @@ class RoomScene extends StatelessWidget {
                         renderer: renderer,
                         phaseSeed: phaseSeedOf(friends[i].userId),
                       )
-                    : AvatarBubble(
-                        key: ValueKey(friends[i].clientId),
-                        name: displayName(friends[i]),
-                        state: friends[i].activityStatus.activityState,
-                        actionType: actionTypeOf(friends[i]),
-                        motionId: friends[i].activityStatus.motionId,
-                        chipText: chipTextOf(friends[i], context.l10n),
-                        renderer: renderer,
-                        phaseSeed: phaseSeedOf(friends[i].userId),
+                    : GestureDetector(
+                        key: ValueKey('friend_tap_${friends[i].userId}'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: onFriendTap == null
+                            ? null
+                            : () => onFriendTap!(friends[i]),
+                        child: AvatarBubble(
+                          key: ValueKey(friends[i].clientId),
+                          name: displayName(friends[i]),
+                          state: friends[i].activityStatus.activityState,
+                          actionType: actionTypeOf(friends[i]),
+                          motionId: friends[i].activityStatus.motionId,
+                          chipText: chipTextOf(friends[i], context.l10n),
+                          renderer: renderer,
+                          phaseSeed: beatSeedOf(friends[i]),
+                          clockSynced: beatSyncedOf(friends[i], followedIds),
+                          reaction: reactions[friends[i].userId],
+                        ),
                       ),
               ),
             if (showSelf && self != null)
@@ -205,7 +243,9 @@ class RoomScene extends StatelessWidget {
                   chipText: chipTextOf(self, context.l10n),
                   isSelf: true,
                   renderer: renderer,
-                  phaseSeed: phaseSeedOf(self.userId),
+                  phaseSeed: beatSeedOf(self),
+                  clockSynced: beatSyncedOf(self, followedIds),
+                  reaction: reactions[self.userId],
                 ),
               ),
           ],

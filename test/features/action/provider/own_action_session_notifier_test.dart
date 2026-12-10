@@ -20,6 +20,9 @@ import 'package:cofit/features/action/provider/own_action_session_notifier.dart'
 import 'package:cofit/features/action/provider/pending_session_providers.dart';
 import 'package:cofit/features/action/usecase/record_completed_session_usecase.dart';
 import 'package:cofit/features/action/usecase/recover_pending_session_usecase.dart';
+import 'package:cofit/features/inbox/domain/entity/inbox_item.dart';
+import 'package:cofit/features/inbox/domain/inbox_repository.dart';
+import 'package:cofit/features/inbox/provider/inbox_providers.dart';
 import 'package:cofit/features/notification/provider/notification_providers.dart';
 import 'package:cofit/features/notification/usecase/signal_workout_start_usecase.dart';
 import 'package:cofit/features/room/domain/entity/room_event.dart';
@@ -77,18 +80,52 @@ class _Start implements StartTemplateCardActionUsecase {
 
   final DateTime Function() now;
 
+  /// 最近一次开始时带的「跟着谁做」。
+  String? followedUid;
+  Object? throwOnStart;
+
   @override
   Future<TemplateCardSession> execute({
     required String roomId,
     required String userId,
-  }) async => TemplateCardSession(
-    templateId: 'squat',
-    sessionId: 'played',
-    roomId: roomId,
-    userId: userId,
-    status: TemplateCardSessionStatus.started,
-    startedAt: now(),
-  );
+    String? followedUid,
+  }) async {
+    if (throwOnStart != null) {
+      throw throwOnStart!;
+    }
+    this.followedUid = followedUid;
+    return TemplateCardSession(
+      templateId: 'squat',
+      sessionId: 'played',
+      roomId: roomId,
+      userId: userId,
+      status: TemplateCardSessionStatus.started,
+      startedAt: now(),
+    );
+  }
+}
+
+class _Inbox implements InboxRepository {
+  final sent = <({String toUid, InboxItem item})>[];
+  Object? throwOnSend;
+
+  @override
+  Future<void> send({required String toUid, required InboxItem item}) async {
+    if (throwOnSend != null) {
+      throw throwOnSend!;
+    }
+    sent.add((toUid: toUid, item: item));
+  }
+
+  @override
+  Stream<List<InboxItem>> watch({required String userId}) =>
+      const Stream.empty();
+
+  @override
+  Future<void> delete({
+    required String userId,
+    required Iterable<String> itemIds,
+  }) async {}
 }
 
 class _NoSignal implements SignalWorkoutStartUsecase {
@@ -131,6 +168,8 @@ void main() {
   late InMemoryPendingSessionRepository pending;
   late _History history;
   late _Events events;
+  late _Start start;
+  late _Inbox inbox;
   late ProviderContainer container;
   late RecordingAnalyticsTracker tracker;
   // 完成那一刻房间里有没有别人;null = 算不出来。
@@ -147,8 +186,11 @@ void main() {
     pending = InMemoryPendingSessionRepository();
     history = _History();
     events = _Events();
+    start = _Start(() => now);
+    inbox = _Inbox();
     container = ProviderContainer(
       overrides: [
+        inboxRepositoryProvider.overrideWithValue(inbox),
         ownActionSessionClockProvider.overrideWithValue(() => now),
         pendingSessionRepositoryProvider.overrideWithValue(pending),
         actionSessionHistoryRepositoryProvider.overrideWithValue(history),
@@ -173,9 +215,7 @@ void main() {
           (ref) => history.fetchRecentSessions(userId: 'me'),
         ),
         selectTemplateCardUsecaseProvider.overrideWithValue(_Select(card)),
-        startTemplateCardActionUsecaseProvider.overrideWithValue(
-          _Start(() => now),
-        ),
+        startTemplateCardActionUsecaseProvider.overrideWithValue(start),
         signalWorkoutStartUsecaseProvider.overrideWithValue(_NoSignal()),
       ],
     );
@@ -241,6 +281,8 @@ void main() {
       // 按自己的 uid、完成那一刻算
       expect(companySelf, 'me');
       expect(companyAt, startedAt.add(const Duration(minutes: 5)));
+      // 同一个结果也写进运动记录(个人运动汇总的「一起做」,add-workout-streak)
+      expect(history.recorded.single.othersExercising, isTrue);
     });
 
     test('只有自己:两个参数都是 0', () async {
@@ -253,6 +295,7 @@ void main() {
       final params = tracker.paramsOf(AnalyticsEvents.cardCompleted).single;
       expect(params[AnalyticsEvents.pOthersActive], 0);
       expect(params[AnalyticsEvents.pOthersExercising], 0);
+      expect(history.recorded.single.othersExercising, isFalse);
     });
 
     test('算不出来:不带这两个参数,完成照常记下', () async {
@@ -267,6 +310,7 @@ void main() {
         AnalyticsEvents.pDurationSec: 300,
       });
       expect(history.recorded.single.sessionId, 's1');
+      expect(history.recorded.single.othersExercising, isNull);
     });
   });
 
@@ -289,12 +333,150 @@ void main() {
       await notifier().play(card: card, roomId: 'room', userId: 'me');
       await pumpEventQueue();
 
+      final params = tracker.paramsOf(AnalyticsEvents.cardStarted).single;
+      expect(params[AnalyticsEvents.pFromRecommendation], 0);
+      expect(params[AnalyticsEvents.pFollowed], 0);
+      // 普通出牌:不带跟着谁,也不给任何人留言
+      expect(start.followedUid, isNull);
+      expect(container.read(ownActivityStatusProvider)!.followedUid, isNull);
+      expect(inbox.sent, isEmpty);
+    });
+  });
+
+  group('跟着朋友做(add-follow-card)', () {
+    // 按朋友的状态组出来的卡:时长 = 对方的剩余时间;可能不在自己的卡片列表里。
+    final followCard = card.copyWith(
+      id: 'friends-card',
+      name: '遛狗小跑',
+      defaultDurationSec: 40,
+    );
+
+    Future<void> follow() => notifier().play(
+      card: followCard,
+      roomId: 'room',
+      userId: 'me',
+      followedUid: 'lin',
+      followedCardName: '遛狗小跑(对方的写法)',
+    );
+
+    test('不按 id 查卡,直接用这张;开始事件与自己的运动状态都带上跟着谁', () async {
+      await follow();
+      await pumpEventQueue();
+
+      // 选中的就是传进来的这张(_Select 只会返回 card,没被用到)
+      expect(
+        await container
+            .read(actionTemplateSelectionRepositoryProvider)
+            .getSelectedTemplateCard(),
+        same(followCard),
+      );
+      expect(start.followedUid, 'lin');
+      final status = container.read(ownActivityStatusProvider)!;
+      expect(status.followedUid, 'lin');
+      expect(status.durationSec, 40);
+      expect(status.templateName, '遛狗小跑');
+    });
+
+    test('给被跟的人留一条「跟你一起做」,卡名用对方那边的写法', () async {
+      await follow();
+      await pumpEventQueue();
+
+      final sent = inbox.sent.single;
+      expect(sent.toUid, 'lin');
+      expect(sent.item.id, 'follow_me_played');
+      expect(sent.item.type, InboxItemTypes.follow);
+      expect(sent.item.fromUid, 'me');
+      expect(sent.item.roomId, 'room');
+      expect(sent.item.cardName, '遛狗小跑(对方的写法)');
+    });
+
+    test('留言写不成:不影响运动', () async {
+      inbox.throwOnSend = StateError('permission-denied');
+      await follow();
+      await pumpEventQueue();
+
+      expect(container.read(ownActionSessionProvider), isNotNull);
+    });
+
+    test('开始失败:没有会话,也不给对方留言', () async {
+      start.throwOnStart = StateError('ably down');
+      await expectLater(follow(), throwsStateError);
+      await pumpEventQueue();
+
+      expect(container.read(ownActionSessionProvider), isNull);
+      expect(inbox.sent, isEmpty);
+    });
+
+    test('埋点:跟做的 followed=1,普通出牌 followed=0', () async {
+      await follow();
+      await pumpEventQueue();
       expect(
         tracker
             .paramsOf(AnalyticsEvents.cardStarted)
-            .single[AnalyticsEvents.pFromRecommendation],
-        0,
+            .single[AnalyticsEvents.pFollowed],
+        1,
       );
+    });
+
+    test('做完:记录里的时长是对齐后的时长,并写着跟的是谁', () async {
+      await follow();
+      now = now.add(const Duration(seconds: 40));
+      await notifier().complete();
+      await pumpEventQueue();
+
+      final record = history.recorded.single;
+      expect(record.followedUid, 'lin');
+      expect(record.durationSec, 40);
+      // (templateId 来自开始用例返回的会话,这里的替身固定返回 squat,不在此断言)
+      expect(record.templateName, '遛狗小跑');
+    });
+
+    test('做完之后再打一张普通的卡:不再带着跟的是谁', () async {
+      await follow();
+      now = now.add(const Duration(seconds: 40));
+      await notifier().complete();
+      await notifier().play(card: card, roomId: 'room', userId: 'me');
+      now = now.add(const Duration(minutes: 5));
+      await notifier().complete();
+      await pumpEventQueue();
+
+      expect(history.recorded.last.followedUid, isNull);
+      expect(start.followedUid, isNull);
+      expect(inbox.sent, hasLength(1));
+    });
+
+    test('本机快照带着跟的是谁:被结束后补记的记录也写着', () async {
+      await follow();
+      await pumpEventQueue();
+      expect((await pending.load())!.followedUid, 'lin');
+
+      // 模拟被系统结束:新的进程里只有快照
+      final saved = (await pending.load())!;
+      final fresh = InMemoryPendingSessionRepository();
+      await fresh.save(saved);
+      final later = saved.endsAt.add(const Duration(hours: 1));
+      final result = await RecoverPendingSessionUsecase(
+        fresh,
+        history,
+        now: () => later,
+      ).execute(userId: 'me');
+
+      expect(result, isA<ExpiredSessionRecorded>());
+      expect(history.recorded.single.followedUid, 'lin');
+      expect(history.recorded.single.othersExercising, isNull);
+    });
+
+    test('冷启动恢复进行中的跟做:运动状态仍带着跟的是谁,做完照样记下', () async {
+      await pending.save(
+        snapshot.copyWith(templateId: card.id, followedUid: 'lin'),
+      );
+      await notifier().recoverPending(userId: 'me', cards: const [card]);
+      expect(container.read(ownActivityStatusProvider)!.followedUid, 'lin');
+
+      now = startedAt.add(const Duration(minutes: 5));
+      await notifier().complete();
+      await pumpEventQueue();
+      expect(history.recorded.single.followedUid, 'lin');
     });
   });
 

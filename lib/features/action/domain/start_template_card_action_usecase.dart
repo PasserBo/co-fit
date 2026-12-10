@@ -30,9 +30,12 @@ class StartTemplateCardActionUsecase {
   /// Side effects:
   /// - reads selected template card from repository.
   /// - publishes one `action_started` room event.
+  ///
+  /// [followedUid]:这张卡是跟着谁做的(add-follow-card),随事件发给房间里的人。
   Future<TemplateCardSession> execute({
     required String roomId,
     required String userId,
+    String? followedUid,
   }) async {
     final normalizedRoomId = roomId.trim();
     final normalizedUserId = userId.trim();
@@ -56,6 +59,7 @@ class StartTemplateCardActionUsecase {
       sessionId: sessionId,
       startedAt: startedAt,
       card: selectedCard,
+      followedUid: followedUid,
     );
 
     await _eventRepository.publishRoomEvent(event: event);
@@ -76,6 +80,7 @@ class StartTemplateCardActionUsecase {
     required String sessionId,
     required DateTime startedAt,
     required ActionTemplateCard card,
+    String? followedUid,
   }) {
     return RoomEvent(
       eventId: _uuid.v4(),
@@ -95,6 +100,8 @@ class StartTemplateCardActionUsecase {
           'ablyActionId': card.ablyActionId,
           'intensityLabel': card.intensityLabel,
           if (card.motionId != null) 'motionId': card.motionId,
+          if (followedUid != null && followedUid.isNotEmpty)
+            'followedUid': followedUid,
         },
       ),
     );

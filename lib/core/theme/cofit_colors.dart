@@ -54,6 +54,7 @@ abstract class CoFitOpacities {
   static const silhouetteNear = 0.50; // 邀请卡近侧剪影 (#20a)
   static const avatarInactive = 0.70; // 非当前房间的灰小人 (#20c)
   static const backdropDim = 0.45; // 前景 dialog 时背景 sheet 压暗 (#17b)
+  static const heatMid = 0.65; // 运动日历中档热度 lime @65%(低档用 chartDim)
 }
 
 @immutable

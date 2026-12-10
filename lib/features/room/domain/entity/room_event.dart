@@ -7,6 +7,10 @@ class RoomEventType {
   static const String actionPaused = 'action_paused';
   static const String actionResumed = 'action_resumed';
   static const String actionCompleted = 'action_completed';
+
+  /// 给正在运动的朋友加油(change add-cheer)。不是动作事件:不改任何人的运动状态,
+  /// 旧版本收到后忽略。payload:`sessionId` = 对方那张卡,`targetUserId`、`emoji`(键)。
+  static const String cheer = 'cheer';
 }
 
 @freezed

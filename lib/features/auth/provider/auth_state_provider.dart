@@ -7,3 +7,9 @@ import 'auth_usecase_providers.dart';
 final authStateProvider = StreamProvider<User?>((ref) {
   return ref.watch(watchAuthStateUsecaseProvider).execute();
 });
+
+/// 当前登录用户的 uid;未登录(或登录态还没读到)为 null。
+/// 只需要「我是谁」的 provider 读这个,测试里也只用覆盖它。
+final currentUserIdProvider = Provider<String?>((ref) {
+  return ref.watch(authStateProvider).value?.uid;
+});

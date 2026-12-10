@@ -78,6 +78,17 @@
 | `home_module_tapped` | 点今日面板里的一个模块本身(模块里的按钮、输入框不算) | `module` | `home_sheet/presentation/module/home_sheet_module.dart` `logHomeModuleTapped`,由 `recommendation_module_view.dart`、`daily_goal/presentation/view/daily_progress_module_view.dart` 的 `onTap` 调用(「刚才这张」模块本身不可点,不发) | T7 | 1.0.0 (11)(预计) |
 | `card_started`(加参数) | 已有事件,再加一个参数:这张卡是不是点了今日推荐之后打出的 | 加 `from_recommendation` | `own_action_session_notifier.dart` `play`;判断在 `room_main_view.dart`:推荐让手牌停在那张卡上(`_focusFanOnCard`),接下来打出的正是它 → 1;打出任意一张或点空白收起手牌后清掉 | T7 | 1.0.0 (11)(预计,参数) |
 
+### 房间互动(add-cheer / add-follow-card)— 2026-12-10 登记,用户未逐条确认
+
+> 2026-12-10 随「加油」「跟一张」「你不在时」一起登记并接上代码。**事件名、参数名、取值上线后不能改**;还没发版,用户要改名现在还来得及。
+
+| 事件 | 什么时候发 | 参数 | 代码位置 | 加入版本 |
+|---|---|---|---|---|
+| `cheer_sent` | 给正在运动的朋友加油,房间消息发出去之后(没发出去不发) | `emoji` | `room/presentation/view/room_main_view.dart` `_sendCheer` | 未发版 |
+| `away_inbox_dismissed` | 在今日面板的「你不在时」点了「知道了」 | `count` | `inbox/presentation/view/away_inbox_module_view.dart` | 未发版 |
+| `card_started`(加参数) | 已有事件,再加一个参数:这张卡是不是跟着朋友做的 | 加 `followed` | `action/provider/own_action_session_notifier.dart` `play` | 未发版 |
+| `home_module_tapped`(加取值) | 已有事件,`module` 多两个取值 | `module` = `streak`(点了进运动历史);`away_inbox` 这个模块本身不可点,不会出现 | `streak/presentation/view/streak_module_view.dart` | 未发版 |
+
 ## 参数
 
 | 参数 | 类型 | 取值 | 含义 | 需登记维度 |
@@ -112,8 +123,11 @@
 | `others_exercising` | 数字 | 1 / 0 | 完成那一刻,同房间里有没有其他人**也在做一张卡** | 是 |
 | `expanded` | 数字 | 1 / 0 | 这一下之后今日面板是展开(1)还是收起(0) | 否 |
 | `gesture` | 字符串 | `tap` / `drag` | 点(自己的小人或把手)还是拖动 | 否 |
-| `module` | 字符串 | `daily_progress` / `last_session_memo` / `recommendation` | 点的是哪个模块;和远程配置 `home_sheet_layout` 里的模块 id 一致(是我们定的内容 id) | 是 |
+| `module` | 字符串 | `daily_progress` / `last_session_memo` / `recommendation` / `streak`(2026-12-10 起,add-workout-streak) | 点的是哪个模块;和远程配置 `home_sheet_layout` 里的模块 id 一致(是我们定的内容 id) | 是 |
 | `from_recommendation` | 数字 | 1 / 0 | 这张卡是点了今日推荐之后打出的 | 否 |
+| `followed` | 数字 | 1 / 0 | 这张卡是跟着朋友做的(add-follow-card) | 否 |
+| `emoji` | 字符串 | `clap` / `fire` / `muscle` / `heart` / `star` | 加油选的表情(表情的键,清单在 `cheer/domain/cheer_emoji.dart`,只加不改) | 否 |
+| `count` | 数字 | 1–9 | 点「知道了」时「你不在时」里有几条,9 表示 9 条及以上 | 否 |
 
 **牌组的 `source`**——同一个参数,各事件用到的取值:
 

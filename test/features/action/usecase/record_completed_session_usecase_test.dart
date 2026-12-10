@@ -74,6 +74,42 @@ void main() {
     expect(record.status, ActionSessionRecordStatus.completed);
   });
 
+  test('带上设备时差;「房间里有没有别人在做」「跟着谁做」原样写进记录', () async {
+    final repository = _FakeHistoryRepository();
+    final usecase = RecordCompletedSessionUsecase(
+      repository,
+      now: () => completedAt,
+    );
+
+    final plain = await usecase.execute(session: session, card: card);
+    expect(plain.utcOffsetMinutes, completedAt.timeZoneOffset.inMinutes);
+    expect(plain.othersExercising, isNull);
+    expect(plain.followedUid, isNull);
+    expect(plain.toMap().containsKey('othersExercising'), isFalse);
+    expect(plain.toMap().containsKey('followedUid'), isFalse);
+    expect(
+      plain.toMap()['utcOffsetMinutes'],
+      completedAt.timeZoneOffset.inMinutes,
+    );
+
+    final together = await usecase.execute(
+      session: session,
+      card: card,
+      othersExercising: true,
+      followedUid: 'friend-1',
+    );
+    expect(together.toMap()['othersExercising'], isTrue);
+    expect(together.toMap()['followedUid'], 'friend-1');
+    expect(
+      ActionSessionRecord.fromMap(together.toMap()).othersExercising,
+      isTrue,
+    );
+    expect(
+      ActionSessionRecord.fromMap(together.toMap()).followedUid,
+      'friend-1',
+    );
+  });
+
   test('completedAt 不晚于 startedAt + 时长(App 在后台挂起,回到前台才完成)', () async {
     final repository = _FakeHistoryRepository();
     // 9:30 开始的 60 秒卡,第二天早上才回到前台
@@ -97,18 +133,20 @@ void main() {
     expect(record.completedAt, early);
   });
 
-  test('propagates repository failure (caller decides fire-and-forget)',
-      () async {
-    final repository = _FakeHistoryRepository()
-      ..throwOnRecord = StateError('firestore down');
-    final usecase = RecordCompletedSessionUsecase(
-      repository,
-      now: () => completedAt,
-    );
+  test(
+    'propagates repository failure (caller decides fire-and-forget)',
+    () async {
+      final repository = _FakeHistoryRepository()
+        ..throwOnRecord = StateError('firestore down');
+      final usecase = RecordCompletedSessionUsecase(
+        repository,
+        now: () => completedAt,
+      );
 
-    await expectLater(
-      usecase.execute(session: session, card: card),
-      throwsStateError,
-    );
-  });
+      await expectLater(
+        usecase.execute(session: session, card: card),
+        throwsStateError,
+      );
+    },
+  );
 }

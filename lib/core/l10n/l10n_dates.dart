@@ -34,4 +34,16 @@ extension AppLocalizationsDates on AppLocalizations {
 
   /// 时分(24 小时制):`14:05`。
   String hourMinute(DateTime time) => formatDate(time, DateFormat.Hm);
+
+  /// 年月(日历的标题):`2026年12月` / `December 2026`。
+  String yearMonth(DateTime time) => formatDate(time, DateFormat.yMMMM);
+
+  /// 一周七天的最短写法(日历的表头),从星期 [firstWeekday] 开始
+  /// (`DateTime.monday` = 1 … `DateTime.sunday` = 7):`一 二 三 …` / `M T W …`。
+  List<String> narrowWeekdays({int firstWeekday = DateTime.monday}) {
+    _ensureDateData();
+    // intl 的表从星期日开始。
+    final names = DateFormat.E(localeName).dateSymbols.STANDALONENARROWWEEKDAYS;
+    return [for (var i = 0; i < 7; i++) names[(firstWeekday % 7 + i) % 7]];
+  }
 }

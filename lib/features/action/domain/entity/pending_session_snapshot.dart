@@ -24,6 +24,9 @@ abstract class PendingSessionSnapshot with _$PendingSessionSnapshot {
     String? motionId,
     String? intensityLabel,
     @Default(<CardAmount>[]) List<CardAmount> amounts,
+
+    /// 这张卡是跟着谁做的(add-follow-card):被结束后补记的记录仍然写着跟的是谁。
+    String? followedUid,
   }) = _PendingSessionSnapshot;
 
   DateTime get endsAt => startedAt.add(Duration(seconds: durationSec));
@@ -65,6 +68,7 @@ abstract class PendingSessionSnapshot with _$PendingSessionSnapshot {
     if (intensityLabel != null) 'intensityLabel': intensityLabel,
     if (amounts.isNotEmpty)
       'amounts': [for (final amount in amounts) amount.toMap()],
+    if (followedUid != null) 'followedUid': followedUid,
   };
 
   static String? _optional(Object? value) {
@@ -94,6 +98,7 @@ abstract class PendingSessionSnapshot with _$PendingSessionSnapshot {
       motionId: _optional(source['motionId']),
       intensityLabel: _optional(source['intensityLabel']),
       amounts: CardAmount.listFrom(source['amounts']),
+      followedUid: _optional(source['followedUid']),
     );
   }
 }

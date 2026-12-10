@@ -1174,6 +1174,155 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memoDeleteFailed => 'Couldn\'t delete. Please try again later.';
 
   @override
+  String get streakLabel => 'Streak';
+
+  @override
+  String streakCountWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weeks in a row',
+      one: '1 week in a row',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streakStart => 'Start a streak';
+
+  @override
+  String get streakRestart => 'Start again';
+
+  @override
+  String get streakWeekQualified => 'This week counts';
+
+  @override
+  String streakWeekDaysToGo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more days this week',
+      one: '1 more day this week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakLongestWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Longest: $count weeks',
+      one: 'Longest: 1 week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streakWeekProgressSemantics(int days, int target) {
+    return '$days of $target days this week';
+  }
+
+  @override
+  String get calendarPreviousMonth => 'Previous month';
+
+  @override
+  String get calendarNextMonth => 'Next month';
+
+  @override
+  String calendarDayCards(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cards',
+      one: '1 card',
+    );
+    return '$date, $_temp0';
+  }
+
+  @override
+  String cheerSheetDoing(String card) {
+    return 'Doing $card';
+  }
+
+  @override
+  String get cheerRowLabel => 'Cheer them on';
+
+  @override
+  String get cheerAlreadySent => 'You already cheered for this card';
+
+  @override
+  String get cheerSendFailed => 'Couldn\'t send. Try again.';
+
+  @override
+  String get cheerEmojiClap => 'Clap';
+
+  @override
+  String get cheerEmojiFire => 'Fire';
+
+  @override
+  String get cheerEmojiMuscle => 'Flexed arm';
+
+  @override
+  String get cheerEmojiHeart => 'Heart';
+
+  @override
+  String get cheerEmojiStar => 'Star';
+
+  @override
+  String followAction(String card) {
+    return 'Do $card together';
+  }
+
+  @override
+  String followStarted(String name) {
+    return 'Doing it with $name';
+  }
+
+  @override
+  String get followStartFailed => 'Couldn\'t start. Try again.';
+
+  @override
+  String followNotice(String name) {
+    return '$name is doing it with you';
+  }
+
+  @override
+  String get inboxTitle => 'While you were away';
+
+  @override
+  String inboxCheer(String name, String emoji) {
+    return '$name cheered you on $emoji';
+  }
+
+  @override
+  String inboxFollowCard(String name, String card) {
+    return '$name did $card with you';
+  }
+
+  @override
+  String inboxFollow(String name) {
+    return '$name did a card with you';
+  }
+
+  @override
+  String inboxMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more',
+      one: '1 more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inboxDismiss => 'Got it';
+
+  @override
+  String get inboxSomeone => 'Someone';
+
+  @override
   String get pushOfferTitle => 'Get notified when friends start a workout?';
 
   @override

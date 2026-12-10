@@ -60,12 +60,15 @@ abstract class AvatarRenderer {
   /// 构建一个持续播放 [motion] 的小人。
   /// - [height]:小人总高(含地面光圈),宽度由实现按形体比例决定;
   /// - [phaseSeed]:0–1 相位偏移(hash(userId) 派生),避免全房间齐步走;
-  /// - [onOneShotComplete]:windup/finish 等 ×1 动画播完的回调(驱动编排器)。
+  /// - [onOneShotComplete]:windup/finish 等 ×1 动画播完的回调(驱动编排器);
+  /// - [clockSynced]:循环动画的进度按系统时钟对齐,而不是从进入循环那一刻起算。
+  ///   两个小人 [phaseSeed] 相同且都对齐时钟 → 严格同拍(跟一张,add-follow-card)。
   Widget build({
     required AvatarMotion motion,
     required AvatarAppearance appearance,
     required double height,
     double phaseSeed = 0,
+    bool clockSynced = false,
     VoidCallback? onOneShotComplete,
     Key? key,
   });

@@ -2225,6 +2225,252 @@ abstract class AppLocalizations {
   /// **'Someone'**
   String get inboxSomeone;
 
+  /// Name of growth stage 1 of the user's character (a little bean-shaped figure). Seed wording, may change.
+  ///
+  /// In en, this message translates to:
+  /// **'New bean'**
+  String get growthStageName1;
+
+  /// Name of growth stage 2 of the user's character.
+  ///
+  /// In en, this message translates to:
+  /// **'Warming up'**
+  String get growthStageName2;
+
+  /// Name of growth stage 3 of the user's character.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the hang of it'**
+  String get growthStageName3;
+
+  /// Name of growth stage 4 of the user's character: someone who shows up regularly.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular'**
+  String get growthStageName4;
+
+  /// Name of growth stage 5 (the top stage) of the user's character.
+  ///
+  /// In en, this message translates to:
+  /// **'Full of energy'**
+  String get growthStageName5;
+
+  /// Growth stage with its number and name.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage {stage} · {name}'**
+  String growthStageLabel(int stage, String name);
+
+  /// Growth stage when it has no name.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage {stage}'**
+  String growthStageNumber(int stage);
+
+  /// Under the growth progress bar: growth points still needed for the next stage. One completed card gives 1 point, 2 when done together with a friend.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} more to the next stage'**
+  String growthToNextStage(int count);
+
+  /// Under the growth progress bar once the top stage is reached: growth points needed for the next star.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} more to the next star'**
+  String growthToNextStar(int count);
+
+  /// Number of stars earned after reaching the top growth stage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 star} other{{count} stars}}'**
+  String growthStars(int count);
+
+  /// Snackbar when the user's character reaches a new growth stage. label is the stage label, e.g. Stage 2 · Warming up.
+  ///
+  /// In en, this message translates to:
+  /// **'Grew up: {label}'**
+  String growthLevelUp(String label);
+
+  /// One line describing which kind of exercise the user does most: strength.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength type'**
+  String get factionStrength;
+
+  /// The user mostly does cardio cards.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardio type'**
+  String get factionCardio;
+
+  /// The user mostly does core cards.
+  ///
+  /// In en, this message translates to:
+  /// **'Core type'**
+  String get factionCore;
+
+  /// The user mostly does flexibility cards.
+  ///
+  /// In en, this message translates to:
+  /// **'Flexibility type'**
+  String get factionFlexibility;
+
+  /// The user does all kinds of cards about equally.
+  ///
+  /// In en, this message translates to:
+  /// **'All-rounder'**
+  String get factionBalanced;
+
+  /// Title of the sheet where the user picks the body color of their character.
+  ///
+  /// In en, this message translates to:
+  /// **'Body color'**
+  String get bodyColorTitle;
+
+  /// Subtitle of the body color sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the color friends see in your rooms.'**
+  String get bodyColorHint;
+
+  /// Snackbar when saving the body color failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Try again later.'**
+  String get bodyColorSaveFailed;
+
+  /// Screen-reader name of a body color.
+  ///
+  /// In en, this message translates to:
+  /// **'White'**
+  String get bodyColorWhite;
+
+  /// Screen-reader name of a body color.
+  ///
+  /// In en, this message translates to:
+  /// **'Coral'**
+  String get bodyColorCoral;
+
+  /// Screen-reader name of a body color.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunny yellow'**
+  String get bodyColorSun;
+
+  /// Screen-reader name of a body color.
+  ///
+  /// In en, this message translates to:
+  /// **'Sky blue'**
+  String get bodyColorSky;
+
+  /// Screen-reader name of a body color.
+  ///
+  /// In en, this message translates to:
+  /// **'Mint'**
+  String get bodyColorMint;
+
+  /// Screen-reader name of a body color.
+  ///
+  /// In en, this message translates to:
+  /// **'Lilac'**
+  String get bodyColorLilac;
+
+  /// Row on the character page that opens the appearance (body color) picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Look'**
+  String get characterAppearance;
+
+  /// Row on the character page: how many different cards the user has done out of all available cards.
+  ///
+  /// In en, this message translates to:
+  /// **'Collection'**
+  String get characterCollection;
+
+  /// Cards done at least once / all available cards.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} / {total}'**
+  String characterCollectionValue(int done, int total);
+
+  /// Row on the character page that opens the workout history.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout log'**
+  String get characterHistory;
+
+  /// Tooltip of the gear button on the character page and title of the settings page (account, rooms, notifications, legal).
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get characterSettings;
+
+  /// Mastery tier of a card the user has done fewer than 3 times.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get masteryTierNew;
+
+  /// Mastery tier of a card done at least 3 times.
+  ///
+  /// In en, this message translates to:
+  /// **'Familiar'**
+  String get masteryTierHandy;
+
+  /// Mastery tier of a card done at least 10 times.
+  ///
+  /// In en, this message translates to:
+  /// **'Skilled'**
+  String get masteryTierSkilled;
+
+  /// Mastery tier of a card done at least 25 times: the user's signature move.
+  ///
+  /// In en, this message translates to:
+  /// **'Signature'**
+  String get masteryTierSignature;
+
+  /// Top mastery tier of a card (done at least 60 times), like a shiny trading card.
+  ///
+  /// In en, this message translates to:
+  /// **'Shiny'**
+  String get masteryTierShiny;
+
+  /// Title of the section in card details about the user's history with this card.
+  ///
+  /// In en, this message translates to:
+  /// **'You and this card'**
+  String get masterySectionTitle;
+
+  /// Shown in card details when the user has never completed this card.
+  ///
+  /// In en, this message translates to:
+  /// **'Not done yet'**
+  String get masteryNeverDone;
+
+  /// How many times the user completed this card.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Done once} other{Done {count} times}}'**
+  String masteryDoneCount(int count);
+
+  /// How many more completions until the next mastery tier. tier is the tier name.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} more to {tier}'**
+  String masteryToNext(int count, String tier);
+
+  /// Date the user first completed this card; date is already formatted.
+  ///
+  /// In en, this message translates to:
+  /// **'First time: {date}'**
+  String masteryFirstDone(String date);
+
+  /// How many times the user did this card together with a friend.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Done together once} other{Done together {count} times}}'**
+  String masteryTogether(int count);
+
   /// Title of the in-app prompt shown before the system notification permission request.
   ///
   /// In en, this message translates to:

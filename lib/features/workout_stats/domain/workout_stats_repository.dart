@@ -1,3 +1,4 @@
+import 'entity/card_stat.dart';
 import 'entity/workout_month.dart';
 import 'entity/workout_summary.dart';
 
@@ -6,6 +7,9 @@ import 'entity/workout_summary.dart';
 abstract class WorkoutStatsRepository {
   /// 汇总;还没有(从没完成过卡,或更新后还没出过牌)时发出 null。
   Stream<WorkoutSummary?> watchSummary({required String userId});
+
+  /// 每张卡做过几次:卡 id → 次数。一张都没做过时发出空表。
+  Stream<Map<String, CardStat>> watchCardStats({required String userId});
 
   /// 某个月每天完成的卡数;那个月没有记录时发出空的月份。
   Stream<WorkoutMonth> watchMonth({

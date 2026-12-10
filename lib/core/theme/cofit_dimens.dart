@@ -95,6 +95,18 @@ abstract class CoFitDimens {
   /// 运动日历一天的圆形格子直径
   static const sizeCalendarCell = 30.0;
 
+  /// 外观面板里身体色色块的直径
+  static const sizeBodySwatch = 44.0;
+
+  /// 小人页上小人的形体高
+  static const sizeFigureCharacter = 120.0;
+
+  /// 成长进度条与熟练度进度条的粗细
+  static const sizeGrowthBar = 6.0;
+
+  /// 牌库卡片下方熟练度进度点的直径
+  static const sizeMasteryDot = 5.0;
+
   /// 加油表情的字号(小人头顶冒出来的与面板里的)
   static const sizeCheerGlyph = 22.0;
 

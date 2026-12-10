@@ -37,6 +37,12 @@ import '../../../cheer/domain/cheer_emoji.dart';
 import '../../../cheer/domain/entity/live_cheer.dart';
 import '../../../cheer/presentation/cheer_texts.dart';
 import '../../../cheer/provider/cheer_providers.dart';
+import '../../../growth/domain/growth_config.dart';
+import '../../../growth/presentation/growth_texts.dart';
+import '../../../growth/provider/growth_providers.dart';
+import '../../../workout_stats/domain/entity/workout_summary.dart';
+import '../../../workout_stats/provider/workout_stats_providers.dart';
+import '../../../avatar/domain/entity/avatar_look.dart';
 import '../../../inbox/domain/entity/inbox_item.dart';
 import '../../../inbox/provider/inbox_providers.dart';
 import '../../../avatar/presentation/idle_avatar_figure.dart';
@@ -1262,6 +1268,31 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
         }
       }
     });
+    // 自己小人的样子(身体色、成长阶段)变了:重新告诉房间里的人。
+    final ownLook = ref.watch(ownAvatarLookProvider);
+    ref.listen<AvatarLook>(ownAvatarLookProvider, (previous, next) {
+      unawaited(ref.read(ablyRuntimeProvider.notifier).reassertPresence());
+    });
+    // 小人进入新的成长阶段:提示一句(汇总第一次读到时不算升阶)。
+    ref.listen<AsyncValue<WorkoutSummary?>>(workoutSummaryProvider, (
+      previous,
+      next,
+    ) {
+      final before = previous?.value;
+      final after = next.value;
+      if (before == null || after == null) {
+        return;
+      }
+      final config = ref.read(growthConfigProvider);
+      final was = growthProgressOf(before.growthPoints, config);
+      final now = growthProgressOf(after.growthPoints, config);
+      if (now.stage > was.stage && mounted) {
+        unawaited(HapticFeedback.mediumImpact());
+        _showSnack(
+          context.l10n.growthLevelUp(growthStageLabel(context.l10n, now.stage)),
+        );
+      }
+    });
     // 给我的加油(不管发在哪个房间)冒在自己的小人头顶;读它也让加油的监听开始工作。
     final selfCheer = ref.watch(selfLiveCheerProvider);
     final followedByOthers = ref.watch(followersOfSelfProvider).isNotEmpty;
@@ -1392,6 +1423,7 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
                   clockSynced:
                       selfStatus.followedUid != null || followedByOthers,
                   reaction: selfCheer == null ? null : _reactionOf(selfCheer),
+                  look: ownLook,
                   grounded: _stage.onStage,
                   groundedReaction: _stage.reactToLastChange,
                   labelOpacity: _stage.labelOpacity,

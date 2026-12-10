@@ -24,7 +24,7 @@ import 'bootstrap_splash_label.dart';
 import 'unauthenticated_stage.dart';
 import 'user_bootstrap_provider.dart';
 import 'view/login_page_view.dart';
-import 'view/my_page_view.dart';
+import 'view/character_tab_view.dart';
 
 /// 门控:
 ///   authState loading                  → splash
@@ -186,7 +186,7 @@ class _AuthGatePageState extends ConsumerState<AuthGatePage> {
             pages: [
               RoomMainView(userId: user.uid),
               const CardLibraryPage(),
-              MyPageView(
+              CharacterTabView(
                 user: user,
                 signOutUsecase: ref.watch(signOutUsecaseProvider),
               ),

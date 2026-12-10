@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../domain/entity/card_stat.dart';
 import '../domain/entity/workout_month.dart';
 import '../domain/entity/workout_summary.dart';
 import '../domain/workout_stats_repository.dart';
@@ -21,6 +22,21 @@ class FirebaseWorkoutStatsRepository implements WorkoutStatsRepository {
         .doc('summary')
         .snapshots()
         .map((snapshot) => WorkoutSummary.fromMap(snapshot.data()));
+  }
+
+  @override
+  Stream<Map<String, CardStat>> watchCardStats({required String userId}) {
+    return _firestore
+        .collection('users')
+        .doc(userId)
+        .collection('card_stats')
+        .snapshots()
+        .map(
+          (snapshot) => {
+            for (final doc in snapshot.docs)
+              doc.id: ?CardStat.fromMap(doc.id, doc.data()),
+          },
+        );
   }
 
   @override

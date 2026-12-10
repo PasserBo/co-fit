@@ -1323,6 +1323,169 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inboxSomeone => 'Someone';
 
   @override
+  String get growthStageName1 => 'New bean';
+
+  @override
+  String get growthStageName2 => 'Warming up';
+
+  @override
+  String get growthStageName3 => 'Getting the hang of it';
+
+  @override
+  String get growthStageName4 => 'Regular';
+
+  @override
+  String get growthStageName5 => 'Full of energy';
+
+  @override
+  String growthStageLabel(int stage, String name) {
+    return 'Stage $stage · $name';
+  }
+
+  @override
+  String growthStageNumber(int stage) {
+    return 'Stage $stage';
+  }
+
+  @override
+  String growthToNextStage(int count) {
+    return '$count more to the next stage';
+  }
+
+  @override
+  String growthToNextStar(int count) {
+    return '$count more to the next star';
+  }
+
+  @override
+  String growthStars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stars',
+      one: '1 star',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String growthLevelUp(String label) {
+    return 'Grew up: $label';
+  }
+
+  @override
+  String get factionStrength => 'Strength type';
+
+  @override
+  String get factionCardio => 'Cardio type';
+
+  @override
+  String get factionCore => 'Core type';
+
+  @override
+  String get factionFlexibility => 'Flexibility type';
+
+  @override
+  String get factionBalanced => 'All-rounder';
+
+  @override
+  String get bodyColorTitle => 'Body color';
+
+  @override
+  String get bodyColorHint => 'This is the color friends see in your rooms.';
+
+  @override
+  String get bodyColorSaveFailed => 'Couldn\'t save. Try again later.';
+
+  @override
+  String get bodyColorWhite => 'White';
+
+  @override
+  String get bodyColorCoral => 'Coral';
+
+  @override
+  String get bodyColorSun => 'Sunny yellow';
+
+  @override
+  String get bodyColorSky => 'Sky blue';
+
+  @override
+  String get bodyColorMint => 'Mint';
+
+  @override
+  String get bodyColorLilac => 'Lilac';
+
+  @override
+  String get characterAppearance => 'Look';
+
+  @override
+  String get characterCollection => 'Collection';
+
+  @override
+  String characterCollectionValue(int done, int total) {
+    return '$done / $total';
+  }
+
+  @override
+  String get characterHistory => 'Workout log';
+
+  @override
+  String get characterSettings => 'Settings';
+
+  @override
+  String get masteryTierNew => 'New';
+
+  @override
+  String get masteryTierHandy => 'Familiar';
+
+  @override
+  String get masteryTierSkilled => 'Skilled';
+
+  @override
+  String get masteryTierSignature => 'Signature';
+
+  @override
+  String get masteryTierShiny => 'Shiny';
+
+  @override
+  String get masterySectionTitle => 'You and this card';
+
+  @override
+  String get masteryNeverDone => 'Not done yet';
+
+  @override
+  String masteryDoneCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Done $count times',
+      one: 'Done once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String masteryToNext(int count, String tier) {
+    return '$count more to $tier';
+  }
+
+  @override
+  String masteryFirstDone(String date) {
+    return 'First time: $date';
+  }
+
+  @override
+  String masteryTogether(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Done together $count times',
+      one: 'Done together once',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get pushOfferTitle => 'Get notified when friends start a workout?';
 
   @override

@@ -5,7 +5,9 @@ import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
 import '../../../action/domain/entity/action_type.dart';
 import '../../../action/presentation/widget/action_type_style.dart';
+import '../../../avatar/domain/entity/avatar_look.dart';
 import '../../../avatar/domain/entity/avatar_motion.dart';
+import '../../../avatar/presentation/avatar_look_appearance.dart';
 import '../../../avatar/presentation/motion/avatar_motion_sequencer.dart';
 import '../../../avatar/presentation/renderer/avatar_renderer.dart';
 import '../../domain/entity/user_activity_status_entity.dart';
@@ -23,11 +25,14 @@ class AvatarReaction {
 /// 业务状态(idle/active/paused)经 [AvatarMotionSequencer] 编排为
 /// 起手/loop/完成 的视觉序列,交给注入的 [AvatarRenderer] 播放。
 ///
-/// 配色(#6b 定稿 + 2026-08-02 决议):
-/// - 自己:gray-50 白身 + lime@90 常亮头环,「你」lime;
-/// - 好友:整个小人 = 状态色 hue,无头环;
-/// - 光圈:运动中 = 类型色 @28%,暂停 = amber @25%,待机 = 主体 hue @18%。
-/// - 离线([offline]):沿用 #20c 非活跃形态——灰身、无光圈,整体
+/// 配色(2026-12-10 起:add-character-growth 的种子版本,按 avatar_bean_spec §4;
+/// 取代 #6b 的「好友整个小人 = 状态色」):
+/// - 身体 = 这个人自己选的身体色([look],没选过是白);
+/// - 运动状态用沿身体的描边表示:自己 lime@90 常亮;好友 运动中 lime / 暂停 amber /
+///   挂机 无描边,并且整体 `avatarInactive` 透明度;
+/// - 光圈:运动中 = 类型色 @28%,暂停 = amber @25%,待机 = 自己 lime / 好友 身体色 @18%;
+/// - 成长的记号(外环、纹样、星、胸前徽记)来自 [look] 的阶段;
+/// - 离线([offline]):沿用 #20c 非活跃形态——灰身、无光圈、无记号,整体
 ///   `avatarInactive` 透明度,状态行「离线」。
 class AvatarBubble extends StatefulWidget {
   const AvatarBubble({
@@ -46,6 +51,7 @@ class AvatarBubble extends StatefulWidget {
     this.phaseSeed = 0,
     this.clockSynced = false,
     this.reaction,
+    this.look = AvatarLook.none,
     super.key,
   });
 
@@ -84,6 +90,9 @@ class AvatarBubble extends StatefulWidget {
 
   /// 头顶正在冒的表情(有人给 TA 加油);null = 没有。
   final AvatarReaction? reaction;
+
+  /// 这个人的小人的样子:身体色、成长阶段、星、徽记。
+  final AvatarLook look;
 
   @override
   State<AvatarBubble> createState() => _AvatarBubbleState();
@@ -145,27 +154,34 @@ class _AvatarBubbleState extends State<AvatarBubble> {
         ink: colors.bgApp,
       );
     }
-    final statusColor = _statusColor(colors);
-    final body = widget.isSelf ? colors.textPrimary : statusColor;
+    final body = bodyColorOfLook(widget.look);
     final typeColor = widget.actionType?.mainOf(colors);
     final motion = _sequencer.current;
 
-    final (Color aura, double auraOpacity) = switch (motion.state) {
+    // 光圈与好友的状态描边都跟着正在播的动作走(完成动作播完之前仍算运动中)。
+    final (
+      Color aura,
+      double auraOpacity,
+      Color? friendOutline,
+    ) = switch (motion.state) {
       AvatarMotionState.exercise ||
       AvatarMotionState.windup ||
       AvatarMotionState.finish => (
         typeColor ?? colors.primaryMain,
         CoFitOpacities.auraActive,
+        colors.statusActive,
       ),
       AvatarMotionState.paused => (
         colors.statusPaused,
         CoFitOpacities.auraPaused,
+        colors.statusPaused,
       ),
       AvatarMotionState.idle ||
       AvatarMotionState.board ||
       AvatarMotionState.leave => (
-        widget.isSelf ? colors.primaryMain : statusColor,
+        widget.isSelf ? colors.primaryMain : body,
         CoFitOpacities.glow,
+        null,
       ),
     };
 
@@ -175,8 +191,9 @@ class _AvatarBubbleState extends State<AvatarBubble> {
       auraOpacity: auraOpacity,
       headRing: widget.isSelf
           ? colors.primaryMain.withValues(alpha: CoFitOpacities.strong)
-          : null,
+          : friendOutline,
       ink: colors.bgApp,
+      growth: growthMarksOf(widget.look, colors),
     );
   }
 
@@ -256,7 +273,11 @@ class _AvatarBubbleState extends State<AvatarBubble> {
         ),
       ],
     );
-    if (!widget.offline) {
+    // 离线的成员、在线但没在运动的好友:整体变淡(avatar_bean_spec §4)。
+    final dimmed =
+        widget.offline ||
+        (!widget.isSelf && _sequencer.current.state == AvatarMotionState.idle);
+    if (!dimmed) {
       return bubble;
     }
     return Opacity(opacity: CoFitOpacities.avatarInactive, child: bubble);

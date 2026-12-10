@@ -1200,6 +1200,151 @@ class AppLocalizationsZh extends AppLocalizations {
   String get inboxSomeone => '有人';
 
   @override
+  String get growthStageName1 => '新豆';
+
+  @override
+  String get growthStageName2 => '热身';
+
+  @override
+  String get growthStageName3 => '上手';
+
+  @override
+  String get growthStageName4 => '常客';
+
+  @override
+  String get growthStageName5 => '元气';
+
+  @override
+  String growthStageLabel(int stage, String name) {
+    return '阶段 $stage · $name';
+  }
+
+  @override
+  String growthStageNumber(int stage) {
+    return '阶段 $stage';
+  }
+
+  @override
+  String growthToNextStage(int count) {
+    return '再长 $count 点到下一阶段';
+  }
+
+  @override
+  String growthToNextStar(int count) {
+    return '再长 $count 点得到下一颗星';
+  }
+
+  @override
+  String growthStars(int count) {
+    return '$count 颗星';
+  }
+
+  @override
+  String growthLevelUp(String label) {
+    return '长大了:$label';
+  }
+
+  @override
+  String get factionStrength => '力量派';
+
+  @override
+  String get factionCardio => '有氧派';
+
+  @override
+  String get factionCore => '核心派';
+
+  @override
+  String get factionFlexibility => '柔韧派';
+
+  @override
+  String get factionBalanced => '均衡派';
+
+  @override
+  String get bodyColorTitle => '身体颜色';
+
+  @override
+  String get bodyColorHint => '朋友在房间里看到的就是这个颜色';
+
+  @override
+  String get bodyColorSaveFailed => '没有保存成功,请稍后再试';
+
+  @override
+  String get bodyColorWhite => '白';
+
+  @override
+  String get bodyColorCoral => '珊瑚';
+
+  @override
+  String get bodyColorSun => '暖阳';
+
+  @override
+  String get bodyColorSky => '天蓝';
+
+  @override
+  String get bodyColorMint => '薄荷';
+
+  @override
+  String get bodyColorLilac => '丁香';
+
+  @override
+  String get characterAppearance => '外观';
+
+  @override
+  String get characterCollection => '图鉴';
+
+  @override
+  String characterCollectionValue(int done, int total) {
+    return '$done / $total';
+  }
+
+  @override
+  String get characterHistory => '运动记录';
+
+  @override
+  String get characterSettings => '设置';
+
+  @override
+  String get masteryTierNew => '新';
+
+  @override
+  String get masteryTierHandy => '顺手';
+
+  @override
+  String get masteryTierSkilled => '拿手';
+
+  @override
+  String get masteryTierSignature => '招牌';
+
+  @override
+  String get masteryTierShiny => '闪光';
+
+  @override
+  String get masterySectionTitle => '我和这张卡';
+
+  @override
+  String get masteryNeverDone => '还没做过';
+
+  @override
+  String masteryDoneCount(int count) {
+    return '做过 $count 次';
+  }
+
+  @override
+  String masteryToNext(int count, String tier) {
+    return '再 $count 次到「$tier」';
+  }
+
+  @override
+  String masteryFirstDone(String date) {
+    return '第一次:$date';
+  }
+
+  @override
+  String masteryTogether(int count) {
+    return '一起做过 $count 次';
+  }
+
+  @override
   String get pushOfferTitle => '伙伴开始运动时通知你?';
 
   @override
@@ -3036,6 +3181,151 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get inboxSomeone => '有人';
+
+  @override
+  String get growthStageName1 => '新豆';
+
+  @override
+  String get growthStageName2 => '熱身';
+
+  @override
+  String get growthStageName3 => '上手';
+
+  @override
+  String get growthStageName4 => '常客';
+
+  @override
+  String get growthStageName5 => '元氣';
+
+  @override
+  String growthStageLabel(int stage, String name) {
+    return '階段 $stage · $name';
+  }
+
+  @override
+  String growthStageNumber(int stage) {
+    return '階段 $stage';
+  }
+
+  @override
+  String growthToNextStage(int count) {
+    return '再長 $count 點到下一階段';
+  }
+
+  @override
+  String growthToNextStar(int count) {
+    return '再長 $count 點得到下一顆星';
+  }
+
+  @override
+  String growthStars(int count) {
+    return '$count 顆星';
+  }
+
+  @override
+  String growthLevelUp(String label) {
+    return '長大了:$label';
+  }
+
+  @override
+  String get factionStrength => '力量派';
+
+  @override
+  String get factionCardio => '有氧派';
+
+  @override
+  String get factionCore => '核心派';
+
+  @override
+  String get factionFlexibility => '柔韌派';
+
+  @override
+  String get factionBalanced => '均衡派';
+
+  @override
+  String get bodyColorTitle => '身體顏色';
+
+  @override
+  String get bodyColorHint => '朋友在房間裡看到的就是這個顏色';
+
+  @override
+  String get bodyColorSaveFailed => '沒有儲存成功,請稍後再試';
+
+  @override
+  String get bodyColorWhite => '白';
+
+  @override
+  String get bodyColorCoral => '珊瑚';
+
+  @override
+  String get bodyColorSun => '暖陽';
+
+  @override
+  String get bodyColorSky => '天藍';
+
+  @override
+  String get bodyColorMint => '薄荷';
+
+  @override
+  String get bodyColorLilac => '丁香';
+
+  @override
+  String get characterAppearance => '外觀';
+
+  @override
+  String get characterCollection => '圖鑑';
+
+  @override
+  String characterCollectionValue(int done, int total) {
+    return '$done / $total';
+  }
+
+  @override
+  String get characterHistory => '運動紀錄';
+
+  @override
+  String get characterSettings => '設定';
+
+  @override
+  String get masteryTierNew => '新';
+
+  @override
+  String get masteryTierHandy => '順手';
+
+  @override
+  String get masteryTierSkilled => '拿手';
+
+  @override
+  String get masteryTierSignature => '招牌';
+
+  @override
+  String get masteryTierShiny => '閃光';
+
+  @override
+  String get masterySectionTitle => '我和這張卡';
+
+  @override
+  String get masteryNeverDone => '還沒做過';
+
+  @override
+  String masteryDoneCount(int count) {
+    return '做過 $count 次';
+  }
+
+  @override
+  String masteryToNext(int count, String tier) {
+    return '再 $count 次到「$tier」';
+  }
+
+  @override
+  String masteryFirstDone(String date) {
+    return '第一次:$date';
+  }
+
+  @override
+  String masteryTogether(int count) {
+    return '一起做過 $count 次';
+  }
 
   @override
   String get pushOfferTitle => '夥伴開始運動時通知你？';

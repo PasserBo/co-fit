@@ -32,6 +32,7 @@ class LibraryTabBody extends StatelessWidget {
     this.markedCardIds = const <String>{},
     this.onShareCard,
     this.onSeeAll,
+    this.cardFooter,
     this.padding = const EdgeInsets.symmetric(vertical: CoFitDimens.spacingSm),
     super.key,
   });
@@ -57,6 +58,9 @@ class LibraryTabBody extends StatelessWidget {
   final Set<String> markedCardIds;
   final ValueChanged<ActionTemplateCard>? onShareCard;
   final ValueChanged<ActionType>? onSeeAll;
+
+  /// 每张卡下方的附加内容(牌库页放熟练度的进度点);返回 null = 这张卡下面不放。
+  final Widget? Function(ActionTemplateCard card)? cardFooter;
   final EdgeInsetsGeometry padding;
 
   @override
@@ -115,6 +119,7 @@ class LibraryTabBody extends StatelessWidget {
             markedCardIds: markedCardIds,
             onShareCard: onShareCard,
             onSeeAll: onSeeAll,
+            cardFooter: cardFooter,
           ),
           const SizedBox(height: CoFitDimens.spacingLg),
         ],
@@ -297,8 +302,10 @@ class _TypeSection extends StatelessWidget {
     this.markedCardIds = const <String>{},
     this.onShareCard,
     this.onSeeAll,
+    this.cardFooter,
   });
 
+  final Widget? Function(ActionTemplateCard card)? cardFooter;
   final ActionType type;
   final List<ActionTemplateCard> cards;
   final ValueChanged<ActionTemplateCard>? onCardTap;
@@ -371,20 +378,34 @@ class _TypeSection extends StatelessWidget {
                 SizedBox(
                   key: ValueKey('library_card_${card.id}'),
                   width: CoFitDimens.sizeLibraryCardItem,
-                  child: GestureDetector(
-                    onLongPress: onCardLongPress == null
-                        ? null
-                        : () => onCardLongPress!(card),
-                    child: ActionCard(
-                      card: card,
-                      selected: markedCardIds.contains(card.id),
-                      onTap: onCardTap == null ? null : () => onCardTap!(card),
-                      onShare:
-                          card.source == ActionSource.custom &&
-                              onShareCard != null
-                          ? () => onShareCard!(card)
-                          : null,
-                    ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      GestureDetector(
+                        onLongPress: onCardLongPress == null
+                            ? null
+                            : () => onCardLongPress!(card),
+                        child: ActionCard(
+                          card: card,
+                          selected: markedCardIds.contains(card.id),
+                          onTap: onCardTap == null
+                              ? null
+                              : () => onCardTap!(card),
+                          onShare:
+                              card.source == ActionSource.custom &&
+                                  onShareCard != null
+                              ? () => onShareCard!(card)
+                              : null,
+                        ),
+                      ),
+                      if (cardFooter?.call(card) case final footer?)
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            top: CoFitDimens.spacingXs,
+                          ),
+                          child: footer,
+                        ),
+                    ],
                   ),
                 ),
             ],

@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../../avatar/domain/entity/avatar_look.dart';
 import 'user_activity_status_entity.dart';
 
 part 'room_presence_member.freezed.dart';
@@ -17,6 +18,10 @@ abstract class RoomPresenceMember with _$RoomPresenceMember {
       UserActivityStatusEntity(activityState: UserActivityState.idle),
     )
     UserActivityStatusEntity activityStatus,
+
+    /// 这个人的小人的样子(身体色、成长阶段…),随在线状态的 `avatar` 下发;
+    /// 旧客户端不发 = 默认形象。
+    @Default(AvatarLook.none) AvatarLook look,
   }) = _RoomPresenceMember;
 
   factory RoomPresenceMember.fromMap(Map<String, dynamic> map) {
@@ -26,7 +31,9 @@ abstract class RoomPresenceMember with _$RoomPresenceMember {
 
     Object? activityPayload;
     String? nickname;
+    Object? avatarPayload;
     if (memberData is Map) {
+      avatarPayload = memberData['avatar'];
       activityPayload = memberData['activity'] ?? memberData;
       final rawNickname = memberData['nickname']?.toString().trim();
       nickname =
@@ -40,6 +47,7 @@ abstract class RoomPresenceMember with _$RoomPresenceMember {
       userId: userId,
       nickname: nickname,
       activityStatus: UserActivityStatusEntity.fromRawPayload(activityPayload),
+      look: AvatarLook.fromMap(avatarPayload),
     );
   }
 }

@@ -37,11 +37,20 @@ class MyPageView extends ConsumerWidget {
   const MyPageView({
     required this.user,
     required this.signOutUsecase,
+    this.asSettings = false,
+    this.onClose,
     super.key,
   });
 
   final User user;
   final SignOutUsecase signOutUsecase;
+
+  /// 作为「设置」显示(从小人页进入,change add-character-page):标题是「设置」,
+  /// 不放统计格与「运动」分组——那些归小人页。
+  final bool asSettings;
+
+  /// 设置页右上角的关闭(回到小人页);null = 不显示。
+  final VoidCallback? onClose;
 
   String get _handle {
     final id = user.uid;
@@ -227,6 +236,8 @@ class MyPageView extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         child: MyPageBody(
+          asSettings: asSettings,
+          onClose: onClose,
           displayName: profile?.nickname ?? _fallbackDisplayName(context.l10n),
           handle: _handle,
           email: user.email,

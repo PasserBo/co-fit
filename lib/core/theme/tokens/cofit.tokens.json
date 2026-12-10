@@ -73,6 +73,18 @@
     },
     "white": {
       "$value": "#FFFFFF"
+    },
+    "mint": {
+      "300": {
+        "$value": "#8EE3C8",
+        "$description": "小人身体色:薄荷 (add-character-growth, seed v1)"
+      }
+    },
+    "lilac": {
+      "300": {
+        "$value": "#C3B1FF",
+        "$description": "小人身体色:丁香 (add-character-growth, seed v1)"
+      }
     }
   },
   "primary": {
@@ -199,6 +211,32 @@
     "flexibilitySubtle": {
       "$value": "#8FBAFF29",
       "$description": "blue.300 @16%"
+    }
+  },
+  "avatar": {
+    "$description": "小人相关的语义色 (add-character-growth, seed v1)",
+    "body": {
+      "$type": "color",
+      "$description": "用户可选的身体色;键只加不改。不提供 lime 系:lime 是「运动中」与自己小人的描边色",
+      "white": {
+        "$value": "{color.gray.50}",
+        "$description": "默认"
+      },
+      "coral": {
+        "$value": "{color.coral.300}"
+      },
+      "sun": {
+        "$value": "{color.amber.300}"
+      },
+      "sky": {
+        "$value": "{color.blue.300}"
+      },
+      "mint": {
+        "$value": "{color.mint.300}"
+      },
+      "lilac": {
+        "$value": "{color.lilac.300}"
+      }
     }
   },
   "opacity": {
@@ -782,6 +820,34 @@
         "unit": "px"
       },
       "$description": "加油表情从小人头顶往上飘的距离 (add-cheer, seed v1)"
+    },
+    "bodySwatch": {
+      "$value": {
+        "value": 44,
+        "unit": "px"
+      },
+      "$description": "外观面板里身体色色块的直径 (add-character-growth, seed v1)"
+    },
+    "figureCharacter": {
+      "$value": {
+        "value": 120,
+        "unit": "px"
+      },
+      "$description": "小人页上小人的形体高 (add-character-page, seed v1)"
+    },
+    "growthBar": {
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      },
+      "$description": "成长进度条与熟练度进度条的粗细 (add-character-growth, seed v1)"
+    },
+    "masteryDot": {
+      "$value": {
+        "value": 5,
+        "unit": "px"
+      },
+      "$description": "牌库卡片下方熟练度进度点的直径 (add-card-mastery, seed v1)"
     }
   },
   "decor": {

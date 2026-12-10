@@ -1,7 +1,7 @@
 # Tasks: add-cheer
 
 ## Now
-2026-12-10:agent 任务(T1、T3–T10)全部完成,代码在工作区,**还没提交、没推送**。
+2026-12-10:agent 任务(T1、T3–T10)全部完成,代码在分支 `claude/growth-loop` 上(`9f3ad25`),**没合进 main、没部署**。
 下一步在用户:看 rules 的 diff(T2)→ 推 main(CI 部署 rules,T11)→ 真机双账号走一遍(T12)。
 没验证的:实时链路(发加油 → 对方与第三人看到、对方在后台时留到「你不在时」)只有单测,没有用两个账号跑过;房间主页面里的接线(`_onFriendTap` / `_sendCheer` / `_onFollowedBy`)没有自动化测试;界面只做过离屏渲染。
 

@@ -20,6 +20,10 @@ abstract class CoFitPalette {
   // Blue
   static const blue300 = Color(0xFF8FBAFF); // ★
   static const blue400 = Color(0xFF6EA8FF);
+
+  // 小人身体色新增的两个色相(add-character-growth, seed v1)
+  static const mint300 = Color(0xFF8EE3C8);
+  static const lilac300 = Color(0xFFC3B1FF);
   // Gray · 中性
   static const gray50 = Color(0xFFF4F3EF);
   static const gray500 = Color(0xFF8B8F86);

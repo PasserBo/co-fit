@@ -17,6 +17,7 @@
 - [x] T6 Firebase console → Analytics → DebugView 或 Realtime 里看到事件(真机或 TestFlight 包)— owner: me · verify: 截图 / 口头确认 · done 2026-12-10(用户确认:GA4 实时报告里有数据;TestFlight (15) 上 DebugView 里看到全部上线漏斗事件,见 add-launch-analytics T9)
   - 对账 2026-12-05: 没有找到截图或确认的记录。1.0.0 (7) 的 TestFlight 包已带这 8 个事件(`docs/analytics/events.md`「加入版本」一列),可以直接用它看
 - [ ] T7 GA4 里建一个漏斗:`push_opened` → 30 分钟内 `card_started` — owner: me · after: T6
+  - 2026-12-10:步骤见 [docs/analytics/ga4_setup.md](../../../analytics/ga4_setup.md)「④ 推送带动出牌」,和 `add-launch-analytics` T11 一起建
 - [x] T9 事件表 `docs/analytics/events.md`(事件、参数、屏幕 ID、常用分析)— owner: agent · done 2026-11-26
 
 ## M2 · 今日面板

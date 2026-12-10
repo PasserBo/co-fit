@@ -10,7 +10,7 @@
 - **布尔一律用 1 / 0**(GA4 参数不支持布尔)。
 - **不上报**:用户 id、昵称、邮箱、房间名、卡片名、memo 内容等任何可识别个人或用户内容的值。房间 id 也不上报。
 - **保留的名字**不能用:`first_open`、`session_start`、`screen_view`、`app_*`、`firebase_*`、`ga_*` 等 Firebase 自动事件 / 前缀。
-- 新事件要在 GA4 里当作「自定义维度」使用的参数,上线后到 Firebase console → Analytics → 自定义定义 里登记(见下方各表「需登记维度」列)。
+- 新事件要在 GA4 里当作「自定义维度」使用的参数,上线后到 Firebase console → Analytics → 自定义定义 里登记(见下方各表「需登记维度」列);操作步骤与已建好的探索见 [ga4_setup.md](ga4_setup.md)。
 - **怎么验**:TestFlight 包与开发构建(Xcode / 模拟器)自动打开调试模式,事件出现在 Firebase console → Analytics → DebugView(左上角选自己的设备;手机上立刻上传,DebugView 里约 2 分钟后显示;TestFlight 装好新版本后先完全关掉再打开一次,第一次启动可能不算);App Store 包不开,事件攒批上传(最多约一小时),看 GA4 实时报告或第二天的报表。开关在 `ios/Runner/AppDelegate.swift` 的 `AnalyticsDebugMode`(1.0.0 (15) 起;模拟器、Xcode 装的包、TestFlight 包开,App Store 包关)。调试模式的事件照常进报表,除非在 GA4 开了「开发者流量」数据过滤。
 
 ## 事件
@@ -105,7 +105,7 @@
 | `filter` | 字符串 | `all` / `official` / `mine` | 牌库来源筛选切到了哪一项 | 否 |
 | `method` | 字符串 | `apple` / `email` / `google` | 注册用的登录方式 | 是 |
 | `visibility` | 字符串 | `public` / `unlisted` | 新房间是公开的(能在「发现」里搜到)还是只能凭邀请进 | 是 |
-| `completed` | 数字 | 1 / 0 | 分享面板里选了分享对象(1)还是取消(0)。系统只告诉「选了哪个 App」,对方收没收到不知道 | 否 |
+| `completed` | 数字 | 1 / 0 | 分享面板里选了分享对象(1)还是取消(0)。系统只告诉「选了哪个 App」,对方收没收到不知道 | 是(2026-12-10 改:邀请漏斗 ② 要按它筛) |
 | `link_kind` | 字符串 | `scheme`(旧的 `cofit://room/…`,不再生成但永远认)/ `web`(网页链接 `https://<host>/r/…`,现在分享出去的都是它) | 打开 App 的是哪种邀请链接 | 是 |
 | `signed_in` | 数字 | 1 / 0 | 点开链接时是否已经登录;0 = 新用户或已退出,登录后才看到邀请 | 是 |
 | `others_active` | 数字 | 0 / 1 / 2 | 完成一张卡那一刻,同房间里**在线**的其他人数,2 表示 2 人及以上(口径见「上线漏斗」表上方) | 是 |
@@ -164,3 +164,4 @@
 - 2026-12-07:上线漏斗事件草案(add-launch-analytics T1):新事件 10 个(`tour_started`、`tour_card_played`、`sign_up_completed`、`onboarding_completed`、`room_created`、`room_joined`、`invite_shared`、`invite_link_opened`、`home_sheet_toggled`、`home_module_tapped`),`card_completed` 加 2 个参数、`card_started` 加 1 个参数;新参数 11 个,`source` 多 5 个取值。**待用户过目,未实装**。
 - 2026-12-07:上线漏斗除邀请两条(`invite_shared`、`invite_link_opened`,等 `add-invite-landing`)外全部接上代码,代码位置已回填(add-launch-analytics T2–T4、T6、T7;预计随 1.0.0 (11) 上线)。上线后到 console 登记「需登记维度」为「是」的新参数:`method`、`visibility`、`others_active`、`others_exercising`、`module`(`source` 已登记过)。
 - 2026-12-09:邀请两条(`invite_shared`、`invite_link_opened`)接上代码,代码位置已回填(add-launch-analytics T5;预计随 1.0.0 (14) 上线)。上线后到 console 再登记 `link_kind`、`signed_in` 两个维度(`completed` 不用登记)。
+- 2026-12-10:`completed` 改为需登记维度(邀请漏斗 ② 要按 `completed` = 1 筛,不登记在探索里筛不了)。GA4 后台的登记与建探索步骤写在 [ga4_setup.md](ga4_setup.md)(add-launch-analytics T10 / T11)。

@@ -47,6 +47,7 @@
   - 2026-12-06 草案已登记(「牌组」一节:必要 4 个 + `card_started` 加 `hand_kind`,可选 5 个),用户过目通过(「The event could start」),全部接上
   - evidence: `deck_flows_test.dart` 各用例检查记下的事件与参数(`deck_set_as_hand` / `deck_created` / `deck_builder_opened` / `deck_builder_closed` / `deck_card_toggled` / `card_detail_opened` / `deck_deleted`);`card_started.hand_kind`、`deck_switcher_opened` 只经 analyze,没有单测;`library_source_filtered` 见 `deck_flows_test.dart`「牌库来源筛选…」
 - [ ] T18 上线后在 Firebase console → Analytics → 自定义定义 登记新维度 `deck_kind`、`official_deck_id`、`start`、`hand_kind` — owner: me · after: 1.0.0 (9) 上线
+  - 2026-12-10:和 `add-launch-analytics` T10 一起登,步骤见 [docs/analytics/ga4_setup.md](../../../analytics/ga4_setup.md)
 - [ ] T15 模拟器 / 真机走一遍:新账号(手牌是「随手动一动」、我的牌组为空)、用官方牌组、编辑时复制、组牌撤销、房间两步改手牌 — owner: me · after: M1–M3
   - 2026-12-06 agent:模拟器 debug 包能编译安装(`fvm flutter build ios --simulator --debug --dart-define-from-file=.env`,第一次因 SPM 生成包的最低版本报错、重跑即过),但停在登录页,agent 不登录正式环境,所以界面走查留给用户;布局另由 `deck_flows_layout_test.dart` 覆盖
 - [ ] T16 新文案的日文 / 繁中 / 英文校对(并入 launch_plan N4)— owner: me

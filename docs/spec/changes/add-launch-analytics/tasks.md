@@ -1,6 +1,7 @@
 # Tasks: add-launch-analytics
 
 ## Now
+2026-12-10:**T10 / T11 的操作步骤写好了**([docs/analytics/ga4_setup.md](../../../analytics/ga4_setup.md));`completed` 改为需登记维度。下一步用户:按文档登记 16 个维度 → TestFlight 再走一遍 → 第二天建好的探索里看到数。
 2026-12-10:**T9 完成**——用户在 TestFlight (15) 上走完整条上线漏斗,DebugView 里事件都看到了。下一步用户:T10 在 Firebase console 登记自定义维度,之后 T11 在 GA4「探索」建三条漏斗(agent 可以写操作步骤)。
 2026-12-09:**1.0.0 (15) 已上 TestFlight 内部组**(`5b89f01`),含 TestFlight 自动开调试模式(`f4212c7`)。下一步用户:装 (15),在 DebugView(左上角选自己的设备)走一遍 T9,顺便确认 TestFlight 真机上确实进了 DebugView;之后 T10 / T11。
 2026-12-10:**TestFlight 真机进 DebugView 确认可用**(过程与结论见 T9 下):装好新版本后完全关掉再开一次;DebugView 显示约有 2 分钟延迟。下一步用户:继续在 DebugView 里走完 T9 的整条漏斗,之后 T10 / T11。
@@ -42,5 +43,7 @@
   - 验证:iPhone 17 模拟器(iOS 26.3)debug 构建,SDK 日志 `looked up value 1 for key /google/measurement/debug_mode`、`[I-ACS023073] Debug mode is enabled. Marking event as debug and real-time`(`tour_started`),随即上传成功(204)。第一版只看收据时同一台模拟器读到的是 0,已改。
   - 真机(2026-12-09 至 12-10,用户 iPhone 15 / iOS 26.5.2 上的 TestFlight (15),用数据线读 App 数据):① 开关写成了「开」,安装来源判断对。② 装好后的第一段使用、以及一次 43 分钟后的再打开(不一定是新进程),DebugView 里都没有。③ 反汇编 GoogleAppMeasurement 12.19.3:SDK 先判断「是不是 App Store 安装」(模拟器、收据名 `sandboxReceipt` 都不算;逻辑与开源 GoogleUtilities 的 `isFromAppStore` 相同),不是才读这个开关;开关的名字与存放位置和我们写的一致。④ 用 `devicectl` 带 `-FIRAnalyticsDebugEnabled` 启动 → 出现在 DebugView。⑤ 之后**不带参数**完全关掉再打开 → 事件也进 DebugView;手机上事件 1.3 秒内就上传完,**DebugView 里约 2 分钟后才一齐显示**(延迟在 Firebase 那边)。结论:可用;装好新版本后的第一次启动可能不算(firebase-ios-sdk#14182 有人报告真机要第二次启动才生效,② 也符合,但没单独确认),所以**装好后完全关掉再开一次**。
   - 调试模式的事件**照常进 GA4 报表与 BigQuery**,不会因此丢掉 TestFlight 测试者的数据(Firebase DebugView 文档:要排除得自己在 GA4 建「开发者流量」数据过滤并设为生效,默认没有)。以后要是开了这个过滤,TestFlight 上的所有事件都会被排除。
-- [ ] T10 Firebase console → Analytics → 自定义定义:把 `method`、`visibility`、`others_active`、`others_exercising`、`module` 登记为自定义维度(`source` 之前登记过就不用再登;T5 接上后再加 `link_kind`、`signed_in`;不登记的话报表里筛不了)— owner: me · after: T9 · verify: 用户确认
+- [ ] T10 Firebase console → Analytics → 自定义定义:把 `method`、`visibility`、`others_active`、`others_exercising`、`module` 登记为自定义维度(`source` 之前登记过就不用再登;T5 接上后再加 `link_kind`、`signed_in`;2026-12-10 再加 `completed`,邀请漏斗要用;不登记的话报表里筛不了)— owner: me · after: T9 · verify: 用户确认
+  - 2026-12-10:操作步骤写在 [docs/analytics/ga4_setup.md](../../../analytics/ga4_setup.md)「T10」,连同牌组(`redesign-deck-flows` T18)和通知的维度一共 16 个,一次登完
 - [ ] T11 在 GA4「探索」里建三条漏斗并存好:① `tour_started` → `sign_up_completed` → `onboarding_completed` → `room_joined` 或 `room_created` → `card_completed`;② `invite_shared` → `invite_link_opened` → `room_joined`(source = invite);③ `card_completed` 中 `others_active` ≥ 1 的用户占周活跃用户的比例 — owner: me(agent 可以写操作步骤)· after: T10 · verify: 用户确认能看到数
+  - 2026-12-10:操作步骤写在 [docs/analytics/ga4_setup.md](../../../analytics/ga4_setup.md)「T11」:① 漏斗探索;② 发邀请和点链接是不同的人,做成一张三个次数的表;③ 两个标签页手算比例;另附 `add-usage-analytics` T7 的推送漏斗(④)

@@ -8,7 +8,7 @@
  */
 
 /** 汇总文档的形状版本。形状有不兼容改动时 +1,旧汇总会在下一条记录到达时重建。 */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 /** Remote Config 服务端模板里的参数名。 */
 export const CONFIG_PARAM_KEY = 'workout_summary_config';
@@ -29,6 +29,13 @@ export interface SummaryConfig {
   activeDaysPerWeek: number;
   /** 一周从星期几开始:1 = 周一 … 7 = 周日。 */
   weekStartsOn: number;
+  /** 汗滴:每天前 [sweatFirstCount] 张计入奖励的卡,每张给多少。 */
+  sweatFirst: number;
+  sweatFirstCount: number;
+  /** 汗滴:当天其余计入奖励的卡,每张给多少。 */
+  sweatRest: number;
+  /** 汗滴:「一起做」的卡再给多少。 */
+  sweatTogether: number;
 }
 
 export const DEFAULT_CONFIG: SummaryConfig = {
@@ -36,6 +43,10 @@ export const DEFAULT_CONFIG: SummaryConfig = {
   togetherBonus: 1,
   activeDaysPerWeek: 3,
   weekStartsOn: 1,
+  sweatFirst: 15,
+  sweatFirstCount: 3,
+  sweatRest: 5,
+  sweatTogether: 5,
 };
 
 /** 解析配置 JSON;缺失、类型不对、取值越界的字段用默认值。 */
@@ -58,6 +69,10 @@ export function parseConfig(raw: string | undefined | null): SummaryConfig {
     togetherBonus: intIn(obj.togetherBonus, 0, 100, DEFAULT_CONFIG.togetherBonus),
     activeDaysPerWeek: intIn(obj.activeDaysPerWeek, 1, 7, DEFAULT_CONFIG.activeDaysPerWeek),
     weekStartsOn: intIn(obj.weekStartsOn, 1, 7, DEFAULT_CONFIG.weekStartsOn),
+    sweatFirst: intIn(obj.sweatFirst, 0, 10_000, DEFAULT_CONFIG.sweatFirst),
+    sweatFirstCount: intIn(obj.sweatFirstCount, 0, 1000, DEFAULT_CONFIG.sweatFirstCount),
+    sweatRest: intIn(obj.sweatRest, 0, 10_000, DEFAULT_CONFIG.sweatRest),
+    sweatTogether: intIn(obj.sweatTogether, 0, 10_000, DEFAULT_CONFIG.sweatTogether),
   };
 }
 
@@ -143,6 +158,8 @@ export interface SummaryState {
   countedCards: number;
   togetherCards: number;
   growthPoints: number;
+  /** 靠做卡挣到的汗滴累计(不含房间奖励,不扣花掉的;那两项在 `stats/wallet`)。 */
+  sweatEarned: number;
   typeCounts: Record<string, number>;
   activeDays: number;
   firstActiveDate: string | null;
@@ -176,6 +193,7 @@ export function emptySummary(config: SummaryConfig, utcOffsetMinutes = 0): Summa
     countedCards: 0,
     togetherCards: 0,
     growthPoints: 0,
+    sweatEarned: 0,
     typeCounts: {},
     activeDays: 0,
     firstActiveDate: null,
@@ -240,6 +258,7 @@ export function parseSummary(data: Record<string, unknown> | undefined | null): 
     countedCards: count(data.countedCards),
     togetherCards: count(data.togetherCards),
     growthPoints: count(data.growthPoints),
+    sweatEarned: count(data.sweatEarned),
     typeCounts: countMap(data.typeCounts, (key) => key !== ''),
     activeDays: count(data.activeDays),
     firstActiveDate: dateOrNull(data.firstActiveDate),
@@ -409,6 +428,15 @@ export interface ApplyResult {
   counted: boolean;
   /** 是不是这一天的第一张。 */
   newActiveDay: boolean;
+  /** 这张卡挣到的汗滴。 */
+  sweat: number;
+}
+
+/** 当天已经做过 [doneThatDay] 张时,再做一张挣多少汗滴。 */
+export function sweatOfCard(doneThatDay: number, together: boolean, config: SummaryConfig): number {
+  if (doneThatDay >= config.dailyRewardCap) return 0;
+  const base = doneThatDay < config.sweatFirstCount ? config.sweatFirst : config.sweatRest;
+  return base + (together ? config.sweatTogether : 0);
 }
 
 /**
@@ -433,6 +461,7 @@ export function applySession(params: {
   const newActiveDay = doneThatDay === 0;
   const counted = doneThatDay < config.dailyRewardCap;
   const together = counted && session.together;
+  const sweat = sweatOfCard(doneThatDay, session.together, config);
   const monthDays: MonthDays = { ...params.monthDays, [dayKey]: doneThatDay + 1 };
 
   const week = weekStartOf(localDate, config.weekStartsOn);
@@ -460,6 +489,7 @@ export function applySession(params: {
     countedCards: summary.countedCards + (counted ? 1 : 0),
     togetherCards: summary.togetherCards + (together ? 1 : 0),
     growthPoints: summary.growthPoints + (counted ? 1 : 0) + (together ? config.togetherBonus : 0),
+    sweatEarned: summary.sweatEarned + sweat,
     typeCounts: { ...summary.typeCounts, [typeKey]: (summary.typeCounts[typeKey] ?? 0) + 1 },
     activeDays: summary.activeDays + (newActiveDay ? 1 : 0),
     firstActiveDate,
@@ -490,7 +520,7 @@ export function applySession(params: {
       }
     : null;
 
-  return { summary: next, localDate, monthId, monthDays, cardStat, counted, newActiveDay };
+  return { summary: next, localDate, monthId, monthDays, cardStat, counted, newActiveDay, sweat };
 }
 
 export interface RebuildResult {
@@ -514,7 +544,7 @@ export function rebuildSummary(params: {
   idsByCreateTime: string[];
   config: SummaryConfig;
   fallbackOffset: number;
-  previous?: { growthPoints: number; longest: number } | null;
+  previous?: { growthPoints: number; longest: number; sweatEarned?: number } | null;
 }): RebuildResult {
   const { config } = params;
   const ordered = [...params.sessions].sort(
@@ -546,6 +576,8 @@ export function rebuildSummary(params: {
     summary: {
       ...summary,
       growthPoints: Math.max(summary.growthPoints, previous?.growthPoints ?? 0),
+      // 挣到的汗滴只增不减:花掉的记在钱包里,重建不能让余额变成负数。
+      sweatEarned: Math.max(summary.sweatEarned, previous?.sweatEarned ?? 0),
       streak: { ...summary.streak, longest },
       recentSessionIds: params.idsByCreateTime.filter((id) => seen.has(id)).slice(-RECENT_SESSION_IDS),
     },

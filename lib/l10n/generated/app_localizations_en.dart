@@ -2111,6 +2111,142 @@ class AppLocalizationsEn extends AppLocalizations {
       'Try another keyword, or create your own';
 
   @override
+  String weekGarlandLabel(int count, int remaining) {
+    return 'This week\'s lights: $count lit, $remaining to the next stage';
+  }
+
+  @override
+  String weekGarlandLabelAllLit(int count) {
+    return 'This week\'s lights: all stages lit, $count in total';
+  }
+
+  @override
+  String get weekGarlandLabelEmpty => 'This week\'s lights: none lit yet';
+
+  @override
+  String get weekSheetTitle => 'This week\'s lights';
+
+  @override
+  String get weekSheetEmpty =>
+      'No lights yet this week. Finish a card to light the first one.';
+
+  @override
+  String weekSheetProgress(int count, int remaining) {
+    return '$count lit · $remaining to the next stage';
+  }
+
+  @override
+  String weekSheetAllLit(int count) {
+    return 'All stages lit · $count this week';
+  }
+
+  @override
+  String get weekSheetHow =>
+      'Every card anyone in this room finishes lights one bulb in their body colour. It starts over every week.';
+
+  @override
+  String weekSegment(int index, int target) {
+    return 'Stage $index · $target lights';
+  }
+
+  @override
+  String weekSegmentReward(int amount) {
+    return '+$amount sweat drops each';
+  }
+
+  @override
+  String get weekPostcardTitle => 'Last week\'s postcard';
+
+  @override
+  String weekPostcardLine(int count, int segments) {
+    return '$count lights together · reached stage $segments';
+  }
+
+  @override
+  String get weekPostcardShare => 'Share';
+
+  @override
+  String weekPostcardShareText(String room, int count, String link) {
+    return 'Last week we lit $count lights together in “$room” on CoFit. Come move with us: $link';
+  }
+
+  @override
+  String get weekAlbumTitle => 'Stickers';
+
+  @override
+  String weekStickerLabel(String date) {
+    return 'Sticker for the week of $date';
+  }
+
+  @override
+  String weekStickerGoldLabel(String date) {
+    return 'Gold sticker for the week of $date';
+  }
+
+  @override
+  String weekGoldWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'All stages lit in $count weeks so far',
+      one: 'All stages lit in 1 week so far',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sweatName => 'Sweat drops';
+
+  @override
+  String get sweatSheetHow =>
+      'You earn sweat drops by finishing cards: the first few each day give the most, and a bit more when you do one together with a friend. Each stage of a room\'s weekly lights adds some for everyone who lit a bulb.';
+
+  @override
+  String get sweatSheetUse =>
+      'Spend them on a little something for a friend in your room: tap their character.';
+
+  @override
+  String giftRowLabel(int price) {
+    return 'Leave a little something · $price sweat drops';
+  }
+
+  @override
+  String giftBalance(int count) {
+    return 'You have $count';
+  }
+
+  @override
+  String get giftNotEnough => 'Not enough sweat drops yet';
+
+  @override
+  String giftSent(String name, String gift) {
+    return 'Left $gift for $name';
+  }
+
+  @override
+  String get giftAlreadySent => 'You already left them something today';
+
+  @override
+  String get giftSendFailed => 'Couldn\'t send it. Try again later.';
+
+  @override
+  String get giftWater => 'A drink';
+
+  @override
+  String get giftTowel => 'A towel';
+
+  @override
+  String get giftFlower => 'A flower';
+
+  @override
+  String get giftSnack => 'A rice ball';
+
+  @override
+  String giftInboxLine(String name, String gift) {
+    return '$name left you $gift';
+  }
+
+  @override
   String get inviteTitle => 'Room invite';
 
   @override

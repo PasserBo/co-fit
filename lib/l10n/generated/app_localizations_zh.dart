@@ -1916,6 +1916,133 @@ class AppLocalizationsZh extends AppLocalizations {
   String get roomDiscoverNoMatchBody => '换个关键词,或者自己建一间';
 
   @override
+  String weekGarlandLabel(int count, int remaining) {
+    return '本周灯串:已点亮 $count 盏,到下一段还差 $remaining 盏';
+  }
+
+  @override
+  String weekGarlandLabelAllLit(int count) {
+    return '本周灯串:全部点亮了,一共 $count 盏';
+  }
+
+  @override
+  String get weekGarlandLabelEmpty => '本周灯串:还没有人点灯';
+
+  @override
+  String get weekSheetTitle => '本周灯串';
+
+  @override
+  String get weekSheetEmpty => '这周还没有人点灯。完成一张卡,点亮第一盏。';
+
+  @override
+  String weekSheetProgress(int count, int remaining) {
+    return '已点亮 $count 盏,到下一段还差 $remaining 盏';
+  }
+
+  @override
+  String weekSheetAllLit(int count) {
+    return '全部点亮了,这周一共 $count 盏';
+  }
+
+  @override
+  String get weekSheetHow => '房间里每个人完成一张卡,就点亮一盏,颜色是 TA 的身体色。每周重新开始。';
+
+  @override
+  String weekSegment(int index, int target) {
+    return '第 $index 段 · $target 盏';
+  }
+
+  @override
+  String weekSegmentReward(int amount) {
+    return '各 +$amount 汗滴';
+  }
+
+  @override
+  String get weekPostcardTitle => '上周的明信片';
+
+  @override
+  String weekPostcardLine(int count, int segments) {
+    return '一起点亮了 $count 盏,亮到第 $segments 段';
+  }
+
+  @override
+  String get weekPostcardShare => '分享';
+
+  @override
+  String weekPostcardShareText(String room, int count, String link) {
+    return '上周我们在 CoFit 的「$room」一起点亮了 $count 盏灯。来一起动一动:$link';
+  }
+
+  @override
+  String get weekAlbumTitle => '贴纸';
+
+  @override
+  String weekStickerLabel(String date) {
+    return '$date 那一周的贴纸';
+  }
+
+  @override
+  String weekStickerGoldLabel(String date) {
+    return '$date 那一周的金色贴纸';
+  }
+
+  @override
+  String weekGoldWeeks(int count) {
+    return '全部点亮过 $count 周';
+  }
+
+  @override
+  String get sweatName => '汗滴';
+
+  @override
+  String get sweatSheetHow =>
+      '完成卡片就有汗滴:每天前几张给得最多,和朋友一起做再多一点。房间的本周灯串每亮一段,点过灯的人也各有一份。';
+
+  @override
+  String get sweatSheetUse => '可以用它给房间里的朋友送一件小东西:点 TA 的小人。';
+
+  @override
+  String giftRowLabel(int price) {
+    return '送个小东西 · $price 汗滴';
+  }
+
+  @override
+  String giftBalance(int count) {
+    return '你有 $count';
+  }
+
+  @override
+  String get giftNotEnough => '汗滴还不够';
+
+  @override
+  String giftSent(String name, String gift) {
+    return '给 $name 留了 $gift';
+  }
+
+  @override
+  String get giftAlreadySent => '今天已经给 TA 送过了';
+
+  @override
+  String get giftSendFailed => '没送出去,稍后再试';
+
+  @override
+  String get giftWater => '一杯喝的';
+
+  @override
+  String get giftTowel => '毛巾';
+
+  @override
+  String get giftFlower => '小花';
+
+  @override
+  String get giftSnack => '饭团';
+
+  @override
+  String giftInboxLine(String name, String gift) {
+    return '$name 给你留了 $gift';
+  }
+
+  @override
   String get inviteTitle => '收到房间邀请';
 
   @override
@@ -3906,6 +4033,133 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get roomDiscoverNoMatchBody => '換個關鍵字,或自己建立一間';
+
+  @override
+  String weekGarlandLabel(int count, int remaining) {
+    return '本週燈串:已點亮 $count 盞,到下一段還差 $remaining 盞';
+  }
+
+  @override
+  String weekGarlandLabelAllLit(int count) {
+    return '本週燈串:全部點亮了,一共 $count 盞';
+  }
+
+  @override
+  String get weekGarlandLabelEmpty => '本週燈串:還沒有人點燈';
+
+  @override
+  String get weekSheetTitle => '本週燈串';
+
+  @override
+  String get weekSheetEmpty => '這週還沒有人點燈。完成一張卡,點亮第一盞。';
+
+  @override
+  String weekSheetProgress(int count, int remaining) {
+    return '已點亮 $count 盞,到下一段還差 $remaining 盞';
+  }
+
+  @override
+  String weekSheetAllLit(int count) {
+    return '全部點亮了,這週一共 $count 盞';
+  }
+
+  @override
+  String get weekSheetHow => '房間裡每個人完成一張卡,就點亮一盞,顏色是 TA 的身體色。每週重新開始。';
+
+  @override
+  String weekSegment(int index, int target) {
+    return '第 $index 段 · $target 盞';
+  }
+
+  @override
+  String weekSegmentReward(int amount) {
+    return '各 +$amount 汗滴';
+  }
+
+  @override
+  String get weekPostcardTitle => '上週的明信片';
+
+  @override
+  String weekPostcardLine(int count, int segments) {
+    return '一起點亮了 $count 盞,亮到第 $segments 段';
+  }
+
+  @override
+  String get weekPostcardShare => '分享';
+
+  @override
+  String weekPostcardShareText(String room, int count, String link) {
+    return '上週我們在 CoFit 的「$room」一起點亮了 $count 盞燈。來一起動一動:$link';
+  }
+
+  @override
+  String get weekAlbumTitle => '貼紙';
+
+  @override
+  String weekStickerLabel(String date) {
+    return '$date 那一週的貼紙';
+  }
+
+  @override
+  String weekStickerGoldLabel(String date) {
+    return '$date 那一週的金色貼紙';
+  }
+
+  @override
+  String weekGoldWeeks(int count) {
+    return '全部點亮過 $count 週';
+  }
+
+  @override
+  String get sweatName => '汗滴';
+
+  @override
+  String get sweatSheetHow =>
+      '完成卡片就有汗滴:每天前幾張給得最多,和朋友一起做再多一點。房間的本週燈串每亮一段,點過燈的人也各有一份。';
+
+  @override
+  String get sweatSheetUse => '可以用它給房間裡的朋友送一件小東西:點 TA 的小人。';
+
+  @override
+  String giftRowLabel(int price) {
+    return '送個小東西 · $price 汗滴';
+  }
+
+  @override
+  String giftBalance(int count) {
+    return '你有 $count';
+  }
+
+  @override
+  String get giftNotEnough => '汗滴還不夠';
+
+  @override
+  String giftSent(String name, String gift) {
+    return '給 $name 留了 $gift';
+  }
+
+  @override
+  String get giftAlreadySent => '今天已經給 TA 送過了';
+
+  @override
+  String get giftSendFailed => '沒送出去,稍後再試';
+
+  @override
+  String get giftWater => '一杯喝的';
+
+  @override
+  String get giftTowel => '毛巾';
+
+  @override
+  String get giftFlower => '小花';
+
+  @override
+  String get giftSnack => '飯糰';
+
+  @override
+  String giftInboxLine(String name, String gift) {
+    return '$name 給你留了 $gift';
+  }
 
   @override
   String get inviteTitle => '收到房間邀請';

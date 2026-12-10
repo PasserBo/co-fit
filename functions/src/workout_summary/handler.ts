@@ -144,6 +144,7 @@ export async function handleSessionCreated(params: {
         previous: {
           growthPoints: typeof raw?.growthPoints === 'number' ? raw.growthPoints : 0,
           longest: typeof streakRaw.longest === 'number' ? streakRaw.longest : 0,
+          sweatEarned: typeof raw?.sweatEarned === 'number' ? raw.sweatEarned : 0,
         },
       });
       tx.set(summaryRef, summaryDoc(result.summary));

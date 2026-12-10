@@ -113,6 +113,16 @@ abstract class CoFitDimens {
   /// 加油表情从小人头顶往上飘的距离
   static const sizeCheerRise = 14.0;
 
+  /// 房间顶部本周灯串:整条的高度、一个灯泡的直径、中间垂下来多少、
+  /// 末端表示「亮了几段」的小点的直径
+  static const sizeGarlandHeight = 28.0;
+  static const sizeGarlandBulb = 10.0;
+  static const sizeGarlandSag = 8.0;
+  static const sizeGarlandPip = 6.0;
+
+  /// 本周贴纸的直径(相册与明信片)
+  static const sizeWeekSticker = 56.0;
+
   // blur.*
   static const blurOverlay = 8.0;
   static const blurGlow = 10.0;
@@ -209,6 +219,10 @@ abstract class CoFitMotion {
 
 /// decor.* — 装饰性绘制常量
 abstract class CoFitDecor {
+  /// 灯串:最新亮的灯泡跳一下时多放大的比例、亮着的灯泡的光晕是半径的几倍
+  static const garlandPulseScale = 0.5;
+  static const garlandGlowScale = 2.0;
+
   /// 叠牌缩略最底张/中间张倾角(度)
   static const deckStackTiltBackDeg = -10.0;
   static const deckStackTiltMidDeg = 4.0;

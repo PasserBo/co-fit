@@ -194,6 +194,14 @@ service cloud.firestore {
       allow delete: if isOwner(resource.data);
     }
 
+    // 房间的本周灯串(change add-room-weekly-goal):每周一个文档,文档 id = 这一周的第一天。
+    // 只有服务端(Cloud Functions,Admin SDK)写;房间成员可读。
+    match /rooms/{roomId}/weeks/{weekId} {
+      allow read: if isSignedIn() &&
+        get(/databases/$(database)/documents/rooms/$(roomId)).data.members.keys().hasAny([request.auth.uid]);
+      allow write: if false;
+    }
+
     // users/{uid} 用户资料。read 放开给所有登录用户:
     // 昵称需要被同房间成员/邀请预览读取(M1-2/M2)。
     // activeDeckId 为 A2(牌组云端化)预留的可选键。
@@ -457,6 +465,13 @@ service cloud.firestore {
     }
 
     match /users/{userId}/card_stats/{cardId} {
+      allow read, delete: if isSignedIn() && request.auth.uid == userId;
+      allow create, update: if false;
+    }
+
+    // 汗滴流水(change add-sweat-drops):房间奖励、送出的小礼物。只有服务端写;
+    // 本人可读、可删(账号删除)。在账号删除清理列表里。
+    match /users/{userId}/sweat_ledger/{entryId} {
       allow read, delete: if isSignedIn() && request.auth.uid == userId;
       allow create, update: if false;
     }

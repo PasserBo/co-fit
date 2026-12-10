@@ -71,7 +71,7 @@
 | `onboarding_completed` | 新账号起好名字、进入 App | (无) | `profile/presentation/view/onboarding_page_view.dart` `_submit`(保存成功后) | T3 | 1.0.0 (11)(预计) |
 | `room_created` | 新建房间成功 | `visibility` | `room/presentation/create_room_provider.dart` `CreateRoomNotifier.submit`(按建好的房间取值) | T4 | 1.0.0 (11)(预计) |
 | `room_joined` | 加入一个原来不在的房间成功(本来就在房间里、点邀请直接进去的不发) | `source` | `invite/presentation/view/invite_preview_sheet_view.dart` `_join`(invite,本来就在房间里不发)、`room/presentation/view/public_room_preview_sheet_view.dart` `_join`(discover)、`room/presentation/view/my_rooms_page_view.dart` `_ManualJoinSheetState._join`(id,输入的是已在的房间不发) | T4 | 1.0.0 (11)(预计) |
-| `invite_shared` | 分享邀请的系统面板关上(选了分享对象或取消都发,用 `completed` 区分;系统不告诉结果、分享出错时不发) | `source`、`completed` | 记录在 `invite/presentation/share_invite.dart` `shareInviteAndLog`;调用处 `room/presentation/view/room_create_page_view.dart`(room_created,建房后的邀请卡)、`room/presentation/view/room_main_view.dart` `_shareInvite`(room_menu) | T5 | 1.0.0 (14)(预计) |
+| `invite_shared` | 分享邀请的系统面板关上(选了分享对象或取消都发,用 `completed` 区分;系统不告诉结果、分享出错时不发) | `source`、`completed` | 记录在 `invite/presentation/share_invite.dart` `shareInviteAndLog`;调用处 `room/presentation/view/room_create_page_view.dart`(room_created,建房后的邀请卡)、`room/presentation/view/room_main_view.dart` `_shareInvite`(room_menu)、`room_week/presentation/view/room_week_sheet_view.dart` `_share`(week_postcard,上周明信片上的分享) | T5 | 1.0.0 (14)(预计) |
 | `invite_link_opened` | App 被邀请链接打开(冷启动或从后台都算;登录前点开、登录后才看到邀请的,也在点开那一刻发;在 App 里粘贴的邀请不发) | `link_kind`、`signed_in` | `invite/provider/pending_invite_provider.dart` `_logOpened`(收到链接处;冷启动时等登录态出来再判断 `signed_in`) | T5 | 1.0.0 (14)(预计) |
 | `card_completed`(加参数) | 已有事件,加两个参数:完成那一刻房间里有没有别人 | 加 `others_active`、`others_exercising` | `action/provider/own_action_session_notifier.dart` `complete`;分档:`room/domain/room_company.dart` `roomCompanyOf`(纯函数),读当前房间状态在 `room/provider/room_company_provider.dart`。算不出来时不带这两个参数 | T2 / T6 | 1.0.0 (11)(预计,参数) |
 | `home_sheet_toggled` | 用户自己展开 / 收起今日面板(点自己的小人、点把手、拖动);自动展开 / 收起(完成一张卡后、冷启动)不发 | `expanded`、`gesture` | `home_sheet/presentation/stage/home_stage_controller.dart` `toggle` / `dragEnd` 回调 `onUserToggle`(状态真的变了才调),`room/presentation/view/room_main_view.dart` `_logStageToggle` 发出 | T7 | 1.0.0 (11)(预计) |
@@ -85,6 +85,7 @@
 | 事件 | 什么时候发 | 参数 | 代码位置 | 加入版本 |
 |---|---|---|---|---|
 | `cheer_sent` | 给正在运动的朋友加油,房间消息发出去之后(没发出去不发) | `emoji` | `room/presentation/view/room_main_view.dart` `_sendCheer` | 未发版 |
+| `gift_sent` | 给房间里的朋友送出一件小礼物成功(没成功不发;不带对方或房间的任何标识) | `gift_key` | `room/presentation/view/room_main_view.dart` `_sendGift` | 未发版 |
 | `away_inbox_dismissed` | 在今日面板的「你不在时」点了「知道了」 | `count` | `inbox/presentation/view/away_inbox_module_view.dart` | 未发版 |
 | `card_started`(加参数) | 已有事件,再加一个参数:这张卡是不是跟着朋友做的 | 加 `followed` | `action/provider/own_action_session_notifier.dart` `play` | 未发版 |
 | `home_module_tapped`(加取值) | 已有事件,`module` 多两个取值 | `module` = `streak`(点了进运动历史);`away_inbox` 这个模块本身不可点,不会出现 | `streak/presentation/view/streak_module_view.dart` | 未发版 |
@@ -127,6 +128,7 @@
 | `from_recommendation` | 数字 | 1 / 0 | 这张卡是点了今日推荐之后打出的 | 否 |
 | `followed` | 数字 | 1 / 0 | 这张卡是跟着朋友做的(add-follow-card) | 否 |
 | `emoji` | 字符串 | `clap` / `fire` / `muscle` / `heart` / `star` | 加油选的表情(表情的键,清单在 `cheer/domain/cheer_emoji.dart`,只加不改) | 否 |
+| `gift_key` | 字符串 | `water` / `towel` / `flower` / `snack`(键只加不改) | 送出的是哪件小礼物 | 否 |
 | `count` | 数字 | 1–9 | 点「知道了」时「你不在时」里有几条,9 表示 9 条及以上 | 否 |
 
 **牌组的 `source`**——同一个参数,各事件用到的取值:

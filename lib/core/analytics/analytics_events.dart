@@ -233,6 +233,13 @@ abstract final class AnalyticsEvents {
   static const sourceRoomCreated = 'room_created';
   static const sourceRoomMenu = 'room_menu';
 
+  /// 送出一件小礼物成功(change add-sweat-drops)。参数 [pGiftKey]。
+  static const giftSent = 'gift_sent';
+  static const pGiftKey = 'gift_key';
+
+  /// 上周明信片上的分享(change add-room-weekly-goal)。
+  static const sourceWeekPostcard = 'week_postcard';
+
   /// `invite_shared`:分享面板里选了分享对象(1)还是取消(0)。
   static const pCompleted = 'completed';
 

@@ -561,7 +561,8 @@ mixin _$WorkoutSummary {
  int get totalCards;/// 计入奖励的卡(每个当地日的前 N 张)。
  int get countedCards;/// 计入奖励的卡里「一起做」的张数。
  int get togetherCards;/// 成长点,只增不减。
- int get growthPoints;/// 类型(记录里的 actionKey)→ 张数。
+ int get growthPoints;/// 靠做卡挣到的汗滴累计(不含房间奖励、不扣花掉的;余额见 `sweatBalanceOf`)。
+ int get sweatEarned;/// 类型(记录里的 actionKey)→ 张数。
  Map<String, int> get typeCounts;/// 出过牌的当地日总数。
  int get activeDays; DateTime? get firstActiveDate; DateTime? get lastActiveDate; WorkoutStreak get streak; WorkoutPeriod? get period;
 /// Create a copy of WorkoutSummary
@@ -574,16 +575,16 @@ $WorkoutSummaryCopyWith<WorkoutSummary> get copyWith => _$WorkoutSummaryCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WorkoutSummary&&(identical(other.totalCards, totalCards) || other.totalCards == totalCards)&&(identical(other.countedCards, countedCards) || other.countedCards == countedCards)&&(identical(other.togetherCards, togetherCards) || other.togetherCards == togetherCards)&&(identical(other.growthPoints, growthPoints) || other.growthPoints == growthPoints)&&const DeepCollectionEquality().equals(other.typeCounts, typeCounts)&&(identical(other.activeDays, activeDays) || other.activeDays == activeDays)&&(identical(other.firstActiveDate, firstActiveDate) || other.firstActiveDate == firstActiveDate)&&(identical(other.lastActiveDate, lastActiveDate) || other.lastActiveDate == lastActiveDate)&&(identical(other.streak, streak) || other.streak == streak)&&(identical(other.period, period) || other.period == period));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WorkoutSummary&&(identical(other.totalCards, totalCards) || other.totalCards == totalCards)&&(identical(other.countedCards, countedCards) || other.countedCards == countedCards)&&(identical(other.togetherCards, togetherCards) || other.togetherCards == togetherCards)&&(identical(other.growthPoints, growthPoints) || other.growthPoints == growthPoints)&&(identical(other.sweatEarned, sweatEarned) || other.sweatEarned == sweatEarned)&&const DeepCollectionEquality().equals(other.typeCounts, typeCounts)&&(identical(other.activeDays, activeDays) || other.activeDays == activeDays)&&(identical(other.firstActiveDate, firstActiveDate) || other.firstActiveDate == firstActiveDate)&&(identical(other.lastActiveDate, lastActiveDate) || other.lastActiveDate == lastActiveDate)&&(identical(other.streak, streak) || other.streak == streak)&&(identical(other.period, period) || other.period == period));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,totalCards,countedCards,togetherCards,growthPoints,const DeepCollectionEquality().hash(typeCounts),activeDays,firstActiveDate,lastActiveDate,streak,period);
+int get hashCode => Object.hash(runtimeType,totalCards,countedCards,togetherCards,growthPoints,sweatEarned,const DeepCollectionEquality().hash(typeCounts),activeDays,firstActiveDate,lastActiveDate,streak,period);
 
 @override
 String toString() {
-  return 'WorkoutSummary(totalCards: $totalCards, countedCards: $countedCards, togetherCards: $togetherCards, growthPoints: $growthPoints, typeCounts: $typeCounts, activeDays: $activeDays, firstActiveDate: $firstActiveDate, lastActiveDate: $lastActiveDate, streak: $streak, period: $period)';
+  return 'WorkoutSummary(totalCards: $totalCards, countedCards: $countedCards, togetherCards: $togetherCards, growthPoints: $growthPoints, sweatEarned: $sweatEarned, typeCounts: $typeCounts, activeDays: $activeDays, firstActiveDate: $firstActiveDate, lastActiveDate: $lastActiveDate, streak: $streak, period: $period)';
 }
 
 
@@ -594,7 +595,7 @@ abstract mixin class $WorkoutSummaryCopyWith<$Res>  {
   factory $WorkoutSummaryCopyWith(WorkoutSummary value, $Res Function(WorkoutSummary) _then) = _$WorkoutSummaryCopyWithImpl;
 @useResult
 $Res call({
- int totalCards, int countedCards, int togetherCards, int growthPoints, Map<String, int> typeCounts, int activeDays, DateTime? firstActiveDate, DateTime? lastActiveDate, WorkoutStreak streak, WorkoutPeriod? period
+ int totalCards, int countedCards, int togetherCards, int growthPoints, int sweatEarned, Map<String, int> typeCounts, int activeDays, DateTime? firstActiveDate, DateTime? lastActiveDate, WorkoutStreak streak, WorkoutPeriod? period
 });
 
 
@@ -611,12 +612,13 @@ class _$WorkoutSummaryCopyWithImpl<$Res>
 
 /// Create a copy of WorkoutSummary
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? totalCards = null,Object? countedCards = null,Object? togetherCards = null,Object? growthPoints = null,Object? typeCounts = null,Object? activeDays = null,Object? firstActiveDate = freezed,Object? lastActiveDate = freezed,Object? streak = null,Object? period = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? totalCards = null,Object? countedCards = null,Object? togetherCards = null,Object? growthPoints = null,Object? sweatEarned = null,Object? typeCounts = null,Object? activeDays = null,Object? firstActiveDate = freezed,Object? lastActiveDate = freezed,Object? streak = null,Object? period = freezed,}) {
   return _then(_self.copyWith(
 totalCards: null == totalCards ? _self.totalCards : totalCards // ignore: cast_nullable_to_non_nullable
 as int,countedCards: null == countedCards ? _self.countedCards : countedCards // ignore: cast_nullable_to_non_nullable
 as int,togetherCards: null == togetherCards ? _self.togetherCards : togetherCards // ignore: cast_nullable_to_non_nullable
 as int,growthPoints: null == growthPoints ? _self.growthPoints : growthPoints // ignore: cast_nullable_to_non_nullable
+as int,sweatEarned: null == sweatEarned ? _self.sweatEarned : sweatEarned // ignore: cast_nullable_to_non_nullable
 as int,typeCounts: null == typeCounts ? _self.typeCounts : typeCounts // ignore: cast_nullable_to_non_nullable
 as Map<String, int>,activeDays: null == activeDays ? _self.activeDays : activeDays // ignore: cast_nullable_to_non_nullable
 as int,firstActiveDate: freezed == firstActiveDate ? _self.firstActiveDate : firstActiveDate // ignore: cast_nullable_to_non_nullable
@@ -729,10 +731,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int totalCards,  int countedCards,  int togetherCards,  int growthPoints,  Map<String, int> typeCounts,  int activeDays,  DateTime? firstActiveDate,  DateTime? lastActiveDate,  WorkoutStreak streak,  WorkoutPeriod? period)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int totalCards,  int countedCards,  int togetherCards,  int growthPoints,  int sweatEarned,  Map<String, int> typeCounts,  int activeDays,  DateTime? firstActiveDate,  DateTime? lastActiveDate,  WorkoutStreak streak,  WorkoutPeriod? period)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _WorkoutSummary() when $default != null:
-return $default(_that.totalCards,_that.countedCards,_that.togetherCards,_that.growthPoints,_that.typeCounts,_that.activeDays,_that.firstActiveDate,_that.lastActiveDate,_that.streak,_that.period);case _:
+return $default(_that.totalCards,_that.countedCards,_that.togetherCards,_that.growthPoints,_that.sweatEarned,_that.typeCounts,_that.activeDays,_that.firstActiveDate,_that.lastActiveDate,_that.streak,_that.period);case _:
   return orElse();
 
 }
@@ -750,10 +752,10 @@ return $default(_that.totalCards,_that.countedCards,_that.togetherCards,_that.gr
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int totalCards,  int countedCards,  int togetherCards,  int growthPoints,  Map<String, int> typeCounts,  int activeDays,  DateTime? firstActiveDate,  DateTime? lastActiveDate,  WorkoutStreak streak,  WorkoutPeriod? period)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int totalCards,  int countedCards,  int togetherCards,  int growthPoints,  int sweatEarned,  Map<String, int> typeCounts,  int activeDays,  DateTime? firstActiveDate,  DateTime? lastActiveDate,  WorkoutStreak streak,  WorkoutPeriod? period)  $default,) {final _that = this;
 switch (_that) {
 case _WorkoutSummary():
-return $default(_that.totalCards,_that.countedCards,_that.togetherCards,_that.growthPoints,_that.typeCounts,_that.activeDays,_that.firstActiveDate,_that.lastActiveDate,_that.streak,_that.period);case _:
+return $default(_that.totalCards,_that.countedCards,_that.togetherCards,_that.growthPoints,_that.sweatEarned,_that.typeCounts,_that.activeDays,_that.firstActiveDate,_that.lastActiveDate,_that.streak,_that.period);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -770,10 +772,10 @@ return $default(_that.totalCards,_that.countedCards,_that.togetherCards,_that.gr
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int totalCards,  int countedCards,  int togetherCards,  int growthPoints,  Map<String, int> typeCounts,  int activeDays,  DateTime? firstActiveDate,  DateTime? lastActiveDate,  WorkoutStreak streak,  WorkoutPeriod? period)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int totalCards,  int countedCards,  int togetherCards,  int growthPoints,  int sweatEarned,  Map<String, int> typeCounts,  int activeDays,  DateTime? firstActiveDate,  DateTime? lastActiveDate,  WorkoutStreak streak,  WorkoutPeriod? period)?  $default,) {final _that = this;
 switch (_that) {
 case _WorkoutSummary() when $default != null:
-return $default(_that.totalCards,_that.countedCards,_that.togetherCards,_that.growthPoints,_that.typeCounts,_that.activeDays,_that.firstActiveDate,_that.lastActiveDate,_that.streak,_that.period);case _:
+return $default(_that.totalCards,_that.countedCards,_that.togetherCards,_that.growthPoints,_that.sweatEarned,_that.typeCounts,_that.activeDays,_that.firstActiveDate,_that.lastActiveDate,_that.streak,_that.period);case _:
   return null;
 
 }
@@ -785,7 +787,7 @@ return $default(_that.totalCards,_that.countedCards,_that.togetherCards,_that.gr
 
 
 class _WorkoutSummary extends WorkoutSummary {
-  const _WorkoutSummary({this.totalCards = 0, this.countedCards = 0, this.togetherCards = 0, this.growthPoints = 0, final  Map<String, int> typeCounts = const <String, int>{}, this.activeDays = 0, this.firstActiveDate, this.lastActiveDate, this.streak = const WorkoutStreak(), this.period}): _typeCounts = typeCounts,super._();
+  const _WorkoutSummary({this.totalCards = 0, this.countedCards = 0, this.togetherCards = 0, this.growthPoints = 0, this.sweatEarned = 0, final  Map<String, int> typeCounts = const <String, int>{}, this.activeDays = 0, this.firstActiveDate, this.lastActiveDate, this.streak = const WorkoutStreak(), this.period}): _typeCounts = typeCounts,super._();
   
 
 /// 完成的卡,全部。
@@ -796,6 +798,8 @@ class _WorkoutSummary extends WorkoutSummary {
 @override@JsonKey() final  int togetherCards;
 /// 成长点,只增不减。
 @override@JsonKey() final  int growthPoints;
+/// 靠做卡挣到的汗滴累计(不含房间奖励、不扣花掉的;余额见 `sweatBalanceOf`)。
+@override@JsonKey() final  int sweatEarned;
 /// 类型(记录里的 actionKey)→ 张数。
  final  Map<String, int> _typeCounts;
 /// 类型(记录里的 actionKey)→ 张数。
@@ -822,16 +826,16 @@ _$WorkoutSummaryCopyWith<_WorkoutSummary> get copyWith => __$WorkoutSummaryCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WorkoutSummary&&(identical(other.totalCards, totalCards) || other.totalCards == totalCards)&&(identical(other.countedCards, countedCards) || other.countedCards == countedCards)&&(identical(other.togetherCards, togetherCards) || other.togetherCards == togetherCards)&&(identical(other.growthPoints, growthPoints) || other.growthPoints == growthPoints)&&const DeepCollectionEquality().equals(other._typeCounts, _typeCounts)&&(identical(other.activeDays, activeDays) || other.activeDays == activeDays)&&(identical(other.firstActiveDate, firstActiveDate) || other.firstActiveDate == firstActiveDate)&&(identical(other.lastActiveDate, lastActiveDate) || other.lastActiveDate == lastActiveDate)&&(identical(other.streak, streak) || other.streak == streak)&&(identical(other.period, period) || other.period == period));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WorkoutSummary&&(identical(other.totalCards, totalCards) || other.totalCards == totalCards)&&(identical(other.countedCards, countedCards) || other.countedCards == countedCards)&&(identical(other.togetherCards, togetherCards) || other.togetherCards == togetherCards)&&(identical(other.growthPoints, growthPoints) || other.growthPoints == growthPoints)&&(identical(other.sweatEarned, sweatEarned) || other.sweatEarned == sweatEarned)&&const DeepCollectionEquality().equals(other._typeCounts, _typeCounts)&&(identical(other.activeDays, activeDays) || other.activeDays == activeDays)&&(identical(other.firstActiveDate, firstActiveDate) || other.firstActiveDate == firstActiveDate)&&(identical(other.lastActiveDate, lastActiveDate) || other.lastActiveDate == lastActiveDate)&&(identical(other.streak, streak) || other.streak == streak)&&(identical(other.period, period) || other.period == period));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,totalCards,countedCards,togetherCards,growthPoints,const DeepCollectionEquality().hash(_typeCounts),activeDays,firstActiveDate,lastActiveDate,streak,period);
+int get hashCode => Object.hash(runtimeType,totalCards,countedCards,togetherCards,growthPoints,sweatEarned,const DeepCollectionEquality().hash(_typeCounts),activeDays,firstActiveDate,lastActiveDate,streak,period);
 
 @override
 String toString() {
-  return 'WorkoutSummary(totalCards: $totalCards, countedCards: $countedCards, togetherCards: $togetherCards, growthPoints: $growthPoints, typeCounts: $typeCounts, activeDays: $activeDays, firstActiveDate: $firstActiveDate, lastActiveDate: $lastActiveDate, streak: $streak, period: $period)';
+  return 'WorkoutSummary(totalCards: $totalCards, countedCards: $countedCards, togetherCards: $togetherCards, growthPoints: $growthPoints, sweatEarned: $sweatEarned, typeCounts: $typeCounts, activeDays: $activeDays, firstActiveDate: $firstActiveDate, lastActiveDate: $lastActiveDate, streak: $streak, period: $period)';
 }
 
 
@@ -842,7 +846,7 @@ abstract mixin class _$WorkoutSummaryCopyWith<$Res> implements $WorkoutSummaryCo
   factory _$WorkoutSummaryCopyWith(_WorkoutSummary value, $Res Function(_WorkoutSummary) _then) = __$WorkoutSummaryCopyWithImpl;
 @override @useResult
 $Res call({
- int totalCards, int countedCards, int togetherCards, int growthPoints, Map<String, int> typeCounts, int activeDays, DateTime? firstActiveDate, DateTime? lastActiveDate, WorkoutStreak streak, WorkoutPeriod? period
+ int totalCards, int countedCards, int togetherCards, int growthPoints, int sweatEarned, Map<String, int> typeCounts, int activeDays, DateTime? firstActiveDate, DateTime? lastActiveDate, WorkoutStreak streak, WorkoutPeriod? period
 });
 
 
@@ -859,12 +863,13 @@ class __$WorkoutSummaryCopyWithImpl<$Res>
 
 /// Create a copy of WorkoutSummary
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? totalCards = null,Object? countedCards = null,Object? togetherCards = null,Object? growthPoints = null,Object? typeCounts = null,Object? activeDays = null,Object? firstActiveDate = freezed,Object? lastActiveDate = freezed,Object? streak = null,Object? period = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? totalCards = null,Object? countedCards = null,Object? togetherCards = null,Object? growthPoints = null,Object? sweatEarned = null,Object? typeCounts = null,Object? activeDays = null,Object? firstActiveDate = freezed,Object? lastActiveDate = freezed,Object? streak = null,Object? period = freezed,}) {
   return _then(_WorkoutSummary(
 totalCards: null == totalCards ? _self.totalCards : totalCards // ignore: cast_nullable_to_non_nullable
 as int,countedCards: null == countedCards ? _self.countedCards : countedCards // ignore: cast_nullable_to_non_nullable
 as int,togetherCards: null == togetherCards ? _self.togetherCards : togetherCards // ignore: cast_nullable_to_non_nullable
 as int,growthPoints: null == growthPoints ? _self.growthPoints : growthPoints // ignore: cast_nullable_to_non_nullable
+as int,sweatEarned: null == sweatEarned ? _self.sweatEarned : sweatEarned // ignore: cast_nullable_to_non_nullable
 as int,typeCounts: null == typeCounts ? _self._typeCounts : typeCounts // ignore: cast_nullable_to_non_nullable
 as Map<String, int>,activeDays: null == activeDays ? _self.activeDays : activeDays // ignore: cast_nullable_to_non_nullable
 as int,firstActiveDate: freezed == firstActiveDate ? _self.firstActiveDate : firstActiveDate // ignore: cast_nullable_to_non_nullable

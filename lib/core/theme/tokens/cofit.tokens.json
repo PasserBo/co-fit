@@ -821,6 +821,41 @@
       },
       "$description": "加油表情从小人头顶往上飘的距离 (add-cheer, seed v1)"
     },
+    "garlandHeight": {
+      "$value": {
+        "value": 28,
+        "unit": "px"
+      },
+      "$description": "房间顶部本周灯串整条的高度 (add-room-weekly-goal, seed v1)"
+    },
+    "garlandBulb": {
+      "$value": {
+        "value": 10,
+        "unit": "px"
+      },
+      "$description": "灯串上一个灯泡的直径 (add-room-weekly-goal, seed v1)"
+    },
+    "garlandSag": {
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "灯串中间比两端垂下来多少 (add-room-weekly-goal, seed v1)"
+    },
+    "garlandPip": {
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      },
+      "$description": "灯串末端表示「亮了几段」的小点的直径 (add-room-weekly-goal, seed v1)"
+    },
+    "weekSticker": {
+      "$value": {
+        "value": 56,
+        "unit": "px"
+      },
+      "$description": "本周贴纸的直径:相册与明信片 (add-room-weekly-goal, seed v1)"
+    },
     "bodySwatch": {
       "$value": {
         "value": 44,
@@ -853,6 +888,14 @@
   "decor": {
     "$type": "number",
     "$description": "装饰性绘制常量 (seed v1)",
+    "garlandPulseScale": {
+      "$value": 0.5,
+      "$description": "灯串上最新亮的灯泡跳一下时比原大多放大的比例 (add-room-weekly-goal, seed v1)"
+    },
+    "garlandGlowScale": {
+      "$value": 2,
+      "$description": "亮着的灯泡外面那圈光晕是灯泡半径的几倍 (add-room-weekly-goal, seed v1)"
+    },
     "deckStackTiltBackDeg": {
       "$value": -10,
       "$description": "叠牌缩略最底张倾角(度)(#11b)"

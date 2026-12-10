@@ -16,6 +16,8 @@ import '../../../profile/provider/user_profile_provider.dart';
 import '../../../profile/provider/user_profile_repository_provider.dart';
 import '../../../streak/presentation/widget/streak_summary.dart';
 import '../../../streak/provider/streak_providers.dart';
+import '../../../sweat/presentation/widget/sweat_sheet.dart';
+import '../../../sweat/provider/sweat_providers.dart';
 import '../../../workout_stats/provider/workout_stats_providers.dart';
 import '../../provider/growth_providers.dart';
 import '../growth_texts.dart';
@@ -79,6 +81,7 @@ class CharacterPageView extends ConsumerWidget {
 
     // 图鉴:做过的、而且现在认识的卡 / 现在可用的卡。
     final cards = ref.watch(templateCardsProvider).value;
+    final sweat = ref.watch(sweatBalanceProvider);
     final stats = ref.watch(cardStatsStreamProvider).value ?? const {};
     final done = cards == null
         ? 0
@@ -182,6 +185,14 @@ class CharacterPageView extends ConsumerWidget {
                       icon: Icons.self_improvement_rounded,
                       label: l10n.characterHabit,
                       value: habitName,
+                    ),
+                  if (sweat != null)
+                    CharacterEntryRow(
+                      key: const ValueKey('character_sweat'),
+                      icon: Icons.water_drop_outlined,
+                      label: l10n.sweatName,
+                      value: '$sweat',
+                      onTap: () => SweatSheet.show(context, balance: sweat),
                     ),
                   if (cards != null)
                     CharacterEntryRow(

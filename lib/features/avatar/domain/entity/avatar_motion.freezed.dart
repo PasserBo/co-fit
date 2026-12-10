@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 mixin _$AvatarMotion {
 
  AvatarMotionState get state;/// exercise 时的类型(clip 未命中时的原型兜底);其他状态可为 null。
- ActionType? get actionType;/// exercise 时的具体动作 clip id(P2);null/未知 → 类型原型。
+ ActionType? get actionType;/// exercise / habit 时的具体动作 clip id(P2);exercise 下 null/未知 → 类型原型。
  String? get motionId; AvatarTempo get tempo;/// 是否站在今日面板上沿(台上)。只在 idle / board / leave 上有意义:
 /// idle + grounded = 站立待机(无上下浮动)。运动 / 暂停 / 起手 / 完成
 /// 不带此标记,所以上台不会重启正在播放的 clip。
@@ -221,7 +221,7 @@ class _AvatarMotion implements AvatarMotion {
 @override final  AvatarMotionState state;
 /// exercise 时的类型(clip 未命中时的原型兜底);其他状态可为 null。
 @override final  ActionType? actionType;
-/// exercise 时的具体动作 clip id(P2);null/未知 → 类型原型。
+/// exercise / habit 时的具体动作 clip id(P2);exercise 下 null/未知 → 类型原型。
 @override final  String? motionId;
 @override@JsonKey() final  AvatarTempo tempo;
 /// 是否站在今日面板上沿(台上)。只在 idle / board / leave 上有意义:

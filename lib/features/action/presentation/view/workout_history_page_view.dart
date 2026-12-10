@@ -10,6 +10,7 @@ import '../../../ai_coach/presentation/widget/coach_beta_badge.dart';
 import '../../../ai_coach/provider/ai_coach_providers.dart';
 import '../../../avatar/presentation/idle_avatar_figure.dart';
 import '../../../daily_goal/presentation/view/daily_progress_history_header_view.dart';
+import '../../../streak/presentation/view/streak_history_card_view.dart';
 import '../action_template_usecase_provider.dart';
 import '../../domain/entity/action_template_card.dart';
 import '../../../workout_memo/presentation/view/workout_memo_sheet_view.dart';
@@ -68,7 +69,14 @@ class WorkoutHistoryPageView extends ConsumerWidget {
               : WorkoutHistoryBody(
                   records: records,
                   now: DateTime.now(),
-                  header: const DailyProgressHistoryHeaderView(),
+                  header: const Column(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: CoFitDimens.spacingSm,
+                    children: [
+                      DailyProgressHistoryHeaderView(),
+                      StreakHistoryCardView(),
+                    ],
+                  ),
                   memoSummaries: memoSummaries,
                   cards:
                       ref.watch(templateCardsProvider).value ??

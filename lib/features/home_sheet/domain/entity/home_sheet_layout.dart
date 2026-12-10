@@ -6,8 +6,10 @@ part 'home_sheet_layout.freezed.dart';
 
 /// 今日面板内置模块的 id(布局配置里用这些字符串)。
 abstract final class HomeSheetModuleIds {
+  static const awayInbox = 'away_inbox';
   static const lastSessionMemo = 'last_session_memo';
   static const dailyProgress = 'daily_progress';
+  static const streak = 'streak';
   static const recommendation = 'recommendation';
 }
 
@@ -21,7 +23,9 @@ abstract class HomeSheetLayout with _$HomeSheetLayout {
     /// 模块 id,按显示顺序。空 = 关闭今日面板。
     @Default([
       HomeSheetModuleIds.lastSessionMemo,
+      HomeSheetModuleIds.awayInbox,
       HomeSheetModuleIds.dailyProgress,
+      HomeSheetModuleIds.streak,
       HomeSheetModuleIds.recommendation,
     ])
     List<String> modules,

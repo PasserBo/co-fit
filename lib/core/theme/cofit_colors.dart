@@ -20,6 +20,10 @@ abstract class CoFitPalette {
   // Blue
   static const blue300 = Color(0xFF8FBAFF); // ★
   static const blue400 = Color(0xFF6EA8FF);
+
+  // 小人身体色新增的两个色相(add-character-growth, seed v1)
+  static const mint300 = Color(0xFF8EE3C8);
+  static const lilac300 = Color(0xFFC3B1FF);
   // Gray · 中性
   static const gray50 = Color(0xFFF4F3EF);
   static const gray500 = Color(0xFF8B8F86);
@@ -54,6 +58,7 @@ abstract class CoFitOpacities {
   static const silhouetteNear = 0.50; // 邀请卡近侧剪影 (#20a)
   static const avatarInactive = 0.70; // 非当前房间的灰小人 (#20c)
   static const backdropDim = 0.45; // 前景 dialog 时背景 sheet 压暗 (#17b)
+  static const heatMid = 0.65; // 运动日历中档热度 lime @65%(低档用 chartDim)
 }
 
 @immutable

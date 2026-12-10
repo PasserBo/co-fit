@@ -121,6 +121,7 @@ abstract class RoomActivitySnapshot with _$RoomActivitySnapshot {
           templateId: status.templateId,
           templateName: status.templateName,
           motionId: status.motionId,
+          followedUid: status.followedUid,
           durationSec: status.durationSec ?? remaining,
           startedAt: at,
           status:
@@ -164,6 +165,7 @@ abstract class RoomActivitySnapshot with _$RoomActivitySnapshot {
         templateId: payload.customData['templateId']?.toString(),
         templateName: payload.customData['templateName']?.toString(),
         motionId: _optionalString(payload.customData['motionId']),
+        followedUid: _optionalString(payload.customData['followedUid']),
         durationSec: payload.durationSec,
         startedAt: event.timestamp,
         status: status,

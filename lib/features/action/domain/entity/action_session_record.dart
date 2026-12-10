@@ -34,6 +34,17 @@ abstract class ActionSessionRecord with _$ActionSessionRecord {
     /// 之后卡被改或被删,记录仍然看得到当时做了什么。
     String? intensityLabel,
     @Default(<CardAmount>[]) List<CardAmount> amounts,
+
+    /// 个人运动汇总用的三项(change add-workout-streak,都可选;服务端读):
+    /// 完成时设备当地时间与 UTC 的差(分钟)——服务端据此算这张卡属于哪个当地日。
+    int? utcOffsetMinutes,
+
+    /// 完成那一刻,自己加入的房间里有没有别人也在做一张卡(与埋点
+    /// `others_exercising` 同一口径)。被结束后补记的记录不知道,为 null。
+    bool? othersExercising,
+
+    /// 这张卡是跟着谁做的(add-follow-card);不是跟着做的为 null。
+    String? followedUid,
   }) = _ActionSessionRecord;
 
   Map<String, dynamic> toMap() {
@@ -53,6 +64,10 @@ abstract class ActionSessionRecord with _$ActionSessionRecord {
         'intensityLabel': intensityLabel,
       if (amounts.isNotEmpty)
         'amounts': [for (final amount in amounts) amount.toMap()],
+      if (utcOffsetMinutes != null) 'utcOffsetMinutes': utcOffsetMinutes,
+      if (othersExercising != null) 'othersExercising': othersExercising,
+      if (followedUid != null && followedUid!.isNotEmpty)
+        'followedUid': followedUid,
     };
   }
 
@@ -78,6 +93,17 @@ abstract class ActionSessionRecord with _$ActionSessionRecord {
           ? source['intensityLabel'] as String
           : null,
       amounts: CardAmount.listFrom(source['amounts']),
+      utcOffsetMinutes: source['utcOffsetMinutes'] is int
+          ? source['utcOffsetMinutes'] as int
+          : null,
+      othersExercising: source['othersExercising'] is bool
+          ? source['othersExercising'] as bool
+          : null,
+      followedUid:
+          source['followedUid'] is String &&
+              (source['followedUid'] as String).trim().isNotEmpty
+          ? (source['followedUid'] as String).trim()
+          : null,
     );
   }
 

@@ -16,6 +16,8 @@ import '../../provider/action_deck_repository_provider.dart';
 import '../../provider/action_decks_provider.dart';
 import '../action_template_usecase_provider.dart';
 import '../deck_flows.dart';
+import '../../../mastery/presentation/widget/mastery_dots.dart';
+import '../../../mastery/provider/mastery_providers.dart';
 import '../deck_list_entries.dart';
 import '../widget/deck_list_body.dart';
 import '../widget/library_segmented_control.dart';
@@ -130,6 +132,7 @@ class _CardLibraryPageState extends ConsumerState<CardLibraryPage> {
   }
 
   Widget _buildLibraryTab(AsyncValue<List<ActionTemplateCard>> cardsAsync) {
+    final mastery = ref.watch(masteryByCardProvider);
     return cardsAsync.when(
       data: (cards) => LibraryTabBody(
         cards: cards,
@@ -148,6 +151,11 @@ class _CardLibraryPageState extends ConsumerState<CardLibraryPage> {
         onClearScenes: () => setState(_sceneFilter.clear),
         onCreateCard: _createCard,
         onCardTap: _openCardDetail,
+        // 做过的卡下面有熟练度的进度点(add-card-mastery);没做过的不放。
+        cardFooter: (card) => switch (mastery?[card.id]) {
+          null => null,
+          final status => MasteryDots(status: status),
+        },
         // 分享给好友 / 查看全部 为 v2(social),首版不放入口。
       ),
       loading: () => const Center(child: CircularProgressIndicator()),

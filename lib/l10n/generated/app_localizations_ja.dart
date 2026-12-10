@@ -1085,6 +1085,270 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoDeleteFailed => '削除できませんでした。しばらくしてからもう一度お試しください。';
 
   @override
+  String get streakLabel => '連続記録';
+
+  @override
+  String streakCountWeeks(int count) {
+    return '$count週連続';
+  }
+
+  @override
+  String get streakStart => '連続記録を始めよう';
+
+  @override
+  String get streakRestart => 'もう一度始めよう';
+
+  @override
+  String get streakWeekQualified => '今週は達成';
+
+  @override
+  String streakWeekDaysToGo(int count) {
+    return '今週あと$count日で達成';
+  }
+
+  @override
+  String streakLongestWeeks(int count) {
+    return '最長 $count週連続';
+  }
+
+  @override
+  String streakWeekProgressSemantics(int days, int target) {
+    return '今週 $target日中 $days日';
+  }
+
+  @override
+  String get calendarPreviousMonth => '前の月';
+
+  @override
+  String get calendarNextMonth => '次の月';
+
+  @override
+  String calendarDayCards(String date, int count) {
+    return '$date、$count枚';
+  }
+
+  @override
+  String cheerSheetDoing(String card) {
+    return '「$card」をやっています';
+  }
+
+  @override
+  String get cheerRowLabel => '応援する';
+
+  @override
+  String get cheerAlreadySent => 'このカードは応援済みです';
+
+  @override
+  String get cheerSendFailed => '送信できませんでした。もう一度お試しください';
+
+  @override
+  String get cheerEmojiClap => '拍手';
+
+  @override
+  String get cheerEmojiFire => '炎';
+
+  @override
+  String get cheerEmojiMuscle => '力こぶ';
+
+  @override
+  String get cheerEmojiHeart => 'ハート';
+
+  @override
+  String get cheerEmojiStar => '星';
+
+  @override
+  String followAction(String card) {
+    return '一緒に「$card」をやる';
+  }
+
+  @override
+  String followStarted(String name) {
+    return '$nameと一緒にスタート';
+  }
+
+  @override
+  String get followStartFailed => '開始できませんでした。もう一度お試しください';
+
+  @override
+  String followNotice(String name) {
+    return '$nameが一緒にやっています';
+  }
+
+  @override
+  String get inboxTitle => 'いない間に';
+
+  @override
+  String inboxCheer(String name, String emoji) {
+    return '$nameが応援してくれました $emoji';
+  }
+
+  @override
+  String inboxFollowCard(String name, String card) {
+    return '$nameが一緒に「$card」をやりました';
+  }
+
+  @override
+  String inboxFollow(String name) {
+    return '$nameが一緒にカードをやりました';
+  }
+
+  @override
+  String inboxMore(int count) {
+    return 'ほか$count件';
+  }
+
+  @override
+  String get inboxDismiss => 'OK';
+
+  @override
+  String get inboxSomeone => 'だれか';
+
+  @override
+  String get growthStageName1 => '新まめ';
+
+  @override
+  String get growthStageName2 => 'ウォームアップ';
+
+  @override
+  String get growthStageName3 => '慣れてきた';
+
+  @override
+  String get growthStageName4 => '常連';
+
+  @override
+  String get growthStageName5 => '元気いっぱい';
+
+  @override
+  String growthStageLabel(int stage, String name) {
+    return 'ステージ$stage · $name';
+  }
+
+  @override
+  String growthStageNumber(int stage) {
+    return 'ステージ$stage';
+  }
+
+  @override
+  String growthToNextStage(int count) {
+    return '次のステージまであと$count';
+  }
+
+  @override
+  String growthToNextStar(int count) {
+    return '次の星まであと$count';
+  }
+
+  @override
+  String growthStars(int count) {
+    return '星$count個';
+  }
+
+  @override
+  String growthLevelUp(String label) {
+    return '成長しました:$label';
+  }
+
+  @override
+  String get factionStrength => '筋力派';
+
+  @override
+  String get factionCardio => '有酸素派';
+
+  @override
+  String get factionCore => '体幹派';
+
+  @override
+  String get factionFlexibility => '柔軟派';
+
+  @override
+  String get factionBalanced => 'バランス派';
+
+  @override
+  String get bodyColorTitle => 'からだの色';
+
+  @override
+  String get bodyColorHint => 'ルームで友だちに見える色です';
+
+  @override
+  String get bodyColorSaveFailed => '保存できませんでした。あとでもう一度お試しください';
+
+  @override
+  String get bodyColorWhite => 'ホワイト';
+
+  @override
+  String get bodyColorCoral => 'コーラル';
+
+  @override
+  String get bodyColorSun => 'サニーイエロー';
+
+  @override
+  String get bodyColorSky => 'スカイブルー';
+
+  @override
+  String get bodyColorMint => 'ミント';
+
+  @override
+  String get bodyColorLilac => 'ライラック';
+
+  @override
+  String get characterAppearance => '見た目';
+
+  @override
+  String get characterCollection => '図鑑';
+
+  @override
+  String characterCollectionValue(int done, int total) {
+    return '$done / $total';
+  }
+
+  @override
+  String get characterHistory => '運動記録';
+
+  @override
+  String get characterSettings => '設定';
+
+  @override
+  String get masteryTierNew => 'はじめて';
+
+  @override
+  String get masteryTierHandy => '慣れた';
+
+  @override
+  String get masteryTierSkilled => '得意';
+
+  @override
+  String get masteryTierSignature => '十八番';
+
+  @override
+  String get masteryTierShiny => 'キラ';
+
+  @override
+  String get masterySectionTitle => 'このカードとわたし';
+
+  @override
+  String get masteryNeverDone => 'まだやっていません';
+
+  @override
+  String masteryDoneCount(int count) {
+    return '$count回やりました';
+  }
+
+  @override
+  String masteryToNext(int count, String tier) {
+    return 'あと$count回で「$tier」';
+  }
+
+  @override
+  String masteryFirstDone(String date) {
+    return 'はじめて:$date';
+  }
+
+  @override
+  String masteryTogether(int count) {
+    return '一緒に$count回';
+  }
+
+  @override
   String get pushOfferTitle => '友だちが運動を始めたらお知らせしますか？';
 
   @override

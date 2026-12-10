@@ -16,7 +16,9 @@ mixin _$RoomPresenceMember {
 
  String get clientId; String get userId;/// 随 presence data 下发的昵称(G5);无 profile 或旧客户端时为 null,
 /// 展示层回退 uid 截断。
- String? get nickname; UserActivityStatusEntity get activityStatus;
+ String? get nickname; UserActivityStatusEntity get activityStatus;/// 这个人的小人的样子(身体色、成长阶段…),随在线状态的 `avatar` 下发;
+/// 旧客户端不发 = 默认形象。
+ AvatarLook get look;
 /// Create a copy of RoomPresenceMember
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,16 +29,16 @@ $RoomPresenceMemberCopyWith<RoomPresenceMember> get copyWith => _$RoomPresenceMe
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RoomPresenceMember&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.nickname, nickname) || other.nickname == nickname)&&(identical(other.activityStatus, activityStatus) || other.activityStatus == activityStatus));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RoomPresenceMember&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.nickname, nickname) || other.nickname == nickname)&&(identical(other.activityStatus, activityStatus) || other.activityStatus == activityStatus)&&(identical(other.look, look) || other.look == look));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,clientId,userId,nickname,activityStatus);
+int get hashCode => Object.hash(runtimeType,clientId,userId,nickname,activityStatus,look);
 
 @override
 String toString() {
-  return 'RoomPresenceMember(clientId: $clientId, userId: $userId, nickname: $nickname, activityStatus: $activityStatus)';
+  return 'RoomPresenceMember(clientId: $clientId, userId: $userId, nickname: $nickname, activityStatus: $activityStatus, look: $look)';
 }
 
 
@@ -47,7 +49,7 @@ abstract mixin class $RoomPresenceMemberCopyWith<$Res>  {
   factory $RoomPresenceMemberCopyWith(RoomPresenceMember value, $Res Function(RoomPresenceMember) _then) = _$RoomPresenceMemberCopyWithImpl;
 @useResult
 $Res call({
- String clientId, String userId, String? nickname, UserActivityStatusEntity activityStatus
+ String clientId, String userId, String? nickname, UserActivityStatusEntity activityStatus, AvatarLook look
 });
 
 
@@ -64,13 +66,14 @@ class _$RoomPresenceMemberCopyWithImpl<$Res>
 
 /// Create a copy of RoomPresenceMember
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? clientId = null,Object? userId = null,Object? nickname = freezed,Object? activityStatus = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? clientId = null,Object? userId = null,Object? nickname = freezed,Object? activityStatus = null,Object? look = null,}) {
   return _then(_self.copyWith(
 clientId: null == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
 as String,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String,nickname: freezed == nickname ? _self.nickname : nickname // ignore: cast_nullable_to_non_nullable
 as String?,activityStatus: null == activityStatus ? _self.activityStatus : activityStatus // ignore: cast_nullable_to_non_nullable
-as UserActivityStatusEntity,
+as UserActivityStatusEntity,look: null == look ? _self.look : look // ignore: cast_nullable_to_non_nullable
+as AvatarLook,
   ));
 }
 /// Create a copy of RoomPresenceMember
@@ -164,10 +167,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String clientId,  String userId,  String? nickname,  UserActivityStatusEntity activityStatus)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String clientId,  String userId,  String? nickname,  UserActivityStatusEntity activityStatus,  AvatarLook look)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RoomPresenceMember() when $default != null:
-return $default(_that.clientId,_that.userId,_that.nickname,_that.activityStatus);case _:
+return $default(_that.clientId,_that.userId,_that.nickname,_that.activityStatus,_that.look);case _:
   return orElse();
 
 }
@@ -185,10 +188,10 @@ return $default(_that.clientId,_that.userId,_that.nickname,_that.activityStatus)
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String clientId,  String userId,  String? nickname,  UserActivityStatusEntity activityStatus)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String clientId,  String userId,  String? nickname,  UserActivityStatusEntity activityStatus,  AvatarLook look)  $default,) {final _that = this;
 switch (_that) {
 case _RoomPresenceMember():
-return $default(_that.clientId,_that.userId,_that.nickname,_that.activityStatus);case _:
+return $default(_that.clientId,_that.userId,_that.nickname,_that.activityStatus,_that.look);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -205,10 +208,10 @@ return $default(_that.clientId,_that.userId,_that.nickname,_that.activityStatus)
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String clientId,  String userId,  String? nickname,  UserActivityStatusEntity activityStatus)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String clientId,  String userId,  String? nickname,  UserActivityStatusEntity activityStatus,  AvatarLook look)?  $default,) {final _that = this;
 switch (_that) {
 case _RoomPresenceMember() when $default != null:
-return $default(_that.clientId,_that.userId,_that.nickname,_that.activityStatus);case _:
+return $default(_that.clientId,_that.userId,_that.nickname,_that.activityStatus,_that.look);case _:
   return null;
 
 }
@@ -220,7 +223,7 @@ return $default(_that.clientId,_that.userId,_that.nickname,_that.activityStatus)
 
 
 class _RoomPresenceMember implements RoomPresenceMember {
-  const _RoomPresenceMember({required this.clientId, required this.userId, this.nickname, this.activityStatus = const UserActivityStatusEntity(activityState: UserActivityState.idle)});
+  const _RoomPresenceMember({required this.clientId, required this.userId, this.nickname, this.activityStatus = const UserActivityStatusEntity(activityState: UserActivityState.idle), this.look = AvatarLook.none});
   
 
 @override final  String clientId;
@@ -229,6 +232,9 @@ class _RoomPresenceMember implements RoomPresenceMember {
 /// 展示层回退 uid 截断。
 @override final  String? nickname;
 @override@JsonKey() final  UserActivityStatusEntity activityStatus;
+/// 这个人的小人的样子(身体色、成长阶段…),随在线状态的 `avatar` 下发;
+/// 旧客户端不发 = 默认形象。
+@override@JsonKey() final  AvatarLook look;
 
 /// Create a copy of RoomPresenceMember
 /// with the given fields replaced by the non-null parameter values.
@@ -240,16 +246,16 @@ _$RoomPresenceMemberCopyWith<_RoomPresenceMember> get copyWith => __$RoomPresenc
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RoomPresenceMember&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.nickname, nickname) || other.nickname == nickname)&&(identical(other.activityStatus, activityStatus) || other.activityStatus == activityStatus));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RoomPresenceMember&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.nickname, nickname) || other.nickname == nickname)&&(identical(other.activityStatus, activityStatus) || other.activityStatus == activityStatus)&&(identical(other.look, look) || other.look == look));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,clientId,userId,nickname,activityStatus);
+int get hashCode => Object.hash(runtimeType,clientId,userId,nickname,activityStatus,look);
 
 @override
 String toString() {
-  return 'RoomPresenceMember(clientId: $clientId, userId: $userId, nickname: $nickname, activityStatus: $activityStatus)';
+  return 'RoomPresenceMember(clientId: $clientId, userId: $userId, nickname: $nickname, activityStatus: $activityStatus, look: $look)';
 }
 
 
@@ -260,7 +266,7 @@ abstract mixin class _$RoomPresenceMemberCopyWith<$Res> implements $RoomPresence
   factory _$RoomPresenceMemberCopyWith(_RoomPresenceMember value, $Res Function(_RoomPresenceMember) _then) = __$RoomPresenceMemberCopyWithImpl;
 @override @useResult
 $Res call({
- String clientId, String userId, String? nickname, UserActivityStatusEntity activityStatus
+ String clientId, String userId, String? nickname, UserActivityStatusEntity activityStatus, AvatarLook look
 });
 
 
@@ -277,13 +283,14 @@ class __$RoomPresenceMemberCopyWithImpl<$Res>
 
 /// Create a copy of RoomPresenceMember
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? clientId = null,Object? userId = null,Object? nickname = freezed,Object? activityStatus = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? clientId = null,Object? userId = null,Object? nickname = freezed,Object? activityStatus = null,Object? look = null,}) {
   return _then(_RoomPresenceMember(
 clientId: null == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
 as String,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String,nickname: freezed == nickname ? _self.nickname : nickname // ignore: cast_nullable_to_non_nullable
 as String?,activityStatus: null == activityStatus ? _self.activityStatus : activityStatus // ignore: cast_nullable_to_non_nullable
-as UserActivityStatusEntity,
+as UserActivityStatusEntity,look: null == look ? _self.look : look // ignore: cast_nullable_to_non_nullable
+as AvatarLook,
   ));
 }
 

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../mastery/presentation/view/card_mastery_section_view.dart';
 import '../../../../core/analytics/analytics_events.dart';
 import '../../../../core/analytics/analytics_provider.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -296,6 +297,11 @@ class _CardDetailSheetViewState extends ConsumerState<CardDetailSheetView> {
                 ],
               ),
             ],
+            // 我和这张卡:档位、做过几次、到下一档还差几次(add-card-mastery)。
+            Padding(
+              padding: const EdgeInsets.only(top: CoFitDimens.spacingMd),
+              child: CardMasterySectionView(cardId: card.id),
+            ),
             if (handMine != null && handMine.cardIds.contains(card.id)) ...[
               const SizedBox(height: CoFitDimens.spacingLg),
               SizedBox(

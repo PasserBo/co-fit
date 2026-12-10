@@ -400,6 +400,9 @@ service cloud.firestore {
           'motionId',
           'intensityLabel',
           'amounts',
+          'utcOffsetMinutes',
+          'othersExercising',
+          'followedUid',
         ]) &&
         // motionId(P2)可选;给了必须是非空字符串
         (!data.keys().hasAny(['motionId']) || isNonEmptyString(data.motionId)) &&
@@ -408,7 +411,20 @@ service cloud.firestore {
           (isNonEmptyString(data.intensityLabel) &&
             data.intensityLabel.size() <= 32)) &&
         (!data.keys().hasAny(['amounts']) ||
-          (data.amounts is list && data.amounts.size() <= 8));
+          (data.amounts is list && data.amounts.size() <= 8)) &&
+        // 个人运动汇总用的三个可选键(change add-workout-streak):
+        // 完成时设备当地时间与 UTC 的差(分钟)——服务端据此算当地日期;
+        (!data.keys().hasAny(['utcOffsetMinutes']) ||
+          (data.utcOffsetMinutes is int &&
+            data.utcOffsetMinutes >= -840 &&
+            data.utcOffsetMinutes <= 840)) &&
+        // 完成那一刻房间里有没有别人也在做一张卡;
+        (!data.keys().hasAny(['othersExercising']) || data.othersExercising is bool) &&
+        // 这张卡是跟着谁做的(不能是自己)。
+        (!data.keys().hasAny(['followedUid']) ||
+          (isNonEmptyString(data.followedUid) &&
+            data.followedUid.size() <= 128 &&
+            data.followedUid != data.userId));
     }
 
     match /users/{userId}/sessions/{sessionId} {
@@ -430,6 +446,19 @@ service cloud.firestore {
       // 只追加日志:不可改;但账号删除时本人需能清空。
       allow update: if false;
       allow delete: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    // 个人运动汇总(change add-workout-streak):成长点、连胜、每月每天的张数、每张卡的次数。
+    // 只有服务端(Cloud Functions,Admin SDK)写;本人可读、可删(账号删除要先列出再删)。
+    // 两个子集合都在账号删除清理列表里。
+    match /users/{userId}/stats/{docId} {
+      allow read, delete: if isSignedIn() && request.auth.uid == userId;
+      allow create, update: if false;
+    }
+
+    match /users/{userId}/card_stats/{cardId} {
+      allow read, delete: if isSignedIn() && request.auth.uid == userId;
+      allow create, update: if false;
     }
 
     // users/{uid}/session_memos 运动 memo(change add-workout-memo):仅本人读写。
@@ -568,6 +597,36 @@ service cloud.firestore {
         (!request.resource.data.keys().hasAny(['roomId']) ||
           isNonEmptyString(request.resource.data.roomId));
       allow update: if false;
+    }
+
+    // 朋友留给我的小事(change add-cheer / add-follow-card):加油、跟我一起做了一张。
+    // 由做这件事的人直接创建;本人可读、可删(看过即删 / 账号删除),谁都不能改。
+    // 文档 id = type_发出的人_sessionId:同一张卡一个人只能留一条(加油的冷却靠它)。
+    // 以后带价值的种类(小礼物等)只由服务端写,这里不放行。
+    match /users/{userId}/inbox/{itemId} {
+      allow read, delete: if isSignedIn() && request.auth.uid == userId;
+      allow update: if false;
+      allow create: if isSignedIn() &&
+        request.auth.uid != userId &&
+        request.resource.data.keys().hasAll(['type', 'fromUid', 'roomId', 'sessionId', 'createdAt']) &&
+        request.resource.data.keys().hasOnly(['type', 'fromUid', 'roomId', 'sessionId', 'createdAt', 'emoji', 'cardName']) &&
+        request.resource.data.type in ['cheer', 'follow'] &&
+        request.resource.data.fromUid == request.auth.uid &&
+        isNonEmptyString(request.resource.data.sessionId) &&
+        request.resource.data.sessionId.size() <= 128 &&
+        itemId == request.resource.data.type + '_' + request.auth.uid + '_' + request.resource.data.sessionId &&
+        isNonEmptyString(request.resource.data.roomId) &&
+        request.resource.data.createdAt == request.time &&
+        (!request.resource.data.keys().hasAny(['emoji']) ||
+          (isNonEmptyString(request.resource.data.emoji) &&
+            request.resource.data.emoji.size() <= 16)) &&
+        (!request.resource.data.keys().hasAny(['cardName']) ||
+          (isNonEmptyString(request.resource.data.cardName) &&
+            request.resource.data.cardName.size() <= 120)) &&
+        // 两个人都是这个房间的成员
+        get(/databases/$(database)/documents/rooms/$(request.resource.data.roomId)).data.members.keys().hasAll([request.auth.uid, userId]) &&
+        // 对方没有屏蔽我
+        !exists(/databases/$(database)/documents/users/$(userId)/blocks/$(request.auth.uid));
     }
 
     match /card_templates/{templateId} {

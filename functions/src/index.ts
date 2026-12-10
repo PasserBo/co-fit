@@ -11,6 +11,7 @@ import {
   ablyTokenRequester,
   handleIssueRealtimeToken,
 } from './realtime_token/handler';
+import { handleSessionCreated } from './workout_summary/handler';
 
 initializeApp();
 
@@ -33,6 +34,29 @@ export const partnerStartPush = onDocumentCreated(
         .delete()
         .catch((e) => logger.warn('partner_start: cleanup failed', e));
     }
+  },
+);
+
+/** 超过这么久还没处理成功的事件不再重试(防止出错的事件重试一整周)。 */
+const MAX_EVENT_AGE_MS = 60 * 60_000;
+
+/**
+ * 个人运动汇总(change add-workout-streak):每条运动记录写入时更新
+ * `users/{uid}/stats/*` 与 `users/{uid}/card_stats/*`(成长点、连胜、日历、每张卡的次数)。
+ * 处理是幂等的(按记录 id 去重),所以失败可以重试;坏数据不抛错,不会触发重试。
+ */
+export const workoutSummary = onDocumentCreated(
+  { document: 'users/{userId}/sessions/{sessionId}', retry: true },
+  async (event) => {
+    const { userId, sessionId } = event.params;
+    if (Date.now() - Date.parse(event.time) > MAX_EVENT_AGE_MS) {
+      logger.error('workout_summary: event too old, dropped', { userId, sessionId });
+      return;
+    }
+    const data = event.data?.data();
+    if (!data) return;
+    const outcome = await handleSessionCreated({ userId, sessionId, data });
+    logger.info('workout_summary: done', { userId, sessionId, outcome });
   },
 );
 

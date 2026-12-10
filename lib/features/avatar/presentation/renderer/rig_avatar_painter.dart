@@ -48,6 +48,7 @@ class RigAvatarPainter extends CustomPainter {
     canvas.scale(size.height / Rig.viewHeight);
 
     _paintAura(canvas, rig, clip.auraRx);
+    _paintGrowthRing(canvas, rig, clip.auraRx);
     for (final burst in clip.bursts) {
       final progress = burst.progressAt(t);
       if (progress != null) {
@@ -64,6 +65,7 @@ class RigAvatarPainter extends CustomPainter {
       switch (bone) {
         case Bone.spine:
           _paintEgg(canvas);
+          _paintBadge(canvas, rig);
         case Bone.head:
           _paintFace(canvas, rig);
         default:
@@ -197,6 +199,122 @@ class RigAvatarPainter extends CustomPainter {
       Rect.fromCenter(center: center, width: rx * 2, height: 9),
       paint,
     );
+  }
+
+  // ===== 成长的记号(种子版本,add-character-growth design.md §7) =====
+
+  /// 外环比光圈大出多少(视框单位)、细环与加粗环的线宽、虚线的实段与空段。
+  static const _ringGrow = 5.0;
+  static const _ringStroke = 1.0;
+  static const _ringStrokeBold = 1.6;
+  static const _ringDash = 3.2;
+  static const _ringGap = 2.2;
+  static const _ringOpacity = 0.6;
+  static const _ringOpacityBold = 0.95;
+
+  /// 星的半径、相邻两颗星在环上隔开的角度。
+  static const _starRadius = 2.2;
+  static const _starSpread = 0.42;
+
+  /// 胸前徽记的半径。
+  static const _badgeRadius = 4.0;
+
+  void _paintGrowthRing(Canvas canvas, Rig rig, double rx) {
+    final marks = appearance.growth;
+    if (rx <= 0 || (!marks.outerRing && marks.stars <= 0)) {
+      return;
+    }
+    final center = rig.sockets[Socket.ground]!;
+    final rect = Rect.fromCenter(
+      center: center,
+      width: (rx + _ringGrow) * 2,
+      height: 9 + _ringGrow * 0.9,
+    );
+    final fade = clip.opacity < 1 ? clip.opacity : 1.0;
+    final base = appearance.aura;
+    if (marks.outerRing) {
+      final paint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = marks.bold ? _ringStrokeBold : _ringStroke
+        ..color = base.withValues(
+          alpha: (marks.bold ? _ringOpacityBold : _ringOpacity) * fade,
+        );
+      final ring = Path()..addOval(rect);
+      if (!marks.patterned) {
+        canvas.drawPath(ring, paint);
+      } else {
+        for (final metric in ring.computeMetrics()) {
+          for (var at = 0.0; at < metric.length; at += _ringDash + _ringGap) {
+            canvas.drawPath(metric.extractPath(at, at + _ringDash), paint);
+          }
+        }
+      }
+    }
+    final stars = marks.stars > AvatarGrowthMarks.maxStars
+        ? AvatarGrowthMarks.maxStars
+        : marks.stars;
+    if (stars > 0) {
+      final paint = Paint()..color = base.withValues(alpha: fade);
+      for (var i = 0; i < stars; i++) {
+        // 沿环的前沿(朝向观众的下半边)对称排开。
+        final angle = math.pi / 2 + (i - (stars - 1) / 2) * _starSpread;
+        canvas.drawCircle(
+          Offset(
+            center.dx + rect.width / 2 * math.cos(angle),
+            center.dy + rect.height / 2 * math.sin(angle),
+          ),
+          _starRadius,
+          paint,
+        );
+      }
+    }
+  }
+
+  /// 胸前徽记:画在脊柱(蛋体)的坐标系里,跟着身体一起动。
+  void _paintBadge(Canvas canvas, Rig rig) {
+    final shape = appearance.growth.badge;
+    final color = appearance.growth.badgeColor ?? appearance.ink;
+    if (shape == null || color == null) {
+      return;
+    }
+    final c = rig.sockets[Socket.chest]!;
+    const r = _badgeRadius;
+    final paint = Paint()
+      ..color = clip.opacity < 1
+          ? color.withValues(alpha: color.a * clip.opacity)
+          : color;
+    switch (shape) {
+      case AvatarBadgeShape.circle:
+        canvas.drawCircle(c, r * 0.85, paint);
+      case AvatarBadgeShape.diamond:
+        canvas.drawPath(
+          Path()
+            ..moveTo(c.dx, c.dy - r)
+            ..lineTo(c.dx + r, c.dy)
+            ..lineTo(c.dx, c.dy + r)
+            ..lineTo(c.dx - r, c.dy)
+            ..close(),
+          paint,
+        );
+      case AvatarBadgeShape.triangle:
+        canvas.drawPath(
+          Path()
+            ..moveTo(c.dx, c.dy - r)
+            ..lineTo(c.dx + r, c.dy + r * 0.8)
+            ..lineTo(c.dx - r, c.dy + r * 0.8)
+            ..close(),
+          paint,
+        );
+      case AvatarBadgeShape.leaf:
+        canvas.drawPath(
+          Path()
+            ..moveTo(c.dx - r, c.dy + r)
+            ..quadraticBezierTo(c.dx - r, c.dy - r, c.dx + r, c.dy - r)
+            ..quadraticBezierTo(c.dx + r, c.dy + r, c.dx - r, c.dy + r)
+            ..close(),
+          paint,
+        );
+    }
   }
 
   void _paintBurstRing(Canvas canvas, double progress) {

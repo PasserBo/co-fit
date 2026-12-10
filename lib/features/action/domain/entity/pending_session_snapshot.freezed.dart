@@ -14,7 +14,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PendingSessionSnapshot {
 
- String get sessionId; String get roomId; String get userId; String get templateId; String get templateName; String get actionKey; int get durationSec; DateTime get startedAt; String? get motionId; String? get intensityLabel; List<CardAmount> get amounts;
+ String get sessionId; String get roomId; String get userId; String get templateId; String get templateName; String get actionKey; int get durationSec; DateTime get startedAt; String? get motionId; String? get intensityLabel; List<CardAmount> get amounts;/// 这张卡是跟着谁做的(add-follow-card):被结束后补记的记录仍然写着跟的是谁。
+ String? get followedUid;
 /// Create a copy of PendingSessionSnapshot
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +26,16 @@ $PendingSessionSnapshotCopyWith<PendingSessionSnapshot> get copyWith => _$Pendin
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PendingSessionSnapshot&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.roomId, roomId) || other.roomId == roomId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.templateId, templateId) || other.templateId == templateId)&&(identical(other.templateName, templateName) || other.templateName == templateName)&&(identical(other.actionKey, actionKey) || other.actionKey == actionKey)&&(identical(other.durationSec, durationSec) || other.durationSec == durationSec)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.motionId, motionId) || other.motionId == motionId)&&(identical(other.intensityLabel, intensityLabel) || other.intensityLabel == intensityLabel)&&const DeepCollectionEquality().equals(other.amounts, amounts));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PendingSessionSnapshot&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.roomId, roomId) || other.roomId == roomId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.templateId, templateId) || other.templateId == templateId)&&(identical(other.templateName, templateName) || other.templateName == templateName)&&(identical(other.actionKey, actionKey) || other.actionKey == actionKey)&&(identical(other.durationSec, durationSec) || other.durationSec == durationSec)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.motionId, motionId) || other.motionId == motionId)&&(identical(other.intensityLabel, intensityLabel) || other.intensityLabel == intensityLabel)&&const DeepCollectionEquality().equals(other.amounts, amounts)&&(identical(other.followedUid, followedUid) || other.followedUid == followedUid));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,sessionId,roomId,userId,templateId,templateName,actionKey,durationSec,startedAt,motionId,intensityLabel,const DeepCollectionEquality().hash(amounts));
+int get hashCode => Object.hash(runtimeType,sessionId,roomId,userId,templateId,templateName,actionKey,durationSec,startedAt,motionId,intensityLabel,const DeepCollectionEquality().hash(amounts),followedUid);
 
 @override
 String toString() {
-  return 'PendingSessionSnapshot(sessionId: $sessionId, roomId: $roomId, userId: $userId, templateId: $templateId, templateName: $templateName, actionKey: $actionKey, durationSec: $durationSec, startedAt: $startedAt, motionId: $motionId, intensityLabel: $intensityLabel, amounts: $amounts)';
+  return 'PendingSessionSnapshot(sessionId: $sessionId, roomId: $roomId, userId: $userId, templateId: $templateId, templateName: $templateName, actionKey: $actionKey, durationSec: $durationSec, startedAt: $startedAt, motionId: $motionId, intensityLabel: $intensityLabel, amounts: $amounts, followedUid: $followedUid)';
 }
 
 
@@ -45,7 +46,7 @@ abstract mixin class $PendingSessionSnapshotCopyWith<$Res>  {
   factory $PendingSessionSnapshotCopyWith(PendingSessionSnapshot value, $Res Function(PendingSessionSnapshot) _then) = _$PendingSessionSnapshotCopyWithImpl;
 @useResult
 $Res call({
- String sessionId, String roomId, String userId, String templateId, String templateName, String actionKey, int durationSec, DateTime startedAt, String? motionId, String? intensityLabel, List<CardAmount> amounts
+ String sessionId, String roomId, String userId, String templateId, String templateName, String actionKey, int durationSec, DateTime startedAt, String? motionId, String? intensityLabel, List<CardAmount> amounts, String? followedUid
 });
 
 
@@ -62,7 +63,7 @@ class _$PendingSessionSnapshotCopyWithImpl<$Res>
 
 /// Create a copy of PendingSessionSnapshot
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? sessionId = null,Object? roomId = null,Object? userId = null,Object? templateId = null,Object? templateName = null,Object? actionKey = null,Object? durationSec = null,Object? startedAt = null,Object? motionId = freezed,Object? intensityLabel = freezed,Object? amounts = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? sessionId = null,Object? roomId = null,Object? userId = null,Object? templateId = null,Object? templateName = null,Object? actionKey = null,Object? durationSec = null,Object? startedAt = null,Object? motionId = freezed,Object? intensityLabel = freezed,Object? amounts = null,Object? followedUid = freezed,}) {
   return _then(_self.copyWith(
 sessionId: null == sessionId ? _self.sessionId : sessionId // ignore: cast_nullable_to_non_nullable
 as String,roomId: null == roomId ? _self.roomId : roomId // ignore: cast_nullable_to_non_nullable
@@ -75,7 +76,8 @@ as int,startedAt: null == startedAt ? _self.startedAt : startedAt // ignore: cas
 as DateTime,motionId: freezed == motionId ? _self.motionId : motionId // ignore: cast_nullable_to_non_nullable
 as String?,intensityLabel: freezed == intensityLabel ? _self.intensityLabel : intensityLabel // ignore: cast_nullable_to_non_nullable
 as String?,amounts: null == amounts ? _self.amounts : amounts // ignore: cast_nullable_to_non_nullable
-as List<CardAmount>,
+as List<CardAmount>,followedUid: freezed == followedUid ? _self.followedUid : followedUid // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -160,10 +162,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String sessionId,  String roomId,  String userId,  String templateId,  String templateName,  String actionKey,  int durationSec,  DateTime startedAt,  String? motionId,  String? intensityLabel,  List<CardAmount> amounts)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String sessionId,  String roomId,  String userId,  String templateId,  String templateName,  String actionKey,  int durationSec,  DateTime startedAt,  String? motionId,  String? intensityLabel,  List<CardAmount> amounts,  String? followedUid)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PendingSessionSnapshot() when $default != null:
-return $default(_that.sessionId,_that.roomId,_that.userId,_that.templateId,_that.templateName,_that.actionKey,_that.durationSec,_that.startedAt,_that.motionId,_that.intensityLabel,_that.amounts);case _:
+return $default(_that.sessionId,_that.roomId,_that.userId,_that.templateId,_that.templateName,_that.actionKey,_that.durationSec,_that.startedAt,_that.motionId,_that.intensityLabel,_that.amounts,_that.followedUid);case _:
   return orElse();
 
 }
@@ -181,10 +183,10 @@ return $default(_that.sessionId,_that.roomId,_that.userId,_that.templateId,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String sessionId,  String roomId,  String userId,  String templateId,  String templateName,  String actionKey,  int durationSec,  DateTime startedAt,  String? motionId,  String? intensityLabel,  List<CardAmount> amounts)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String sessionId,  String roomId,  String userId,  String templateId,  String templateName,  String actionKey,  int durationSec,  DateTime startedAt,  String? motionId,  String? intensityLabel,  List<CardAmount> amounts,  String? followedUid)  $default,) {final _that = this;
 switch (_that) {
 case _PendingSessionSnapshot():
-return $default(_that.sessionId,_that.roomId,_that.userId,_that.templateId,_that.templateName,_that.actionKey,_that.durationSec,_that.startedAt,_that.motionId,_that.intensityLabel,_that.amounts);case _:
+return $default(_that.sessionId,_that.roomId,_that.userId,_that.templateId,_that.templateName,_that.actionKey,_that.durationSec,_that.startedAt,_that.motionId,_that.intensityLabel,_that.amounts,_that.followedUid);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -201,10 +203,10 @@ return $default(_that.sessionId,_that.roomId,_that.userId,_that.templateId,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String sessionId,  String roomId,  String userId,  String templateId,  String templateName,  String actionKey,  int durationSec,  DateTime startedAt,  String? motionId,  String? intensityLabel,  List<CardAmount> amounts)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String sessionId,  String roomId,  String userId,  String templateId,  String templateName,  String actionKey,  int durationSec,  DateTime startedAt,  String? motionId,  String? intensityLabel,  List<CardAmount> amounts,  String? followedUid)?  $default,) {final _that = this;
 switch (_that) {
 case _PendingSessionSnapshot() when $default != null:
-return $default(_that.sessionId,_that.roomId,_that.userId,_that.templateId,_that.templateName,_that.actionKey,_that.durationSec,_that.startedAt,_that.motionId,_that.intensityLabel,_that.amounts);case _:
+return $default(_that.sessionId,_that.roomId,_that.userId,_that.templateId,_that.templateName,_that.actionKey,_that.durationSec,_that.startedAt,_that.motionId,_that.intensityLabel,_that.amounts,_that.followedUid);case _:
   return null;
 
 }
@@ -216,7 +218,7 @@ return $default(_that.sessionId,_that.roomId,_that.userId,_that.templateId,_that
 
 
 class _PendingSessionSnapshot extends PendingSessionSnapshot {
-  const _PendingSessionSnapshot({required this.sessionId, required this.roomId, required this.userId, required this.templateId, required this.templateName, required this.actionKey, required this.durationSec, required this.startedAt, this.motionId, this.intensityLabel, final  List<CardAmount> amounts = const <CardAmount>[]}): _amounts = amounts,super._();
+  const _PendingSessionSnapshot({required this.sessionId, required this.roomId, required this.userId, required this.templateId, required this.templateName, required this.actionKey, required this.durationSec, required this.startedAt, this.motionId, this.intensityLabel, final  List<CardAmount> amounts = const <CardAmount>[], this.followedUid}): _amounts = amounts,super._();
   
 
 @override final  String sessionId;
@@ -236,6 +238,8 @@ class _PendingSessionSnapshot extends PendingSessionSnapshot {
   return EqualUnmodifiableListView(_amounts);
 }
 
+/// 这张卡是跟着谁做的(add-follow-card):被结束后补记的记录仍然写着跟的是谁。
+@override final  String? followedUid;
 
 /// Create a copy of PendingSessionSnapshot
 /// with the given fields replaced by the non-null parameter values.
@@ -247,16 +251,16 @@ _$PendingSessionSnapshotCopyWith<_PendingSessionSnapshot> get copyWith => __$Pen
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PendingSessionSnapshot&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.roomId, roomId) || other.roomId == roomId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.templateId, templateId) || other.templateId == templateId)&&(identical(other.templateName, templateName) || other.templateName == templateName)&&(identical(other.actionKey, actionKey) || other.actionKey == actionKey)&&(identical(other.durationSec, durationSec) || other.durationSec == durationSec)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.motionId, motionId) || other.motionId == motionId)&&(identical(other.intensityLabel, intensityLabel) || other.intensityLabel == intensityLabel)&&const DeepCollectionEquality().equals(other._amounts, _amounts));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PendingSessionSnapshot&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.roomId, roomId) || other.roomId == roomId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.templateId, templateId) || other.templateId == templateId)&&(identical(other.templateName, templateName) || other.templateName == templateName)&&(identical(other.actionKey, actionKey) || other.actionKey == actionKey)&&(identical(other.durationSec, durationSec) || other.durationSec == durationSec)&&(identical(other.startedAt, startedAt) || other.startedAt == startedAt)&&(identical(other.motionId, motionId) || other.motionId == motionId)&&(identical(other.intensityLabel, intensityLabel) || other.intensityLabel == intensityLabel)&&const DeepCollectionEquality().equals(other._amounts, _amounts)&&(identical(other.followedUid, followedUid) || other.followedUid == followedUid));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,sessionId,roomId,userId,templateId,templateName,actionKey,durationSec,startedAt,motionId,intensityLabel,const DeepCollectionEquality().hash(_amounts));
+int get hashCode => Object.hash(runtimeType,sessionId,roomId,userId,templateId,templateName,actionKey,durationSec,startedAt,motionId,intensityLabel,const DeepCollectionEquality().hash(_amounts),followedUid);
 
 @override
 String toString() {
-  return 'PendingSessionSnapshot(sessionId: $sessionId, roomId: $roomId, userId: $userId, templateId: $templateId, templateName: $templateName, actionKey: $actionKey, durationSec: $durationSec, startedAt: $startedAt, motionId: $motionId, intensityLabel: $intensityLabel, amounts: $amounts)';
+  return 'PendingSessionSnapshot(sessionId: $sessionId, roomId: $roomId, userId: $userId, templateId: $templateId, templateName: $templateName, actionKey: $actionKey, durationSec: $durationSec, startedAt: $startedAt, motionId: $motionId, intensityLabel: $intensityLabel, amounts: $amounts, followedUid: $followedUid)';
 }
 
 
@@ -267,7 +271,7 @@ abstract mixin class _$PendingSessionSnapshotCopyWith<$Res> implements $PendingS
   factory _$PendingSessionSnapshotCopyWith(_PendingSessionSnapshot value, $Res Function(_PendingSessionSnapshot) _then) = __$PendingSessionSnapshotCopyWithImpl;
 @override @useResult
 $Res call({
- String sessionId, String roomId, String userId, String templateId, String templateName, String actionKey, int durationSec, DateTime startedAt, String? motionId, String? intensityLabel, List<CardAmount> amounts
+ String sessionId, String roomId, String userId, String templateId, String templateName, String actionKey, int durationSec, DateTime startedAt, String? motionId, String? intensityLabel, List<CardAmount> amounts, String? followedUid
 });
 
 
@@ -284,7 +288,7 @@ class __$PendingSessionSnapshotCopyWithImpl<$Res>
 
 /// Create a copy of PendingSessionSnapshot
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? sessionId = null,Object? roomId = null,Object? userId = null,Object? templateId = null,Object? templateName = null,Object? actionKey = null,Object? durationSec = null,Object? startedAt = null,Object? motionId = freezed,Object? intensityLabel = freezed,Object? amounts = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? sessionId = null,Object? roomId = null,Object? userId = null,Object? templateId = null,Object? templateName = null,Object? actionKey = null,Object? durationSec = null,Object? startedAt = null,Object? motionId = freezed,Object? intensityLabel = freezed,Object? amounts = null,Object? followedUid = freezed,}) {
   return _then(_PendingSessionSnapshot(
 sessionId: null == sessionId ? _self.sessionId : sessionId // ignore: cast_nullable_to_non_nullable
 as String,roomId: null == roomId ? _self.roomId : roomId // ignore: cast_nullable_to_non_nullable
@@ -297,7 +301,8 @@ as int,startedAt: null == startedAt ? _self.startedAt : startedAt // ignore: cas
 as DateTime,motionId: freezed == motionId ? _self.motionId : motionId // ignore: cast_nullable_to_non_nullable
 as String?,intensityLabel: freezed == intensityLabel ? _self.intensityLabel : intensityLabel // ignore: cast_nullable_to_non_nullable
 as String?,amounts: null == amounts ? _self._amounts : amounts // ignore: cast_nullable_to_non_nullable
-as List<CardAmount>,
+as List<CardAmount>,followedUid: freezed == followedUid ? _self.followedUid : followedUid // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

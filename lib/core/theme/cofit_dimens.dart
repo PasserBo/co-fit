@@ -89,6 +89,30 @@ abstract class CoFitDimens {
   /// 今日进度环直径
   static const sizeProgressRing = 44.0;
 
+  /// 连胜里「本周动了几天」的小圆点直径
+  static const sizeStreakDot = 10.0;
+
+  /// 运动日历一天的圆形格子直径
+  static const sizeCalendarCell = 30.0;
+
+  /// 外观面板里身体色色块的直径
+  static const sizeBodySwatch = 44.0;
+
+  /// 小人页上小人的形体高
+  static const sizeFigureCharacter = 120.0;
+
+  /// 成长进度条与熟练度进度条的粗细
+  static const sizeGrowthBar = 6.0;
+
+  /// 牌库卡片下方熟练度进度点的直径
+  static const sizeMasteryDot = 5.0;
+
+  /// 加油表情的字号(小人头顶冒出来的与面板里的)
+  static const sizeCheerGlyph = 22.0;
+
+  /// 加油表情从小人头顶往上飘的距离
+  static const sizeCheerRise = 14.0;
+
   // blur.*
   static const blurOverlay = 8.0;
   static const blurGlow = 10.0;
@@ -169,6 +193,9 @@ abstract class CoFitMotion {
 
   /// 加入房间后等房间先出现、再弹 App 内通知提示
   static const pushOfferDelay = Duration(milliseconds: 800);
+
+  /// 加油表情在小人头顶停留的总时长(冒出 → 停留 → 淡出)
+  static const cheerPop = Duration(milliseconds: 2400);
 }
 
 /// decor.* — 装饰性绘制常量
@@ -219,6 +246,11 @@ abstract class CoFitDecor {
 
   /// 面板展开程度到此值时手牌完全淡出
   static const fanSinkFadeBy = 0.5;
+
+  /// 加油表情:冒出阶段占总时长的比例、从这个时间点开始淡出、冒出时的起始缩放
+  static const cheerPopInFraction = 0.15;
+  static const cheerFadeOutFrom = 0.8;
+  static const cheerStartScale = 0.5;
 
   /// 起跳距离达到此值时用完整弧高,不足时等比缩小(px)
   static const stageHopArcFullDistance = 80.0;

@@ -10,6 +10,10 @@ import '../../../../core/analytics/analytics_provider.dart';
 import '../../../action/provider/action_decks_provider.dart';
 import '../../../daily_goal/presentation/view/daily_progress_module_view.dart';
 import '../../../daily_goal/provider/daily_goal_providers.dart';
+import '../../../inbox/presentation/view/away_inbox_module_view.dart';
+import '../../../inbox/provider/inbox_providers.dart';
+import '../../../streak/presentation/view/streak_module_view.dart';
+import '../../../streak/provider/streak_providers.dart';
 import '../../../workout_memo/presentation/view/last_session_memo_module_view.dart';
 import '../../../workout_memo/provider/workout_memo_providers.dart';
 import '../../domain/entity/home_sheet_layout.dart';
@@ -71,6 +75,22 @@ final _dailyProgressStatusProvider = Provider<HomeSheetModuleStatus>((ref) {
       : HomeSheetModuleStatus.loading;
 });
 
+/// 你不在时:朋友留下了没看过的事时才出现。
+final _awayInboxStatusProvider = Provider<HomeSheetModuleStatus>((ref) {
+  // 顺带保持清理过期记录的监听活着。
+  ref.watch(inboxControllerProvider);
+  return ref.watch(awayInboxProvider).isEmpty
+      ? HomeSheetModuleStatus.empty
+      : HomeSheetModuleStatus.content;
+});
+
+/// 连胜:有个人运动汇总(完成过卡)时才出现;没有占位,汇总到了直接出现。
+final _streakStatusProvider = Provider<HomeSheetModuleStatus>((ref) {
+  return ref.watch(streakStatusProvider) == null
+      ? HomeSheetModuleStatus.empty
+      : HomeSheetModuleStatus.content;
+});
+
 /// 刚才这张:有可补记的记录时才出现。
 final _lastSessionMemoStatusProvider = Provider<HomeSheetModuleStatus>((ref) {
   return ref.watch(memoPromptTargetProvider) == null
@@ -80,6 +100,11 @@ final _lastSessionMemoStatusProvider = Provider<HomeSheetModuleStatus>((ref) {
 
 /// 内置模块注册表:id → 模块。新增模块只需在这里登记。
 final Map<String, HomeSheetModuleSpec> homeSheetModuleRegistry = {
+  HomeSheetModuleIds.awayInbox: HomeSheetModuleSpec(
+    id: HomeSheetModuleIds.awayInbox,
+    status: _awayInboxStatusProvider,
+    build: (host) => const AwayInboxModuleView(),
+  ),
   HomeSheetModuleIds.lastSessionMemo: HomeSheetModuleSpec(
     id: HomeSheetModuleIds.lastSessionMemo,
     status: _lastSessionMemoStatusProvider,
@@ -89,6 +114,11 @@ final Map<String, HomeSheetModuleSpec> homeSheetModuleRegistry = {
     id: HomeSheetModuleIds.dailyProgress,
     status: _dailyProgressStatusProvider,
     build: (host) => DailyProgressModuleView(host: host),
+  ),
+  HomeSheetModuleIds.streak: HomeSheetModuleSpec(
+    id: HomeSheetModuleIds.streak,
+    status: _streakStatusProvider,
+    build: (host) => const StreakModuleView(),
   ),
   HomeSheetModuleIds.recommendation: HomeSheetModuleSpec(
     id: HomeSheetModuleIds.recommendation,

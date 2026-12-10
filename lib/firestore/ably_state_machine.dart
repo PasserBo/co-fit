@@ -4,6 +4,7 @@ import 'package:ably_flutter/ably_flutter.dart' as ably;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../features/growth/provider/growth_providers.dart';
 import '../features/room/domain/entity/room_event.dart';
 import '../features/room/domain/entity/room_presence_member.dart';
 import '../features/room/domain/entity/user_activity_status_entity.dart';
@@ -150,6 +151,35 @@ class AblyRuntimeNotifier extends Notifier<AblyRuntimeState> {
       nickname: ref.read(ownNicknameProvider),
       activity: _currentActivityMap(),
     );
+    // 进房那一包不带形象(身体色、成长阶段);不是默认形象时补一包完整的。
+    if (ref.read(ownAvatarLookProvider).toMap().isNotEmpty) {
+      try {
+        await _repository!.updatePresenceData(
+          roomId: roomId,
+          data: _presenceData(userId, DateTime.now()),
+        );
+      } catch (_) {
+        // 失败不挡进房;之后的重申会补上。
+      }
+    }
+  }
+
+  /// 在线状态的整包内容(presence update 是整包替换,每次都要带全):
+  /// 我是谁、昵称、此刻的运动状态(重申到 [now])、小人的样子。
+  Map<String, dynamic> _presenceData(String userId, DateTime now) {
+    final status = ref.read(ownActivityStatusProvider);
+    final refreshed = reassertActivityStatusAt(
+      status ?? UserActivityStatusEntity.idle(),
+      now,
+    );
+    final nickname = ref.read(ownNicknameProvider);
+    final avatar = ref.read(ownAvatarLookProvider).toMap();
+    return <String, dynamic>{
+      'userId': userId,
+      'nickname': ?nickname,
+      'activity': userActivityStatusEntityToMap(refreshed),
+      if (avatar.isNotEmpty) 'avatar': avatar,
+    };
   }
 
   /// 当前自己的 activity 快照(重申到 now);idle 时返回 null。
@@ -245,18 +275,7 @@ class AblyRuntimeNotifier extends Notifier<AblyRuntimeState> {
     if (repository == null || userId == null) {
       return;
     }
-    final status = ref.read(ownActivityStatusProvider);
-    final now = DateTime.now();
-    final refreshed = reassertActivityStatusAt(
-      status ?? UserActivityStatusEntity.idle(),
-      now,
-    );
-    final nickname = ref.read(ownNicknameProvider);
-    final data = <String, dynamic>{
-      'userId': userId,
-      'nickname': ?nickname,
-      'activity': userActivityStatusEntityToMap(refreshed),
-    };
+    final data = _presenceData(userId, DateTime.now());
     for (final roomId in _presenceRooms.toList()) {
       try {
         await repository.updatePresenceData(roomId: roomId, data: data);

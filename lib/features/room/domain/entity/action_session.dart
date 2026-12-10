@@ -26,6 +26,9 @@ abstract class ActionSession with _$ActionSession {
     String? templateId,
     String? templateName,
     String? motionId,
+
+    /// 这张卡是跟着谁做的(add-follow-card);不是跟做为 null。
+    String? followedUid,
     required int durationSec,
     required DateTime startedAt,
     required ActionSessionStatus status,
@@ -89,6 +92,7 @@ abstract class ActionSession with _$ActionSession {
       templateId: templateId,
       templateName: templateName,
       motionId: motionId,
+      followedUid: followedUid,
       updatedAtEpochMs: lastEventAt.millisecondsSinceEpoch,
     );
   }

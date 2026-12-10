@@ -33,9 +33,17 @@ class MyPageBody extends StatelessWidget {
     this.onPartnerStartPushChanged,
     this.onOpenSystemNotificationSettings,
     this.blockedUserCount = 0,
+    this.asSettings = false,
+    this.onClose,
     this.onOpenBlockedUsers,
     super.key,
   });
+
+  /// 作为「设置」显示:标题是「设置」,不放统计格与「运动」分组(归小人页)。
+  final bool asSettings;
+
+  /// 标题行右侧的关闭按钮(设置 → 回到小人页);null = 不显示。
+  final VoidCallback? onClose;
 
   final String displayName;
 
@@ -100,41 +108,68 @@ class MyPageBody extends StatelessWidget {
             left: FloatingDock.collapsedWidth + CoFitDimens.spacingSm,
             bottom: CoFitDimens.spacingSm,
           ),
-          child: Text(l10n.authMeTitle, style: textTheme.titleLarge),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  asSettings ? l10n.characterSettings : l10n.authMeTitle,
+                  style: textTheme.titleLarge,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              if (onClose != null)
+                IconButton(
+                  key: const ValueKey('settings_close'),
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                  onPressed: onClose,
+                  icon: const Icon(Icons.close_rounded),
+                  color: colors.textSecondary,
+                  constraints: const BoxConstraints(
+                    minWidth: CoFitDimens.sizeMinTapTarget,
+                    minHeight: CoFitDimens.sizeMinTapTarget,
+                  ),
+                ),
+            ],
+          ),
         ),
         _HeroCard(
           displayName: displayName,
           handle: handle,
           onEditAvatar: onEditAvatar,
         ),
-        const SizedBox(height: CoFitDimens.spacingMd),
-        Row(
-          spacing: CoFitDimens.spacingSm,
-          children: [
-            Expanded(
-              child: _StatTile(
-                value: '$roomCount',
-                label: l10n.authMeStatRooms,
-                valueColor: colors.primaryMain,
+        if (!asSettings) ...[
+          const SizedBox(height: CoFitDimens.spacingMd),
+          Row(
+            spacing: CoFitDimens.spacingSm,
+            children: [
+              Expanded(
+                child: _StatTile(
+                  value: '$roomCount',
+                  label: l10n.authMeStatRooms,
+                  valueColor: colors.primaryMain,
+                ),
               ),
-            ),
-            Expanded(
-              child: _StatTile(
-                value: '$deckCount',
-                label: l10n.authMeStatDecks,
-                valueColor: colors.statusPaused,
+              Expanded(
+                child: _StatTile(
+                  value: '$deckCount',
+                  label: l10n.authMeStatDecks,
+                  valueColor: colors.statusPaused,
+                ),
               ),
-            ),
-            Expanded(
-              child: _StatTile(
-                value: '$cardCount',
-                label: l10n.authMeStatCards,
-                valueColor: colors.textPrimary,
+              Expanded(
+                child: _StatTile(
+                  value: '$cardCount',
+                  label: l10n.authMeStatCards,
+                  valueColor: colors.textPrimary,
+                ),
               ),
-            ),
-          ],
-        ),
-        if (sessionCount != null && totalDurationMin != null) ...[
+            ],
+          ),
+        ],
+        if (!asSettings &&
+            sessionCount != null &&
+            totalDurationMin != null) ...[
           const SizedBox(height: CoFitDimens.spacingLg),
           _GroupLabel(l10n.authMeGroupWorkouts),
           _SettingsGroup(

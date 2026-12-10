@@ -33,6 +33,9 @@ abstract class UserActivityStatusEntity with _$UserActivityStatusEntity {
 
     /// 小人动作 clip id(P2);旧客户端不发,接收端按 actionKey 类型原型兜底。
     String? motionId,
+
+    /// 这张卡是跟着谁做的(add-follow-card);不是跟做为 null。旧客户端不发。
+    String? followedUid,
     int? updatedAtEpochMs,
   }) = _UserActivityStatusEntity;
 
@@ -50,6 +53,7 @@ abstract class UserActivityStatusEntity with _$UserActivityStatusEntity {
       templateId: _readString(map['templateId']),
       templateName: _readString(map['templateName']),
       motionId: _readString(map['motionId']),
+      followedUid: _readString(map['followedUid']),
       updatedAtEpochMs: _readInt(map['updatedAtEpochMs']),
     );
   }
@@ -81,6 +85,7 @@ Map<String, dynamic> userActivityStatusEntityToMap(
     if (entity.templateId != null) 'templateId': entity.templateId,
     if (entity.templateName != null) 'templateName': entity.templateName,
     if (entity.motionId != null) 'motionId': entity.motionId,
+    if (entity.followedUid != null) 'followedUid': entity.followedUid,
     if (entity.updatedAtEpochMs != null) 'updatedAtEpochMs': entity.updatedAtEpochMs,
   };
 }

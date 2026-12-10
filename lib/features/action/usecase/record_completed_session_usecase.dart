@@ -16,9 +16,13 @@ class RecordCompletedSessionUsecase {
   final ActionSessionHistoryRepository _repository;
   final DateTime Function() _now;
 
+  /// [othersExercising]:完成这一刻房间里有没有别人也在做一张卡(算不出来传 null);
+  /// [followedUid]:这张卡是跟着谁做的。两项都给个人运动汇总用(「一起做」)。
   Future<ActionSessionRecord> execute({
     required TemplateCardSession session,
     required ActionTemplateCard card,
+    bool? othersExercising,
+    String? followedUid,
   }) async {
     final now = _now();
     final endsAt = session.startedAt.add(
@@ -37,6 +41,9 @@ class RecordCompletedSessionUsecase {
       durationSec: card.defaultDurationSec,
       startedAt: session.startedAt,
       completedAt: now.isAfter(endsAt) ? endsAt : now,
+      utcOffsetMinutes: now.timeZoneOffset.inMinutes,
+      othersExercising: othersExercising,
+      followedUid: followedUid,
     );
     await _repository.recordSession(record);
     return record;

@@ -1081,6 +1081,270 @@ class AppLocalizationsZh extends AppLocalizations {
   String get memoDeleteFailed => '没有删除成功,请稍后再试';
 
   @override
+  String get streakLabel => '连胜';
+
+  @override
+  String streakCountWeeks(int count) {
+    return '连续 $count 周';
+  }
+
+  @override
+  String get streakStart => '开始连胜';
+
+  @override
+  String get streakRestart => '重新开始';
+
+  @override
+  String get streakWeekQualified => '本周已算数';
+
+  @override
+  String streakWeekDaysToGo(int count) {
+    return '本周再动 $count 天就算数';
+  }
+
+  @override
+  String streakLongestWeeks(int count) {
+    return '最长连续 $count 周';
+  }
+
+  @override
+  String streakWeekProgressSemantics(int days, int target) {
+    return '本周 $target 天里已动 $days 天';
+  }
+
+  @override
+  String get calendarPreviousMonth => '上个月';
+
+  @override
+  String get calendarNextMonth => '下个月';
+
+  @override
+  String calendarDayCards(String date, int count) {
+    return '$date,$count 张';
+  }
+
+  @override
+  String cheerSheetDoing(String card) {
+    return '正在做「$card」';
+  }
+
+  @override
+  String get cheerRowLabel => '给 TA 加油';
+
+  @override
+  String get cheerAlreadySent => '这张卡已经加过油了';
+
+  @override
+  String get cheerSendFailed => '没有发出去,请再试一次';
+
+  @override
+  String get cheerEmojiClap => '鼓掌';
+
+  @override
+  String get cheerEmojiFire => '火';
+
+  @override
+  String get cheerEmojiMuscle => '肌肉';
+
+  @override
+  String get cheerEmojiHeart => '爱心';
+
+  @override
+  String get cheerEmojiStar => '星星';
+
+  @override
+  String followAction(String card) {
+    return '跟 TA 做「$card」';
+  }
+
+  @override
+  String followStarted(String name) {
+    return '和 $name 一起做';
+  }
+
+  @override
+  String get followStartFailed => '没有开始,请再试一次';
+
+  @override
+  String followNotice(String name) {
+    return '$name 跟你一起做';
+  }
+
+  @override
+  String get inboxTitle => '你不在时';
+
+  @override
+  String inboxCheer(String name, String emoji) {
+    return '$name 给你加油 $emoji';
+  }
+
+  @override
+  String inboxFollowCard(String name, String card) {
+    return '$name 跟你一起做了「$card」';
+  }
+
+  @override
+  String inboxFollow(String name) {
+    return '$name 跟你一起做了一张';
+  }
+
+  @override
+  String inboxMore(int count) {
+    return '还有 $count 条';
+  }
+
+  @override
+  String get inboxDismiss => '知道了';
+
+  @override
+  String get inboxSomeone => '有人';
+
+  @override
+  String get growthStageName1 => '新豆';
+
+  @override
+  String get growthStageName2 => '热身';
+
+  @override
+  String get growthStageName3 => '上手';
+
+  @override
+  String get growthStageName4 => '常客';
+
+  @override
+  String get growthStageName5 => '元气';
+
+  @override
+  String growthStageLabel(int stage, String name) {
+    return '阶段 $stage · $name';
+  }
+
+  @override
+  String growthStageNumber(int stage) {
+    return '阶段 $stage';
+  }
+
+  @override
+  String growthToNextStage(int count) {
+    return '再长 $count 点到下一阶段';
+  }
+
+  @override
+  String growthToNextStar(int count) {
+    return '再长 $count 点得到下一颗星';
+  }
+
+  @override
+  String growthStars(int count) {
+    return '$count 颗星';
+  }
+
+  @override
+  String growthLevelUp(String label) {
+    return '长大了:$label';
+  }
+
+  @override
+  String get factionStrength => '力量派';
+
+  @override
+  String get factionCardio => '有氧派';
+
+  @override
+  String get factionCore => '核心派';
+
+  @override
+  String get factionFlexibility => '柔韧派';
+
+  @override
+  String get factionBalanced => '均衡派';
+
+  @override
+  String get bodyColorTitle => '身体颜色';
+
+  @override
+  String get bodyColorHint => '朋友在房间里看到的就是这个颜色';
+
+  @override
+  String get bodyColorSaveFailed => '没有保存成功,请稍后再试';
+
+  @override
+  String get bodyColorWhite => '白';
+
+  @override
+  String get bodyColorCoral => '珊瑚';
+
+  @override
+  String get bodyColorSun => '暖阳';
+
+  @override
+  String get bodyColorSky => '天蓝';
+
+  @override
+  String get bodyColorMint => '薄荷';
+
+  @override
+  String get bodyColorLilac => '丁香';
+
+  @override
+  String get characterAppearance => '外观';
+
+  @override
+  String get characterCollection => '图鉴';
+
+  @override
+  String characterCollectionValue(int done, int total) {
+    return '$done / $total';
+  }
+
+  @override
+  String get characterHistory => '运动记录';
+
+  @override
+  String get characterSettings => '设置';
+
+  @override
+  String get masteryTierNew => '新';
+
+  @override
+  String get masteryTierHandy => '顺手';
+
+  @override
+  String get masteryTierSkilled => '拿手';
+
+  @override
+  String get masteryTierSignature => '招牌';
+
+  @override
+  String get masteryTierShiny => '闪光';
+
+  @override
+  String get masterySectionTitle => '我和这张卡';
+
+  @override
+  String get masteryNeverDone => '还没做过';
+
+  @override
+  String masteryDoneCount(int count) {
+    return '做过 $count 次';
+  }
+
+  @override
+  String masteryToNext(int count, String tier) {
+    return '再 $count 次到「$tier」';
+  }
+
+  @override
+  String masteryFirstDone(String date) {
+    return '第一次:$date';
+  }
+
+  @override
+  String masteryTogether(int count) {
+    return '一起做过 $count 次';
+  }
+
+  @override
   String get pushOfferTitle => '伙伴开始运动时通知你?';
 
   @override
@@ -2798,6 +3062,270 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get memoDeleteFailed => '沒有刪除成功，請稍後再試';
+
+  @override
+  String get streakLabel => '連勝';
+
+  @override
+  String streakCountWeeks(int count) {
+    return '連續 $count 週';
+  }
+
+  @override
+  String get streakStart => '開始連勝';
+
+  @override
+  String get streakRestart => '重新開始';
+
+  @override
+  String get streakWeekQualified => '本週已算數';
+
+  @override
+  String streakWeekDaysToGo(int count) {
+    return '本週再動 $count 天就算數';
+  }
+
+  @override
+  String streakLongestWeeks(int count) {
+    return '最長連續 $count 週';
+  }
+
+  @override
+  String streakWeekProgressSemantics(int days, int target) {
+    return '本週 $target 天裡已動 $days 天';
+  }
+
+  @override
+  String get calendarPreviousMonth => '上個月';
+
+  @override
+  String get calendarNextMonth => '下個月';
+
+  @override
+  String calendarDayCards(String date, int count) {
+    return '$date,$count 張';
+  }
+
+  @override
+  String cheerSheetDoing(String card) {
+    return '正在做「$card」';
+  }
+
+  @override
+  String get cheerRowLabel => '給 TA 加油';
+
+  @override
+  String get cheerAlreadySent => '這張卡已經加過油了';
+
+  @override
+  String get cheerSendFailed => '沒有發出去,請再試一次';
+
+  @override
+  String get cheerEmojiClap => '鼓掌';
+
+  @override
+  String get cheerEmojiFire => '火';
+
+  @override
+  String get cheerEmojiMuscle => '肌肉';
+
+  @override
+  String get cheerEmojiHeart => '愛心';
+
+  @override
+  String get cheerEmojiStar => '星星';
+
+  @override
+  String followAction(String card) {
+    return '跟 TA 做「$card」';
+  }
+
+  @override
+  String followStarted(String name) {
+    return '和 $name 一起做';
+  }
+
+  @override
+  String get followStartFailed => '沒有開始,請再試一次';
+
+  @override
+  String followNotice(String name) {
+    return '$name 跟你一起做';
+  }
+
+  @override
+  String get inboxTitle => '你不在時';
+
+  @override
+  String inboxCheer(String name, String emoji) {
+    return '$name 給你加油 $emoji';
+  }
+
+  @override
+  String inboxFollowCard(String name, String card) {
+    return '$name 跟你一起做了「$card」';
+  }
+
+  @override
+  String inboxFollow(String name) {
+    return '$name 跟你一起做了一張';
+  }
+
+  @override
+  String inboxMore(int count) {
+    return '還有 $count 則';
+  }
+
+  @override
+  String get inboxDismiss => '知道了';
+
+  @override
+  String get inboxSomeone => '有人';
+
+  @override
+  String get growthStageName1 => '新豆';
+
+  @override
+  String get growthStageName2 => '熱身';
+
+  @override
+  String get growthStageName3 => '上手';
+
+  @override
+  String get growthStageName4 => '常客';
+
+  @override
+  String get growthStageName5 => '元氣';
+
+  @override
+  String growthStageLabel(int stage, String name) {
+    return '階段 $stage · $name';
+  }
+
+  @override
+  String growthStageNumber(int stage) {
+    return '階段 $stage';
+  }
+
+  @override
+  String growthToNextStage(int count) {
+    return '再長 $count 點到下一階段';
+  }
+
+  @override
+  String growthToNextStar(int count) {
+    return '再長 $count 點得到下一顆星';
+  }
+
+  @override
+  String growthStars(int count) {
+    return '$count 顆星';
+  }
+
+  @override
+  String growthLevelUp(String label) {
+    return '長大了:$label';
+  }
+
+  @override
+  String get factionStrength => '力量派';
+
+  @override
+  String get factionCardio => '有氧派';
+
+  @override
+  String get factionCore => '核心派';
+
+  @override
+  String get factionFlexibility => '柔韌派';
+
+  @override
+  String get factionBalanced => '均衡派';
+
+  @override
+  String get bodyColorTitle => '身體顏色';
+
+  @override
+  String get bodyColorHint => '朋友在房間裡看到的就是這個顏色';
+
+  @override
+  String get bodyColorSaveFailed => '沒有儲存成功,請稍後再試';
+
+  @override
+  String get bodyColorWhite => '白';
+
+  @override
+  String get bodyColorCoral => '珊瑚';
+
+  @override
+  String get bodyColorSun => '暖陽';
+
+  @override
+  String get bodyColorSky => '天藍';
+
+  @override
+  String get bodyColorMint => '薄荷';
+
+  @override
+  String get bodyColorLilac => '丁香';
+
+  @override
+  String get characterAppearance => '外觀';
+
+  @override
+  String get characterCollection => '圖鑑';
+
+  @override
+  String characterCollectionValue(int done, int total) {
+    return '$done / $total';
+  }
+
+  @override
+  String get characterHistory => '運動紀錄';
+
+  @override
+  String get characterSettings => '設定';
+
+  @override
+  String get masteryTierNew => '新';
+
+  @override
+  String get masteryTierHandy => '順手';
+
+  @override
+  String get masteryTierSkilled => '拿手';
+
+  @override
+  String get masteryTierSignature => '招牌';
+
+  @override
+  String get masteryTierShiny => '閃光';
+
+  @override
+  String get masterySectionTitle => '我和這張卡';
+
+  @override
+  String get masteryNeverDone => '還沒做過';
+
+  @override
+  String masteryDoneCount(int count) {
+    return '做過 $count 次';
+  }
+
+  @override
+  String masteryToNext(int count, String tier) {
+    return '再 $count 次到「$tier」';
+  }
+
+  @override
+  String masteryFirstDone(String date) {
+    return '第一次:$date';
+  }
+
+  @override
+  String masteryTogether(int count) {
+    return '一起做過 $count 次';
+  }
 
   @override
   String get pushOfferTitle => '夥伴開始運動時通知你？';

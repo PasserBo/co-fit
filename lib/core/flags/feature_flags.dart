@@ -12,6 +12,8 @@ class FeatureFlags {
     this.recommendedBuild = '',
     this.appNotice = '',
     this.inviteLinkHost = '',
+    this.growthStages = '',
+    this.masteryTiers = '',
   });
 
   /// 登录页是否展示「通过 Google 登录」(2026-10-26 决议:默认关,
@@ -57,6 +59,15 @@ class FeatureFlags {
   /// 参数名 `invite_link_host`。换自有域名时才需要设(design.md §8)。
   final String inviteLinkHost;
 
+  /// 成长阶段的内容配置(JSON 字符串,change add-character-growth,形状见其
+  /// design.md §2:各阶段的成长点门槛、到顶后每多少点一颗星)。空串 = App 内置默认值;
+  /// 解析与回退在 `GrowthConfig.parse`。参数名 `growth_stages`。
+  final String growthStages;
+
+  /// 卡牌熟练度档位的内容配置(JSON 字符串,change add-card-mastery:各档需要的次数)。
+  /// 空串 = App 内置默认值;解析与回退在 `MasteryConfig.parse`。参数名 `mastery_tiers`。
+  final String masteryTiers;
+
   static const defaults = FeatureFlags();
 
   static const keyAuthGoogleEnabled = 'auth_google_enabled';
@@ -68,6 +79,8 @@ class FeatureFlags {
   static const keyRecommendedBuild = 'recommended_build';
   static const keyAppNotice = 'app_notice';
   static const keyInviteLinkHost = 'invite_link_host';
+  static const keyGrowthStages = 'growth_stages';
+  static const keyMasteryTiers = 'mastery_tiers';
 
   /// 与 Remote Config 的 `setDefaults` 形状一致。
   static Map<String, Object> defaultsMap() => {
@@ -80,6 +93,8 @@ class FeatureFlags {
     keyRecommendedBuild: defaults.recommendedBuild,
     keyAppNotice: defaults.appNotice,
     keyInviteLinkHost: defaults.inviteLinkHost,
+    keyGrowthStages: defaults.growthStages,
+    keyMasteryTiers: defaults.masteryTiers,
   };
 
   factory FeatureFlags.fromReader(
@@ -102,6 +117,8 @@ class FeatureFlags {
       appNotice: readString?.call(keyAppNotice) ?? defaults.appNotice,
       inviteLinkHost:
           readString?.call(keyInviteLinkHost) ?? defaults.inviteLinkHost,
+      growthStages: readString?.call(keyGrowthStages) ?? defaults.growthStages,
+      masteryTiers: readString?.call(keyMasteryTiers) ?? defaults.masteryTiers,
     );
   }
 
@@ -117,7 +134,9 @@ class FeatureFlags {
       other.minSupportedBuild == minSupportedBuild &&
       other.recommendedBuild == recommendedBuild &&
       other.appNotice == appNotice &&
-      other.inviteLinkHost == inviteLinkHost;
+      other.inviteLinkHost == inviteLinkHost &&
+      other.growthStages == growthStages &&
+      other.masteryTiers == masteryTiers;
 
   @override
   int get hashCode => Object.hash(
@@ -130,5 +149,7 @@ class FeatureFlags {
     recommendedBuild,
     appNotice,
     inviteLinkHost,
+    growthStages,
+    masteryTiers,
   );
 }

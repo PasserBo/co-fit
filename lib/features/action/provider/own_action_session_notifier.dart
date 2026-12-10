@@ -8,6 +8,8 @@ import '../../../core/analytics/analytics_provider.dart';
 import '../../../firestore/ably_state_machine.dart';
 import '../../room/domain/entity/user_activity_status_entity.dart';
 import '../../room/domain/room_company.dart';
+import '../../inbox/domain/entity/inbox_item.dart';
+import '../../inbox/provider/inbox_providers.dart';
 import '../../notification/provider/notification_providers.dart';
 import '../../room/provider/own_activity_status_provider.dart';
 import '../../room/provider/room_company_provider.dart';
@@ -38,6 +40,9 @@ class OwnActionSessionNotifier extends Notifier<TemplateCardSession?> {
   Timer? _completionTimer;
   ActionTemplateCard? _activeCard;
 
+  /// 正在做的这张卡是跟着谁做的(add-follow-card);不是跟做为 null。
+  String? _followedUid;
+
   @override
   TemplateCardSession? build() {
     final lifecycle = AppLifecycleListener(onResume: completeIfOverdue);
@@ -51,18 +56,31 @@ class OwnActionSessionNotifier extends Notifier<TemplateCardSession?> {
   DateTime _now() => ref.read(ownActionSessionClockProvider)();
 
   /// [fromRecommendation]:这张卡是点了今日推荐之后打出的(只用于埋点)。
+  ///
+  /// [followedUid]:跟着这位朋友做(add-follow-card)。这时 [card] 是按对方的状态
+  /// 组出来的(时长 = 对方的剩余时间,可能是不在自己卡片列表里的临时卡),
+  /// 所以不按 id 去查卡,直接用它。[followedCardName] 是对方那边显示的卡名,
+  /// 写进留给对方的「某某跟你一起做了…」里。
   Future<void> play({
     required ActionTemplateCard card,
     required String roomId,
     required String userId,
     bool fromRecommendation = false,
+    String? followedUid,
+    String? followedCardName,
   }) async {
-    await ref
-        .read(selectTemplateCardUsecaseProvider)
-        .execute(templateId: card.id);
+    if (followedUid == null) {
+      await ref
+          .read(selectTemplateCardUsecaseProvider)
+          .execute(templateId: card.id);
+    } else {
+      await ref
+          .read(actionTemplateSelectionRepositoryProvider)
+          .setSelectedTemplateCard(card);
+    }
     final session = await ref
         .read(startTemplateCardActionUsecaseProvider)
-        .execute(roomId: roomId, userId: userId);
+        .execute(roomId: roomId, userId: userId, followedUid: followedUid);
 
     await _updatePresence(
       roomId: roomId,
@@ -76,13 +94,36 @@ class OwnActionSessionNotifier extends Notifier<TemplateCardSession?> {
         templateId: card.id,
         templateName: card.name,
         motionId: card.motionId,
+        followedUid: followedUid,
         updatedAtEpochMs: session.startedAt.millisecondsSinceEpoch,
       ),
     );
 
     _armTimer(Duration(seconds: card.defaultDurationSec));
     _activeCard = card;
+    _followedUid = followedUid;
     state = session;
+
+    // 告诉被跟的人「某某跟你一起做」:对方不在前台时回来能看到;失败不影响运动。
+    if (followedUid != null) {
+      unawaited(
+        ref
+            .read(inboxRepositoryProvider)
+            .send(
+              toUid: followedUid,
+              item: InboxItem.outgoing(
+                type: InboxItemTypes.follow,
+                fromUid: userId,
+                roomId: roomId,
+                sessionId: session.sessionId,
+                cardName: followedCardName ?? card.name,
+              ),
+            )
+            .catchError((Object error) {
+              debugPrint('follow inbox write failed: $error');
+            }),
+      );
+    }
 
     // 告诉服务端「开始运动了」,由它推送给伙伴;失败不影响运动。
     unawaited(_signalStart(session));
@@ -93,6 +134,7 @@ class OwnActionSessionNotifier extends Notifier<TemplateCardSession?> {
         AnalyticsEvents.pFromRecommendation: AnalyticsEvents.flag(
           fromRecommendation,
         ),
+        AnalyticsEvents.pFollowed: AnalyticsEvents.flag(followedUid != null),
       }),
     );
 
@@ -115,6 +157,7 @@ class OwnActionSessionNotifier extends Notifier<TemplateCardSession?> {
                   ? null
                   : card.intensityLabel,
               amounts: card.amounts,
+              followedUid: followedUid,
             ),
           )
           .catchError((Object error) {
@@ -175,6 +218,7 @@ class OwnActionSessionNotifier extends Notifier<TemplateCardSession?> {
         final now = _now();
         final remaining = snapshot.remainingSecAt(now);
         _activeCard = card;
+        _followedUid = snapshot.followedUid;
         state = TemplateCardSession(
           templateId: snapshot.templateId,
           sessionId: snapshot.sessionId,
@@ -196,6 +240,7 @@ class OwnActionSessionNotifier extends Notifier<TemplateCardSession?> {
             templateId: snapshot.templateId,
             templateName: snapshot.templateName,
             motionId: snapshot.motionId ?? card.motionId,
+            followedUid: snapshot.followedUid,
             updatedAtEpochMs: now.millisecondsSinceEpoch,
           ),
         );
@@ -228,14 +273,24 @@ class OwnActionSessionNotifier extends Notifier<TemplateCardSession?> {
     if (session == null || card == null) {
       return;
     }
+    final followedUid = _followedUid;
     state = null;
     _activeCard = null;
+    _followedUid = null;
+
+    // 完成这一刻房间里有没有别人:埋点要用,也写进记录(个人运动汇总的「一起做」)。
+    final company = _roomCompany(session.userId);
 
     // 1. 打卡记录落库:写入一旦发出就进 Firestore 本地缓存(离线由 SDK 补发),
     //    之后才清快照。服务端确认要等联网,所以不等它。
     final recording = ref
         .read(recordCompletedSessionUsecaseProvider)
-        .execute(session: session, card: card);
+        .execute(
+          session: session,
+          card: card,
+          othersExercising: company?.othersExercising,
+          followedUid: followedUid,
+        );
     // 读最近记录时本地缓存带着未确认的写入:立即刷新,离线也能马上算进今日进度 / memo;
     // 服务端确认后再刷一次。
     ref.invalidate(recentSessionsProvider);
@@ -251,7 +306,6 @@ class OwnActionSessionNotifier extends Notifier<TemplateCardSession?> {
         debugPrint('pendingSession clear failed: $e');
       }),
     );
-    final company = _roomCompany(session.userId);
     unawaited(
       ref.read(analyticsTrackerProvider).log(AnalyticsEvents.cardCompleted, {
         AnalyticsEvents.pDurationSec: card.defaultDurationSec,

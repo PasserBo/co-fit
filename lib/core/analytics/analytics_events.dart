@@ -28,6 +28,13 @@ abstract final class AnalyticsEvents {
   /// 一张卡做完。参数 [pDurationSec]。
   static const cardCompleted = 'card_completed';
 
+  // ── 房间互动(add-cheer)──────────────────────────────────────────
+  /// 给正在运动的朋友加油(发出去了才记)。参数 [pEmoji]。
+  static const cheerSent = 'cheer_sent';
+
+  /// 在「你不在时」点了「知道了」。参数 [pCount]。
+  static const awayInboxDismissed = 'away_inbox_dismissed';
+
   // ── 屏蔽(add-block-user)────────────────────────────────────────
   /// 屏蔽成功。参数 [pSource]、[pAlsoReported]、[pAlsoRemoved]、[pTargetIsOwner]。
   static const userBlocked = 'user_blocked';
@@ -212,6 +219,15 @@ abstract final class AnalyticsEvents {
 
   /// `card_started`:这张卡是点了今日推荐之后打出的(1 / 0)。
   static const pFromRecommendation = 'from_recommendation';
+
+  /// `card_started`:这张卡是跟着朋友做的(1 / 0,add-follow-card)。
+  static const pFollowed = 'followed';
+
+  /// `cheer_sent`:选的表情(表情的键,见 `CheerEmojis`)。
+  static const pEmoji = 'emoji';
+
+  /// `away_inbox_dismissed`:点「知道了」时「你不在时」里有几条(封顶 9)。
+  static const pCount = 'count';
 
   /// `invite_shared` 的 [pSource] 取值:建房成功后的邀请卡 / 房间右上菜单。
   static const sourceRoomCreated = 'room_created';

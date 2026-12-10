@@ -73,6 +73,18 @@
     },
     "white": {
       "$value": "#FFFFFF"
+    },
+    "mint": {
+      "300": {
+        "$value": "#8EE3C8",
+        "$description": "小人身体色:薄荷 (add-character-growth, seed v1)"
+      }
+    },
+    "lilac": {
+      "300": {
+        "$value": "#C3B1FF",
+        "$description": "小人身体色:丁香 (add-character-growth, seed v1)"
+      }
     }
   },
   "primary": {
@@ -201,6 +213,32 @@
       "$description": "blue.300 @16%"
     }
   },
+  "avatar": {
+    "$description": "小人相关的语义色 (add-character-growth, seed v1)",
+    "body": {
+      "$type": "color",
+      "$description": "用户可选的身体色;键只加不改。不提供 lime 系:lime 是「运动中」与自己小人的描边色",
+      "white": {
+        "$value": "{color.gray.50}",
+        "$description": "默认"
+      },
+      "coral": {
+        "$value": "{color.coral.300}"
+      },
+      "sun": {
+        "$value": "{color.amber.300}"
+      },
+      "sky": {
+        "$value": "{color.blue.300}"
+      },
+      "mint": {
+        "$value": "{color.mint.300}"
+      },
+      "lilac": {
+        "$value": "{color.lilac.300}"
+      }
+    }
+  },
   "opacity": {
     "$type": "number",
     "subtle": {
@@ -290,6 +328,10 @@
     "backdropDim": {
       "$value": 0.45,
       "$description": "前景 dialog 时背景 sheet 压暗 (#17b)"
+    },
+    "heatMid": {
+      "$value": 0.65,
+      "$description": "运动日历中档热度 = 主色 @65%(低档沿用 chartDim 35%,高档为主色实色;add-workout-streak, seed v1)"
     }
   },
   "spacing": {
@@ -750,6 +792,62 @@
         "unit": "px"
       },
       "$description": "今日进度环直径 (add-daily-card-goal design §8, seed v1)"
+    },
+    "streakDot": {
+      "$value": {
+        "value": 10,
+        "unit": "px"
+      },
+      "$description": "连胜里「本周动了几天」的小圆点直径 (add-workout-streak, seed v1)"
+    },
+    "calendarCell": {
+      "$value": {
+        "value": 30,
+        "unit": "px"
+      },
+      "$description": "运动日历一天的圆形格子直径 (add-workout-streak, seed v1)"
+    },
+    "cheerGlyph": {
+      "$value": {
+        "value": 22,
+        "unit": "px"
+      },
+      "$description": "加油表情的字号:小人头顶冒出来的与面板里的 (add-cheer, seed v1)"
+    },
+    "cheerRise": {
+      "$value": {
+        "value": 14,
+        "unit": "px"
+      },
+      "$description": "加油表情从小人头顶往上飘的距离 (add-cheer, seed v1)"
+    },
+    "bodySwatch": {
+      "$value": {
+        "value": 44,
+        "unit": "px"
+      },
+      "$description": "外观面板里身体色色块的直径 (add-character-growth, seed v1)"
+    },
+    "figureCharacter": {
+      "$value": {
+        "value": 120,
+        "unit": "px"
+      },
+      "$description": "小人页上小人的形体高 (add-character-page, seed v1)"
+    },
+    "growthBar": {
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      },
+      "$description": "成长进度条与熟练度进度条的粗细 (add-character-growth, seed v1)"
+    },
+    "masteryDot": {
+      "$value": {
+        "value": 5,
+        "unit": "px"
+      },
+      "$description": "牌库卡片下方熟练度进度点的直径 (add-card-mastery, seed v1)"
     }
   },
   "decor": {
@@ -858,6 +956,18 @@
     "goalReachedPulseScale": {
       "$value": 1.18,
       "$description": "达成今日目标时进度环强调的放大倍数 (add-daily-card-goal design §8, seed v1)"
+    },
+    "cheerPopInFraction": {
+      "$value": 0.15,
+      "$description": "加油表情冒出阶段占 cheerPop 的比例 (add-cheer, seed v1)"
+    },
+    "cheerFadeOutFrom": {
+      "$value": 0.8,
+      "$description": "加油表情从 cheerPop 的这个时间点开始淡出 (add-cheer, seed v1)"
+    },
+    "cheerStartScale": {
+      "$value": 0.5,
+      "$description": "加油表情冒出时的起始缩放 (add-cheer, seed v1)"
     }
   },
   "blur": {
@@ -1152,6 +1262,14 @@
         "unit": "ms"
       },
       "$description": "加入房间后等房间先出现、再弹 App 内通知提示 (add-partner-start-push, seed v1)"
+    },
+    "cheerPop": {
+      "$type": "duration",
+      "$value": {
+        "value": 2400,
+        "unit": "ms"
+      },
+      "$description": "加油表情在小人头顶停留的总时长:冒出 → 停留 → 淡出 (add-cheer, seed v1)"
     }
   }
 }

@@ -14,6 +14,7 @@ class FeatureFlags {
     this.inviteLinkHost = '',
     this.growthStages = '',
     this.masteryTiers = '',
+    this.giftConfig = '',
   });
 
   /// 登录页是否展示「通过 Google 登录」(2026-10-26 决议:默认关,
@@ -68,6 +69,11 @@ class FeatureFlags {
   /// 空串 = App 内置默认值;解析与回退在 `MasteryConfig.parse`。参数名 `mastery_tiers`。
   final String masteryTiers;
 
+  /// 小礼物的内容配置(JSON 字符串,change add-sweat-drops:`price` 一件多少汗滴、
+  /// `gifts` 能送哪几件)。空串 = App 内置默认值;解析与回退在 `GiftConfig.parse`。
+  /// 参数名 `gift_config`。⚠️ 服务端模板里有同名参数,实际扣多少以服务端为准,两边要一起改。
+  final String giftConfig;
+
   static const defaults = FeatureFlags();
 
   static const keyAuthGoogleEnabled = 'auth_google_enabled';
@@ -81,6 +87,7 @@ class FeatureFlags {
   static const keyInviteLinkHost = 'invite_link_host';
   static const keyGrowthStages = 'growth_stages';
   static const keyMasteryTiers = 'mastery_tiers';
+  static const keyGiftConfig = 'gift_config';
 
   /// 与 Remote Config 的 `setDefaults` 形状一致。
   static Map<String, Object> defaultsMap() => {
@@ -95,6 +102,7 @@ class FeatureFlags {
     keyInviteLinkHost: defaults.inviteLinkHost,
     keyGrowthStages: defaults.growthStages,
     keyMasteryTiers: defaults.masteryTiers,
+    keyGiftConfig: defaults.giftConfig,
   };
 
   factory FeatureFlags.fromReader(
@@ -119,6 +127,7 @@ class FeatureFlags {
           readString?.call(keyInviteLinkHost) ?? defaults.inviteLinkHost,
       growthStages: readString?.call(keyGrowthStages) ?? defaults.growthStages,
       masteryTiers: readString?.call(keyMasteryTiers) ?? defaults.masteryTiers,
+      giftConfig: readString?.call(keyGiftConfig) ?? defaults.giftConfig,
     );
   }
 
@@ -136,7 +145,8 @@ class FeatureFlags {
       other.appNotice == appNotice &&
       other.inviteLinkHost == inviteLinkHost &&
       other.growthStages == growthStages &&
-      other.masteryTiers == masteryTiers;
+      other.masteryTiers == masteryTiers &&
+      other.giftConfig == giftConfig;
 
   @override
   int get hashCode => Object.hash(
@@ -151,5 +161,6 @@ class FeatureFlags {
     inviteLinkHost,
     growthStages,
     masteryTiers,
+    giftConfig,
   );
 }

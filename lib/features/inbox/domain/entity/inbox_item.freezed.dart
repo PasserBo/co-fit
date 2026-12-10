@@ -18,7 +18,8 @@ mixin _$InboxItem {
  String get fromUid; String get roomId;/// 加油:被加油的人那张卡的 sessionId;跟做:跟做的人自己这张卡的 sessionId。
  String get sessionId;/// 加油的表情键(见 `CheerEmojis`)。
  String? get emoji;/// 那张卡的名字(发出的人看到的写法)。
- String? get cardName;/// 服务端时间;本机刚写、还没确认时为 null。
+ String? get cardName;/// 小礼物的键(见 `GiftKeys`)。
+ String? get giftKey;/// 服务端时间;本机刚写、还没确认时为 null。
  DateTime? get createdAt;
 /// Create a copy of InboxItem
 /// with the given fields replaced by the non-null parameter values.
@@ -30,16 +31,16 @@ $InboxItemCopyWith<InboxItem> get copyWith => _$InboxItemCopyWithImpl<InboxItem>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is InboxItem&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.fromUid, fromUid) || other.fromUid == fromUid)&&(identical(other.roomId, roomId) || other.roomId == roomId)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.emoji, emoji) || other.emoji == emoji)&&(identical(other.cardName, cardName) || other.cardName == cardName)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is InboxItem&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.fromUid, fromUid) || other.fromUid == fromUid)&&(identical(other.roomId, roomId) || other.roomId == roomId)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.emoji, emoji) || other.emoji == emoji)&&(identical(other.cardName, cardName) || other.cardName == cardName)&&(identical(other.giftKey, giftKey) || other.giftKey == giftKey)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,type,fromUid,roomId,sessionId,emoji,cardName,createdAt);
+int get hashCode => Object.hash(runtimeType,id,type,fromUid,roomId,sessionId,emoji,cardName,giftKey,createdAt);
 
 @override
 String toString() {
-  return 'InboxItem(id: $id, type: $type, fromUid: $fromUid, roomId: $roomId, sessionId: $sessionId, emoji: $emoji, cardName: $cardName, createdAt: $createdAt)';
+  return 'InboxItem(id: $id, type: $type, fromUid: $fromUid, roomId: $roomId, sessionId: $sessionId, emoji: $emoji, cardName: $cardName, giftKey: $giftKey, createdAt: $createdAt)';
 }
 
 
@@ -50,7 +51,7 @@ abstract mixin class $InboxItemCopyWith<$Res>  {
   factory $InboxItemCopyWith(InboxItem value, $Res Function(InboxItem) _then) = _$InboxItemCopyWithImpl;
 @useResult
 $Res call({
- String id, String type, String fromUid, String roomId, String sessionId, String? emoji, String? cardName, DateTime? createdAt
+ String id, String type, String fromUid, String roomId, String sessionId, String? emoji, String? cardName, String? giftKey, DateTime? createdAt
 });
 
 
@@ -67,7 +68,7 @@ class _$InboxItemCopyWithImpl<$Res>
 
 /// Create a copy of InboxItem
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? type = null,Object? fromUid = null,Object? roomId = null,Object? sessionId = null,Object? emoji = freezed,Object? cardName = freezed,Object? createdAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? type = null,Object? fromUid = null,Object? roomId = null,Object? sessionId = null,Object? emoji = freezed,Object? cardName = freezed,Object? giftKey = freezed,Object? createdAt = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
@@ -76,6 +77,7 @@ as String,roomId: null == roomId ? _self.roomId : roomId // ignore: cast_nullabl
 as String,sessionId: null == sessionId ? _self.sessionId : sessionId // ignore: cast_nullable_to_non_nullable
 as String,emoji: freezed == emoji ? _self.emoji : emoji // ignore: cast_nullable_to_non_nullable
 as String?,cardName: freezed == cardName ? _self.cardName : cardName // ignore: cast_nullable_to_non_nullable
+as String?,giftKey: freezed == giftKey ? _self.giftKey : giftKey // ignore: cast_nullable_to_non_nullable
 as String?,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
@@ -162,10 +164,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String type,  String fromUid,  String roomId,  String sessionId,  String? emoji,  String? cardName,  DateTime? createdAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String type,  String fromUid,  String roomId,  String sessionId,  String? emoji,  String? cardName,  String? giftKey,  DateTime? createdAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _InboxItem() when $default != null:
-return $default(_that.id,_that.type,_that.fromUid,_that.roomId,_that.sessionId,_that.emoji,_that.cardName,_that.createdAt);case _:
+return $default(_that.id,_that.type,_that.fromUid,_that.roomId,_that.sessionId,_that.emoji,_that.cardName,_that.giftKey,_that.createdAt);case _:
   return orElse();
 
 }
@@ -183,10 +185,10 @@ return $default(_that.id,_that.type,_that.fromUid,_that.roomId,_that.sessionId,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String type,  String fromUid,  String roomId,  String sessionId,  String? emoji,  String? cardName,  DateTime? createdAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String type,  String fromUid,  String roomId,  String sessionId,  String? emoji,  String? cardName,  String? giftKey,  DateTime? createdAt)  $default,) {final _that = this;
 switch (_that) {
 case _InboxItem():
-return $default(_that.id,_that.type,_that.fromUid,_that.roomId,_that.sessionId,_that.emoji,_that.cardName,_that.createdAt);case _:
+return $default(_that.id,_that.type,_that.fromUid,_that.roomId,_that.sessionId,_that.emoji,_that.cardName,_that.giftKey,_that.createdAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +205,10 @@ return $default(_that.id,_that.type,_that.fromUid,_that.roomId,_that.sessionId,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String type,  String fromUid,  String roomId,  String sessionId,  String? emoji,  String? cardName,  DateTime? createdAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String type,  String fromUid,  String roomId,  String sessionId,  String? emoji,  String? cardName,  String? giftKey,  DateTime? createdAt)?  $default,) {final _that = this;
 switch (_that) {
 case _InboxItem() when $default != null:
-return $default(_that.id,_that.type,_that.fromUid,_that.roomId,_that.sessionId,_that.emoji,_that.cardName,_that.createdAt);case _:
+return $default(_that.id,_that.type,_that.fromUid,_that.roomId,_that.sessionId,_that.emoji,_that.cardName,_that.giftKey,_that.createdAt);case _:
   return null;
 
 }
@@ -218,7 +220,7 @@ return $default(_that.id,_that.type,_that.fromUid,_that.roomId,_that.sessionId,_
 
 
 class _InboxItem extends InboxItem {
-  const _InboxItem({required this.id, required this.type, required this.fromUid, required this.roomId, required this.sessionId, this.emoji, this.cardName, this.createdAt}): super._();
+  const _InboxItem({required this.id, required this.type, required this.fromUid, required this.roomId, required this.sessionId, this.emoji, this.cardName, this.giftKey, this.createdAt}): super._();
   
 
 @override final  String id;
@@ -232,6 +234,8 @@ class _InboxItem extends InboxItem {
 @override final  String? emoji;
 /// 那张卡的名字(发出的人看到的写法)。
 @override final  String? cardName;
+/// 小礼物的键(见 `GiftKeys`)。
+@override final  String? giftKey;
 /// 服务端时间;本机刚写、还没确认时为 null。
 @override final  DateTime? createdAt;
 
@@ -245,16 +249,16 @@ _$InboxItemCopyWith<_InboxItem> get copyWith => __$InboxItemCopyWithImpl<_InboxI
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _InboxItem&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.fromUid, fromUid) || other.fromUid == fromUid)&&(identical(other.roomId, roomId) || other.roomId == roomId)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.emoji, emoji) || other.emoji == emoji)&&(identical(other.cardName, cardName) || other.cardName == cardName)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _InboxItem&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.fromUid, fromUid) || other.fromUid == fromUid)&&(identical(other.roomId, roomId) || other.roomId == roomId)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.emoji, emoji) || other.emoji == emoji)&&(identical(other.cardName, cardName) || other.cardName == cardName)&&(identical(other.giftKey, giftKey) || other.giftKey == giftKey)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,type,fromUid,roomId,sessionId,emoji,cardName,createdAt);
+int get hashCode => Object.hash(runtimeType,id,type,fromUid,roomId,sessionId,emoji,cardName,giftKey,createdAt);
 
 @override
 String toString() {
-  return 'InboxItem(id: $id, type: $type, fromUid: $fromUid, roomId: $roomId, sessionId: $sessionId, emoji: $emoji, cardName: $cardName, createdAt: $createdAt)';
+  return 'InboxItem(id: $id, type: $type, fromUid: $fromUid, roomId: $roomId, sessionId: $sessionId, emoji: $emoji, cardName: $cardName, giftKey: $giftKey, createdAt: $createdAt)';
 }
 
 
@@ -265,7 +269,7 @@ abstract mixin class _$InboxItemCopyWith<$Res> implements $InboxItemCopyWith<$Re
   factory _$InboxItemCopyWith(_InboxItem value, $Res Function(_InboxItem) _then) = __$InboxItemCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String type, String fromUid, String roomId, String sessionId, String? emoji, String? cardName, DateTime? createdAt
+ String id, String type, String fromUid, String roomId, String sessionId, String? emoji, String? cardName, String? giftKey, DateTime? createdAt
 });
 
 
@@ -282,7 +286,7 @@ class __$InboxItemCopyWithImpl<$Res>
 
 /// Create a copy of InboxItem
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? type = null,Object? fromUid = null,Object? roomId = null,Object? sessionId = null,Object? emoji = freezed,Object? cardName = freezed,Object? createdAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? type = null,Object? fromUid = null,Object? roomId = null,Object? sessionId = null,Object? emoji = freezed,Object? cardName = freezed,Object? giftKey = freezed,Object? createdAt = freezed,}) {
   return _then(_InboxItem(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
@@ -291,6 +295,7 @@ as String,roomId: null == roomId ? _self.roomId : roomId // ignore: cast_nullabl
 as String,sessionId: null == sessionId ? _self.sessionId : sessionId // ignore: cast_nullable_to_non_nullable
 as String,emoji: freezed == emoji ? _self.emoji : emoji // ignore: cast_nullable_to_non_nullable
 as String?,cardName: freezed == cardName ? _self.cardName : cardName // ignore: cast_nullable_to_non_nullable
+as String?,giftKey: freezed == giftKey ? _self.giftKey : giftKey // ignore: cast_nullable_to_non_nullable
 as String?,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));

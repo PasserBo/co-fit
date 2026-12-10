@@ -821,6 +821,41 @@
       },
       "$description": "加油表情从小人头顶往上飘的距离 (add-cheer, seed v1)"
     },
+    "garlandHeight": {
+      "$value": {
+        "value": 28,
+        "unit": "px"
+      },
+      "$description": "房间顶部本周灯串整条的高度 (add-room-weekly-goal, seed v1)"
+    },
+    "garlandBulb": {
+      "$value": {
+        "value": 10,
+        "unit": "px"
+      },
+      "$description": "灯串上一个灯泡的直径 (add-room-weekly-goal, seed v1)"
+    },
+    "garlandSag": {
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "灯串中间比两端垂下来多少 (add-room-weekly-goal, seed v1)"
+    },
+    "garlandPip": {
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      },
+      "$description": "灯串末端表示「亮了几段」的小点的直径 (add-room-weekly-goal, seed v1)"
+    },
+    "weekSticker": {
+      "$value": {
+        "value": 56,
+        "unit": "px"
+      },
+      "$description": "本周贴纸的直径:相册与明信片 (add-room-weekly-goal, seed v1)"
+    },
     "bodySwatch": {
       "$value": {
         "value": 44,
@@ -853,6 +888,14 @@
   "decor": {
     "$type": "number",
     "$description": "装饰性绘制常量 (seed v1)",
+    "garlandPulseScale": {
+      "$value": 0.5,
+      "$description": "灯串上最新亮的灯泡跳一下时比原大多放大的比例 (add-room-weekly-goal, seed v1)"
+    },
+    "garlandGlowScale": {
+      "$value": 2,
+      "$description": "亮着的灯泡外面那圈光晕是灯泡半径的几倍 (add-room-weekly-goal, seed v1)"
+    },
     "deckStackTiltBackDeg": {
       "$value": -10,
       "$description": "叠牌缩略最底张倾角(度)(#11b)"
@@ -968,6 +1011,10 @@
     "cheerStartScale": {
       "$value": 0.5,
       "$description": "加油表情冒出时的起始缩放 (add-cheer, seed v1)"
+    },
+    "habitMaxLoops": {
+      "$value": 3,
+      "$description": "习惯动作一次最多播几遍 (add-character-growth, seed v1)"
     }
   },
   "blur": {
@@ -1270,6 +1317,38 @@
         "unit": "ms"
       },
       "$description": "加油表情在小人头顶停留的总时长:冒出 → 停留 → 淡出 (add-cheer, seed v1)"
+    },
+    "habitPlay": {
+      "$type": "duration",
+      "$value": {
+        "value": 3600,
+        "unit": "ms"
+      },
+      "$description": "习惯动作一次做多久(凑整到动作的整数遍) (add-character-growth, seed v1)"
+    },
+    "habitInterval": {
+      "$type": "duration",
+      "$value": {
+        "value": 24000,
+        "unit": "ms"
+      },
+      "$description": "两次习惯动作之间最短隔多久 (add-character-growth, seed v1)"
+    },
+    "habitIntervalSpread": {
+      "$type": "duration",
+      "$value": {
+        "value": 18000,
+        "unit": "ms"
+      },
+      "$description": "每个小人在最短间隔上再错开的最大时长,避免全房间同时做 (add-character-growth, seed v1)"
+    },
+    "levelUpFreshness": {
+      "$type": "duration",
+      "$value": {
+        "value": 120000,
+        "unit": "ms"
+      },
+      "$description": "别人的升阶记号比现在早 / 晚超过这么久就不庆祝 (add-character-growth, seed v1)"
     }
   }
 }

@@ -115,6 +115,9 @@ abstract final class MotionClipLibrary {
       AvatarMotionState.windup => CoreStateClips.windup,
       AvatarMotionState.paused => CoreStateClips.paused,
       AvatarMotionState.finish => CoreStateClips.finish,
+      AvatarMotionState.habit =>
+        byId(motion.motionId) ??
+            (motion.grounded ? CoreStateClips.idleStand : CoreStateClips.idle),
       AvatarMotionState.exercise =>
         byId(motion.motionId) ??
             prototypes[motion.actionType ?? ActionType.fallback]!,

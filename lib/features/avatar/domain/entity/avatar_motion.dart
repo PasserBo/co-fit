@@ -9,7 +9,19 @@ part 'avatar_motion.freezed.dart';
 ///
 /// 今日面板(add-home-sheet):待机时上台 / 下台各有一个 ×1 反应
 /// idle(漂浮)→ board ×1 → idle(grounded,站立)→ leave ×1 → idle(漂浮)。
-enum AvatarMotionState { idle, windup, exercise, paused, finish, board, leave }
+///
+/// 习惯动作(add-character-growth):待机时偶尔 idle → habit(做一小会儿
+/// [AvatarMotion.motionId] 这个动作)→ idle。它不是运动中:没有状态描边。
+enum AvatarMotionState {
+  idle,
+  windup,
+  exercise,
+  paused,
+  finish,
+  board,
+  leave,
+  habit,
+}
 
 /// 节奏倍率(README:慢/标准/快 → 时长 ×1.3 / ×1 / ×0.75)。
 enum AvatarTempo {
@@ -42,7 +54,7 @@ abstract class AvatarMotion with _$AvatarMotion {
     /// exercise 时的类型(clip 未命中时的原型兜底);其他状态可为 null。
     ActionType? actionType,
 
-    /// exercise 时的具体动作 clip id(P2);null/未知 → 类型原型。
+    /// exercise / habit 时的具体动作 clip id(P2);exercise 下 null/未知 → 类型原型。
     String? motionId,
     @Default(AvatarTempo.standard) AvatarTempo tempo,
 

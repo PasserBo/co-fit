@@ -113,6 +113,16 @@ abstract class CoFitDimens {
   /// 加油表情从小人头顶往上飘的距离
   static const sizeCheerRise = 14.0;
 
+  /// 房间顶部本周灯串:整条的高度、一个灯泡的直径、中间垂下来多少、
+  /// 末端表示「亮了几段」的小点的直径
+  static const sizeGarlandHeight = 28.0;
+  static const sizeGarlandBulb = 10.0;
+  static const sizeGarlandSag = 8.0;
+  static const sizeGarlandPip = 6.0;
+
+  /// 本周贴纸的直径(相册与明信片)
+  static const sizeWeekSticker = 56.0;
+
   // blur.*
   static const blurOverlay = 8.0;
   static const blurGlow = 10.0;
@@ -196,10 +206,23 @@ abstract class CoFitMotion {
 
   /// 加油表情在小人头顶停留的总时长(冒出 → 停留 → 淡出)
   static const cheerPop = Duration(milliseconds: 2400);
+
+  /// 习惯动作:一次做多久(凑整到动作的整数遍)、两次之间最短隔多久、
+  /// 每个小人在最短间隔上再错开的最大时长
+  static const habitPlay = Duration(milliseconds: 3600);
+  static const habitInterval = Duration(seconds: 24);
+  static const habitIntervalSpread = Duration(seconds: 18);
+
+  /// 别人的升阶记号比现在早 / 晚超过这么久就不庆祝(防旧记号)
+  static const levelUpFreshness = Duration(minutes: 2);
 }
 
 /// decor.* — 装饰性绘制常量
 abstract class CoFitDecor {
+  /// 灯串:最新亮的灯泡跳一下时多放大的比例、亮着的灯泡的光晕是半径的几倍
+  static const garlandPulseScale = 0.5;
+  static const garlandGlowScale = 2.0;
+
   /// 叠牌缩略最底张/中间张倾角(度)
   static const deckStackTiltBackDeg = -10.0;
   static const deckStackTiltMidDeg = 4.0;
@@ -251,6 +274,9 @@ abstract class CoFitDecor {
   static const cheerPopInFraction = 0.15;
   static const cheerFadeOutFrom = 0.8;
   static const cheerStartScale = 0.5;
+
+  /// 习惯动作一次最多播几遍
+  static const habitMaxLoops = 3;
 
   /// 起跳距离达到此值时用完整弧高,不足时等比缩小(px)
   static const stageHopArcFullDistance = 80.0;

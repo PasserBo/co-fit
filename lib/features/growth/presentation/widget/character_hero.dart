@@ -91,6 +91,7 @@ class CharacterEntryRow extends StatelessWidget {
     required this.label,
     this.value,
     this.valueLeading,
+    this.valueEmphasized = false,
     this.onTap,
     super.key,
   });
@@ -103,6 +104,9 @@ class CharacterEntryRow extends StatelessWidget {
 
   /// 右侧文字前面的小东西(如身体色的色点)。
   final Widget? valueLeading;
+
+  /// 右侧的文字是在请用户做一件事(如还没选颜色):用主色、加粗。
+  final bool valueEmphasized;
 
   /// null = 这一行只是展示,不可点、没有箭头。
   final VoidCallback? onTap;
@@ -156,7 +160,10 @@ class CharacterEntryRow extends StatelessWidget {
                 Text(
                   value!,
                   style: textTheme.labelMedium?.copyWith(
-                    color: colors.textSecondary,
+                    color: valueEmphasized
+                        ? colors.primaryMain
+                        : colors.textSecondary,
+                    fontWeight: valueEmphasized ? CoFitFontWeights.label : null,
                   ),
                 ),
               if (onTap != null)

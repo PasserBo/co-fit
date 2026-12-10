@@ -68,6 +68,7 @@ describe('配置', () => {
   });
   it('单个字段越界或类型不对只回退那个字段', () => {
     expect(parseConfig('{"dailyRewardCap": 5, "activeDaysPerWeek": 9, "weekStartsOn": "1", "togetherBonus": 2}')).toEqual({
+      ...DEFAULT_CONFIG,
       dailyRewardCap: 5,
       togetherBonus: 2,
       activeDaysPerWeek: DEFAULT_CONFIG.activeDaysPerWeek,

@@ -53,6 +53,9 @@ abstract class WorkoutSummary with _$WorkoutSummary {
     /// 成长点,只增不减。
     @Default(0) int growthPoints,
 
+    /// 靠做卡挣到的汗滴累计(不含房间奖励、不扣花掉的;余额见 `sweatBalanceOf`)。
+    @Default(0) int sweatEarned,
+
     /// 类型(记录里的 actionKey)→ 张数。
     @Default(<String, int>{}) Map<String, int> typeCounts,
 
@@ -79,6 +82,7 @@ abstract class WorkoutSummary with _$WorkoutSummary {
       countedCards: _count(source['countedCards']),
       togetherCards: _count(source['togetherCards']),
       growthPoints: _count(source['growthPoints']),
+      sweatEarned: _count(source['sweatEarned']),
       typeCounts: {
         if (rawTypes is Map)
           for (final entry in rawTypes.entries)

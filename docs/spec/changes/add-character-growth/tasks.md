@@ -2,6 +2,7 @@
 
 ## Now
 2026-12-10:种子版本的 agent 任务(T1–T8)完成,在分支 `claude/growth-loop` 上;T9–T11 没做(习惯动作、别人看到的升阶庆祝、首次选色引导)。
+2026-12-11(之后):T9–T11 写完,在分支 `claude/growth-habits` 上(从 main 开出),全量 analyze 无问题、测试 1170 项通过;没有在真机上看过。下一步在用户(T14):看这三项的效果。
 2026-12-11:用户 2026-12-11 真机(分支的 release 包)试过后:「全都试过了,挺不错的」(T12)。下一步:把分支合进 main(用户决定何时);之后是 T9–T11。
 没验证的:没有在模拟器 / 真机上跑过;两台设备之间形象的同步(对方看到我的身体色与阶段)只有解析的单测;46px 下阶段之间的区别只看过渲染图(外环与虚线看得出,星和徽记很小)。
 
@@ -23,12 +24,16 @@
 - [x] T8 全量 analyze + test — owner: agent · done 2026-12-10
   - evidence: 2026-12-10:`fvm flutter analyze` No issues;`fvm flutter test` 1139 项通过
 
-## M2 · 没做的(这一版之后)
-- [ ] T9 习惯动作(阶段 2 起,待机时偶尔做最常做的动作)— owner: agent
-- [ ] T10 升阶时房间里其他人看到的庆祝 — owner: agent
-- [ ] T11 首次进入的选色引导 — owner: agent
+## M2 · 第一版之后补上的
+- [x] T9 习惯动作(阶段 2 起,待机时偶尔做最常做的动作)— owner: agent · verify: 单测 + widget test · done 2026-12-11
+  - evidence: `test/features/growth/growth_habit_levelup_test.dart`:`habitMotionOf` 4 项、编排 6 项、渲染播够遍数 1 项、气泡 5 项;`growth_views_test.dart`「习惯动作:阶段够了以后…」「第 1 阶段没有习惯动作」。没有在真机 / 两台设备上看过
+- [x] T10 升阶时房间里其他人看到的庆祝 — owner: agent · verify: 单测 + widget test · done 2026-12-11
+  - evidence: 同文件「小人气泡:升阶的庆祝」5 项、「自己的升阶记号」3 项、「AvatarLook:习惯动作与升阶记号」。没有用两个账号实机看过
+- [x] T11 首次进入的选色引导 — owner: agent · verify: widget test · done 2026-12-11
+  - evidence: `onboarding_page_view_test.dart`「首次进入时选身体色」3 项;`growth_views_test.dart`「还没选过颜色:外观这一行自己提醒;选白色也算选过」「选了和现在一样的颜色:不保存」
 
 ## M3 · 用户
 - [x] T12 看分支上的渲染图 / 跑一下:描边表示状态是否可以接受、6 种身体色、阶段的种子视觉、阶段名 — owner: me · verify: 用户回复 · done 2026-12-11
   - evidence: 用户 2026-12-11 真机(分支的 release 包)试过后:「全都试过了,挺不错的」;阶段名没有单独谈,仍是暂定
+- [ ] T14 真机看补上的三项:习惯动作的频率与时长、升阶庆祝(两个账号同在一个房间)、起名字页的选色与小人页「外观」的提醒 — owner: me · verify: 用户回复
 - [ ] T13 `growth_stages` 可选:Remote Config(客户端)新建字符串参数改门槛;不建用内置默认 — owner: me

@@ -22,6 +22,17 @@ double clockPhaseOf(DateTime now, Duration period) {
   return (now.microsecondsSinceEpoch % periodUs) / periodUs;
 }
 
+/// 习惯动作播几遍:凑到 [CoFitMotion.habitPlay] 左右,至少一遍、至多
+/// [CoFitDecor.habitMaxLoops] 遍(慢动作一遍就够,快动作多做几下)。
+int habitLoopsOf(Duration period) {
+  final periodMs = period.inMilliseconds;
+  if (periodMs <= 0) {
+    return 1;
+  }
+  final loops = (CoFitMotion.habitPlay.inMilliseconds / periodMs).round();
+  return loops.clamp(1, CoFitDecor.habitMaxLoops);
+}
+
 /// Flutter 原生实现:豆豆骨架(Rig)+ clip 数据(MotionClipLibrary)+ CustomPaint。
 /// 一个小人一个 AnimationController;状态切换从 0 重启,×1 过渡播完回调编排器。
 class VectorAvatarRenderer extends AvatarRenderer {
@@ -81,13 +92,27 @@ class _VectorAvatarFigureState extends State<VectorAvatarFigure>
   late final AnimationController _controller = AnimationController(vsync: this);
   late MotionClip _clip = MotionClipLibrary.resolve(widget.motion);
 
+  /// 习惯动作还要再播几遍(它用的是循环动作,播够时长就结束)。
+  int _habitLoopsLeft = 0;
+
+  bool get _isHabit => widget.motion.state == AvatarMotionState.habit;
+
+  /// 循环着播(待机、运动中、暂停);习惯动作虽然用循环动作,但只播几遍。
+  bool get _loops => _clip.loop && !_isHabit;
+
   @override
   void initState() {
     super.initState();
     _controller.addStatusListener((status) {
-      if (status == AnimationStatus.completed && !_clip.loop) {
-        widget.onOneShotComplete?.call();
+      if (status != AnimationStatus.completed || _loops) {
+        return;
       }
+      if (_isHabit && _habitLoopsLeft > 0) {
+        _habitLoopsLeft -= 1;
+        _controller.forward(from: 0);
+        return;
+      }
+      widget.onOneShotComplete?.call();
     });
     _restart();
   }
@@ -98,7 +123,7 @@ class _VectorAvatarFigureState extends State<VectorAvatarFigure>
     if (oldWidget.motion != widget.motion) {
       _clip = MotionClipLibrary.resolve(widget.motion);
       _restart();
-    } else if (widget.clockSynced && !oldWidget.clockSynced && _clip.loop) {
+    } else if (widget.clockSynced && !oldWidget.clockSynced && _loops) {
       // 中途开始对齐(有人开始跟着做):跳到时钟对应的进度继续循环。
       _restart();
     }
@@ -128,7 +153,8 @@ class _VectorAvatarFigureState extends State<VectorAvatarFigure>
       ..stop()
       ..duration = _durationFor(widget.motion, _clip)
       ..reset();
-    if (_clip.loop) {
+    _habitLoopsLeft = _isHabit ? habitLoopsOf(_clip.period) - 1 : 0;
+    if (_loops) {
       if (widget.clockSynced) {
         _controller.value = clockPhaseOf(
           avatarBeatClock(),
@@ -155,7 +181,7 @@ class _VectorAvatarFigureState extends State<VectorAvatarFigure>
           appearance: widget.appearance,
           animation: _controller,
           // 只有 loop 需要相位偏移;×1 过渡必须从头播
-          phaseSeed: _clip.loop ? widget.phaseSeed : 0,
+          phaseSeed: _loops ? widget.phaseSeed : 0,
         ),
       ),
     );

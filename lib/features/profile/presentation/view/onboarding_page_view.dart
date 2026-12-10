@@ -8,13 +8,17 @@ import '../../../../core/analytics/analytics_provider.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/cofit_colors.dart';
 import '../../../../core/theme/cofit_dimens.dart';
+import '../../../../core/theme/cofit_avatar_colors.dart';
+import '../../../avatar/domain/entity/avatar_look.dart';
 import '../../../avatar/presentation/idle_avatar_figure.dart';
+import '../../../growth/presentation/widget/body_color_sheet.dart';
 import '../../domain/entity/user_profile_entity.dart';
 import '../../provider/just_onboarded_provider.dart';
 import '../../provider/user_profile_repository_provider.dart';
 
 /// 首登 onboarding(stub 协议:无定稿设计,功能优先)。
-/// 昵称必填;形象定制为 v2,仅展示小人(无占位入口)。
+/// 昵称必填;小人下面一排身体色(add-character-growth:首次进入时选一种,
+/// 不选就是白色,之后在小人页可以改)。
 /// 完成后写 users/{uid},AuthGate 监听 profile 流自动切入主壳。
 class OnboardingPageView extends ConsumerStatefulWidget {
   const OnboardingPageView({required this.userId, super.key});
@@ -28,6 +32,7 @@ class OnboardingPageView extends ConsumerStatefulWidget {
 class _OnboardingPageViewState extends ConsumerState<OnboardingPageView> {
   final _formKey = GlobalKey<FormState>();
   final _nicknameController = TextEditingController();
+  String _bodyColor = CoFitAvatarColors.defaultKey;
   bool _isSubmitting = false;
   String? _errorMessage;
 
@@ -54,7 +59,11 @@ class _OnboardingPageViewState extends ConsumerState<OnboardingPageView> {
     try {
       await ref
           .read(completeOnboardingUsecaseProvider)
-          .execute(uid: widget.userId, nickname: _nicknameController.text);
+          .execute(
+            uid: widget.userId,
+            nickname: _nicknameController.text,
+            bodyColor: _bodyColor,
+          );
       unawaited(analytics.log(AnalyticsEvents.onboardingCompleted));
       // 成功后无需导航:AuthGate watch userProfileProvider,流出新 profile 即切主壳。
     } catch (_) {
@@ -110,8 +119,7 @@ class _OnboardingPageViewState extends ConsumerState<OnboardingPageView> {
                       ),
                     ),
                     const SizedBox(height: CoFitDimens.spacing2xl),
-                    // 发光圆环 + bob 小人(#19b)。形象定制为 v2 功能,
-                    // 首版不放占位入口(审核指南 2.1)。
+                    // 发光圆环 + bob 小人(#19b),颜色跟着下面选的走。
                     Center(
                       child: Stack(
                         alignment: Alignment.center,
@@ -131,11 +139,27 @@ class _OnboardingPageViewState extends ConsumerState<OnboardingPageView> {
                               ),
                             ),
                           ),
-                          const IdleAvatarFigure(
+                          IdleAvatarFigure(
                             figureHeight: CoFitDimens.sizeFigureHero,
+                            look: AvatarLook(bodyColor: _bodyColor),
                           ),
                         ],
                       ),
+                    ),
+                    const SizedBox(height: CoFitDimens.spacingLg),
+                    Text(
+                      l10n.profileOnboardingColorLabel,
+                      textAlign: TextAlign.center,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: CoFitDimens.spacingSm),
+                    BodyColorSwatches(
+                      current: _bodyColor,
+                      onPick: _isSubmitting
+                          ? null
+                          : (key) => setState(() => _bodyColor = key),
                     ),
                     const SizedBox(height: CoFitDimens.spacing2xl),
                     TextFormField(

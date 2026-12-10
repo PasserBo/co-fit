@@ -9,7 +9,10 @@ abstract final class InboxItemTypes {
   static const cheer = 'cheer';
   static const follow = 'follow';
 
-  static const all = {cheer, follow};
+  /// 小礼物(change add-sweat-drops):只由服务端写。
+  static const gift = 'gift';
+
+  static const all = {cheer, follow, gift};
 }
 
 @freezed
@@ -32,6 +35,9 @@ abstract class InboxItem with _$InboxItem {
 
     /// 那张卡的名字(发出的人看到的写法)。
     String? cardName,
+
+    /// 小礼物的键(见 `GiftKeys`)。
+    String? giftKey,
 
     /// 服务端时间;本机刚写、还没确认时为 null。
     DateTime? createdAt,
@@ -91,6 +97,7 @@ abstract class InboxItem with _$InboxItem {
       sessionId: _text(source['sessionId']) ?? '',
       emoji: _text(source['emoji']),
       cardName: _text(source['cardName']),
+      giftKey: _text(source['giftKey']),
       createdAt: _time(source['createdAt']),
     );
   }

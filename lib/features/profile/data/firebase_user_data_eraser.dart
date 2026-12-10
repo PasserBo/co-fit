@@ -28,6 +28,8 @@ class FirebaseUserDataEraser {
     'card_stats',
     // 朋友留给我的小事(add-cheer / add-follow-card)
     'inbox',
+    // 汗滴流水(add-sweat-drops;只有服务端写,本人可删。钱包在 stats 里)
+    'sweat_ledger',
   ];
 
   Future<void> eraseUserData({required String userId}) async {

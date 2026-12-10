@@ -420,6 +420,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get profileOnboardingSubtitle => '名前を付けて、ルームで友だちに見つけてもらいましょう';
 
   @override
+  String get profileOnboardingColorLabel => '色を選びましょう。あとで変えられます';
+
+  @override
   String get profileNicknameLabel => 'ニックネーム';
 
   @override
@@ -1294,6 +1297,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get characterAppearance => '見た目';
 
   @override
+  String get characterAppearanceUnset => '色を選ぶ';
+
+  @override
+  String get characterHabit => 'いつもの動き';
+
+  @override
   String get characterCollection => '図鑑';
 
   @override
@@ -1915,6 +1924,134 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get roomDiscoverNoMatchBody => '別のキーワードを試すか、自分で作ってみましょう';
+
+  @override
+  String weekGarlandLabel(int count, int remaining) {
+    return '今週のライト:$count個点灯、次の段まであと$remaining個';
+  }
+
+  @override
+  String weekGarlandLabelAllLit(int count) {
+    return '今週のライト:すべての段が点灯、合計$count個';
+  }
+
+  @override
+  String get weekGarlandLabelEmpty => '今週のライト:まだ点灯していません';
+
+  @override
+  String get weekSheetTitle => '今週のライト';
+
+  @override
+  String get weekSheetEmpty => '今週はまだ点灯していません。カードを1枚やって、最初の1個を点けましょう。';
+
+  @override
+  String weekSheetProgress(int count, int remaining) {
+    return '$count個点灯 · 次の段まであと$remaining個';
+  }
+
+  @override
+  String weekSheetAllLit(int count) {
+    return 'すべての段が点灯 · 今週は$count個';
+  }
+
+  @override
+  String get weekSheetHow =>
+      'このルームの誰かがカードを1枚終えるたびに、その人のボディカラーで1個点灯します。毎週リセットされます。';
+
+  @override
+  String weekSegment(int index, int target) {
+    return '第$index段 · $target個';
+  }
+
+  @override
+  String weekSegmentReward(int amount) {
+    return 'それぞれ +$amount 汗のしずく';
+  }
+
+  @override
+  String get weekPostcardTitle => '先週のポストカード';
+
+  @override
+  String weekPostcardLine(int count, int segments) {
+    return 'みんなで$count個点灯 · 第$segments段まで';
+  }
+
+  @override
+  String get weekPostcardShare => 'シェア';
+
+  @override
+  String weekPostcardShareText(String room, int count, String link) {
+    return '先週、CoFit の「$room」でみんなで$count個のライトを点けました。一緒に動きませんか:$link';
+  }
+
+  @override
+  String get weekAlbumTitle => 'ステッカー';
+
+  @override
+  String weekStickerLabel(String date) {
+    return '$dateの週のステッカー';
+  }
+
+  @override
+  String weekStickerGoldLabel(String date) {
+    return '$dateの週のゴールドステッカー';
+  }
+
+  @override
+  String weekGoldWeeks(int count) {
+    return 'すべての段が点灯した週:$count';
+  }
+
+  @override
+  String get sweatName => '汗のしずく';
+
+  @override
+  String get sweatSheetHow =>
+      'カードを終えると汗のしずくがもらえます。毎日最初の数枚がいちばん多く、友だちと一緒にやるともう少し増えます。ルームの今週のライトが1段点くたび、点灯した人みんなにも入ります。';
+
+  @override
+  String get sweatSheetUse => 'ルームの友だちにちょっとしたものを贈れます。友だちのキャラクターをタップしてください。';
+
+  @override
+  String giftRowLabel(int price) {
+    return 'ちょっとしたものを贈る · $price 汗のしずく';
+  }
+
+  @override
+  String giftBalance(int count) {
+    return '手持ち $count';
+  }
+
+  @override
+  String get giftNotEnough => '汗のしずくが足りません';
+
+  @override
+  String giftSent(String name, String gift) {
+    return '$nameに $gift を贈りました';
+  }
+
+  @override
+  String get giftAlreadySent => '今日はもう贈りました';
+
+  @override
+  String get giftSendFailed => '贈れませんでした。あとでもう一度お試しください。';
+
+  @override
+  String get giftWater => 'ドリンク';
+
+  @override
+  String get giftTowel => 'タオル';
+
+  @override
+  String get giftFlower => 'お花';
+
+  @override
+  String get giftSnack => 'おにぎり';
+
+  @override
+  String giftInboxLine(String name, String gift) {
+    return '$nameが $gift を贈ってくれました';
+  }
 
   @override
   String get inviteTitle => 'ルームへの招待';

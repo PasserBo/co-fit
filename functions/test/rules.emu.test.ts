@@ -170,6 +170,7 @@ describe('账号删除的清理(FirebaseUserDataEraser:逐个子集合 list → 
     'stats',
     'card_stats',
     'inbox',
+    'sweat_ledger',
   ];
 
   it('本人可以 list 每个子集合并删掉列出的文档', async () => {
@@ -357,7 +358,13 @@ describe('sessions 的可选键与个人运动汇总(change add-workout-streak)'
   });
 
   it('汇总与每张卡的次数:客户端不可写,本人可读可删,别人不可读', async () => {
-    for (const path of ['users/lin/stats/summary', 'users/lin/stats/month_2026-12', 'users/lin/card_stats/squat']) {
+    for (const path of [
+      'users/lin/stats/summary',
+      'users/lin/stats/month_2026-12',
+      'users/lin/stats/wallet',
+      'users/lin/card_stats/squat',
+      'users/lin/sweat_ledger/week_r1_2026-12-07_s1',
+    ]) {
       await assertFails(setDoc(doc(lin(), path), { totalCards: 999 }));
       await env.withSecurityRulesDisabled(async (ctx) => {
         await setDoc(doc(ctx.firestore(), path), { totalCards: 1 });
@@ -442,5 +449,34 @@ describe('inbox(朋友留给我的小事,change add-cheer / add-follow-card)', (
     await assertFails(getDoc(doc(zhou(), 'users/lin/inbox/cheer_zhou_s1')));
     await assertFails(deleteDoc(doc(zhou(), 'users/lin/inbox/cheer_zhou_s1')));
     await assertSucceeds(deleteDoc(doc(lin(), 'users/lin/inbox/cheer_zhou_s1')));
+  });
+});
+
+describe('房间的本周灯串(change add-room-weekly-goal)', () => {
+  const chen = () => env.authenticatedContext('chen').firestore();
+
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'rooms/r1'), {
+        roomId: 'r1',
+        name: '早起组',
+        visibility: 'unlisted',
+        members: { lin: { userId: 'lin' }, zhou: { userId: 'zhou' } },
+      });
+      await setDoc(doc(ctx.firestore(), 'rooms/r1/weeks/2026-12-07'), { weekStart: '2026-12-07', bulbCount: 3 });
+    });
+  });
+
+  it('房间成员可读(单个与列表),不在房间里的人不可读', async () => {
+    await assertSucceeds(getDoc(doc(lin(), 'rooms/r1/weeks/2026-12-07')));
+    await assertSucceeds(getDocs(query(collection(zhou(), 'rooms/r1/weeks'), limit(8))));
+    await assertFails(getDoc(doc(chen(), 'rooms/r1/weeks/2026-12-07')));
+    await assertFails(getDocs(query(collection(chen(), 'rooms/r1/weeks'), limit(8))));
+  });
+
+  it('谁都不能写', async () => {
+    await assertFails(setDoc(doc(lin(), 'rooms/r1/weeks/2026-12-07'), { bulbCount: 999 }));
+    await assertFails(setDoc(doc(lin(), 'rooms/r1/weeks/2026-12-14'), { bulbCount: 1 }));
+    await assertFails(deleteDoc(doc(lin(), 'rooms/r1/weeks/2026-12-07')));
   });
 });

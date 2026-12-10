@@ -6,12 +6,15 @@ import { setGlobalOptions } from 'firebase-functions/v2';
 import { onDocumentCreated } from 'firebase-functions/v2/firestore';
 import { onCall } from 'firebase-functions/v2/https';
 
+import { handleSendGift } from './gift/handler';
 import { handlePartnerStart } from './partner_start/handler';
 import {
   ablyTokenRequester,
   handleIssueRealtimeToken,
 } from './realtime_token/handler';
+import { lightRoomBulbs } from './room_week/handler';
 import { handleSessionCreated } from './workout_summary/handler';
+import { parseSession } from './workout_summary/logic';
 
 initializeApp();
 
@@ -57,6 +60,19 @@ export const workoutSummary = onDocumentCreated(
     if (!data) return;
     const outcome = await handleSessionCreated({ userId, sessionId, data });
     logger.info('workout_summary: done', { userId, sessionId, outcome });
+    if (outcome === 'skipped') return;
+    // 房间的本周灯串(change add-room-weekly-goal)。按记录 id 去重,所以重试时
+    // 汇总已经算过(duplicate)也要再走一遍:上一次可能只做完了汇总。
+    const completedAt = data.completedAt;
+    const session = parseSession(
+      sessionId,
+      data,
+      completedAt && typeof completedAt.toDate === 'function' ? completedAt.toDate() : null,
+    );
+    if (session) {
+      const lit = await lightRoomBulbs({ userId, session });
+      logger.info('room_week: done', { userId, sessionId, rooms: lit.lit.length, rewards: lit.rewards });
+    }
   },
 );
 
@@ -74,3 +90,9 @@ export const issueRealtimeToken = onCall(
       ablyTokenRequester(ablyServerKey.value()),
     ),
 );
+
+/**
+ * 送小礼物(change add-sweat-drops):花汗滴给同房间的朋友留一件小东西。
+ * 汗滴只由服务端记账;一天给同一位朋友只能送一件。
+ */
+export const sendGift = onCall({ timeoutSeconds: 15 }, (request) => handleSendGift(request));

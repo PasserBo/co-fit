@@ -37,6 +37,10 @@ import '../../../cheer/domain/cheer_emoji.dart';
 import '../../../cheer/domain/entity/live_cheer.dart';
 import '../../../cheer/presentation/cheer_texts.dart';
 import '../../../cheer/provider/cheer_providers.dart';
+import '../../../room_week/presentation/view/room_week_garland_view.dart';
+import '../../../sweat/domain/gift.dart';
+import '../../../sweat/presentation/gift_texts.dart';
+import '../../../sweat/provider/sweat_providers.dart';
 import '../../../growth/domain/growth_config.dart';
 import '../../../growth/presentation/growth_texts.dart';
 import '../../../growth/provider/growth_providers.dart';
@@ -651,38 +655,53 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
     token: cheer.eventId,
   );
 
-  /// 点了朋友的小人:只有 TA 正在做一张卡时才有面板(加油 / 跟 TA 做)。
+  /// 点了朋友的小人:TA 正在做一张卡时可以加油 / 跟 TA 做;任何时候都可以
+  /// 送一件小礼物(change add-sweat-drops)。
   Future<void> _onFriendTap(String roomId, RoomPresenceMember member) async {
     final status = member.activityStatus;
     final sessionId = status.sessionId;
-    if (status.activityState != UserActivityState.active || sessionId == null) {
-      return;
-    }
+    final exercising =
+        status.activityState == UserActivityState.active && sessionId != null;
     _closeOverlays();
     final l10n = context.l10n;
-    final cardName = status.templateName ?? status.actionKey ?? '';
+    final cardName = exercising
+        ? status.templateName ?? status.actionKey ?? ''
+        : '';
+    final giftConfig = ref.read(giftConfigProvider);
     final action = await FriendActionsSheet.show(
       context,
       name: RoomScene.displayName(member),
       cardName: cardName,
       emojis: [
-        for (final emoji in CheerEmojis.all)
-          (
-            key: emoji.key,
-            glyph: emoji.glyph,
-            label: cheerEmojiLabel(l10n, emoji.key),
-          ),
+        if (exercising)
+          for (final emoji in CheerEmojis.all)
+            (
+              key: emoji.key,
+              glyph: emoji.glyph,
+              label: cheerEmojiLabel(l10n, emoji.key),
+            ),
       ],
-      cheered: ref
-          .read(sentCheersProvider.notifier)
-          .contains(member.userId, sessionId),
-      followCardName: _followCardFor(status)?.name,
+      cheered:
+          exercising &&
+          ref
+              .read(sentCheersProvider.notifier)
+              .contains(member.userId, sessionId),
+      followCardName: exercising ? _followCardFor(status)?.name : null,
+      gifts: [
+        for (final key in giftConfig.gifts)
+          (key: key, glyph: giftGlyph(key), label: giftLabel(l10n, key)),
+      ],
+      giftPrice: giftConfig.price,
+      sweatBalance: ref.read(sweatBalanceProvider),
     );
     if (!mounted || action == null) {
       return;
     }
     switch (action) {
       case FriendCheerAction(:final emojiKey):
+        if (sessionId == null) {
+          return;
+        }
         await _sendCheer(
           roomId: roomId,
           member: member,
@@ -692,6 +711,35 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
         );
       case FriendFollowAction():
         await _followFriend(roomId: roomId, friendId: member.userId);
+      case FriendGiftAction(:final giftKey):
+        await _sendGift(roomId: roomId, member: member, giftKey: giftKey);
+    }
+  }
+
+  /// 送一件小礼物:汗滴由服务端扣,对方在「你不在时」里看到。
+  Future<void> _sendGift({
+    required String roomId,
+    required RoomPresenceMember member,
+    required String giftKey,
+  }) async {
+    final l10n = context.l10n;
+    final name = RoomScene.displayName(member);
+    try {
+      await ref
+          .read(sweatRepositoryProvider)
+          .sendGift(roomId: roomId, toUid: member.userId, giftKey: giftKey);
+      unawaited(
+        ref.read(analyticsTrackerProvider).log(AnalyticsEvents.giftSent, {
+          AnalyticsEvents.pGiftKey: giftKey,
+        }),
+      );
+      if (mounted) {
+        _showSnack(l10n.giftSent(name, giftGlyph(giftKey)));
+      }
+    } on GiftException catch (e) {
+      if (mounted) {
+        _showSnack(giftFailureText(l10n, e.failure));
+      }
     }
   }
 
@@ -1456,24 +1504,27 @@ class _RoomMainViewState extends ConsumerState<RoomMainView>
           ),
 
           // 顶栏下方,从上往下:连接状态提示(live 时没有)、公告、自己运动中的 HUD。
-          if (hasBanner || noticeBar != null || selfHudStatus != null)
-            Positioned(
-              top:
-                  safeTop +
-                  CoFitDimens.sizeMinTapTarget +
-                  CoFitDimens.spacingXl,
-              left: CoFitDimens.spacingLg,
-              right: CoFitDimens.spacingLg,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                spacing: CoFitDimens.spacingSm,
-                children: [
-                  if (hasBanner) RoomConnectionBanner(status: connection),
-                  ?noticeBar,
-                  if (selfHudStatus != null) ActivityHud(status: selfHudStatus),
-                ],
-              ),
+          // 最上面是本周灯串(还没读到时不占位置)。
+          Positioned(
+            top: safeTop + CoFitDimens.sizeMinTapTarget + CoFitDimens.spacingXl,
+            left: CoFitDimens.spacingLg,
+            right: CoFitDimens.spacingLg,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: CoFitDimens.spacingSm,
+              children: [
+                RoomWeekGarlandView(
+                  roomId: focusedRoomId,
+                  roomName: roomInfo?.name.isNotEmpty == true
+                      ? roomInfo!.name
+                      : focusedRoomId,
+                ),
+                if (hasBanner) RoomConnectionBanner(status: connection),
+                ?noticeBar,
+                if (selfHudStatus != null) ActivityHud(status: selfHudStatus),
+              ],
             ),
+          ),
 
           // 聚焦模式 scrim(盖住场景与顶栏,点击关闭)
           if (_fanFocused)

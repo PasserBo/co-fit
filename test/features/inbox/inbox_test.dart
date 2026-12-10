@@ -104,7 +104,10 @@ void main() {
 
     test('不认识的种类、缺必需字段 → 不显示;服务端时间还没回来 → 没有时间', () {
       expect(InboxItem.fromMap('x', null), isNull);
-      expect(InboxItem.fromMap('x', {'type': 'gift', 'fromUid': 'z'}), isNull);
+      expect(
+        InboxItem.fromMap('x', {'type': 'trophy', 'fromUid': 'z'}),
+        isNull,
+      );
       expect(InboxItem.fromMap('x', {'type': 'cheer'}), isNull);
       expect(
         InboxItem.fromMap('x', {

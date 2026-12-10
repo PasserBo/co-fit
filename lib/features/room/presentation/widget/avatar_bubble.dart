@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
@@ -10,6 +12,7 @@ import '../../../avatar/domain/entity/avatar_motion.dart';
 import '../../../avatar/presentation/avatar_look_appearance.dart';
 import '../../../avatar/presentation/motion/avatar_motion_sequencer.dart';
 import '../../../avatar/presentation/renderer/avatar_renderer.dart';
+import '../../../avatar/presentation/renderer/motion_clip_library.dart';
 import '../../domain/entity/user_activity_status_entity.dart';
 
 /// 小人头顶冒出来的一个表情(加油,change add-cheer)。[token] 变了就重新播一次。
@@ -32,6 +35,9 @@ class AvatarReaction {
 ///   挂机 无描边,并且整体 `avatarInactive` 透明度;
 /// - 光圈:运动中 = 类型色 @28%,暂停 = amber @25%,待机 = 自己 lime / 好友 身体色 @18%;
 /// - 成长的记号(外环、纹样、星、胸前徽记)来自 [look] 的阶段;
+/// - 习惯动作:[look] 带着一个认识的动作时,待机中每隔一阵做一小会儿(不算运动中:
+///   没有状态描边,好友仍是变淡的);「减少动态效果」时不做;
+/// - 升阶:[look] 的升阶记号换了新值(而且是刚才的)→ 头顶庆祝一下;
 /// - 离线([offline]):沿用 #20c 非活跃形态——灰身、无光圈、无记号,整体
 ///   `avatarInactive` 透明度,状态行「离线」。
 class AvatarBubble extends StatefulWidget {
@@ -108,9 +114,90 @@ class _AvatarBubbleState extends State<AvatarBubble> {
     )
     ..onGrounded(widget.grounded, react: false);
 
+  Timer? _habitTimer;
+  Timer? _celebrationTimer;
+
+  /// 正在头顶庆祝的升阶;有人加油时让给加油的表情。
+  AvatarReaction? _celebration;
+
+  @override
+  void initState() {
+    super.initState();
+    _scheduleHabit();
+  }
+
+  @override
+  void dispose() {
+    _habitTimer?.cancel();
+    _celebrationTimer?.cancel();
+    super.dispose();
+  }
+
+  /// 这个小人现在会做的习惯动作;离线、没有、不认识的动作 → null。
+  String? _habitOf(AvatarBubble bubble) {
+    final id = bubble.look.habit;
+    if (bubble.offline || id == null || MotionClipLibrary.byId(id) == null) {
+      return null;
+    }
+    return id;
+  }
+
+  /// 约好下一次习惯动作:最短间隔 + 按 [AvatarBubble.phaseSeed] 错开的一段,
+  /// 所以一个房间里的小人不会同时做。
+  void _scheduleHabit() {
+    _habitTimer?.cancel();
+    _habitTimer = null;
+    if (_habitOf(widget) == null) {
+      return;
+    }
+    final wait =
+        CoFitMotion.habitInterval +
+        CoFitMotion.habitIntervalSpread * widget.phaseSeed.clamp(0.0, 1.0);
+    _habitTimer = Timer(wait, () {
+      if (!mounted) {
+        return;
+      }
+      final id = _habitOf(widget);
+      // 不在待机时这一次就跳过,等下一次。
+      if (id != null &&
+          !MediaQuery.disableAnimationsOf(context) &&
+          _sequencer.playHabit(id)) {
+        setState(() {});
+      }
+      _scheduleHabit();
+    });
+  }
+
+  /// 升阶记号换了新值、而且是刚才的 → 庆祝一下。离线变在线时带来的旧记号不算。
+  void _celebrateIfLeveledUp(AvatarBubble oldWidget) {
+    final at = widget.look.levelUpAt;
+    if (at == null ||
+        at == oldWidget.look.levelUpAt ||
+        widget.offline ||
+        oldWidget.offline) {
+      return;
+    }
+    final age = DateTime.now().millisecondsSinceEpoch - at;
+    if (age.abs() > CoFitMotion.levelUpFreshness.inMilliseconds) {
+      return;
+    }
+    _celebrationTimer?.cancel();
+    _celebration = AvatarReaction(glyph: levelUpGlyph, token: 'level_up_$at');
+    _celebrationTimer = Timer(CoFitMotion.cheerPop, () {
+      if (mounted) {
+        setState(() => _celebration = null);
+      }
+    });
+    setState(() {});
+  }
+
   @override
   void didUpdateWidget(AvatarBubble oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (_habitOf(oldWidget) != _habitOf(widget)) {
+      _scheduleHabit();
+    }
+    _celebrateIfLeveledUp(oldWidget);
     final logicalChanged = _sequencer.onLogicalState(
       widget.state,
       actionType: widget.actionType,
@@ -177,6 +264,7 @@ class _AvatarBubbleState extends State<AvatarBubble> {
         colors.statusPaused,
       ),
       AvatarMotionState.idle ||
+      AvatarMotionState.habit ||
       AvatarMotionState.board ||
       AvatarMotionState.leave => (
         widget.isSelf ? colors.primaryMain : body,
@@ -223,7 +311,7 @@ class _AvatarBubbleState extends State<AvatarBubble> {
               clockSynced: widget.clockSynced,
               onOneShotComplete: _handleOneShotComplete,
             ),
-            if (widget.reaction case final reaction?)
+            if (widget.reaction ?? _celebration case final reaction?)
               Positioned(
                 top: 0,
                 left: 0,
@@ -273,10 +361,14 @@ class _AvatarBubbleState extends State<AvatarBubble> {
         ),
       ],
     );
-    // 离线的成员、在线但没在运动的好友:整体变淡(avatar_bean_spec §4)。
+    // 离线的成员、在线但没在运动的好友(做习惯动作也算没在运动):整体变淡
+    // (avatar_bean_spec §4)。
+    final motionState = _sequencer.current.state;
     final dimmed =
         widget.offline ||
-        (!widget.isSelf && _sequencer.current.state == AvatarMotionState.idle);
+        (!widget.isSelf &&
+            (motionState == AvatarMotionState.idle ||
+                motionState == AvatarMotionState.habit));
     if (!dimmed) {
       return bubble;
     }

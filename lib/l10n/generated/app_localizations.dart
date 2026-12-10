@@ -887,6 +887,12 @@ abstract class AppLocalizations {
   /// **'Pick a name so friends can spot you in the room'**
   String get profileOnboardingSubtitle;
 
+  /// Label above the row of body color swatches on the first-run page.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a color. You can change it later.'**
+  String get profileOnboardingColorLabel;
+
   /// Label of the nickname field on the first-run page.
   ///
   /// In en, this message translates to:
@@ -2381,6 +2387,18 @@ abstract class AppLocalizations {
   /// **'Look'**
   String get characterAppearance;
 
+  /// Shown on the Look row of the character page when the user has never chosen a body color; invites them to choose.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a color'**
+  String get characterAppearanceUnset;
+
+  /// Row on the character page: the move the character does now and then while idle, taken from the user's most played card. The value is the name of the move.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit move'**
+  String get characterHabit;
+
   /// Row on the character page: how many different cards the user has done out of all available cards.
   ///
   /// In en, this message translates to:
@@ -3478,6 +3496,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try another keyword, or create your own'**
   String get roomDiscoverNoMatchBody;
+
+  /// Screen reader label of the string of lights at the top of a room. Each card a member finishes lights one bulb; remaining is how many more bulbs until the next stage.
+  ///
+  /// In en, this message translates to:
+  /// **'This week\'s lights: {count} lit, {remaining} to the next stage'**
+  String weekGarlandLabel(int count, int remaining);
+
+  /// Screen reader label of the string of lights when every stage is lit this week.
+  ///
+  /// In en, this message translates to:
+  /// **'This week\'s lights: all stages lit, {count} in total'**
+  String weekGarlandLabelAllLit(int count);
+
+  /// Screen reader label of the string of lights when nobody has finished a card in this room this week.
+  ///
+  /// In en, this message translates to:
+  /// **'This week\'s lights: none lit yet'**
+  String get weekGarlandLabelEmpty;
+
+  /// Title of the sheet that explains the room's weekly string of lights.
+  ///
+  /// In en, this message translates to:
+  /// **'This week\'s lights'**
+  String get weekSheetTitle;
+
+  /// Shown in the weekly lights sheet when nobody has lit a bulb this week.
+  ///
+  /// In en, this message translates to:
+  /// **'No lights yet this week. Finish a card to light the first one.'**
+  String get weekSheetEmpty;
+
+  /// Progress line in the weekly lights sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} lit · {remaining} to the next stage'**
+  String weekSheetProgress(int count, int remaining);
+
+  /// Progress line in the weekly lights sheet when every stage is lit.
+  ///
+  /// In en, this message translates to:
+  /// **'All stages lit · {count} this week'**
+  String weekSheetAllLit(int count);
+
+  /// Explains the weekly lights. Body colour is the colour the member chose for their character.
+  ///
+  /// In en, this message translates to:
+  /// **'Every card anyone in this room finishes lights one bulb in their body colour. It starts over every week.'**
+  String get weekSheetHow;
+
+  /// One stage of the weekly lights: its number and how many bulbs it needs.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage {index} · {target} lights'**
+  String weekSegment(int index, int target);
+
+  /// What everyone who lit a bulb this week gets when a stage is lit. Sweat drops are the app's earn-only currency.
+  ///
+  /// In en, this message translates to:
+  /// **'+{amount} sweat drops each'**
+  String weekSegmentReward(int amount);
+
+  /// Title of the recap card for the week that just ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Last week\'s postcard'**
+  String get weekPostcardTitle;
+
+  /// Recap line on last week's postcard.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} lights together · reached stage {segments}'**
+  String weekPostcardLine(int count, int segments);
+
+  /// Button on last week's postcard that opens the system share sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get weekPostcardShare;
+
+  /// Text shared from last week's postcard. link is the room invite link.
+  ///
+  /// In en, this message translates to:
+  /// **'Last week we lit {count} lights together in “{room}” on CoFit. Come move with us: {link}'**
+  String weekPostcardShareText(String room, int count, String link);
+
+  /// Heading above the room's collected weekly stickers.
+  ///
+  /// In en, this message translates to:
+  /// **'Stickers'**
+  String get weekAlbumTitle;
+
+  /// Screen reader label of a weekly sticker. date is the first day of that week.
+  ///
+  /// In en, this message translates to:
+  /// **'Sticker for the week of {date}'**
+  String weekStickerLabel(String date);
+
+  /// Screen reader label of a gold weekly sticker (every stage was lit that week).
+  ///
+  /// In en, this message translates to:
+  /// **'Gold sticker for the week of {date}'**
+  String weekStickerGoldLabel(String date);
+
+  /// How many weeks this room has lit every stage, in total.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{All stages lit in 1 week so far} other{All stages lit in {count} weeks so far}}'**
+  String weekGoldWeeks(int count);
+
+  /// Name of the app's earn-only currency, earned by finishing workout cards. Provisional name.
+  ///
+  /// In en, this message translates to:
+  /// **'Sweat drops'**
+  String get sweatName;
+
+  /// Explains how sweat drops are earned.
+  ///
+  /// In en, this message translates to:
+  /// **'You earn sweat drops by finishing cards: the first few each day give the most, and a bit more when you do one together with a friend. Each stage of a room\'s weekly lights adds some for everyone who lit a bulb.'**
+  String get sweatSheetHow;
+
+  /// Explains what sweat drops can be spent on today.
+  ///
+  /// In en, this message translates to:
+  /// **'Spend them on a little something for a friend in your room: tap their character.'**
+  String get sweatSheetUse;
+
+  /// Label above the row of small gifts in the friend sheet. price is the cost in sweat drops.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave a little something · {price} sweat drops'**
+  String giftRowLabel(int price);
+
+  /// The user's sweat drop balance, shown next to the gift row.
+  ///
+  /// In en, this message translates to:
+  /// **'You have {count}'**
+  String giftBalance(int count);
+
+  /// Shown when the user does not have enough sweat drops for a gift.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough sweat drops yet'**
+  String get giftNotEnough;
+
+  /// Confirmation after a small gift was left for a friend. gift is an emoji.
+  ///
+  /// In en, this message translates to:
+  /// **'Left {gift} for {name}'**
+  String giftSent(String name, String gift);
+
+  /// Shown when the user already sent this friend a gift today (one per friend per day).
+  ///
+  /// In en, this message translates to:
+  /// **'You already left them something today'**
+  String get giftAlreadySent;
+
+  /// Shown when sending a gift failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send it. Try again later.'**
+  String get giftSendFailed;
+
+  /// Name of a small gift: a drink.
+  ///
+  /// In en, this message translates to:
+  /// **'A drink'**
+  String get giftWater;
+
+  /// Name of a small gift: a towel.
+  ///
+  /// In en, this message translates to:
+  /// **'A towel'**
+  String get giftTowel;
+
+  /// Name of a small gift: a flower.
+  ///
+  /// In en, this message translates to:
+  /// **'A flower'**
+  String get giftFlower;
+
+  /// Name of a small gift: a rice ball.
+  ///
+  /// In en, this message translates to:
+  /// **'A rice ball'**
+  String get giftSnack;
+
+  /// One line in the while-you-were-away module: a friend left a small gift. gift is an emoji.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} left you {gift}'**
+  String giftInboxLine(String name, String gift);
 
   /// Heading of the sheet shown when the app is opened from an invite link.
   ///

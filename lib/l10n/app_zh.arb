@@ -146,6 +146,7 @@
   "@_PROFILE": {},
   "profileOnboardingTitle": "你的小人已就位",
   "profileOnboardingSubtitle": "起个名字,朋友在房间里认出你",
+  "profileOnboardingColorLabel": "选个颜色,以后可以改",
   "profileNicknameLabel": "昵称",
   "profileNicknameRequired": "请输入昵称。",
   "profileNicknameTooLong": "昵称最多 {count} 个字符。",
@@ -415,6 +416,8 @@
 
   "@_CHARACTER": {},
   "characterAppearance": "外观",
+  "characterAppearanceUnset": "选一个颜色",
+  "characterHabit": "习惯动作",
   "characterCollection": "图鉴",
   "characterCollectionValue": "{done} / {total}",
   "characterHistory": "运动记录",

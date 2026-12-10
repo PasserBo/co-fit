@@ -968,6 +968,10 @@
     "cheerStartScale": {
       "$value": 0.5,
       "$description": "加油表情冒出时的起始缩放 (add-cheer, seed v1)"
+    },
+    "habitMaxLoops": {
+      "$value": 3,
+      "$description": "习惯动作一次最多播几遍 (add-character-growth, seed v1)"
     }
   },
   "blur": {
@@ -1270,6 +1274,38 @@
         "unit": "ms"
       },
       "$description": "加油表情在小人头顶停留的总时长:冒出 → 停留 → 淡出 (add-cheer, seed v1)"
+    },
+    "habitPlay": {
+      "$type": "duration",
+      "$value": {
+        "value": 3600,
+        "unit": "ms"
+      },
+      "$description": "习惯动作一次做多久(凑整到动作的整数遍) (add-character-growth, seed v1)"
+    },
+    "habitInterval": {
+      "$type": "duration",
+      "$value": {
+        "value": 24000,
+        "unit": "ms"
+      },
+      "$description": "两次习惯动作之间最短隔多久 (add-character-growth, seed v1)"
+    },
+    "habitIntervalSpread": {
+      "$type": "duration",
+      "$value": {
+        "value": 18000,
+        "unit": "ms"
+      },
+      "$description": "每个小人在最短间隔上再错开的最大时长,避免全房间同时做 (add-character-growth, seed v1)"
+    },
+    "levelUpFreshness": {
+      "$type": "duration",
+      "$value": {
+        "value": 120000,
+        "unit": "ms"
+      },
+      "$description": "别人的升阶记号比现在早 / 晚超过这么久就不庆祝 (add-character-growth, seed v1)"
     }
   }
 }

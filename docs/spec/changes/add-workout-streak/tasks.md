@@ -2,7 +2,7 @@
 
 ## Now
 2026-12-10:agent 任务(T1、T3–T11)全部完成,代码在分支 `claude/growth-loop` 上,**没合进 main**。**规则与云函数已从分支手动部署到线上**(见 M3 的部署记录),`workoutSummary` 已在跑,但部署后还没有任何运动记录触发过它。
-2026-12-11:用户 2026-12-11 真机(分支的 release 包)试过后:「全都试过了,挺不错的」(T13)。下一步在用户:把分支合进 main 并推送(T12),在那之前不要往 main 推改到 `firestore.rules` 或 `functions/**` 的提交(CI 会用 main 的旧内容覆盖线上)。
+2026-12-11:用户 2026-12-11 真机(分支的 release 包)试过后:「全都试过了,挺不错的」(T13)。2026-12-11 分支已合进 main 并推送(`423e74e`),规则与云函数两条 CI 都 success(T12)。原先的下一步:把分支合进 main 并推送(T12),在那之前不要往 main 推改到 `firestore.rules` 或 `functions/**` 的提交(CI 会用 main 的旧内容覆盖线上)。
 没验证的:触发器在真实项目上还没处理过一条记录;分支的包在模拟器上能构建、能启动到登录页,但模拟器没有登录,登录之后的界面都没有实机看过。
 
 ## M1 · 服务端个人汇总
@@ -32,7 +32,8 @@
   - evidence: 2026-12-10:`fvm flutter analyze` No issues;`fvm flutter test` 全部通过;`functions`:`npx jest` 81 项、模拟器 63 项通过
 
 ## M3 · 上线(me)
-- [ ] T12 推送 main 后确认两条 CI:`gh run list --workflow=deploy-rules.yml`、`gh run list --workflow=deploy-functions.yml` 都 success;Functions 列表里出现 `workoutSummary`(us-central1)— owner: me · after: T2, T11
+- [x] T12 推送 main 后确认两条 CI:`gh run list --workflow=deploy-rules.yml`、`gh run list --workflow=deploy-functions.yml` 都 success;Functions 列表里出现 `workoutSummary`(us-central1)— owner: me · after: T2, T11 · done 2026-12-11
+  - evidence: 合并提交 `423e74e` 的三条工作流 Deploy Firestore Rules / Deploy Cloud Functions / Docs 都是 success(`gh run list`)
 - [x] T13 真机:完成一张卡 → 几秒内今日面板出现连胜一块、运动历史出现日历并点亮今天;老账号的历史记录被回填 — owner: me · after: T12 · verify: 用户确认 · done 2026-12-11
   - evidence: 用户 2026-12-11 真机(分支的 release 包)试过后:「全都试过了,挺不错的」(在合进 main 之前,用的是手动部署的函数);agent 这边没能读到函数日志(本机取日志失败),老账号回填没有单独核对
 - 部署记录:2026-12-10 用户看过规则改动后选择「只部署规则和函数」;从分支 `claude/growth-loop`(`a4eddbd`)本机执行 `firebase deploy --only firestore:rules,functions --force --project cofit-lmdyd`:`released rules firestore.rules`,`workoutSummary(us-central1)` Successful create,`partnerStartPush` / `issueRealtimeToken` Successful update;`firebase functions:list` 三个函数都在。**不是 CI 部署**:main 上还没有这些规则和函数。所以 T12 里「推送 main 后确认两条 CI」还没做——合进 main 之前,**main 上任何改到 `firestore.rules` 或 `functions/**` 的推送都会让 CI 用 main 的旧内容覆盖**(规则退回去、`workoutSummary` 被删掉,因为 CI 部署函数带 `--force`)。

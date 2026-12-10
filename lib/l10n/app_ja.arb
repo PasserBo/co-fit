@@ -146,6 +146,7 @@
   "@_PROFILE": {},
   "profileOnboardingTitle": "あなたのバディの準備ができました",
   "profileOnboardingSubtitle": "名前を付けて、ルームで友だちに見つけてもらいましょう",
+  "profileOnboardingColorLabel": "色を選びましょう。あとで変えられます",
   "profileNicknameLabel": "ニックネーム",
   "profileNicknameRequired": "ニックネームを入力してください。",
   "profileNicknameTooLong": "ニックネームは{count}文字以内で入力してください。",
@@ -415,6 +416,8 @@
 
   "@_CHARACTER": {},
   "characterAppearance": "見た目",
+  "characterAppearanceUnset": "色を選ぶ",
+  "characterHabit": "いつもの動き",
   "characterCollection": "図鑑",
   "characterCollectionValue": "{done} / {total}",
   "characterHistory": "運動記録",

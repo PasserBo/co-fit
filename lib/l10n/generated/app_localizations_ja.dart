@@ -420,6 +420,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get profileOnboardingSubtitle => '名前を付けて、ルームで友だちに見つけてもらいましょう';
 
   @override
+  String get profileOnboardingColorLabel => '色を選びましょう。あとで変えられます';
+
+  @override
   String get profileNicknameLabel => 'ニックネーム';
 
   @override
@@ -1292,6 +1295,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get characterAppearance => '見た目';
+
+  @override
+  String get characterAppearanceUnset => '色を選ぶ';
+
+  @override
+  String get characterHabit => 'いつもの動き';
 
   @override
   String get characterCollection => '図鑑';

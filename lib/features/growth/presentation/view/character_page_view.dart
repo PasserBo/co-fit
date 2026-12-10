@@ -9,6 +9,7 @@ import '../../../../core/widget/floating_dock.dart';
 import '../../../action/presentation/action_template_usecase_provider.dart';
 import '../../../action/presentation/view/workout_history_page_view.dart';
 import '../../../avatar/presentation/idle_avatar_figure.dart';
+import '../../../avatar/presentation/motion_names.dart';
 import '../../../daily_goal/presentation/view/daily_progress_history_header_view.dart';
 import '../../../home_sheet/presentation/widget/home_sheet_panel.dart';
 import '../../../profile/provider/user_profile_provider.dart';
@@ -38,9 +39,13 @@ class CharacterPageView extends ConsumerWidget {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final current = ref.read(ownBodyColorProvider);
+    // 还没选过时,选了现在这个颜色(白)也要保存:表示「就要白色」。
+    final chosenBefore = ref.read(hasChosenBodyColorProvider);
     final picked = await BodyColorSheet.show(context, current: current);
     final profile = ref.read(userProfileProvider).value;
-    if (picked == null || picked == current || profile == null) {
+    if (picked == null ||
+        profile == null ||
+        (picked == current && chosenBefore)) {
       return;
     }
     try {
@@ -68,6 +73,8 @@ class CharacterPageView extends ConsumerWidget {
     final nickname = ref.watch(userProfileProvider).value?.nickname.trim();
     final look = ref.watch(ownAvatarLookProvider);
     final bodyColor = ref.watch(ownBodyColorProvider);
+    final colorChosen = ref.watch(hasChosenBodyColorProvider);
+    final habitName = motionDisplayName(l10n, look.habit);
     final streak = ref.watch(streakStatusProvider);
 
     // 图鉴:做过的、而且现在认识的卡 / 现在可用的卡。
@@ -154,7 +161,11 @@ class CharacterPageView extends ConsumerWidget {
                     key: const ValueKey('character_appearance'),
                     icon: Icons.palette_outlined,
                     label: l10n.characterAppearance,
-                    value: bodyColorName(l10n, bodyColor),
+                    // 还没选过:这一行自己提醒(不另外弹东西)。
+                    value: colorChosen
+                        ? bodyColorName(l10n, bodyColor)
+                        : l10n.characterAppearanceUnset,
+                    valueEmphasized: !colorChosen,
                     valueLeading: Container(
                       width: CoFitDimens.sizeStreakDot,
                       height: CoFitDimens.sizeStreakDot,
@@ -165,6 +176,13 @@ class CharacterPageView extends ConsumerWidget {
                     ),
                     onTap: () => _pickBodyColor(context, ref),
                   ),
+                  if (habitName != null)
+                    CharacterEntryRow(
+                      key: const ValueKey('character_habit'),
+                      icon: Icons.self_improvement_rounded,
+                      label: l10n.characterHabit,
+                      value: habitName,
+                    ),
                   if (cards != null)
                     CharacterEntryRow(
                       key: const ValueKey('character_collection'),

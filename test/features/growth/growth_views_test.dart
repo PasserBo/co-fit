@@ -558,12 +558,70 @@ void main() {
     });
 
     testWidgets('选了和现在一样的颜色:不保存', (tester) async {
-      await pumpPage(tester);
+      await pumpPage(
+        tester,
+        initial: const UserProfileEntity(
+          uid: 'me',
+          nickname: '小周',
+          avatarConfig: {'bodyColor': 'coral'},
+        ),
+      );
+      expect(find.text('珊瑚'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('character_appearance')));
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('body_color_coral')));
+      await settle(tester);
+      expect(update.saved, isEmpty);
+    });
+
+    testWidgets('还没选过颜色:外观这一行自己提醒;选白色也算选过', (tester) async {
+      final container = await pumpPage(tester);
+      expect(container.read(hasChosenBodyColorProvider), isFalse);
+      expect(find.text('选一个颜色'), findsOneWidget);
+      expect(find.text('白'), findsNothing);
+
       await tester.tap(find.byKey(const ValueKey('character_appearance')));
       await settle(tester);
       await tester.tap(find.byKey(const ValueKey('body_color_white')));
       await settle(tester);
-      expect(update.saved, isEmpty);
+
+      expect(update.saved.single.avatarConfig['bodyColor'], 'white');
+      container.read(profile.notifier).set(update.saved.single);
+      await settle(tester);
+      expect(container.read(hasChosenBodyColorProvider), isTrue);
+      expect(find.text('选一个颜色'), findsNothing);
+      expect(find.text('白'), findsOneWidget);
+    });
+
+    testWidgets('习惯动作:阶段够了以后,做得最多的那张卡的动作', (tester) async {
+      final container = await pumpPage(
+        tester,
+        summary: const WorkoutSummary(totalCards: 12, growthPoints: 12),
+        stats: const {
+          'squat': CardStat(templateId: 'squat', total: 9, counted: 9),
+          'plank': CardStat(templateId: 'plank', total: 3, counted: 3),
+        },
+        cards: [
+          _card('squat').copyWith(motionId: 'squat'),
+          _card('plank').copyWith(motionId: 'plank'),
+        ],
+      );
+      expect(container.read(ownAvatarLookProvider).habit, 'squat');
+      expect(find.byKey(const ValueKey('character_habit')), findsOneWidget);
+      expect(find.text('习惯动作'), findsOneWidget);
+    });
+
+    testWidgets('第 1 阶段没有习惯动作', (tester) async {
+      final container = await pumpPage(
+        tester,
+        summary: const WorkoutSummary(totalCards: 2, growthPoints: 2),
+        stats: const {
+          'squat': CardStat(templateId: 'squat', total: 2, counted: 2),
+        },
+        cards: [_card('squat').copyWith(motionId: 'squat')],
+      );
+      expect(container.read(ownAvatarLookProvider).habit, isNull);
+      expect(find.byKey(const ValueKey('character_habit')), findsNothing);
     });
 
     testWidgets('保存失败:提示,颜色不变', (tester) async {

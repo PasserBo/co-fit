@@ -79,6 +79,8 @@ Future<void> _submitNickname(WidgetTester tester) async {
 }
 
 void main() {
+  group('首次进入时选身体色', _bodyColorTests);
+
   late RecordingAnalyticsTracker tracker;
 
   setUp(() => tracker = RecordingAnalyticsTracker());
@@ -107,5 +109,73 @@ void main() {
     expect(find.text(_l10n.profileSaveFailed), findsOneWidget);
     expect(tracker.names, isEmpty);
     expect(_justOnboarded(tester), isNull);
+  });
+}
+
+// 首次进入时选身体色(change add-character-growth T11)。
+void _bodyColorTests() {
+  testWidgets('不选颜色:资料里记下默认的白色', (tester) async {
+    final repo = _FakeUserProfileRepository();
+    await _pump(tester, repo: repo, tracker: RecordingAnalyticsTracker());
+    expect(find.text(_l10n.profileOnboardingColorLabel), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('body_color_selected_white')),
+      findsOneWidget,
+    );
+
+    await _submitNickname(tester);
+
+    expect(repo.created.single.avatarConfig['bodyColor'], 'white');
+  });
+
+  testWidgets('选一个颜色:勾跟着走,保存进资料', (tester) async {
+    final repo = _FakeUserProfileRepository();
+    await _pump(tester, repo: repo, tracker: RecordingAnalyticsTracker());
+
+    await tester.tap(find.byKey(const ValueKey('body_color_mint')));
+    await tester.pump();
+    expect(
+      find.byKey(const ValueKey('body_color_selected_mint')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('body_color_selected_white')),
+      findsNothing,
+    );
+
+    await _submitNickname(tester);
+
+    expect(repo.created.single.avatarConfig['bodyColor'], 'mint');
+    expect(repo.created.single.nickname, '小明');
+  });
+
+  testWidgets('小屏 + 大字号不溢出', (tester) async {
+    tester.view.physicalSize = const Size(375, 667);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          userProfileRepositoryProvider.overrideWithValue(
+            _FakeUserProfileRepository(),
+          ),
+          analyticsTrackerProvider.overrideWithValue(
+            RecordingAnalyticsTracker(),
+          ),
+        ],
+        child: MaterialApp(
+          theme: CoFitTheme.dark,
+          home: const MediaQuery(
+            data: MediaQueryData(
+              size: Size(375, 667),
+              textScaler: TextScaler.linear(1.3),
+            ),
+            child: OnboardingPageView(userId: 'new-user'),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(tester.takeException(), isNull);
   });
 }

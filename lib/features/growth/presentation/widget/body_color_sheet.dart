@@ -54,23 +54,46 @@ class BodyColorSheet extends StatelessWidget {
               style: textTheme.bodySmall?.copyWith(color: colors.textSecondary),
             ),
             const SizedBox(height: CoFitDimens.spacingLg),
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: CoFitDimens.spacingMd,
-              runSpacing: CoFitDimens.spacingMd,
-              children: [
-                for (final key in CoFitAvatarColors.keys)
-                  _Swatch(
-                    colorKey: key,
-                    selected: key == current,
-                    label: bodyColorName(l10n, key),
-                    onTap: () => Navigator.of(context).pop(key),
-                  ),
-              ],
+            BodyColorSwatches(
+              current: current,
+              onPick: (key) => Navigator.of(context).pop(key),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// 一排身体色的色块(选色面板与首次进入的页面共用)。纯展示:
+/// [current] 那一个有描边和勾;点一个回调它的键;[onPick] 为 null = 不可点。
+class BodyColorSwatches extends StatelessWidget {
+  const BodyColorSwatches({
+    required this.current,
+    required this.onPick,
+    super.key,
+  });
+
+  /// 现在的身体色(键)。
+  final String current;
+  final ValueChanged<String>? onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: CoFitDimens.spacingMd,
+      runSpacing: CoFitDimens.spacingMd,
+      children: [
+        for (final key in CoFitAvatarColors.keys)
+          _Swatch(
+            colorKey: key,
+            selected: key == current,
+            label: bodyColorName(l10n, key),
+            onTap: onPick == null ? null : () => onPick!(key),
+          ),
+      ],
     );
   }
 }
@@ -86,7 +109,7 @@ class _Swatch extends StatelessWidget {
   final String colorKey;
   final bool selected;
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {

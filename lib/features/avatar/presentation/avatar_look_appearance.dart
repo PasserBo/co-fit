@@ -13,6 +13,9 @@ const growthRingFromStage = 2;
 const growthPatternFromStage = 4;
 const growthBoldFromStage = 5;
 
+/// 小人升阶时头顶冒出来的记号(和加油的表情同一个位置、同一种动法)。
+const levelUpGlyph = '🎉';
+
 /// [look] 的身体色(没选过 / 不认识的键 = 默认白)。
 Color bodyColorOfLook(AvatarLook look) => CoFitAvatarColors.of(look.bodyColor);
 

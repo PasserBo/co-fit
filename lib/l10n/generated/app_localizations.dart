@@ -887,6 +887,12 @@ abstract class AppLocalizations {
   /// **'Pick a name so friends can spot you in the room'**
   String get profileOnboardingSubtitle;
 
+  /// Label above the row of body color swatches on the first-run page.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a color. You can change it later.'**
+  String get profileOnboardingColorLabel;
+
   /// Label of the nickname field on the first-run page.
   ///
   /// In en, this message translates to:
@@ -2380,6 +2386,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Look'**
   String get characterAppearance;
+
+  /// Shown on the Look row of the character page when the user has never chosen a body color; invites them to choose.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a color'**
+  String get characterAppearanceUnset;
+
+  /// Row on the character page: the move the character does now and then while idle, taken from the user's most played card. The value is the name of the move.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit move'**
+  String get characterHabit;
 
   /// Row on the character page: how many different cards the user has done out of all available cards.
   ///

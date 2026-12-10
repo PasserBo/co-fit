@@ -15,6 +15,9 @@ import '../../domain/entity/avatar_motion.dart';
 /// - 运动 / 暂停 / 起手 / 完成中:只记下标记,不换 clip(上台不打断动作);
 /// - 反应进行中再次切换,或业务状态变化:立即切到最新目标,不等反应播完。
 ///
+/// 习惯动作([playHabit]):只在待机时开始,做完回待机;期间业务状态变化或
+/// 上台 / 下台都立即让路。
+///
 /// 不依赖 Flutter —— 动画实现层(vector / 将来 Rive)只消费 [current]。
 class AvatarMotionSequencer {
   AvatarMotionSequencer({AvatarMotion? initial})
@@ -39,6 +42,20 @@ class AvatarMotionSequencer {
       _current.state == AvatarMotionState.board ||
       _current.state == AvatarMotionState.leave;
 
+  /// 待机时做一小会儿习惯动作。不在待机(运动、暂停、过渡、反应中)时不做。
+  /// 返回 true 表示开始了。
+  bool playHabit(String motionId) {
+    if (_current.state != AvatarMotionState.idle || motionId.isEmpty) {
+      return false;
+    }
+    _current = AvatarMotion(
+      state: AvatarMotionState.habit,
+      motionId: motionId,
+      grounded: _grounded,
+    );
+    return true;
+  }
+
   /// 上台 / 下台。[react] = 待机时是否播蓄力-腾空-落地的 ×1 反应
   /// (拖动触发、被打断、减弱动态效果时为 false)。
   /// 返回 true 表示视觉状态发生了变化。
@@ -60,7 +77,8 @@ class AvatarMotionSequencer {
         return true;
       case AvatarMotionState.board:
       case AvatarMotionState.leave:
-        // 反应进行中掉头:直接到目的地的待机
+      case AvatarMotionState.habit:
+        // 反应 / 习惯动作进行中:直接到目的地的待机
         _current = _idle();
         return true;
       case AvatarMotionState.windup:
@@ -113,6 +131,7 @@ class AvatarMotionSequencer {
         return _resolveAfterOneShot(fallback: AvatarMotionState.idle);
       case AvatarMotionState.board:
       case AvatarMotionState.leave:
+      case AvatarMotionState.habit:
         _current = _idle();
         return true;
       default:
@@ -153,7 +172,9 @@ class AvatarMotionSequencer {
     final from = _current.state;
     switch (_logical) {
       case UserActivityState.active:
-        if (from == AvatarMotionState.idle || _inReaction) {
+        if (from == AvatarMotionState.idle ||
+            from == AvatarMotionState.habit ||
+            _inReaction) {
           _current = AvatarMotion(
             state: AvatarMotionState.windup,
             actionType: _actionType,

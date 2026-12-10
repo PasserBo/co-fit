@@ -196,6 +196,15 @@ abstract class CoFitMotion {
 
   /// 加油表情在小人头顶停留的总时长(冒出 → 停留 → 淡出)
   static const cheerPop = Duration(milliseconds: 2400);
+
+  /// 习惯动作:一次做多久(凑整到动作的整数遍)、两次之间最短隔多久、
+  /// 每个小人在最短间隔上再错开的最大时长
+  static const habitPlay = Duration(milliseconds: 3600);
+  static const habitInterval = Duration(seconds: 24);
+  static const habitIntervalSpread = Duration(seconds: 18);
+
+  /// 别人的升阶记号比现在早 / 晚超过这么久就不庆祝(防旧记号)
+  static const levelUpFreshness = Duration(minutes: 2);
 }
 
 /// decor.* — 装饰性绘制常量
@@ -251,6 +260,9 @@ abstract class CoFitDecor {
   static const cheerPopInFraction = 0.15;
   static const cheerFadeOutFrom = 0.8;
   static const cheerStartScale = 0.5;
+
+  /// 习惯动作一次最多播几遍
+  static const habitMaxLoops = 3;
 
   /// 起跳距离达到此值时用完整弧高,不足时等比缩小(px)
   static const stageHopArcFullDistance = 80.0;

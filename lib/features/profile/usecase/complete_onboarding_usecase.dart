@@ -9,6 +9,9 @@ class CompleteOnboardingUsecase {
   Future<UserProfileEntity> execute({
     required String uid,
     required String nickname,
+
+    /// 首次进入时选的身体色(键);null = 没选,不写。
+    String? bodyColor,
   }) async {
     final trimmedUid = uid.trim();
     final trimmedNickname = nickname.trim();
@@ -35,6 +38,10 @@ class CompleteOnboardingUsecase {
     final profile = UserProfileEntity(
       uid: trimmedUid,
       nickname: trimmedNickname,
+      avatarConfig: {
+        if (bodyColor != null && bodyColor.trim().isNotEmpty)
+          'bodyColor': bodyColor.trim(),
+      },
     );
     await _repository.createProfile(profile);
     return profile;

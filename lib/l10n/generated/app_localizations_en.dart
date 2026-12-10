@@ -441,6 +441,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pick a name so friends can spot you in the room';
 
   @override
+  String get profileOnboardingColorLabel =>
+      'Pick a color. You can change it later.';
+
+  @override
   String get profileNicknameLabel => 'Nickname';
 
   @override
@@ -1417,6 +1421,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get characterAppearance => 'Look';
+
+  @override
+  String get characterAppearanceUnset => 'Pick a color';
+
+  @override
+  String get characterHabit => 'Habit move';
 
   @override
   String get characterCollection => 'Collection';

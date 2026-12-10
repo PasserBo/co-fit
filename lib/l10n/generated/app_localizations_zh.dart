@@ -418,6 +418,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get profileOnboardingSubtitle => '起个名字,朋友在房间里认出你';
 
   @override
+  String get profileOnboardingColorLabel => '选个颜色,以后可以改';
+
+  @override
   String get profileNicknameLabel => '昵称';
 
   @override
@@ -1288,6 +1291,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get characterAppearance => '外观';
+
+  @override
+  String get characterAppearanceUnset => '选一个颜色';
+
+  @override
+  String get characterHabit => '习惯动作';
 
   @override
   String get characterCollection => '图鉴';
@@ -2401,6 +2410,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get profileOnboardingSubtitle => '取個名字，讓朋友在房間裡認出你';
 
   @override
+  String get profileOnboardingColorLabel => '選個顏色，之後可以改';
+
+  @override
   String get profileNicknameLabel => '暱稱';
 
   @override
@@ -3271,6 +3283,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get characterAppearance => '外觀';
+
+  @override
+  String get characterAppearanceUnset => '選一個顏色';
+
+  @override
+  String get characterHabit => '習慣動作';
 
   @override
   String get characterCollection => '圖鑑';

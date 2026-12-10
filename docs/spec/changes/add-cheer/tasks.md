@@ -1,14 +1,15 @@
 # Tasks: add-cheer
 
 ## Now
-2026-12-10:agent 任务(T1、T3–T10)全部完成,代码在分支 `claude/growth-loop` 上(`9f3ad25`),**没合进 main、没部署**。
-下一步在用户:看 rules 的 diff(T2)→ 推 main(CI 部署 rules,T11)→ 真机双账号走一遍(T12)。
+2026-12-10:agent 任务(T1、T3–T10)全部完成,代码在分支 `claude/growth-loop` 上(`9f3ad25`),**没合进 main**;规则已于 2026-12-10 从分支手动部署上线。
+下一步在用户:真机双账号走一遍(T12);之后合进 main 并推送(T11)。
 没验证的:实时链路(发加油 → 对方与第三人看到、对方在后台时留到「你不在时」)只有单测,没有用两个账号跑过;房间主页面里的接线(`_onFriendTap` / `_sendCheer` / `_onFollowedBy`)没有自动化测试;界面只做过离屏渲染。
 
 ## M1 · 数据与规则
 - [x] T1 `firestore.rules`:`users/{uid}/inbox` 一段(design.md §4)— owner: agent · verify: `functions/test/rules.emu.test.ts` 新增用例 · done 2026-12-10
   - evidence: `functions/test/rules.emu.test.ts`「inbox」8 项(同房间可留、一张卡一条不能改、id 规则、不能冒充 / 给自己、不同房间、被屏蔽、只放行 cheer / follow、本人可读可删别人不可读),模拟器 71 项全过
-- [ ] T2 用户确认 T1 的 diff — owner: me · after: T1 · verify: 用户回复
+- [x] T2 用户确认 T1 的 diff — owner: me · after: T1 · verify: 用户回复 · done 2026-12-10
+  - evidence: 规则改动在对话里贴过;用户选择「只部署规则和函数」
 - [x] T3 账号删除清理列表加 `inbox` — owner: agent · verify: rules 测试的清理用例 · done 2026-12-10
   - evidence: `FirebaseUserDataEraser._subcollections` 加 `inbox`;rules 测试的清理用例含它
 
@@ -32,4 +33,5 @@
 
 ## M4 · 上线(me)
 - [ ] T11 推送 main 后确认 `deploy-rules.yml` success — owner: me · after: T2, T10
+  - 2026-12-10:规则已经**从分支手动部署**上线(`inbox` 一段在内,见 add-workout-streak tasks 的部署记录),不是 CI;分支合进 main 并推送后这一条才算完成
 - [ ] T12 真机双账号:A 做卡 → B 点 A 的小人加油 → A、B 与第三人都看到表情;A 切后台时被加油 → 回来看到「你不在时」;「知道了」后消失;屏蔽后不出现 — owner: me · after: T11 · verify: 用户确认

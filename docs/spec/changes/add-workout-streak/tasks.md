@@ -1,14 +1,15 @@
 # Tasks: add-workout-streak
 
 ## Now
-2026-12-10:agent 任务(T1、T3–T11)全部完成,代码在分支 `claude/growth-loop` 上(`9f3ad25`),**没合进 main、没部署**。
-下一步在用户:看 rules 的 diff(T2)→ 推 main(CI 部署 rules 与 Functions,T12)→ 真机看一遍(T13)。
-没验证的:触发器只在模拟器上测过,没有在真实项目上跑过;连胜模块与日历只做过离屏渲染(简中 / 英文 / 日文小屏),没在模拟器 / 真机上看过;完成一张卡后汇总几秒内到达的体感没测过。
+2026-12-10:agent 任务(T1、T3–T11)全部完成,代码在分支 `claude/growth-loop` 上,**没合进 main**。**规则与云函数已从分支手动部署到线上**(见 M3 的部署记录),`workoutSummary` 已在跑,但部署后还没有任何运动记录触发过它。
+下一步在用户:真机 / 模拟器登录后完成一张卡,看汇总、连胜、日历(T13);之后把分支合进 main 并推送(T12),在那之前不要往 main 推改到 `firestore.rules` 或 `functions/**` 的提交(CI 会用 main 的旧内容覆盖线上)。
+没验证的:触发器在真实项目上还没处理过一条记录;分支的包在模拟器上能构建、能启动到登录页,但模拟器没有登录,登录之后的界面都没有实机看过。
 
 ## M1 · 服务端个人汇总
 - [x] T1 `firestore.rules`:`sessions` 放行可选键 `utcOffsetMinutes` / `othersExercising` / `followedUid`;新增 `stats`、`card_stats` 两段(本人读、删,不可写)— owner: agent · verify: `functions/test/rules.emu.test.ts` 新增用例(`npm run test:emu`) · done 2026-12-10
   - evidence: `functions/test/rules.emu.test.ts`「sessions 的可选键与个人运动汇总」7 项 + 清理列表用例,`firebase emulators:exec` 全部通过(63 项)
-- [ ] T2 用户确认 T1 的 diff(`git diff firestore.rules`)— owner: me · after: T1 · verify: 用户回复
+- [x] T2 用户确认 T1 的 diff(`git diff firestore.rules`)— owner: me · after: T1 · verify: 用户回复 · done 2026-12-10
+  - evidence: 规则改动在对话里贴过;用户选择「只部署规则和函数」
 - [x] T3 纯逻辑 `functions/src/workout_summary/logic.ts`:配置解析、当地日期、周的第一天、折叠一条记录、连胜、重建 — owner: agent · verify: `functions/test/workout_summary.test.ts`(`npm test`) · done 2026-12-10
   - evidence: `functions/test/workout_summary.test.ts` 41 项(配置、日期、解析、折叠、连胜、重建),`npx jest` 81 项通过
 - [x] T4 `handler.ts` + `index.ts` 的 `workoutSummary` 触发器:事务、去重、重建、账号已删跳过 — owner: agent · after: T3 · verify: `functions/test/workout_summary.emu.test.ts` · done 2026-12-10
@@ -33,4 +34,5 @@
 ## M3 · 上线(me)
 - [ ] T12 推送 main 后确认两条 CI:`gh run list --workflow=deploy-rules.yml`、`gh run list --workflow=deploy-functions.yml` 都 success;Functions 列表里出现 `workoutSummary`(us-central1)— owner: me · after: T2, T11
 - [ ] T13 真机:完成一张卡 → 几秒内今日面板出现连胜一块、运动历史出现日历并点亮今天;老账号的历史记录被回填 — owner: me · after: T12 · verify: 用户确认
+- 部署记录:2026-12-10 用户看过规则改动后选择「只部署规则和函数」;从分支 `claude/growth-loop`(`a4eddbd`)本机执行 `firebase deploy --only firestore:rules,functions --force --project cofit-lmdyd`:`released rules firestore.rules`,`workoutSummary(us-central1)` Successful create,`partnerStartPush` / `issueRealtimeToken` Successful update;`firebase functions:list` 三个函数都在。**不是 CI 部署**:main 上还没有这些规则和函数。所以 T12 里「推送 main 后确认两条 CI」还没做——合进 main 之前,**main 上任何改到 `firestore.rules` 或 `functions/**` 的推送都会让 CI 用 main 的旧内容覆盖**(规则退回去、`workoutSummary` 被删掉,因为 CI 部署函数带 `--force`)。
 - 可选:Remote Config **服务端模板**新建字符串参数 `workout_summary_config`(JSON,形状见 design.md §5)改门槛;不建就用内置默认(每周 3 天、周一开始、每天 12 张计入)。

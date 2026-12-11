@@ -159,6 +159,25 @@ Feedback we are looking for: whether the demo room explains how the app works, h
 
 **What to Test**(每个 build 可改;只写一个账号就能测完的步骤,Beta 审核员只有演示账号):
 ```
+v1.0.0 (16)
+这一版相对上一版(15)的变化:
+- 「我的」变成小人页:你的小人、成长阶段、外观(身体色)、习惯动作、汗滴、图鉴、运动记录。原来的设置(房间、通知、已屏蔽的用户、退出登录、删除账号)在右上角的齿轮里。
+- 小人会成长:做卡攒成长点,到门槛升一个阶段;身体色房间里的人都看得到。朋友运动中是黄绿色描边、暂停是橙色描边。
+- 周连胜:一周动够 3 天算一周,今日面板与运动记录里能看到;运动记录里多了运动日历。
+- 房间顶部的「本周灯串」:房间里每个人完成一张卡就点亮一盏,颜色是 TA 的身体色,点亮到一段每人得汗滴;每周重新开始,上周的会变成一张明信片。
+- 汗滴:做卡就有(以前做过的卡,在更新后完成第一张卡时一起补算)。
+- 点正在运动的朋友的小人:加油、跟 TA 做同一张卡;点任何朋友的小人可以用汗滴送个小东西。对方不在时,会在今日面板的「你不在时」里看到。
+- 牌库里每张卡下面有熟练度(新 / 顺手 / 拿手 …),卡片详情里有「我和这张卡」。
+1. 打开「我的」:看到自己的小人;点「外观」换一个身体色,回到房间,小人颜色跟着变
+2. 在房间里完成一张卡:顶部灯串亮一盏(你的身体色),点灯串看本周进度;今日面板里的连胜有变化
+3. 回到「我的」:「汗滴」一行有数字,点开看说明;「运动记录」里有连胜与运动日历
+4. 「牌库」里刚做过的卡下面出现熟练度,点开卡片看「我和这张卡」
+5. 「我的」右上角齿轮 → 设置:原来的各项都在,点关闭回到小人页
+有第二个账号的话:两人进同一个房间,一方做卡时另一方点 TA 的小人 → 加油 / 跟 TA 做 / 送个小东西;灯串上两人的灯各是各的颜色。
+已知问题:小人的阶段外观、灯串、汗滴的名字与图案都是暂定的早期版本;汗滴目前只能用来送小东西。
+```
+
+```
 v1.0.0 (15)
 本次没有界面变化:测试版的使用统计改为即时上传(方便开发者核对),统计内容不变,照常使用即可。
 1. 打开 App,走一遍演示房间、登录、进房间、完成一张卡,都不应有异常
@@ -206,7 +225,7 @@ v1.0.0 (13)
 | 演示账号 | `review.cofit@example.com` / 密码见 `keys/review_account.json`(§3.3) |
 | 备注 | 见下 |
 
-> ⚠️ 备注用**英文界面的标签**(审核员的设备多半是英文,App 跟随系统语言),改界面文案时同步这里。**不能超过 4000 字符**(App Store Connect 的上限;2026-12-09 从 5082 压到现在的长度)。第 6 步移出成员的路径、第 7 步(屏蔽)、英文标签只对 1.0.0 (8) 起的 build 成立。`scripts/testflight_external.rb` 会用这段备注覆盖 Beta 审核备注——给更早的 build 再跑脚本之前,先把这些改回去。
+> ⚠️ 备注用**英文界面的标签**(审核员的设备多半是英文,App 跟随系统语言),改界面文案时同步这里。**不能超过 4000 字符**(App Store Connect 的上限;2026-12-09 从 5082 压到现在的长度)。第 6 步移出成员的路径、第 7 步(屏蔽)、英文标签只对 1.0.0 (8) 起的 build 成立;「Me」里的齿轮 → Settings 这条路径只对 1.0.0 (16) 起成立。`scripts/testflight_external.rb` 会用这段备注覆盖 Beta 审核备注——给更早的 build 再跑脚本之前,先把这些改回去。
 
 ```
 CoFit is a social fitness app: friends appear as avatars in a shared "virtual gym" room and see each other's live workout status. Users start a short workout by playing an exercise card from their hand. The UI follows the device language (English, Japanese, Simplified and Traditional Chinese; other languages fall back to English). Labels below are the English UI.
@@ -215,12 +234,12 @@ How to test:
 1. On first launch a demo room opens before sign-in (no account or network needed). Tap the cards at the bottom and swipe the center card up to start a 10-second demo workout. Tap "Skip" or "Sign in and invite friends" to continue. The demo is shown once per install.
 2. On the sign-in screen tap "Sign in with email" and use the demo account above, or use Sign in with Apple.
 3. The demo account owns a room named "Review Room". Members who are not online appear as dimmed avatars marked "Offline"; live workout status is shown only for online members. To see live status, sign in on a second device with Sign in with Apple and join via ⋯ (top right) → "Invite friends".
-4. Rooms: tab "Me" → "Create a room" (choose "Public", then "Create and enter"), or "Find public rooms" → tap a room → "Join and enter".
-5. In a room, the lower half is the Today panel with your own avatar on its top edge. Tap your avatar, or drag the panel handle down, to collapse it and show your hand of cards; tap your avatar again to reopen it. Tap the cards and swipe one up to start a workout; a countdown runs and the workout is logged under tab "Me" → "Total time".
+4. Tab "Me" shows your avatar; the gear icon (top right) opens Settings, which holds everything referred to below as Settings. Rooms: Settings → "Create a room" (choose "Public", then "Create and enter"), or "Find public rooms" → tap a room → "Join and enter".
+5. In a room, the lower half is the Today panel with your own avatar on its top edge. Tap your avatar, or drag the panel handle down, to collapse it and show your hand of cards; tap your avatar again to reopen it. Tap the cards and swipe one up to start a workout; a countdown runs and the workout is logged under tab "Me" → "Workout log".
 6. ⋯ menu (top right): invite, members, mute notifications for this room, report a room or member, and disband (owner). Owners remove a member via "Manage members" → tap the member → "Remove from room".
-7. Blocking (any member): ⋯ → "Members" (owners: "Manage members") → tap another member → "Block" → confirm. For the blocker, that user's avatar, nickname and workout status disappear from every room, member counts exclude them, public rooms they own are hidden from "Find public rooms", and neither side gets notifications about the other. The blocked user is not notified. "Also report" sends a report in the same step. Unblock in tab "Me" → "Blocked users". Reports are reviewed within 24 hours; blocks are recorded and reviewed with them. Blocking needs a second account; the demo-room avatars are samples, not users.
-8. Push notifications: after joining or creating a room, an in-app sheet ("Get notified when friends start a workout?") explains the purpose first; the system dialog appears only after "Turn on notifications". When a friend in the same room starts a workout, the others get one notification (at most one per person every 3 hours). Turn it off in tab "Me" → "Notifications", or mute a single room from its ⋯ menu.
-9. Account deletion: tab "Me" → "Delete account" removes all user data and revokes the Apple credential. Please test it with a Sign in with Apple account so the demo account stays available for other reviewers. An email account that signed in more than a few minutes ago is asked to sign in again first (a Firebase security requirement).
+7. Blocking (any member): ⋯ → "Members" (owners: "Manage members") → tap another member → "Block" → confirm. For the blocker, that user's avatar, nickname and workout status disappear from every room, member counts exclude them, public rooms they own are hidden from "Find public rooms", and neither side gets notifications about the other. The blocked user is not notified. "Also report" sends a report in the same step. Unblock in Settings → "Blocked users". Reports are reviewed within 24 hours; blocks are recorded and reviewed with them. Blocking needs a second account; the demo-room avatars are samples, not users.
+8. Push notifications: after joining or creating a room, an in-app sheet ("Get notified when friends start a workout?") explains the purpose first; the system dialog appears only after "Turn on notifications". When a friend in the same room starts a workout, the others get one notification (at most one per person every 3 hours). Turn it off in Settings → "Notifications", or mute a single room from its ⋯ menu.
+9. Account deletion: Settings → "Delete account" removes all user data and revokes the Apple credential. Please test it with a Sign in with Apple account so the demo account stays available for other reviewers. An email account that signed in more than a few minutes ago is asked to sign in again first (a Firebase security requirement).
 
 Notes:
 - No HealthKit, location, camera, photos or ads. Push notifications are used only for step 8 (no marketing).
